@@ -1,10 +1,9 @@
 import 'package:beamer/beamer.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/beamer/locations/pop_and_return.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/uuid.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// The entry stays inside the Events tab, stacked over its event, so back
 /// returns to the event rather than switching to the Logbook. Back from the
 /// event itself uncovers the overview, or returns to the tab the event was
-/// opened from ([NavService.returnFromEvent]).
+/// opened from ([NavService.returnFrom]).
 class EventsLocation extends BeamLocation<BeamState> {
   new(RouteInformation super.routeInformation);
 
@@ -50,23 +49,7 @@ class EventsLocation extends BeamLocation<BeamState> {
         BeamPage(
           key: ValueKey('events-$eventId'),
           child: EventDetailPage(eventId: eventId!),
-          // Every way of leaving the page ends here: its arrow, the system's
-          // back button and the edge swipe.
-          onPopPage: (context, delegate, state, page) {
-            final popped = BeamPage.pathSegmentPop(
-              context,
-              delegate,
-              state,
-              page,
-            );
-            if (popped) {
-              ProviderScope.containerOf(
-                context,
-                listen: false,
-              ).read(navServiceProvider).returnFromEvent(eventId);
-            }
-            return popped;
-          },
+          onPopPage: popAndReturn('/events/$eventId'),
         ),
         if (isUuid(reportId))
           BeamPage(

@@ -4,14 +4,15 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One task or goal of the day briefing, on the Agenda's own row grid: its
-/// name and the planner's [line] on it. Everything else waits in [details],
-/// which a tap unfolds, so the briefing reads as a few lines and not as a
-/// form.
+/// name and the planner's [line] on it. A tap goes where [onTap] does, or,
+/// without one, unfolds the [details]: the briefing reads as a few lines and
+/// not as a form.
 class DayBriefingRow extends StatefulWidget {
   const new({
     required this.title,
     required this.leading,
-    required this.details,
+    this.onTap,
+    this.details = const [],
     this.time = '',
     this.timeMark,
     this.now = false,
@@ -46,7 +47,10 @@ class DayBriefingRow extends StatefulWidget {
   final String? line;
   final bool done;
 
-  /// What a tap shows, under the name.
+  /// Opens the page of what the row names.
+  final VoidCallback? onTap;
+
+  /// What a tap shows under the name, for a row without [onTap].
   final List<Widget> details;
 
   @override
@@ -64,17 +68,18 @@ class _DayBriefingRowState extends State<DayBriefingRow> {
     final caption = tokens.typography.styles.others.caption;
     final flag = widget.flag;
     final line = widget.line;
+    final onTap = widget.onTap;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MergeSemantics(
           child: Semantics(
             button: true,
-            expanded: _open,
+            expanded: onTap == null ? _open : null,
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
-                onTap: _toggle,
+                onTap: onTap ?? _toggle,
                 child: DayRowScaffold(
                   time: widget.time,
                   timeMark: widget.timeMark,
@@ -90,7 +95,9 @@ class _DayBriefingRowState extends State<DayBriefingRow> {
                       ?widget.mark,
                       DayRowTrailing(
                         figure: widget.figure,
-                        icon: _open
+                        icon: onTap != null
+                            ? LottiIcons.chevronRight
+                            : _open
                             ? LottiIcons.chevronUp
                             : LottiIcons.chevronDown,
                       ),

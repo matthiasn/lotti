@@ -8598,29 +8598,11 @@ abstract class AppLocalizations {
   /// **'Later today: {goals}'**
   String dailyOsBriefingLaterToday(String goals);
 
-  /// Message after a task was moved from today to tomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Moved to tomorrow'**
-  String get dailyOsBriefingMovedToTomorrow;
-
   /// Day briefing card when no model is set up for Daily OS to write with.
   ///
   /// In en, this message translates to:
   /// **'Set up a model for Daily OS to write the briefing.'**
   String get dailyOsBriefingNoModel;
-
-  /// No time was recorded on a task today; follows its status after a dot.
-  ///
-  /// In en, this message translates to:
-  /// **'no time today'**
-  String get dailyOsBriefingNoTimeToday;
-
-  /// A task of the day that has no time on its plan.
-  ///
-  /// In en, this message translates to:
-  /// **'Not planned'**
-  String get dailyOsBriefingNotPlanned;
 
   /// Button on the Agenda's top card that unfolds the day briefing.
   ///
@@ -8639,18 +8621,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Written: {time}. The day has moved on.'**
   String dailyOsBriefingOutdated(String time);
-
-  /// Button that puts a task on today's plan at the next free time.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan at {time}'**
-  String dailyOsBriefingPlanAt(String time);
-
-  /// When a task is on the day's plan; also the message after it was put there.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned at {time}'**
-  String dailyOsBriefingPlannedAt(String time);
 
   /// Tooltip of the button that reads the day briefing aloud.
   ///
@@ -8681,12 +8651,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model\'s answer held no briefing. Try again.'**
   String get dailyOsBriefingUnreadable;
-
-  /// When a task that is still open was on the day's plan; that time has passed.
-  ///
-  /// In en, this message translates to:
-  /// **'Was planned for {time}'**
-  String dailyOsBriefingWasPlannedAt(String time);
 
   /// Read to assistive technology while the day briefing is written.
   ///

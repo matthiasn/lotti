@@ -135,7 +135,6 @@ void main() {
                 child ??
                 DayBriefingPanel(
                   draft: DraftPlan.emptyForDay(_day),
-                  hasPlan: true,
                   actualBlocks: [
                     TimeBlock(
                       id: 's',
@@ -171,13 +170,10 @@ void main() {
                 ),
           ),
           dayBriefingTaskProvider.overrideWith(
-            (ref, id) async => (
-              task: _task(
-                id,
-                id == 'feeder' ? 'Fix the feeder' : 'Count the colony',
-                private: privateTasks,
-              ),
-              items: const <ChecklistItem>[],
+            (ref, id) async => _task(
+              id,
+              id == 'feeder' ? 'Fix the feeder' : 'Count the colony',
+              private: privateTasks,
             ),
           ),
           taskProgressControllerProvider.overrideWith2(_NoProgress.new),

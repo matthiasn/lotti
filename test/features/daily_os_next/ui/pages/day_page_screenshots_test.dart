@@ -29,7 +29,6 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/evening_plan.dart';
@@ -1099,21 +1098,6 @@ final Set<String> _dueIds = {
   manualLaunchReviewTaskId,
 };
 
-ChecklistItem _checklistItem(String title) => ChecklistItem(
-  meta: Metadata(
-    id: 'item-$title',
-    createdAt: _day,
-    updatedAt: _day,
-    dateFrom: _day,
-    dateTo: _day,
-  ),
-  data: ChecklistItemData(
-    title: title,
-    isChecked: false,
-    linkedChecklists: const [],
-  ),
-);
-
 class _OpenPlannerChat extends DayPlannerChatOpen {
   @override
   bool? build() => true;
@@ -1539,22 +1523,10 @@ Future<void> _pumpDayPage(
             ),
           dayBriefingTaskProvider.overrideWith(
             (ref, id) async => switch (_manualWorld.entityById(id)) {
-              final Task task => (
-                task: _dueIds.contains(id)
+              final Task task =>
+                _dueIds.contains(id)
                     ? task.copyWith(data: task.data.copyWith(due: _day))
                     : task,
-                items: [
-                  if (id == manualFishFeederTaskId)
-                    for (final title in [
-                      _t('Record the demo', 'Demo aufnehmen'),
-                      _t(
-                        'Send it to the habitat crew',
-                        'An die Habitat-Crew schicken',
-                      ),
-                    ])
-                      _checklistItem(title),
-                ],
-              ),
               _ => null,
             },
           ),
@@ -1916,7 +1888,7 @@ void main() {
   });
 
   // The day briefing on the page: as it was just written, two hours later,
-  // with only what is left, and with one task and one goal unfolded.
+  // with only what is left, and with one goal unfolded.
   for (final (device, brightness) in [
     (desktopDevice, Brightness.dark),
     (desktopDevice, Brightness.light),
@@ -1949,18 +1921,13 @@ void main() {
             state == 'outdated' ? findsOne : findsNothing,
           );
           if (state == 'unfolded') {
-            for (final row in [
-              ValueKey('day_briefing_task_$manualFishFeederTaskId'),
-              const ValueKey('day_briefing_goal_goal-stretch'),
-            ]) {
-              final chevron = find.descendant(
-                of: find.byKey(row),
-                matching: find.byIcon(LottiIcons.chevronDown),
-              );
-              await tester.ensureVisible(chevron);
-              await tester.tap(chevron);
-              await settleFrames(tester);
-            }
+            final chevron = find.descendant(
+              of: find.byKey(const ValueKey('day_briefing_goal_goal-stretch')),
+              matching: find.byIcon(LottiIcons.chevronDown),
+            );
+            await tester.ensureVisible(chevron);
+            await tester.tap(chevron);
+            await settleFrames(tester);
             await Scrollable.ensureVisible(
               tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
               alignment: 0.5,

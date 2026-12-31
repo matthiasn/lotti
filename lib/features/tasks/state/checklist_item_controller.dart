@@ -90,36 +90,36 @@ class ChecklistItemController extends AsyncNotifier<ChecklistItem?> {
   void unarchive() => _setArchived(isArchived: false);
 
   void _setArchived({required bool isArchived}) =>
-      _update((data) => data.copyWith(isArchived: isArchived)).ignore();
+      _update((data) => data.copyWith(isArchived: isArchived));
 
   /// Publishes [change] of this item at once, and writes it onto the item as
   /// stored ([ChecklistRepository.updateChecklistItem]) — not onto this
   /// controller's state, which may predate a move or an edit made elsewhere
-  /// — then publishes what was stored. Whether anything was; a no-op while
-  /// the item is unloaded.
-  Future<bool> _update(
-    ChecklistItemData Function(ChecklistItemData data) change,
-  ) async {
+  /// — then publishes what was stored. No-op while the item is unloaded.
+  void _update(ChecklistItemData Function(ChecklistItemData data) change) {
     final current = state.value;
-    if (current == null) return false;
+    if (current == null) return;
     state = AsyncData(current.copyWith(data: change(current.data)));
-    final written = await ref
-        .read(checklistRepositoryProvider)
-        .updateChecklistItem(
-          checklistItemId: id,
-          change: change,
-          taskId: taskId,
-        );
-    if (written != null && ref.mounted) state = AsyncData(written);
-    return written != null;
+    unawaited(
+      ref
+          .read(checklistRepositoryProvider)
+          .updateChecklistItem(
+            checklistItemId: id,
+            change: change,
+            taskId: taskId,
+          )
+          .then((written) {
+            if (written != null && ref.mounted) state = AsyncData(written);
+          }),
+    );
   }
 
   /// Toggles the item's checked state, stamping [ChangeSource.user] and the
   /// current time (via [clockProvider]) as the audit trail, then persists and
-  /// optimistically publishes the new state. Whether it was saved.
-  Future<bool> updateChecked({required bool checked}) {
+  /// optimistically publishes the new state.
+  void updateChecked({required bool checked}) {
     final checkedAt = ref.read(clockProvider)();
-    return _update(
+    _update(
       (data) => data.copyWith(
         isChecked: checked,
         checkedBy: ChangeSource.user,
@@ -147,6 +147,6 @@ class ChecklistItemController extends AsyncNotifier<ChecklistItem?> {
           ),
     );
 
-    _update((data) => data.copyWith(title: title)).ignore();
+    _update((data) => data.copyWith(title: title));
   }
 }

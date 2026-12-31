@@ -376,7 +376,8 @@ void main() {
           )).notifier,
         );
 
-        notifier.updateChecked(checked: true).ignore();
+        // ignore: cascade_invocations
+        notifier.updateChecked(checked: true);
 
         final updatedState = container.read(
           checklistItemControllerProvider((id: 'item-1', taskId: 'task-1')),
@@ -444,7 +445,8 @@ void main() {
           )).notifier,
         );
 
-        notifier.updateChecked(checked: false).ignore();
+        // ignore: cascade_invocations
+        notifier.updateChecked(checked: false);
 
         final updatedState = container.read(
           checklistItemControllerProvider((
@@ -796,7 +798,7 @@ void main() {
           final (container, notifier) = await load();
           storedItems['item-1'] = movedMeanwhile;
 
-          notifier.updateChecked(checked: true).ignore();
+          notifier.updateChecked(checked: true);
           await pumpEventQueue();
 
           final written = capturedChange()(movedMeanwhile.data);
@@ -862,7 +864,7 @@ void main() {
           ).thenAnswer((_) => write.future);
           final (container, notifier) = await load();
 
-          notifier.updateChecked(checked: true).ignore();
+          notifier.updateChecked(checked: true);
 
           // Optimistic: the change applied to the state, before the write.
           expect(stateOf(container)?.data.isChecked, isTrue);
@@ -879,21 +881,6 @@ void main() {
           expect(stateOf(container)?.data.linkedChecklists, ['checklist-2']);
         },
       );
-
-      test('a tick says whether it was stored', () async {
-        final (container, notifier) = await load();
-        expect(await notifier.updateChecked(checked: true), isFalse);
-
-        final stored = stateOf(container);
-        when(
-          () => mockChecklistRepository.updateChecklistItem(
-            checklistItemId: any(named: 'checklistItemId'),
-            change: any(named: 'change'),
-            taskId: any(named: 'taskId'),
-          ),
-        ).thenAnswer((_) async => stored);
-        expect(await notifier.updateChecked(checked: true), isTrue);
-      });
 
       test(
         'keeps the optimistic state when the write stores nothing',

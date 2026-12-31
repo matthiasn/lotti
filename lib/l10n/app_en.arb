@@ -3808,21 +3808,9 @@
       }
     }
   },
-  "dailyOsBriefingMovedToTomorrow": "Moved to tomorrow",
-  "@dailyOsBriefingMovedToTomorrow": {
-    "description": "Message after a task was moved from today to tomorrow."
-  },
   "dailyOsBriefingNoModel": "Set up a model for Daily OS to write the briefing.",
   "@dailyOsBriefingNoModel": {
     "description": "Day briefing card when no model is set up for Daily OS to write with."
-  },
-  "dailyOsBriefingNoTimeToday": "no time today",
-  "@dailyOsBriefingNoTimeToday": {
-    "description": "No time was recorded on a task today; follows its status after a dot."
-  },
-  "dailyOsBriefingNotPlanned": "Not planned",
-  "@dailyOsBriefingNotPlanned": {
-    "description": "A task of the day that has no time on its plan."
   },
   "dailyOsBriefingOpen": "Briefing",
   "@dailyOsBriefingOpen": {
@@ -3835,24 +3823,6 @@
   "dailyOsBriefingOutdated": "Written: {time}. The day has moved on.",
   "@dailyOsBriefingOutdated": {
     "description": "Above a day briefing written a while ago; {time} is a clock time, or a date and a time.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsBriefingPlanAt": "Plan at {time}",
-  "@dailyOsBriefingPlanAt": {
-    "description": "Button that puts a task on today's plan at the next free time.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsBriefingPlannedAt": "Planned at {time}",
-  "@dailyOsBriefingPlannedAt": {
-    "description": "When a task is on the day's plan; also the message after it was put there.",
     "placeholders": {
       "time": {
         "type": "String"
@@ -3886,15 +3856,6 @@
     "description": "Day briefing section label: where the day's recorded time went."
   },
   "dailyOsBriefingUnreadable": "The model's answer held no briefing. Try again.",
-  "dailyOsBriefingWasPlannedAt": "Was planned for {time}",
-  "@dailyOsBriefingWasPlannedAt": {
-    "description": "When a task that is still open was on the day's plan; that time has passed.",
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "dailyOsBriefingWriting": "Writing the briefing",
   "@dailyOsBriefingWriting": {
     "description": "Read to assistive technology while the day briefing is written."

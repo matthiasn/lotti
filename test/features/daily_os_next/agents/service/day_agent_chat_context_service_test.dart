@@ -16,7 +16,6 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
-import 'package:lotti/features/daily_os_next/logic/day_free_slot.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';

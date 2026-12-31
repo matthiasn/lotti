@@ -26,15 +26,11 @@ import 'package:material_ui/material_ui.dart';
 class DayAgendaSummary extends ConsumerWidget {
   const new({
     required this.draft,
-    required this.hasPlan,
     required this.actualBlocks,
     super.key,
   });
 
   final DraftPlan draft;
-
-  /// Whether the day has a plan; without one [draft] is empty.
-  final bool hasPlan;
 
   /// The day's recorded sessions.
   final List<TimeBlock> actualBlocks;
@@ -169,7 +165,6 @@ class DayAgendaSummary extends ConsumerWidget {
               padding: EdgeInsets.symmetric(vertical: tokens.spacing.step4),
               child: DayBriefingPanel(
                 draft: draft,
-                hasPlan: hasPlan,
                 actualBlocks: actualBlocks,
               ),
             ),

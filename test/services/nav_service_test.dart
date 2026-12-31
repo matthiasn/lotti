@@ -1270,7 +1270,7 @@ void main() {
       });
     });
 
-    group('returnFromEvent', () {
+    group('returnFrom', () {
       const event = '/events/e1';
 
       late NavService nav;
@@ -1286,7 +1286,7 @@ void main() {
         nav
           ..beamToNamed('/people/pip')
           ..beamToNamed(event)
-          ..returnFromEvent('e1');
+          ..returnFrom('/events/e1');
 
         expect(nav.activeRoute, '/people/pip');
         expect(nav.currentPath, '/people/pip');
@@ -1297,7 +1297,7 @@ void main() {
           ..beamToNamed('/people/pip')
           ..beamToNamed('/events')
           ..beamToNamed(event)
-          ..returnFromEvent('e1');
+          ..returnFrom('/events/e1');
 
         expect(nav.index, nav.eventsIndex);
       });
@@ -1308,7 +1308,7 @@ void main() {
           ..beamToNamed(event)
           ..beamToNamed('$event/entries/note')
           ..beamToNamed(event)
-          ..returnFromEvent('e1');
+          ..returnFrom('/events/e1');
 
         expect(nav.activeRoute, '/people/pip');
       });
@@ -1319,14 +1319,14 @@ void main() {
           ..beamToNamed(event)
           ..tapIndex(nav.tasksIndex)
           ..tapIndex(nav.eventsIndex)
-          ..returnFromEvent('e1');
+          ..returnFrom('/events/e1');
         expect(nav.index, nav.eventsIndex);
 
         nav
           ..beamToNamed('/people/pip')
           ..beamToNamed(event)
           ..beamToNamed('/events/e2')
-          ..returnFromEvent('e2');
+          ..returnFrom('/events/e2');
         expect(nav.index, nav.eventsIndex);
       });
 
@@ -1334,13 +1334,13 @@ void main() {
         nav
           ..beamToNamed('/people/pip')
           ..beamToNamed(event)
-          ..returnFromEvent('e2');
+          ..returnFrom('/events/e2');
         expect(nav.index, nav.eventsIndex);
 
         nav
-          ..returnFromEvent('e1')
+          ..returnFrom('/events/e1')
           ..tapIndex(nav.eventsIndex)
-          ..returnFromEvent('e1');
+          ..returnFrom('/events/e1');
         expect(nav.index, nav.eventsIndex);
       });
 
@@ -1353,8 +1353,42 @@ void main() {
           ..beamToNamed(event);
         bench.relationships.add(false);
 
-        nav.returnFromEvent('e1');
+        nav.returnFrom('/events/e1');
         expect(nav.index, nav.eventsIndex);
+      });
+
+      test('a task opened from the day leads back there, by a look at its '
+          'event too, and once at its own list it does not', () {
+        final day = nav.calendarDelegate.configuration.uri.path;
+        nav
+          ..tapIndex(nav.calendarIndex)
+          ..beamToNamed('/tasks/t1')
+          ..beamToNamed(event)
+          ..beamBack();
+        expect(nav.activeRoute, '/tasks/t1');
+
+        nav.beamBack();
+        expect(nav.index, nav.calendarIndex);
+        expect(nav.calendarDelegate.configuration.uri.path, day);
+
+        nav
+          ..beamToNamed('/tasks/t1')
+          ..beamToNamed('/tasks')
+          ..beamToNamed('/tasks/t1')
+          ..beamBack();
+        expect(nav.activeRoute, '/tasks');
+      });
+
+      test('a task’s document goes back to the task first', () {
+        nav
+          ..tapIndex(nav.calendarIndex)
+          ..beamToNamed('/tasks/t1')
+          ..beamToNamed('/tasks/t1/documents/d1')
+          ..beamBack();
+        expect(nav.activeRoute, '/tasks/t1');
+
+        nav.beamBack();
+        expect(nav.index, nav.calendarIndex);
       });
 
       test('beamBack out of a deleted event returns too, out of an entry on '

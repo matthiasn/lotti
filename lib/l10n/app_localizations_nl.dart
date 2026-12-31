@@ -5224,17 +5224,8 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingMovedToTomorrow => 'Verplaatst naar morgen';
-
-  @override
   String get dailyOsBriefingNoModel =>
       'Stel een model in voor Daily OS om de briefing te schrijven.';
-
-  @override
-  String get dailyOsBriefingNoTimeToday => 'vandaag geen tijd besteed';
-
-  @override
-  String get dailyOsBriefingNotPlanned => 'Niet gepland';
 
   @override
   String get dailyOsBriefingOpen => 'Briefing';
@@ -5245,16 +5236,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String dailyOsBriefingOutdated(String time) {
     return 'Geschreven: $time. De dag is verdergegaan.';
-  }
-
-  @override
-  String dailyOsBriefingPlanAt(String time) {
-    return 'Om $time inplannen';
-  }
-
-  @override
-  String dailyOsBriefingPlannedAt(String time) {
-    return 'Gepland om $time';
   }
 
   @override
@@ -5276,11 +5257,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dailyOsBriefingUnreadable =>
       'Het antwoord van het model bevatte geen briefing. Probeer het opnieuw.';
-
-  @override
-  String dailyOsBriefingWasPlannedAt(String time) {
-    return 'Was gepland om $time';
-  }
 
   @override
   String get dailyOsBriefingWriting => 'Briefing wordt geschreven';

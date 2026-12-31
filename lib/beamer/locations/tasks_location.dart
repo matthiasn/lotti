@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:beamer/beamer.dart';
+import 'package:lotti/beamer/locations/pop_and_return.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_root_page.dart';
@@ -59,10 +60,13 @@ class TasksLocation extends BeamLocation<BeamState> {
         BeamPage(
           key: ValueKey('tasks-$taskId'),
           child: TaskDetailsPage(taskId: taskId!),
+          onPopPage: popAndReturn('/tasks/$taskId'),
         ),
       if (!isDesktop && isUuid(taskId) && isUuid(documentId))
         BeamPage(
           key: ValueKey('task-document-$documentId'),
+          // One segment up is no route.
+          popToNamed: '/tasks/$taskId',
           child: TaskDocumentPage(
             taskId: taskId!,
             documentId: documentId!,

@@ -105,7 +105,6 @@ class MockDayAgent implements DayAgentInterface {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
-    bool onlyIfFree = false,
   }) => _planning.editBlock(
     plan: plan,
     blockId: blockId,
@@ -113,7 +112,6 @@ class MockDayAgent implements DayAgentInterface {
     end: end,
     title: title,
     category: category,
-    onlyIfFree: onlyIfFree,
   );
 
   @override
@@ -131,14 +129,6 @@ class MockDayAgent implements DayAgentInterface {
   Future<DraftPlan> restoreBlock({
     required DraftPlan plan,
     required String blockId,
-  }) async => plan;
-
-  @override
-  Future<DraftPlan> addTaskToPlan({
-    required DraftPlan plan,
-    required String taskId,
-    required DateTime start,
-    required DateTime end,
   }) async => plan;
 
   @override

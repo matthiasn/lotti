@@ -5181,17 +5181,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingMovedToTomorrow => 'Moved to tomorrow';
-
-  @override
   String get dailyOsBriefingNoModel =>
       'Set up a model for Daily OS to write the briefing.';
-
-  @override
-  String get dailyOsBriefingNoTimeToday => 'no time today';
-
-  @override
-  String get dailyOsBriefingNotPlanned => 'Not planned';
 
   @override
   String get dailyOsBriefingOpen => 'Briefing';
@@ -5202,16 +5193,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dailyOsBriefingOutdated(String time) {
     return 'Written: $time. The day has moved on.';
-  }
-
-  @override
-  String dailyOsBriefingPlanAt(String time) {
-    return 'Plan at $time';
-  }
-
-  @override
-  String dailyOsBriefingPlannedAt(String time) {
-    return 'Planned at $time';
   }
 
   @override
@@ -5233,11 +5214,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyOsBriefingUnreadable =>
       'The model\'s answer held no briefing. Try again.';
-
-  @override
-  String dailyOsBriefingWasPlannedAt(String time) {
-    return 'Was planned for $time';
-  }
 
   @override
   String get dailyOsBriefingWriting => 'Writing the briefing';

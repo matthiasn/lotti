@@ -383,7 +383,6 @@ void main() {
             draft: draft,
             header: DayAgendaSummary(
               draft: draft,
-              hasPlan: true,
               actualBlocks: const [],
             ),
           ),

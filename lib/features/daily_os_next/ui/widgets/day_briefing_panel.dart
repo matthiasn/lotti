@@ -96,13 +96,11 @@ class DayBriefingButton extends ConsumerWidget {
 class DayBriefingPanel extends ConsumerStatefulWidget {
   const new({
     required this.draft,
-    required this.hasPlan,
     required this.actualBlocks,
     super.key,
   });
 
   final DraftPlan draft;
-  final bool hasPlan;
 
   /// The day's recorded sessions.
   final List<TimeBlock> actualBlocks;
@@ -233,8 +231,7 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     Widget task(DayBriefingEntry entry) => DayBriefingTaskItem(
       key: ValueKey('day_briefing_task_${entry.taskId}'),
       entry: entry,
-      draft: draft,
-      hasPlan: widget.hasPlan,
+      date: draft.dayDate,
       minutesToday: minutesToday[entry.taskId] ?? 0,
       line: briefing?.data.taskLines[entry.taskId],
     );
@@ -507,10 +504,10 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
             ref.watch(dayBriefingTaskProvider(entry.taskId)).value,
             briefing.data.taskLines[entry.taskId],
           )
-          case (final read?, final line?)
-          when read.task.meta.private != true ||
+          case (final task?, final line?)
+          when task.meta.private != true ||
               ref.watch(configFlagProvider(privateFlag)).value == true)
-        '${read.task.data.title}: $line',
+        '${task.data.title}: $line',
     for (final (:goal, home: _) in goals)
       if (briefing.data.goalLines[goal.agentId] case final line?)
         '${goal.title}: $line',

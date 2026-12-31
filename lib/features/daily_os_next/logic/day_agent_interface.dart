@@ -100,8 +100,7 @@ abstract class DayAgentInterface {
   /// [start] and [end] always carry the modal/drag draft. [title] and
   /// [category] are optional because task-linked blocks keep those fields
   /// owned by their backing task. Imported calendar blocks are rejected by
-  /// implementations; they must be edited in their source calendar. With
-  /// [onlyIfFree] a slot another block holds by now is refused.
+  /// implementations; they must be edited in their source calendar.
   Future<DraftPlan> editBlock({
     required DraftPlan plan,
     required String blockId,
@@ -109,7 +108,6 @@ abstract class DayAgentInterface {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
-    bool onlyIfFree = false,
   });
 
   /// Takes a planned block off the plan — the manual counterpart of an
@@ -124,14 +122,6 @@ abstract class DayAgentInterface {
   Future<DraftPlan> restoreBlock({
     required DraftPlan plan,
     required String blockId,
-  });
-
-  /// Puts the task [taskId] on [plan] in a block of its own.
-  Future<DraftPlan> addTaskToPlan({
-    required DraftPlan plan,
-    required String taskId,
-    required DateTime start,
-    required DateTime end,
   });
 
   /// Ties a planned block to an existing task, which then owns the block's
