@@ -51,6 +51,7 @@ class ProblemsTest(unittest.TestCase):
             ("sample-en-05", {"items": [{"title": ["Buy the pencils"], "isChecked": False}, {"title": ["Label the books"], "isChecked": True}, {"title": ["Find his sports shoes"], "isChecked": False}]}, "items: another step is said to be done"),
             ("sample-de-05", {"items": [{"title": ["Licht reparieren"], "isChecked": False}, {"title": ["Kette ölen"], "isChecked": True}, {"title": ["Neue Handschuhe kaufen"], "isChecked": False}]}, "items: another step is said to be done"),
             ("sample-en-02", {"transcript": "I have to cancel the old phone contract and I also need to buy a new backpack", "leaveOut": ["Buy a new backpack"]}, "leaveOut: not said to be put off"),
+            ("sample-en-02", {"transcript": "I have to cancel the old phone contract, and actually I need to buy a new backpack after all", "leaveOut": ["Buy a new backpack"]}, "leaveOut: not said to be put off"),
             ("sample-de-02", {"transcript": "ich muss noch Blumen für Oma bestellen und ich muss einen neuen Rucksack kaufen", "leaveOut": ["Neuen Rucksack kaufen"]}, "leaveOut: not said to be put off"),
             ("sample-en-02", {"transcript": "note to self I must not cancel the old phone contract"}, "title: the note says not to"),
             ("sample-en-02", {"transcript": "well I don't need to cancel the old phone contract"}, "title: the note says not to"),
@@ -98,6 +99,7 @@ class ProblemsTest(unittest.TestCase):
             ("sample-de-02", "ich muss noch Blumen für Oma bestellen, Tiefe messen wäre auch noch was, aber das, nee, das mache ich, äh, irgendwann später", "Tiefe messen"),
             ("sample-de-02", "ich muss noch Blumen für Oma bestellen, Tiefe messen, ja, das muss warten", "Tiefe messen"),
             ("sample-de-02", "ich muss noch Blumen für Oma bestellen, Tiefe messen, das schiebe ich auf", "Tiefe messen"),
+            ("sample-en-02", "I have to cancel the old phone contract and buy a new backpack, ah wait, I'm not going to buy a new backpack after all", "Buy a new backpack"),
             ("sample-de-02", "ich muss noch Blumen für Oma bestellen und die Tiefe messen, ach nee, warte, Tiefe messen doch nicht", "Tiefe messen"),
         ):
             with self.subTest(text=text):

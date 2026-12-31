@@ -206,7 +206,7 @@ How they talk: {rng.choice(_STYLES)}. They are {rng.choice(_PLACES)}, but do not
 Rules:
 - Everything listed above is said once, in natural spoken {name}. It is listed in shorthand: use the same verb, nouns, names and numbers, but say it as a person would, in real sentences with every article and ending in place.
 - Say the steps in the order listed and do not change your mind about the order.
-- Say every quoted phrase with exactly those words. Where one has dots, fill them so that the sentence is good spoken {name}.
+- Say every quoted phrase in the list of what they say with exactly those words. Where one has dots, fill them so that the sentence is good spoken {name}.
 - Add nothing else to do, and no other date, weekday, length of time or word about urgency or importance.
 - If no date, length of time or urgency is listed, do not mention any.
 - Plain running text: no list, no headings, no quotation marks, no explanation. Output only the transcript."""}]
