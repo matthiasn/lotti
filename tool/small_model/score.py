@@ -29,7 +29,7 @@ def worst(verdicts):
     return max(verdicts, key=ORDER.index, default="right")
 
 
-def _minutes(value):
+def whole_minutes(value):
     """The app takes 90, 90.0 and "90" alike."""
     if isinstance(value, bool):
         return str(value)  # for Python, True is 1
@@ -38,6 +38,17 @@ def _minutes(value):
         return int(number) if number == int(number) else value
     except (TypeError, ValueError, OverflowError):
         return value
+
+
+def valid_items(items):
+    return isinstance(items, list) and not any(
+        not isinstance(i, dict)
+        or not isinstance(i.get("title"), str)
+        or not i["title"].strip()
+        or not isinstance(i.get("isChecked", False), bool)
+        or set(i) - {"title", "isChecked"}
+        for i in items
+    )
 
 
 def _match(verdicts, wanted, free, level):
@@ -68,14 +79,7 @@ def _shelved(note):
 def _score_items(note, items):
     """Verdict on the checklist, and its doubtful pairs as (expected, said)."""
     language, expected = note["language"], note["expected"]["items"]
-    if not isinstance(items, list) or any(
-        not isinstance(i, dict)
-        or not isinstance(i.get("title"), str)
-        or not i["title"].strip()
-        or not isinstance(i.get("isChecked", False), bool)
-        or set(i) - {"title", "isChecked"}
-        for i in items
-    ):
+    if not valid_items(items):
         return "wrong", []
     shelved, own = _shelved(note), [details(i["title"][0], language) for i in expected]
     title = details(note["expected"]["title"][0], language)
@@ -130,7 +134,7 @@ def score_note(note, reply, rulings=None):
     open_pairs += [("items", wanted, said) for wanted, said in pairs]
     for field in ("dueDate", "priority"):
         fields[field] = "right" if answer[field] == expected[field] else "wrong"
-    fields["minutes"] = "right" if _minutes(answer["minutes"]) == expected["minutes"] else "wrong"
+    fields["minutes"] = "right" if whole_minutes(answer["minutes"]) == expected["minutes"] else "wrong"
 
     doubtful = []
     for field in ("title", "items"):
