@@ -40,6 +40,18 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.164" date="2026-12-31">
+      <description>
+        <p>Added: check in on a journaling goal in one place, for any day of the week. A goal such as "Audio journal every day" now has one card at the top of its page. Pick a day, yesterday included, and record. The card shows the day and the running recording the whole time.</p>
+        <p>Added: a recording counts once you confirm it. After you stop, you see how your words begin and can listen, move the recording to another day or discard it. An unconfirmed recording is kept, and the Goals page says which day it waits for. After confirming you get a summary of at most one paragraph, and the full recording is one tap away.</p>
+        <p>Added: an entry's map now says where it is. Under the map stand the town, the state or region and the country, as in "Munich, Bavaria, Germany". Lotti looks them up on your device, so no server learns where you were, and it is right next to a border too. The towns and borders for it (6 MB) are downloaded once, and then it works offline. Entries you already have get their places by themselves after the update.</p>
+        <p>Added: you can take the location off an entry from its menu. The map and the names of the place go with it, on all your devices. The entry stays.</p>
+        <p>Changed: the separate cards for today and the week are gone from journaling goals. The new card replaces them. All other goals keep their page.</p>
+        <p>Changed: "Go through today" is now called "Go through goals". That is what it asks you about, on the Goals page and under the goals in the Agenda.</p>
+        <p>Fixed: recording in a day's reflection is now visible. The microphone there recorded without showing it. It now shows the level, the time and Stop.</p>
+        <p>Fixed: the selected tab was hard to read in light mode. Its label was teal on a pale teal background. It is dark now, wherever the app uses this row of tabs. Dark mode is unchanged.</p>
+      </description>
+    </release>
     <release version="1.1.163" date="2026-12-31">
       <description>
         <p>Added: TinyASR speaks 78 languages. It only wrote down English before. Under "Settings → AI → TinyASR" you can now download the languages you speak, from Afrikaans to Vietnamese, each around 40 MB, and pick one in your inference profile. When you set Lotti up, it starts with the language of your device.</p>
