@@ -86,9 +86,6 @@ class GoalCheckInMarkIcon extends StatelessWidget {
   /// The width and height at the default text size.
   final double base;
 
-  /// The mark's width and height at the reader's text size.
-  static double sizeOf(BuildContext context) => IconSizes.l * _scaleOf(context);
-
   static double _scaleOf(BuildContext context) =>
       MediaQuery.textScalerOf(context).scale(1).clamp(1, TextScales.large);
 

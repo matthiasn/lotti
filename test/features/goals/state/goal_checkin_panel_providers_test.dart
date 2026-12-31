@@ -120,6 +120,28 @@ void main() {
     );
   });
 
+  test('a take started elsewhere for no day is for today', () async {
+    final recorder = FakeAudioRecorderController();
+    final container = await read(recorder: recorder);
+    container.listen(audioRecorderControllerProvider, (_, _) {});
+    choose(container).select(yesterday);
+    await recorder.record(linkedId: kJournalGoalId);
+    await container.pump();
+    expect(panelOf(container)!.selected.day, today);
+    expect(panelOf(container)!.stage, GoalCheckInStage.recording);
+  });
+
+  test("a take that ran past the week's edge keeps its day", () async {
+    final recorder = FakeAudioRecorderController();
+    final container = await read(recorder: recorder);
+    container.listen(audioRecorderControllerProvider, (_, _) {});
+    final gone = DateTime(2026, 8, 9);
+    await recorder.record(linkedId: kJournalGoalId, checkInDay: gone);
+    await container.pump();
+    expect(panelOf(container)!.selected.day, gone);
+    expect(panelOf(container)!.stage, GoalCheckInStage.recording);
+  });
+
   test("another goal's take is not this one's", () async {
     final recorder = FakeAudioRecorderController(runningFor: 'goal-2');
     final container = await read(recorder: recorder);

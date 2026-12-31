@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_checkin_panel.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_day.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +18,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../helpers/goal_check_in_fixtures.dart';
 
 void main() {
   final recordedAt = DateTime(2027, 3, 4, 8, 30);
@@ -326,5 +331,81 @@ void main() {
 
     expect(find.textContaining('try again'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  group('on a goal with the check-in panel', () {
+    late GoalRecordingStore store;
+    late GoalHabitDays habits;
+
+    final week = [
+      for (var day = 10; day <= 16; day++)
+        GoalCheckInDay(day: DateTime(2026, 8, day)),
+    ];
+    Finder pick(int day) => find.byKey(
+      ValueKey('goal-panel-pick-${DateTime(2026, 8, day).toIso8601String()}'),
+    );
+
+    Future<void> openPicker(WidgetTester tester) async {
+      store = GoalRecordingStore([
+        goalRecording('a1', DateTime(2026, 8, 13, 19), words: 'The ridge.'),
+      ]);
+      habits = GoalHabitDays({13});
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          GoalCheckInDayAction(
+            agentId: kJournalAgentId,
+            checkIn: GoalAudioCheckIn(store.recording('a1')),
+          ),
+          overrides: [
+            journalRepositoryProvider.overrideWithValue(store),
+            goalHabitCompletionServiceProvider.overrideWithValue(habits),
+            wakeOrchestratorProvider.overrideWithValue(MockWakeOrchestrator()),
+            goalCheckInEntriesProvider(
+              kJournalAgentId,
+            ).overrideWithValue(store.entries.value),
+            goalJournalProvider(
+              kJournalAgentId,
+            ).overrideWithValue((habitId: kJournalHabitId)),
+            goalCheckInDaysProvider(
+              kJournalAgentId,
+            ).overrideWithValue((week: week, older: const [])),
+          ],
+        ),
+      );
+      await tester.pump();
+      await open(tester);
+    }
+
+    testWidgets("offers the panel's days, and the count moves along", (
+      tester,
+    ) async {
+      await openPicker(tester);
+      expect(pick(10), findsOneWidget);
+      await tester.tap(pick(11));
+      await tester.pumpAndSettle();
+      expect(
+        GoalAudioCheckIn(store.recording('a1')).day,
+        DateTime(2026, 8, 11),
+      );
+      expect(habits.done, {11});
+    });
+
+    testWidgets('its own day changes nothing', (tester) async {
+      await openPicker(tester);
+      await tester.tap(pick(13));
+      await tester.pumpAndSettle();
+      expect(store.recording('a1').data.referencedDay, isNull);
+      expect(habits.done, {13});
+    });
+
+    testWidgets('a move that could not be stored says so', (tester) async {
+      await openPicker(tester);
+      store.fails = true;
+      await tester.tap(pick(11));
+      await tester.pumpAndSettle();
+      expect(habits.done, {13});
+      expect(find.textContaining('try again'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 }

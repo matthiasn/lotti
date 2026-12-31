@@ -110,19 +110,7 @@ class _GoalCheckInPanelCardState extends ConsumerState<GoalCheckInPanelCard>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final onScreen = TickerMode.valuesOf(context).enabled;
-    final returned = onScreen && _onScreen == false;
-    _onScreen = onScreen;
-    if (!returned) return;
-    // After the frame: a provider may not change while the tree builds.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      // A take stopped from the strip meanwhile left the recorder open.
-      if (ref.read(goalCheckInTakeProvider(_agentId)) == null &&
-          ref.read(goalCheckInPanelControllerProvider(_agentId)).recording) {
-        _panel.ended();
-      }
-    });
+    _onScreen = TickerMode.valuesOf(context).enabled;
   }
 
   @override

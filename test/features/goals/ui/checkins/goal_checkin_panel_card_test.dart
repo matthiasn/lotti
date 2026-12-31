@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -9,6 +10,7 @@ import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
@@ -21,8 +23,10 @@ import 'package:lotti/features/goals/ui/checkins/goal_checkin_panel_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_week.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
+import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/widgets/transcript/recording_transcript.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -47,7 +51,10 @@ void main() {
   late StreamController<bool> coachRuns;
 
   setUp(() async {
-    await setUpTestGetIt();
+    nav = MockNavService();
+    await setUpTestGetIt(
+      additionalSetup: () => getIt.registerSingleton<NavService>(nav),
+    );
     store = GoalRecordingStore([
       goalRecording(
         'said-13',
@@ -65,7 +72,6 @@ void main() {
         triggerTokens: any(named: 'triggerTokens'),
       ),
     ).thenReturn(true);
-    nav = MockNavService();
     when(() => nav.activeRoute).thenReturn('/goals/$kJournalAgentId');
     summaries = {};
     coachRuns = StreamController<bool>.broadcast();
@@ -94,6 +100,9 @@ void main() {
     double textScale = 1,
     ValueNotifier<bool>? onScreen,
     ValueNotifier<bool>? open,
+    Future<String?> Function()? goalEntry,
+    List<Override> more = const [],
+    bool wordsFailed = false,
   }) async {
     final shown = onScreen ?? ValueNotifier(true);
     await tester.pumpWidget(
@@ -143,9 +152,9 @@ void main() {
           goalEntryIdProvider(
             kJournalAgentId,
           ).overrideWithValue(kJournalGoalId),
-          goalCaptureTargetProvider(
-            kJournalAgentId,
-          ).overrideWith((ref) async => kJournalGoalId),
+          goalCaptureTargetProvider(kJournalAgentId).overrideWith(
+            (ref) => (goalEntry ?? () async => kJournalGoalId)(),
+          ),
           goalCategoryIdProvider(
             kJournalAgentId,
           ).overrideWith((ref) async => 'cat-1'),
@@ -153,7 +162,7 @@ void main() {
             kJournalAgentId,
           ).overrideWith((ref) async => _Profile()),
           goalAudioTranscriptionFailedProvider.overrideWith(
-            (ref, id) async => false,
+            (ref, id) async => wordsFailed,
           ),
           goalCheckInSummaryTextProvider.overrideWith(
             (ref, key) async => summaries[key.entryId],
@@ -161,6 +170,7 @@ void main() {
           agentIsRunningProvider(
             kJournalAgentId,
           ).overrideWith((ref) => coachRuns.stream),
+          ...more,
         ],
       ),
     );
@@ -318,6 +328,119 @@ void main() {
       expect(habits.done, {13});
       await tester.pump(const Duration(seconds: 10));
       await settle(tester);
+    });
+  });
+
+  /// The error is told, then gone.
+  Future<void> expectSaveError(WidgetTester tester) async {
+    expect(find.textContaining('try again'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await settle(tester);
+  }
+
+  testWidgets('what could not be stored says so and changes nothing: moving, '
+      'discarding, marking done, taking a count back', (tester) async {
+    await onSunday(() async {
+      store
+        ..put(taken('take', 15, words: 'The ridge.'))
+        ..fails = true;
+      await pump(tester);
+      await tap(tester, key('goal-panel-move-take'));
+      await tap(tester, pick(14));
+      expect(find.text('Confirm for yesterday'), findsOneWidget);
+      await expectSaveError(tester);
+
+      await tap(tester, key('goal-panel-discard'));
+      await tap(tester, find.text('Discard').last);
+      expect(find.text('Confirm for yesterday'), findsOneWidget);
+      await expectSaveError(tester);
+
+      store.fails = false;
+      await tap(tester, key('goal-panel-confirm'));
+      expect(habits.done, {13, 15});
+      store.fails = true;
+      await tap(tester, key('goal-panel-undo'));
+      expect(habits.done, {13, 15});
+      expect(isUnconfirmedCheckIn(store.recording('take')), isFalse);
+      await expectSaveError(tester);
+    });
+  });
+
+  testWidgets('a day that could not be marked done says so', (tester) async {
+    await onSunday(() async {
+      store.put(goalRecording('said-12', DateTime(2026, 8, 12, 19)));
+      habits.fails = true;
+      await pump(tester);
+      await tap(tester, dayTile(12));
+      await tap(tester, key('goal-panel-mark-done'));
+      expect(habits.done, {13});
+      await expectSaveError(tester);
+    });
+  });
+
+  testWidgets('without the goal at hand nothing records and nothing is '
+      'confirmed', (tester) async {
+    await onSunday(() async {
+      Future<String?> Function() goalEntry = () async => null;
+      await pump(tester, goalEntry: () => goalEntry());
+      await tap(tester, key('goal-panel-record'));
+      expect(recorder.recordCalls, isEmpty);
+      expect(key('goal-panel-record'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+
+      store.put(taken('take', 16, words: 'The ridge.'));
+      await settle(tester);
+      await tap(tester, key('goal-panel-confirm'));
+      expect(isUnconfirmedCheckIn(store.recording('take')), isTrue);
+      await expectSaveError(tester);
+
+      goalEntry = () async => throw StateError('journal gone');
+      ProviderScope.containerOf(
+        tester.element(find.byType(GoalCheckInPanelCard)),
+      ).invalidate(goalCaptureTargetProvider(kJournalAgentId));
+      await settle(tester);
+      await tap(tester, key('goal-panel-confirm'));
+      expect(isUnconfirmedCheckIn(store.recording('take')), isTrue);
+      await expectSaveError(tester);
+    });
+  });
+
+  testWidgets('words that could not be written are asked for again', (
+    tester,
+  ) async {
+    await onSunday(() async {
+      store.put(taken('take', 16));
+      final asked = <String>[];
+      await pump(
+        tester,
+        wordsFailed: true,
+        more: [
+          triggerSkillProvider.overrideWith(
+            (ref, params) async => asked.add(params.entityId),
+          ),
+        ],
+      );
+      await tap(tester, key('transcript-retry-take'));
+      expect(asked, ['take']);
+    });
+  });
+
+  testWidgets('a written check-in is read and opened from its day', (
+    tester,
+  ) async {
+    await onSunday(() async {
+      store.put(goalNote('note', DateTime(2026, 8, 12, 20), 'Fog all day.'));
+      habits.done.add(12);
+      await pump(tester);
+      await tap(tester, dayTile(12));
+      expect(find.text('Fog all day.'), findsOneWidget);
+      await tap(tester, find.text('Open note'));
+      verify(
+        () => nav.beamToNamed(
+          any(that: contains('note')),
+          data: any(named: 'data'),
+        ),
+      ).called(1);
     });
   });
 
@@ -661,6 +784,28 @@ void main() {
       await settle(tester);
       expect(recorder.inlineHostVisibleLog.last, isFalse);
       expect(recorder.stopCalls, 0);
+    });
+  });
+
+  testWidgets('a take stopped on the strip while another page covers the goal '
+      'is reviewed on return; nothing records untold', (tester) async {
+    await onSunday(() async {
+      final onScreen = ValueNotifier(true);
+      addTearDown(onScreen.dispose);
+      await pump(tester, onScreen: onScreen);
+      await tap(tester, dayTile(15));
+      await tap(tester, key('goal-panel-record'));
+      onScreen.value = false;
+      await settle(tester);
+      store.put(taken('take', 15, words: 'The ridge.'));
+      await recorder.stop();
+      await settle(tester);
+
+      onScreen.value = true;
+      await settle(tester);
+      expect(recorder.recordCalls, hasLength(1));
+      expect(key('goal-panel-recorder'), findsNothing);
+      expect(find.text('Confirm for yesterday'), findsOneWidget);
     });
   });
 
