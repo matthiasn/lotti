@@ -5,7 +5,7 @@ description: The legacy prompt path, the skill/profile path, the category consen
 resource: ../../../lib/features/ai/services/skill_inference_runner.dart
 tags: [ai, skills, automation, consent, overrides, diagnostics]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T21:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T08:48:26Z }
 stale_after: 2027-01-31
 sources:
   - id: runner
