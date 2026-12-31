@@ -61,14 +61,19 @@ class Cities {
         ));
       }
     }
-    return Cities._(cities.sortedBy((city) => city.latitude), regions);
+    return Cities._(
+      cities.groupListsBy(
+        (city) => mapSquare(city.latitude.floor(), city.longitude.floor()),
+      ),
+      regions,
+    );
   }
 
   const new _(this._cities, this._regions);
 
-  /// From south to north, so that only those of a spot's height are looked at.
-  /// The ones without a name are spots far from any town.
-  final List<City> _cities;
+  /// By the square degree they are in, for only the ones around a spot to be
+  /// looked at. The ones without a name are spots far from any town.
+  final Map<int, List<City>> _cities;
   final List<({String region, String country})> _regions;
 
   /// The town somebody at this spot would say they are in, or null when there
@@ -111,23 +116,19 @@ class Cities {
     const reachKm = 50.0;
     const kmPerDegree = 111.2;
     final shrink = math.cos(latitude * math.pi / 180);
-    final south = _cities.lowerBoundBy<num>((
-      name: '',
-      regionNumber: 0,
-      region: '',
-      country: '',
-      latitude: latitude - reachKm / kmPerDegree,
-      longitude: 0,
-      thousands: 0,
-    ), (city) => city.latitude);
-    for (var i = south; i < _cities.length; i++) {
-      final city = _cities[i];
-      final north = (city.latitude - latitude) * kmPerDegree;
-      if (north > reachKm) break;
-      final turn = (city.longitude - longitude + 540) % 360 - 180;
-      final east = turn * kmPerDegree * shrink;
-      final km = math.sqrt(north * north + east * east);
-      if (km <= reachKm) yield (city: city, km: km);
+    const reach = reachKm / kmPerDegree;
+    // Next to a pole, all the way around.
+    final wide = math.min(reach / shrink, 180);
+    for (var y = (latitude - reach).floor(); y <= latitude + reach; y++) {
+      for (var x = (longitude - wide).floor(); x <= longitude + wide; x++) {
+        for (final city in _cities[mapSquare(y, x)] ?? const <City>[]) {
+          final north = (city.latitude - latitude) * kmPerDegree;
+          final turn = (city.longitude - longitude + 540) % 360 - 180;
+          final east = turn * kmPerDegree * shrink;
+          final km = math.sqrt(north * north + east * east);
+          if (km <= reachKm) yield (city: city, km: km);
+        }
+      }
     }
   }
 }

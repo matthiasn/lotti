@@ -108,6 +108,13 @@ void main() {
     });
   });
 
+  test('at a pole, every direction is near', () {
+    final camp = Cities.parse('=Antarctica\nCamp\t-89.90\t100.00\t1\n');
+    expect(camp.near(-89.9, -80)?.name, 'Camp');
+    expect(camp.near(-89.5, 100)?.name, 'Camp');
+    expect(camp.near(-89, 100), isNull);
+  });
+
   test('a town across the date line is as near as any other', () {
     final island = Cities.parse('=Fiji\nIceport\t-16.80\t-179.95\t20\n');
     expect(island.near(-16.8, 179.95)?.name, 'Iceport');
