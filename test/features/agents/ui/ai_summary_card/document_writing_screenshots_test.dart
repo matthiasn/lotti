@@ -40,6 +40,7 @@ import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -254,8 +255,9 @@ Future<void> _captureCard(
 Future<void> _captureChat(
   WidgetTester tester,
   ScreenshotDevice device,
-  Brightness brightness,
-) async {
+  Brightness brightness, {
+  bool answered = false,
+}) async {
   applyScreenshotDevice(tester, device);
   const scope = QueryScope(kind: QueryScopeKind.task, id: _taskId);
   final task = testTask.copyWith(
@@ -291,7 +293,16 @@ Future<void> _captureChat(
         forDocument: true,
       ),
     ),
-    const QueryChatEventData.read(throughEventId: 'e2'),
+    if (answered) ...[
+      const QueryChatEventData.question(text: 'A row with no time'),
+      QueryChatEventData.answer(
+        questionId: 'e3',
+        text: '',
+        coverage: const QueryCoverage(),
+        proposedActions: [_proposal().open.single.item],
+      ),
+    ],
+    QueryChatEventData.read(throughEventId: answered ? 'e4' : 'e2'),
   ];
   final card = RepaintBoundary(
     key: screenshotBoundaryKey,
@@ -332,6 +343,15 @@ Future<void> _captureChat(
           ),
         ),
         queryChatStoreProvider.overrideWithValue(MockQueryChatStore()),
+        labelsStreamProvider.overrideWith((ref) => Stream.value(const [])),
+        settingsDbProvider.overrideWithValue(MockSettingsDb()),
+        queryChatActionServiceProvider.overrideWithValue(
+          MockQueryChatActionService(),
+        ),
+        queryActionChangeSetProvider((
+          agentId: 'agent',
+          questionId: 'e3',
+        )).overrideWith((ref) => Stream.value(null)),
         querySourceAccessProvider.overrideWithValue(
           QueryTestBench().crawler.access,
         ),
@@ -368,7 +388,8 @@ Future<void> _captureChat(
   expect(find.text('A row with no time'), findsOneWidget);
   await captureScreenshot(
     tester,
-    '${device.name}_task_chat_${_themeName(brightness)}',
+    '${device.name}_task_chat${answered ? '_answered' : ''}_'
+    '${_themeName(brightness)}',
     subdir: _subdir,
   );
 }
@@ -545,6 +566,9 @@ void main() {
       if (device.isPhone) {
         testWidgets('${device.name} task chat $theme', (tester) async {
           await _captureChat(tester, device, brightness);
+        });
+        testWidgets('${device.name} answered chat $theme', (tester) async {
+          await _captureChat(tester, device, brightness, answered: true);
         });
       }
       testWidgets('${device.name} new document sheet $theme', (tester) async {
