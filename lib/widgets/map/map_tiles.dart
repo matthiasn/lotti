@@ -37,6 +37,17 @@ int? mapLevel(MapView view, Size size) {
   return level < mapFurthestLevel ? null : math.min(level, _closestLevel);
 }
 
+/// How much of the tiles one level closer up there is over those of [mapLevel], for
+/// a camera that comes closer: the streets of each are drawn for their own scale, and
+/// from one to the other all at once they would jump.
+double mapLevelBlend(MapView view, Size size) {
+  final level = mapLevel(view, size);
+  if (level == null || level == _closestLevel) return 0;
+  final share = math.log(size.shortestSide / view.span / 256) / math.ln2;
+  final t = ((share - level) * 2 - 1).clamp(0.0, 1.0);
+  return t * t * (3 - 2 * t);
+}
+
 const int mapFurthestLevel = 5;
 const int _closestLevel = 14;
 

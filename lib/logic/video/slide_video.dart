@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:lotti/logic/video/h264_encoder.dart';
 import 'package:lotti/logic/video/mp4_file.dart';
+import 'package:lotti/logic/video/yuv_picture.dart';
 
 /// A slide of a video as pixels: red, green, blue and how opaque, which the
 /// other three are multiplied by.
@@ -32,6 +33,7 @@ const _rest = 10;
 const _sharp = 22;
 const _good = 25;
 const _fading = 29;
+const _flown = 27;
 
 /// How far a slide whose back is [spare] pixels too wide has moved in one of its
 /// [frames]. Always an even number, which the encoder can follow exactly.
@@ -55,24 +57,75 @@ double videoShare(int frame) => (frame + 1) / (videoFade + 1);
   coming: math.max(0, 2 * share - 1),
 );
 
-/// Encodes a [slide] up to where the [next] one is all there is to see. The
-/// [index] is which one it is.
+/// How the content of a frame lies in the one before: what is at a pixel now was
+/// at `scale` times that, and `x` and `y` further.
+typedef VideoShift = ({double scale, double x, double y});
+
+/// Encodes frames that are drawn one by one, where the whole content moves and
+/// grows.
+class FrameEncoder {
+  new({required int width, required int height, required this.id})
+    : _encoder = H264Encoder(width, height),
+      _frame = YuvPicture(width, height);
+
+  /// Another one than that of the part before.
+  final int id;
+  final H264Encoder _encoder;
+  final YuvPicture _frame;
+  var _isFirst = true;
+
+  /// Opaque [pixels], and the [shift] from those before.
+  VideoSample add(Uint8List pixels, VideoShift shift) {
+    final YuvPicture(:width, :height) = _frame;
+    _Slide(
+      (
+        back: pixels,
+        backWidth: width,
+        words: null,
+        frames: 1,
+        isLeftwards: false,
+      ),
+      width,
+      height,
+    ).drawInto(_frame, 0);
+    final isWhole = _isFirst;
+    _isFirst = false;
+    return (
+      nal: isWhole
+          ? _encoder.encodeWhole(_frame, quantizer: _sharp, id: id)
+          : _encoder.encodeNext(
+              _frame,
+              quantizer: _flown,
+              motionsAt: (x, y) => [_motion(shift, x + 8, y + 8), noMotion],
+            ),
+      isWhole: isWhole,
+    );
+  }
+
+  static Motion _motion(VideoShift shift, int x, int y) => (
+    x: ((x * shift.scale + shift.x - x) / 2).round() * 2,
+    y: ((y * shift.scale + shift.y - y) / 2).round() * 2,
+  );
+}
+
+/// Encodes a [slide] [from] one of its frames up to where the [next] one is all
+/// there is to see. Two parts that follow each other must have a different [id].
 List<VideoSample> encodeSlide(
   VideoSlide slide,
   VideoSlide? next, {
-  required int index,
+  required int from,
+  required int id,
   required int width,
   required int height,
 }) {
   final encoder = H264Encoder(width, height);
   final shown = _Slide(slide, width, height);
   final coming = next == null ? null : _Slide(next, width, height);
-  final first = index == 0 ? 0 : videoFade;
   final fadesAt = slide.frames - videoFade;
   final frame = YuvPicture(width, height);
   final other = YuvPicture(width, height);
   final samples = <VideoSample>[];
-  for (var i = first; i < slide.frames; i++) {
+  for (var i = from; i < slide.frames; i++) {
     shown.drawInto(frame, i);
     final fade = i - fadesAt;
     final isFading = coming != null && fade >= 0;
@@ -86,9 +139,14 @@ List<VideoSample> encodeSlide(
     } else {
       shown.drawWords(frame, 1);
     }
+    final motions = {
+      (x: shown.motionAt(i), y: 0),
+      noMotion,
+      if (isFading) (x: coming.motionAt(fade), y: 0),
+    }.toList();
     if (samples.isEmpty) {
       samples.add((
-        nal: encoder.encodeWhole(frame, quantizer: _sharp, id: index & 1),
+        nal: encoder.encodeWhole(frame, quantizer: _sharp, id: id),
         isWhole: true,
       ));
     } else {
@@ -96,11 +154,7 @@ List<VideoSample> encodeSlide(
         nal: encoder.encodeNext(
           frame,
           quantizer: isFading ? _fading : _good,
-          motions: {
-            shown.motionAt(i),
-            0,
-            if (isFading) coming.motionAt(fade),
-          }.toList(),
+          motionsAt: (_, _) => motions,
         ),
         isWhole: false,
       ));

@@ -1,6 +1,9 @@
+import 'dart:isolate';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/logic/video/frame_isolate.dart';
 import 'package:lotti/logic/video/slide_video.dart';
 
 import 'mp4_reader.dart';
@@ -55,7 +58,8 @@ void main() {
         encodeSlide(
           slide,
           index + 1 < slides.length ? slides[index + 1] : null,
-          index: index,
+          from: index == 0 ? 0 : videoFade,
+          id: index & 1,
           width: 32,
           height: 32,
         ),
@@ -77,15 +81,85 @@ void main() {
     expect(video.samples[1].first, 0x41);
   });
 
+  group('frames drawn one by one', () {
+    const side = 96;
+
+    /// A pattern that comes closer by a tenth each time.
+    Uint8List frame(int index) {
+      final scale = math.pow(1 / 1.1, index);
+      return Uint8List.fromList([
+        for (var y = 0; y < side; y++)
+          for (var x = 0; x < side; x++)
+            ...() {
+              final (a, b) = ((x - 48) * scale + 48, (y - 48) * scale + 48);
+              final value = (128 + 100 * math.sin(a / 5) * math.cos(b / 7))
+                  .round();
+              return [value, value, value, 255];
+            }(),
+      ]);
+    }
+
+    const closer = (
+      scale: 1 / 1.1,
+      x: 48 * (1 - 1 / 1.1),
+      y: 48 * (1 - 1 / 1.1),
+    );
+    const standing = (scale: 1.0, x: 0.0, y: 0.0);
+
+    test('cost less where it is known how they grow', () {
+      int bytes(VideoShift shift) {
+        final encoder = FrameEncoder(width: side, height: side, id: 1);
+        expect(encoder.add(frame(0), standing).isWhole, isTrue);
+        final next = encoder.add(frame(1), shift);
+        expect(next.isWhole, isFalse);
+        return next.nal.length;
+      }
+
+      expect(bytes(closer), lessThan(bytes(standing) * 0.7));
+    });
+
+    test('are the same from another isolate, in their order', () async {
+      final isolate = await FrameIsolate.start(
+        width: side,
+        height: side,
+        id: 0,
+      );
+      addTearDown(isolate.close);
+      final samples = await Future.wait([
+        for (var i = 0; i < 3; i++)
+          isolate.add(ByteData.sublistView(frame(i)), closer),
+      ]);
+      final encoder = FrameEncoder(width: side, height: side, id: 0);
+      for (var i = 0; i < 3; i++) {
+        expect(samples[i].nal, encoder.add(frame(i), closer).nal);
+      }
+    });
+
+    test('one that cannot be encoded is an error, not a wait', () async {
+      final isolate = await FrameIsolate.start(
+        width: side,
+        height: side,
+        id: 0,
+      );
+      addTearDown(isolate.close);
+      await expectLater(
+        isolate.add(ByteData(8), standing),
+        throwsA(isA<RemoteError>()),
+      );
+    });
+  });
+
   test('words cost only what they change', () {
     final words = Uint8List(32 * 32 * 4);
-    for (var i = 32 * 16 * 4; i < 32 * 17 * 4; i++) {
+    // Not up to the edges.
+    for (var i = (32 * 16 + 4) * 4; i < (32 * 16 + 28) * 4; i++) {
       words[i] = 255;
     }
     int bytes(Uint8List? words) => encodeSlide(
       _slide([90, 90, 90, 255], words: words),
       null,
-      index: 0,
+      from: 0,
+      id: 0,
       width: 32,
       height: 32,
     ).first.nal.length;

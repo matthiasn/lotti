@@ -38,6 +38,7 @@ EventSummaryPage _page(Size size, {String id = 'a'}) => EventSummaryPage(
   size: size,
   ground: const Color(0xFFFFFFFF),
   marks: [PhotoMark(id, Rect.fromLTWH(0, 0, size.width, size.height / 2))],
+  seconds: 1,
 );
 
 void main() {
@@ -161,12 +162,15 @@ void main() {
         reason: 'the photo itself says where it was taken',
       );
 
+      final seen = <double>[];
       final file = await eventShareFile(
         [_page(EventSummaryPaper.size), _page(EventSummaryPaper.size)],
         format: EventShareFormat.pdf,
         title: 'Gala: 1/2',
+        onProgress: seen.add,
         draw: draw,
       );
+      expect(seen.last, 1);
 
       final (:name, :bytes) = file!;
       expect(name, 'Gala 1 2.pdf');

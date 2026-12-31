@@ -1068,6 +1068,11 @@ stateDiagram-v2
 - **A slide is two pages one over the other**: `back` holds the photo or map, as wide as
   it is, and `front` the words. `EventStoryView` plays them on the screen,
   `eventStoryVideo` in the file, both by `videoOffset`, `videoShare` and `videoWords`.
+- **`EventMapFlight` says where the camera over the map is at a moment.** The slide of the
+  map has a `flight`, which gives a whole page for each frame, and then stands as the
+  page itself. The first frame and the last must be what the slides before and after
+  fade with. Street names come only once the ground stands, and `mapLevelBlend` takes
+  the tiles from one level to the next without a jump.
 - **The preview keeps its pages** while the photos of the next are read, four at a time.
   Tiles that do not come within 15 seconds, or not at all, mean a page without a map, and
   the *Map* switch says why.
@@ -1075,8 +1080,9 @@ stateDiagram-v2
   only pixels go on: the camera's metadata does not. `picturesToPdf` wraps a JPEG per page.
 - **A video is encoded slide by slide**, each in an isolate and with the start of the next
   one for the fade, two at a time on phones and four on computers. `mp4Of` puts the
-  parts together. `H264Encoder` knows still pictures, sideways motion in even steps and
-  fades. Anything else would come out large.
+  parts together. The frames of a flight are drawn one by one and go to a `FrameIsolate`,
+  never more than two at a time. `H264Encoder` is told the motion of each place, in even
+  steps, and searches for none. Filmed scenes would come out large.
 - **Phones share from a folder that is emptied before the next time**, not after: the
   app that gets the files may still be reading. Computers save through a dialog.
 

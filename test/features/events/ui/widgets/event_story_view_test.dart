@@ -10,24 +10,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
 
-EventSummaryPage _slide(double seconds) => EventSummaryPage(
-  size: const Size(360, 640),
-  ground: Colors.black,
-  marks: const [],
-  seconds: seconds,
-);
+EventSummaryPage _slide(double seconds, {EventSlideFlight? flight}) =>
+    EventSummaryPage(
+      size: const Size(360, 640),
+      ground: Colors.black,
+      marks: const [],
+      seconds: seconds,
+      flight: flight,
+    );
 
 void main() {
   late ui.Image image;
   late List<ui.Image> drawn;
+  final painted = <EventSummaryPage>[];
 
   Future<void> pump(
     WidgetTester tester, {
     int first = 0,
     int count = 3,
     bool isCalm = false,
+    List<EventSummaryPage>? slides,
     Future<ui.Image> Function(EventSummaryPage page)? draw,
   }) async {
+    painted.clear();
     image = (await tester.runAsync(
       () => createTestImage(width: 10, height: 14, cache: false),
     ))!;
@@ -36,7 +41,11 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidget2(
         EventStoryView(
-          slides: [for (var i = 0; i < count; i++) _slide(2)],
+          slides: slides ?? [for (var i = 0; i < count; i++) _slide(2)],
+          painterOf: (page) {
+            painted.add(page);
+            return _NoPainter();
+          },
           first: first,
           draw:
               draw ??
@@ -75,6 +84,33 @@ void main() {
     await tester.pump();
     expect(at(1), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('draws what stands on a slide apart from it', (tester) async {
+    final asked = <EventSummaryPage>[];
+    final slide = EventSummaryPage(
+      size: eventSlideSize,
+      ground: Colors.black,
+      marks: [WordsMark(TextPainter(), Offset.zero)],
+      seconds: 1,
+    );
+    await pump(
+      tester,
+      slides: [slide, slide, slide],
+      draw: (page) async {
+        asked.add(page);
+        return image.clone();
+      },
+    );
+    expect(
+      asked.map((it) => it.marks.length),
+      unorderedEquals([0, 1, 0, 1]),
+    );
+    // Words of both slides while they go over into each other.
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(tester.takeException(), isNull);
+    expect(find.byIcon(LottiIcons.imageBroken), findsNothing);
   });
 
   testWidgets('waits until it is told to where no movement is wanted', (
@@ -121,6 +157,56 @@ void main() {
     expect(drawn.every((it) => it.debugDisposed), isTrue);
   });
 
+  testWidgets('flies over a map, and then shows it as it stands', (
+    tester,
+  ) async {
+    final times = <double>[];
+    final slides = [
+      _slide(2),
+      _slide(
+        4,
+        flight: (
+          seconds: 2.0,
+          at: (time) {
+            times.add(time);
+            return EventSummaryPage(
+              size: eventSlideSize,
+              ground: Colors.black,
+              marks: [
+                ShadeMark(
+                  Offset.zero & eventSlideSize,
+                  const LinearGradient(colors: [Colors.black, Colors.black]),
+                ),
+                WordsMark(TextPainter(), Offset.zero),
+              ],
+            );
+          },
+        ),
+      ),
+      _slide(2),
+    ];
+    await pump(tester, slides: slides);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(times, isEmpty);
+    // While the first goes over into it, its words are not there yet.
+    await tester.pump(const Duration(milliseconds: 1650));
+    expect(times, isNotEmpty);
+    expect(painted.where((it) => it.front != null), isEmpty);
+    expect(painted, isNotEmpty);
+
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(times, [...times]..sort());
+    expect(times.last, greaterThan(1.4));
+    expect(painted.where((it) => it.back.marks.isEmpty), isNotEmpty);
+
+    await tester.pump(const Duration(seconds: 1));
+    final flown = times.length;
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(times, hasLength(flown));
+  });
+
   testWidgets('waits for a slide that is still drawn', (tester) async {
     final slow = Completer<ui.Image>();
     await pump(tester, draw: (_) => slow.future);
@@ -136,4 +222,12 @@ void main() {
     await pump(tester, draw: (_) => Future.error(StateError('no')));
     expect(find.byIcon(LottiIcons.imageBroken), findsOneWidget);
   });
+}
+
+class _NoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {}
+
+  @override
+  bool shouldRepaint(_NoPainter old) => false;
 }

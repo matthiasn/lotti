@@ -6,11 +6,12 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/logic/video/h264_encoder.dart';
+import 'package:lotti/logic/video/yuv_picture.dart';
 
-enum _Kind { noise, mixed, pan }
+enum _Kind { noise, mixed, pan, dive }
 
 /// A picture of a clip: noise, flat and busy parts side by side, or a pattern
-/// that moves by two pixels each time.
+/// that moves by two pixels each time, or one that also goes up by four.
 YuvPicture _picture(_Kind kind, int width, int height, int frame) {
   final random = math.Random(width * height + frame);
   final picture = YuvPicture(width, height);
@@ -23,6 +24,7 @@ YuvPicture _picture(_Kind kind, int width, int height, int frame) {
         _Kind.mixed when x < width ~/ 3 => frame * 20 + 40,
         _Kind.mixed => pattern(x, y) + random.nextInt(6),
         _Kind.pan => pattern(x + 2 * frame, y),
+        _Kind.dive => pattern(x + 2 * frame, y + 160 - 4 * frame),
       };
       picture.y[y * picture.stride + x] = value;
       if (y.isEven && x.isEven) {
@@ -66,7 +68,16 @@ _Clip _encode(_Kind kind, int width, int height, int quantizer) {
           : encoder.encodeNext(
               picture,
               quantizer: quantizer,
-              motions: const [0, 2, -4],
+              // Each corner its own, and some reach beyond the picture.
+              motionsAt: (x, y) => [
+                noMotion,
+                const (x: 2, y: 0),
+                const (x: -4, y: 0),
+                if (kind == _Kind.dive) ...[
+                  const (x: 2, y: -4),
+                  (x: x ~/ 16 * 2 - 6, y: 20 - y ~/ 16 * 10),
+                ],
+              ],
             ),
     );
     final made = encoder.shown;
@@ -115,6 +126,8 @@ void main() {
     (_Kind.mixed, 100, 60, 28, '89c2cb4e2698e652b212e1b82affb1084032ca20'),
     (_Kind.mixed, 176, 144, 44, '1878a8cd1d8976740e783e8de2783618c9b86467'),
     (_Kind.pan, 90, 160, 24, '4d788901ff16ab5d2d5efaf51d165378e4228eab'),
+    (_Kind.dive, 112, 96, 24, '6670988196aff1f791048c0581f251c56bee5b10'),
+    (_Kind.dive, 16, 64, 30, '99253dabcea4021834eec3f361567aa7c40a156f'),
   ];
 
   for (final (kind, width, height, quantizer, sum) in clips) {
@@ -155,17 +168,17 @@ void main() {
 
   test('what only moved costs next to nothing', () {
     final encoder = H264Encoder(160, 160);
-    Uint8List next(int frame, List<int> motions) => encoder.encodeNext(
-      _picture(_Kind.pan, 160, 160, frame),
+    Uint8List next(int frame, List<Motion> motions) => encoder.encodeNext(
+      _picture(_Kind.dive, 160, 160, frame),
       quantizer: 24,
-      motions: motions,
+      motionsAt: (_, _) => motions,
     );
     final whole = encoder.encodeWhole(
-      _picture(_Kind.pan, 160, 160, 0),
+      _picture(_Kind.dive, 160, 160, 0),
       quantizer: 24,
     );
-    final moved = next(1, const [2, 0]);
-    final unknown = next(2, const [0]);
+    final moved = next(1, const [(x: 2, y: -4), noMotion]);
+    final unknown = next(2, const [noMotion]);
     expect(moved.length, lessThan(whole.length / 5));
     expect(unknown.length, greaterThan(moved.length * 2));
   });

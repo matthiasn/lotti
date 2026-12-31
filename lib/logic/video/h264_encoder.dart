@@ -2,39 +2,20 @@ import 'dart:typed_data';
 
 import 'package:lotti/logic/video/bit_writer.dart';
 import 'package:lotti/logic/video/h264_tables.dart';
+import 'package:lotti/logic/video/yuv_picture.dart';
 
-/// A picture as video holds it: the brightness of each pixel, and the two
-/// colours of each four. Its sides are filled up to whole macroblocks.
-class YuvPicture {
-  new(this.width, this.height)
-    : columns = (width + 15) >> 4,
-      rows = (height + 15) >> 4 {
-    y = Uint8List(columns * rows * 256);
-    u = Uint8List(columns * rows * 64);
-    v = Uint8List(columns * rows * 64);
-  }
+/// How far to the right of a place and below it its content was in the picture
+/// before, in pixels. Both must be even.
+typedef Motion = ({int x, int y});
 
-  final int width;
-  final int height;
-
-  /// In macroblocks of 16 by 16 pixels.
-  final int columns;
-  final int rows;
-
-  late final Uint8List y;
-  late final Uint8List u;
-  late final Uint8List v;
-
-  int get stride => columns * 16;
-  int get chromaStride => columns * 8;
-}
+const Motion noMotion = (x: 0, y: 0);
 
 /// Encodes pictures as H.264, in plain Dart so that it is the same on every
 /// system.
 ///
-/// It is made for slides: pictures that stand, move sideways as a whole, or
-/// fade into each other. A macroblock is taken from the picture before, moved
-/// by one of the motions the caller knows of, and what is different is added.
+/// It is made for slides: pictures that stand, move or grow as a whole, or fade
+/// into each other. A macroblock is taken from the picture before, moved by one
+/// of the motions the caller knows of, and what is different is added.
 /// There is no search for motion, so filmed scenes would come out large.
 ///
 /// Constrained baseline profile, which everything that plays video can play.
@@ -47,6 +28,7 @@ class H264Encoder {
     _uCounts = Uint8List(blocks * 4);
     _vCounts = Uint8List(blocks * 4);
     _motionX = Int32List(blocks);
+    _motionY = Int32List(blocks);
   }
 
   final int width;
@@ -63,8 +45,8 @@ class H264Encoder {
   late final Uint8List _uCounts;
   late final Uint8List _vCounts;
 
-  /// In pixels to the right.
   late final Int32List _motionX;
+  late final Int32List _motionY;
 
   int _frame = 0;
   BitWriter _bits = BitWriter();
@@ -172,24 +154,31 @@ class H264Encoder {
     return _finish(0x65);
   }
 
-  /// The [picture] by what is different from the one before. Each of [motions]
-  /// is how many pixels to the right of a place in this one its content was in
-  /// the last; they must be even.
+  /// The [picture] by what is different from the one before. [motionsAt] says
+  /// which motions to try for the macroblock at a pixel.
   Uint8List encodeNext(
     YuvPicture picture, {
     required int quantizer,
-    List<int> motions = const [0],
+    List<Motion> Function(int x, int y) motionsAt = _still,
   }) {
     _startSlice(isWhole: false, quantizer: quantizer, id: 0);
     var skipped = 0;
     for (var row = 0; row < picture.rows; row++) {
       for (var column = 0; column < picture.columns; column++) {
-        skipped = _inter(picture, column, row, motions, skipped);
+        skipped = _inter(
+          picture,
+          column,
+          row,
+          motionsAt(column * 16, row * 16),
+          skipped,
+        );
       }
     }
     if (skipped > 0) _bits.writeUnsigned(skipped);
     return _finish(0x41);
   }
+
+  static List<Motion> _still(int x, int y) => const [noMotion];
 
   Uint8List _finish(int head) {
     final made = _made;
@@ -279,20 +268,20 @@ class H264Encoder {
     YuvPicture picture,
     int column,
     int row,
-    List<int> motions,
+    List<Motion> motions,
     int skipped,
   ) {
     final stride = picture.stride;
     final at = row * 16 * stride + column * 16;
-    var motion = 0;
+    var motion = noMotion;
     var least = 1 << 30;
     for (final tried in motions) {
       _fetch(
         _last.y,
         stride,
         picture.rows * 16,
-        column * 16 + tried,
-        row * 16,
+        column * 16 + tried.x,
+        row * 16 + tried.y,
         16,
         _triedY,
       );
@@ -305,13 +294,15 @@ class H264Encoder {
     }
     final chromaStride = picture.chromaStride;
     final chromaRows = picture.rows * 8;
-    final chromaX = column * 8 + (motion >> 1);
-    _fetch(_last.u, chromaStride, chromaRows, chromaX, row * 8, 8, _predictedU);
-    _fetch(_last.v, chromaStride, chromaRows, chromaX, row * 8, 8, _predictedV);
+    final x = column * 8 + (motion.x >> 1);
+    final y = row * 8 + (motion.y >> 1);
+    _fetch(_last.u, chromaStride, chromaRows, x, y, 8, _predictedU);
+    _fetch(_last.v, chromaStride, chromaRows, x, y, 8, _predictedV);
 
-    final (expectedX, skipX) = _expectedMotion(column, row);
+    final (:expected, :canSkip) = _expectedMotion(column, row);
     final place = row * picture.columns + column;
-    _motionX[place] = motion;
+    _motionX[place] = motion.x;
+    _motionY[place] = motion.y;
 
     final hasAny = _codeLuma(picture.y, at, stride, isWhole: false);
     final chroma = _codeChroma(picture, column, row);
@@ -321,15 +312,15 @@ class H264Encoder {
         if (_hasLevels(_lumaLevels, part * 64, 64)) pattern |= 1 << part;
       }
     }
-    if (pattern == 0 && motion == skipX) {
+    if (pattern == 0 && motion == (canSkip ? expected : noMotion)) {
       _clearCounts(column, row);
       return skipped + 1;
     }
     _bits
       ..writeUnsigned(skipped)
       ..writeUnsigned(0)
-      ..writeSigned((motion - expectedX) * 4)
-      ..writeSigned(0)
+      ..writeSigned((motion.x - expected.x) * 4)
+      ..writeSigned((motion.y - expected.y) * 4)
       ..writeUnsigned(interPatterns.indexOf(pattern));
     if (pattern != 0) _bits.writeSigned(0);
     _writeLuma(column, row, pattern & 15, first: 0);
@@ -337,32 +328,34 @@ class H264Encoder {
     return 0;
   }
 
-  /// The motion that is expected here from what is around, and the one a
-  /// skipped block has.
-  (int, int) _expectedMotion(int column, int row) {
+  /// The motion that is expected here from what is around. A skipped block has
+  /// that one if it can skip, and stands still if not.
+  ({Motion expected, bool canSkip}) _expectedMotion(int column, int row) {
     final columns = _made.columns;
     final place = row * columns + column;
-    final hasLeft = column > 0;
-    final hasTop = row > 0;
-    final left = hasLeft ? _motionX[place - 1] : 0;
+    Motion at(int place) => (x: _motionX[place], y: _motionY[place]);
+    final left = column > 0 ? at(place - 1) : null;
     // With nothing above only the left one counts.
-    if (!hasTop) return (left, 0);
-    final top = _motionX[place - columns];
+    if (row == 0) return (expected: left ?? noMotion, canSkip: false);
+    final top = at(place - columns);
     final corner = column + 1 < columns
-        ? _motionX[place - columns + 1]
-        : hasLeft
-        ? _motionX[place - columns - 1]
+        ? at(place - columns + 1)
+        : column > 0
+        ? at(place - columns - 1)
         : null;
-    final int expected;
-    if (corner == null && !hasLeft) {
-      expected = top;
-    } else {
-      final third = corner ?? 0;
-      final low = left < top ? left : top;
-      final high = left < top ? top : left;
-      expected = third < low ? low : (third > high ? high : third);
-    }
-    return (expected, !hasLeft || left == 0 || top == 0 ? 0 : expected);
+    if (corner == null && left == null) return (expected: top, canSkip: false);
+    final a = left ?? noMotion;
+    final c = corner ?? noMotion;
+    return (
+      expected: (x: _middle(a.x, top.x, c.x), y: _middle(a.y, top.y, c.y)),
+      canSkip: left != null && left != noMotion && top != noMotion,
+    );
+  }
+
+  static int _middle(int a, int b, int c) {
+    final low = a < b ? a : b;
+    final high = a < b ? b : a;
+    return c < low ? low : (c > high ? high : c);
   }
 
   /// Copies a block out of a picture. Beyond its sides their pixels go on.
@@ -375,7 +368,7 @@ class H264Encoder {
     int size,
     Uint8List to,
   ) {
-    if (x >= 0 && x + size <= stride) {
+    if (x >= 0 && x + size <= stride && y >= 0 && y + size <= rows) {
       for (var line = 0; line < size; line++) {
         final start = (y + line) * stride + x;
         to.setRange(line * size, (line + 1) * size, from, start);
@@ -383,7 +376,7 @@ class H264Encoder {
       return;
     }
     for (var line = 0; line < size; line++) {
-      final start = (y + line) * stride;
+      final start = (y + line).clamp(0, rows - 1) * stride;
       for (var i = 0; i < size; i++) {
         final place = x + i;
         to[line * size + i] =

@@ -254,6 +254,48 @@ void main() {
 
   test('a long report alone', () => checkLayout([], 150, 1));
 
+  test('two stops with a photo each can share a row', () {
+    final pages = EventSummaryPaper(
+      _summary([
+        for (var i = 0; i < 6; i++)
+          EventSummaryStop(
+            time: '1$i:05',
+            name: 'Quay $i',
+            texts: ['Note $i.'],
+            photos: [EventSummaryPhoto('$i', aspect: 1, time: '1$i:20')],
+          ),
+      ]),
+      shareLabels,
+    ).pages;
+
+    final row = pages
+        .skip(1)
+        .map((it) => it.photos.toList())
+        .firstWhere((it) => it.length > 1);
+    expect(row[0].box.top, row[1].box.top);
+    expect(row[0].box.right, lessThan(row[1].box.left));
+    // Each under its own name, and over what was said there.
+    final page = pages.firstWhere((it) => it.photos.contains(row[0]));
+    for (final photo in row.take(2)) {
+      WordsMark words(String text) => page.marks
+          .whereType<WordsMark>()
+          .firstWhere((it) => it.words.text!.toPlainText() == text);
+      expect(words('Quay ${photo.id}').box.bottom, lessThan(photo.box.top));
+      final note = words('Note ${photo.id}.').box;
+      expect(note.top, greaterThan(photo.box.bottom));
+      expect(note.left, photo.box.left);
+    }
+  });
+
+  test('a very long title gets smaller, not shorter', () {
+    final title = 'The launch of the waddle at the old quay in the snow ' * 3;
+    final pages = EventSummaryPaper(
+      EventSummary(title: title, when: 'Thu', stops: const []),
+      shareLabels,
+    ).pages;
+    expect(wordsOn(pages.take(1)), contains(title));
+  });
+
   Glados3(
     glados.any.listWithLengthInRange(0, 7, glados.any.intInRange(0, 16)),
     glados.any.intInRange(0, 60),

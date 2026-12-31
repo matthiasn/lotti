@@ -17,6 +17,7 @@ class EventStoryView extends StatefulWidget {
     required this.slides,
     required this.first,
     required this.draw,
+    required this.painterOf,
     super.key,
   });
 
@@ -25,6 +26,10 @@ class EventStoryView extends StatefulWidget {
   /// The slide it starts with.
   final int first;
   final EventPageDrawer draw;
+
+  /// Paints a moment of the flight over a map, for which there is no time to draw
+  /// it before.
+  final CustomPainter Function(EventSummaryPage page) painterOf;
 
   @override
   State<EventStoryView> createState() => _EventStoryViewState();
@@ -174,6 +179,8 @@ class _EventStoryViewState extends State<EventStoryView>
                 animation: _time,
                 builder: (context, _) {
                   final slide = _slideAt(_frame);
+                  final fade =
+                      _frame - (_starts[slide] + _frames[slide] - videoFade);
                   return Semantics(
                     image: true,
                     label: messages.eventShareSlideNumber(
@@ -190,15 +197,12 @@ class _EventStoryViewState extends State<EventStoryView>
                           ? CustomPaint(
                               size: Size.infinite,
                               painter: _StoryPainter(
+                                painterOf: widget.painterOf,
                                 now: _shown(slide),
-                                next: slide + 1 < _frames.length
+                                next: fade >= 0 && slide + 1 < _frames.length
                                     ? _shown(slide + 1)
                                     : null,
-                                fade:
-                                    _frame -
-                                    (_starts[slide] +
-                                        _frames[slide] -
-                                        videoFade),
+                                fade: fade,
                               ),
                             )
                           : const Center(child: DesignSystemSpinner()),
@@ -252,22 +256,34 @@ class _EventStoryViewState extends State<EventStoryView>
     final layers = _drawn[slide]!;
     final page = widget.slides[slide];
     final spare = (page.spare * eventSlideScale).round();
+    final frame = _frame - _starts[slide];
     final moved = videoOffset(
-      _frame - _starts[slide],
+      frame,
       _frames[slide],
       spare,
     );
     return (
       layers: layers,
       offset: page.isLeftwards ? spare - moved : moved,
+      flight: frame < storyFlightFrames(page)
+          ? storyFlightAt(page, frame)
+          : null,
     );
   }
 }
 
-typedef _Shown = ({_Layers layers, int offset});
+/// The `flight` is what is seen in place of the layers while the map is flown over.
+typedef _Shown = ({_Layers layers, int offset, EventSummaryPage? flight});
 
 class _StoryPainter extends CustomPainter {
-  const new({required this.now, required this.next, required this.fade});
+  const new({
+    required this.painterOf,
+    required this.now,
+    required this.next,
+    required this.fade,
+  });
+
+  final CustomPainter Function(EventSummaryPage page) painterOf;
 
   final _Shown now;
   final _Shown? next;
@@ -283,7 +299,7 @@ class _StoryPainter extends CustomPainter {
       ..scale(size.width / (eventSlideSize.width * eventSlideScale));
     _back(canvas, now, 1);
     final next = this.next;
-    if (next == null || fade < 0) return _words(canvas, now, 1);
+    if (next == null) return _words(canvas, now, 1);
     final share = videoShare(fade);
     final (:leaving, :coming) = videoWords(share);
     _back(canvas, next, share);
@@ -291,16 +307,32 @@ class _StoryPainter extends CustomPainter {
     _words(canvas, next, coming);
   }
 
-  void _back(Canvas canvas, _Shown slide, double strength) => canvas.drawImage(
-    slide.layers.back,
-    Offset(-slide.offset.toDouble(), 0),
-    _paint(strength),
-  );
+  void _back(Canvas canvas, _Shown slide, double strength) {
+    if (slide.flight case final flight?) {
+      return _page(canvas, flight.back, strength);
+    }
+    canvas.drawImage(
+      slide.layers.back,
+      Offset(-slide.offset.toDouble(), 0),
+      _paint(strength),
+    );
+  }
 
   void _words(Canvas canvas, _Shown slide, double strength) {
+    if (slide.flight case final flight?) {
+      return _page(canvas, flight.front, strength);
+    }
     if (slide.layers.words case final words?) {
       canvas.drawImage(words, Offset.zero, _paint(strength));
     }
+  }
+
+  void _page(Canvas canvas, EventSummaryPage? page, double strength) {
+    if (page == null || strength == 0) return;
+    final size = eventSlideSize * eventSlideScale;
+    canvas.saveLayer(Offset.zero & size, _paint(strength));
+    painterOf(page).paint(canvas, size);
+    canvas.restore();
   }
 
   static Paint _paint(double strength) => Paint()

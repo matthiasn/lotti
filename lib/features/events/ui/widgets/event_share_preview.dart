@@ -40,18 +40,18 @@ class EventSharePages extends ConsumerWidget {
     final outline = ref.watch(worldOutlineProvider).value;
     final gap = tokens.spacing.step5;
 
+    CustomPainter painterOf(EventSummaryPage page) => EventSummaryPainter(
+      page: page,
+      photos: preview.photos,
+      tiles: preview.tilesFor(preview.format),
+      outline: outline,
+    );
+
     Widget page(int index) => _PageButton(
       label: _pageLabel(context, preview.format, index, pages.length),
       isSlide: preview.format == EventShareFormat.story,
-      onTap: () => _open(context, index),
-      page: CustomPaint(
-        painter: EventSummaryPainter(
-          page: pages[index],
-          photos: preview.photos,
-          tiles: preview.tilesFor(preview.format),
-          outline: outline,
-        ),
-      ),
+      onTap: () => _open(context, index, painterOf),
+      page: CustomPaint(painter: painterOf(pages[index])),
       shape: pages[index].size.aspectRatio,
     );
 
@@ -97,24 +97,28 @@ class EventSharePages extends ConsumerWidget {
   static const double _widestPage = 520;
   static const double _slideWidth = 184;
 
-  void _open(BuildContext context, int index) =>
-      Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => switch (preview.format) {
-            EventShareFormat.pdf => EventSharePageView(
-              pages: preview.pages!,
-              first: index,
-              draw: draw,
-            ),
-            EventShareFormat.story => EventStoryView(
-              slides: preview.pages!,
-              first: index,
-              draw: draw,
-            ),
-          },
+  void _open(
+    BuildContext context,
+    int index,
+    CustomPainter Function(EventSummaryPage page) painterOf,
+  ) => Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => switch (preview.format) {
+        EventShareFormat.pdf => EventSharePageView(
+          pages: preview.pages!,
+          first: index,
+          draw: draw,
         ),
-      );
+        EventShareFormat.story => EventStoryView(
+          slides: preview.pages!,
+          first: index,
+          draw: draw,
+          painterOf: painterOf,
+        ),
+      },
+    ),
+  );
 }
 
 String _pageLabel(

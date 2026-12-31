@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
+import 'package:lotti/features/events/logic/event_map_flight.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 
@@ -73,6 +74,7 @@ class _Slides {
     EventSummaryPhoto? photo,
     String toRead = '',
     double least = _least,
+    EventSlideFlight? flight,
   }) {
     final Size(:width, :height) = eventSlideSize;
     final spare = photo == null
@@ -85,6 +87,7 @@ class _Slides {
       ground: TunnelSceneHues.space,
       spare: spare,
       isLeftwards: spare > 0 && _isLeftwards,
+      flight: flight,
       seconds: [
         least,
         math.min(_longest, spare / width / _speed + 0.8),
@@ -168,25 +171,58 @@ class _Slides {
   }
 
   EventSummaryPage _map() {
-    final placed = summary.placed;
-    final row = NumberMark.least.height + _spacing.step2;
-    final names = placed.length > _mostNames
-        ? const <EventSummaryStop>[]
-        : placed;
-    final top = _bottom - names.length * row;
-    return _slide([
-      ...eventSummaryMap(
-        placed,
-        box: _whole,
-        words: _words,
-        brightness: Brightness.dark,
-        low: eventSlideSize.height - top,
-        credit: Alignment.topRight,
-        creditInset: EdgeInsets.only(
-          top: _spacing.step10,
-          right: _spacing.step6,
+    final spots = eventSpots(summary.placed);
+    final way = EventMapFlight(
+      spots,
+      whole: eventMapSight(spots, box: _whole, words: _words, low: _listed),
+      closest: eventLeastSpan(_whole),
+    );
+    const settled = 0.4;
+    return _slide(
+      _mapMarks(),
+      least: way.seconds + settled + 2.2,
+      flight: (
+        seconds: way.seconds + settled,
+        // The names wait for the ground to stand: on the way they would jump
+        // from place to place.
+        at: (time) => _slide(
+          _mapMarks(
+            sight: way.at(time),
+            names: ((time - way.seconds) / settled).clamp(0, 1),
+          ),
         ),
       ),
+    );
+  }
+
+  late final List<EventSummaryStop> _names = summary.placed.length > _mostNames
+      ? const []
+      : summary.placed;
+  double get _row => NumberMark.least.height + _spacing.step2;
+
+  /// How much of the map is under the list.
+  double get _listed => eventSlideSize.height - _bottom + _names.length * _row;
+
+  List<EventSummaryMark> _mapMarks({EventMapSight? sight, double names = 1}) {
+    final top = eventSlideSize.height - _listed;
+    final reached = sight?.reached ?? double.infinity;
+    final map = eventSummaryMap(
+      summary.placed,
+      box: _whole,
+      words: _words,
+      brightness: Brightness.dark,
+      low: _listed,
+      credit: Alignment.topRight,
+      creditInset: EdgeInsets.only(
+        top: _spacing.step10,
+        right: _spacing.step6,
+      ),
+      sight: sight,
+      names: names,
+      isFlown: true,
+    );
+    return [
+      map.first,
       ShadeMark(
         _whole,
         _shade([
@@ -194,7 +230,8 @@ class _Slides {
           (math.min(1, top / eventSlideSize.height + 0.04), 0.92),
         ], TunnelSceneHues.space),
       ),
-      for (final (index, stop) in names.indexed) ...[
+      ...map.skip(1),
+      for (final (index, stop) in _names.indexed) ...[
         NumberMark(
           _words(
             '${stop.number}',
@@ -202,18 +239,29 @@ class _Slides {
           ),
           Offset(
             _spacing.step6 + NumberMark.least.width / 2,
-            top + index * row + NumberMark.least.height / 2,
+            top + index * _row + NumberMark.least.height / 2,
           ),
           _tokens.colors.interactive.enabled,
         ),
-        _beside(stop.name ?? stop.time, top + index * row),
+        _beside(
+          stop.name ?? stop.time,
+          top + index * _row,
+          isReached: index <= reached + 0.1,
+        ),
       ],
-    ], least: 4);
+    ];
   }
 
-  WordsMark _beside(String name, double top) {
+  WordsMark _beside(String name, double top, {required bool isReached}) {
     final indent = NumberMark.least.width + _spacing.step3;
-    final words = _words(name, _small, width: _width - indent, maxLines: 1);
+    final words = _words(
+      name,
+      isReached
+          ? _small
+          : _small.copyWith(color: _tokens.colors.text.mediumEmphasis),
+      width: _width - indent,
+      maxLines: 1,
+    );
     return WordsMark(
       words,
       Offset(

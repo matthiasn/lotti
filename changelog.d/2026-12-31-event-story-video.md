@@ -1,6 +1,7 @@
 ### Changed
 - **The story of an event is now a video.** Wide photos move past, so that all of
-  them is seen, while your words stand still. Tap a slide in *Share summary* to
+  them is seen, while your words stand still. The map is flown over from stop to
+  stop, and the way grows along with it. Tap a slide in *Share summary* to
   play it first. It is made on your device and has no sound.
 - **The PDF of an event is laid out like a small magazine.** It has a front page
   with the cover and a look at each stop, then the map, and then each stop with

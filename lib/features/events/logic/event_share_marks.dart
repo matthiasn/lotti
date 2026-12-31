@@ -1,12 +1,20 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/events/logic/event_map_flight.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/map/world_outline.dart';
 
 /// A slide is as wide by its height as a phone held upright.
 const Size eventSlideSize = Size(360, 640);
+
+/// How a slide looks at a moment of the seconds before it stands.
+typedef EventSlideFlight = ({
+  double seconds,
+  EventSummaryPage Function(double time) at,
+});
 
 /// A page or a slide of a shared event: its marks, painted in order.
 @immutable
@@ -18,6 +26,7 @@ class EventSummaryPage {
     this.seconds = 0,
     this.spare = 0,
     this.isLeftwards = false,
+    this.flight,
   });
 
   final Size size;
@@ -32,39 +41,41 @@ class EventSummaryPage {
   final double spare;
   final bool isLeftwards;
 
+  /// What comes before it stands as it is here, if its map is flown over.
+  final EventSlideFlight? flight;
+
   Iterable<PhotoMark> get photos => marks.whereType<PhotoMark>();
   Iterable<MapMark> get maps => marks.whereType<MapMark>();
 
-  /// What moves of a slide, at its whole width. Without [spare] that is all of
-  /// it, standing still.
-  EventSummaryPage get back => spare == 0
-      ? this
-      : EventSummaryPage(
-          size: Size(size.width + spare, size.height),
-          ground: ground,
-          marks: [
-            for (final mark in marks)
-              if (mark case PhotoMark(:final id, :final box))
-                PhotoMark(id, _wider(box))
-              else if (mark case ShadeMark(:final box, :final gradient))
-                ShadeMark(_wider(box), gradient),
-          ],
-        );
+  /// The photo or map of a slide, at its whole width: that is what moves.
+  EventSummaryPage get back => EventSummaryPage(
+    size: Size(size.width + spare, size.height),
+    ground: ground,
+    marks: [
+      for (final mark in marks)
+        if (mark case PhotoMark(:final id, :final box) when spare > 0)
+          PhotoMark(id, _wider(box))
+        else if (mark case ShadeMark(:final box, :final gradient))
+          ShadeMark(_wider(box), gradient)
+        else if (_isBehind(mark))
+          mark,
+    ],
+  );
 
   Rect _wider(Rect box) =>
       Rect.fromLTRB(box.left, box.top, box.right + spare, box.bottom);
 
-  /// What stands still over it.
-  EventSummaryPage? get front => spare == 0
+  /// What stands still over it, on nothing.
+  EventSummaryPage? get front => marks.every(_isBehind)
       ? null
       : EventSummaryPage(
           size: size,
           ground: ground.withValues(alpha: 0),
-          marks: [
-            for (final mark in marks)
-              if (mark is! PhotoMark && mark is! ShadeMark) mark,
-          ],
+          marks: marks.whereNot(_isBehind).toList(),
         );
+
+  static bool _isBehind(EventSummaryMark mark) =>
+      mark is PhotoMark || mark is ShadeMark || mark is MapMark;
 }
 
 sealed class EventSummaryMark {
@@ -118,11 +129,14 @@ class ShadeMark extends EventSummaryMark {
 
 /// The number of a stop in a circle, or those of several in one that is wider.
 class NumberMark extends EventSummaryMark {
-  const new(this.words, this.centre, this.color);
+  const new(this.words, this.centre, this.color, {this.shown = 1});
 
   final TextPainter words;
   final Offset centre;
   final Color color;
+
+  /// How much of its size it has while it comes up.
+  final double shown;
 
   static const Size least = Size.square(24);
 
@@ -133,7 +147,8 @@ class NumberMark extends EventSummaryMark {
   );
 
   @override
-  NumberMark moved(Offset by) => NumberMark(words, centre + by, color);
+  NumberMark moved(Offset by) =>
+      NumberMark(words, centre + by, color, shown: shown);
 }
 
 /// The way from stop to stop on a map. The numbers on it are marks of their
@@ -146,6 +161,9 @@ class MapMark extends EventSummaryMark {
     required this.brightness,
     this.radius = 0,
     this.taken = const [],
+    this.reached = double.infinity,
+    this.names = 1,
+    this.isFlown = false,
   });
 
   final Rect box;
@@ -159,6 +177,14 @@ class MapMark extends EventSummaryMark {
   /// Where something else is over the map, so that no name is put there.
   final List<Rect> taken;
 
+  /// How many stops the way goes on after the first, and how much the names of
+  /// streets and places show.
+  final double reached;
+  final double names;
+
+  /// Whether it is, or ends, a flight.
+  final bool isFlown;
+
   @override
   MapMark moved(Offset by) => MapMark(
     box: box.shift(by),
@@ -167,6 +193,9 @@ class MapMark extends EventSummaryMark {
     brightness: brightness,
     radius: radius,
     taken: [for (final box in taken) box.shift(by)],
+    reached: reached,
+    names: names,
+    isFlown: isFlown,
   );
 }
 
@@ -235,9 +264,42 @@ class EventSummaryWords {
 /// Closer up than this the streets are too coarse to look at.
 const _closest = 8e6;
 
+/// Where the [placed] stops are, in the units of the map.
+List<Offset> eventSpots(Iterable<EventSummaryStop> placed) => placesOnMap([
+  for (final EventSummaryStop(:place!) in placed)
+    (latitude: place.latitude, longitude: place.longitude),
+]);
+
+/// The closest sight of a map in a [box] that has all [spots] and the ways
+/// between them, over the lowest [low] of it.
+({Offset focus, double span}) eventMapSight(
+  List<Offset> spots, {
+  required Rect box,
+  required EventSummaryWords words,
+  double low = 0,
+}) {
+  final bounds = [
+    ...spots,
+    for (final (before, spot) in spots.skip(1).indexed)
+      topOfWay(spots[before], spot),
+  ].map((at) => at & Size.zero).reduce((a, b) => a.expandToInclude(b));
+  final inset = NumberMark.least.width + words.tokens.spacing.step2;
+  final scale = [
+    _closest,
+    (box.width - 2 * inset) / bounds.width,
+    (box.height - low - 2 * inset) / bounds.height,
+  ].reduce(math.min);
+  return (focus: bounds.center, span: box.shortestSide / scale);
+}
+
+/// The smallest span that is still worth looking at in a [box].
+double eventLeastSpan(Rect box) => box.shortestSide / _closest;
+
 /// The map of the [placed] stops in a [box], with their numbers, and in the corner
 /// at [credit] who it is from. The lowest [low] of it stay clear. With [hasNames]
-/// the names of the stops are there instead of those of the streets.
+/// the names of the stops are there instead of those of the streets. A [sight] is
+/// one from a flight over it, and [names] how much those of the streets show then.
+/// Its last one has none, and [isFlown] as well.
 List<EventSummaryMark> eventSummaryMap(
   List<EventSummaryStop> placed, {
   required Rect box,
@@ -248,36 +310,26 @@ List<EventSummaryMark> eventSummaryMap(
   Alignment credit = Alignment.bottomRight,
   EdgeInsets creditInset = EdgeInsets.zero,
   bool hasNames = false,
+  EventMapSight? sight,
+  double names = 1,
+  bool isFlown = false,
 }) {
   final DsTokens(:colors, :spacing, :typography) = words.tokens;
-  final spots = placesOnMap([
-    for (final EventSummaryStop(:place!) in placed)
-      (latitude: place.latitude, longitude: place.longitude),
-  ]);
-  final seen = [
-    ...spots,
-    for (final (before, spot) in spots.skip(1).indexed)
-      topOfWay(spots[before], spot),
-  ];
-  final bounds = seen
-      .map((at) => at & Size.zero)
-      .reduce((a, b) => a.expandToInclude(b));
-  final inset = NumberMark.least.width + spacing.step2;
-  final scale = [
-    _closest,
-    (box.width - 2 * inset) / bounds.width,
-    (box.height - low - 2 * inset) / bounds.height,
-  ].reduce(math.min);
-  final view = (
-    centre: bounds.center.translate(0, low / 2 / scale),
-    span: box.shortestSide / scale,
-  );
+  final spots = eventSpots(placed);
+  final whole = eventMapSight(spots, box: box, words: words, low: low);
+  final (:focus, :span, :reached) =
+      sight ?? (focus: whole.focus, span: whole.span, reached: double.infinity);
+  final scale = box.shortestSide / span;
+  final view = (centre: focus.translate(0, low / 2 / scale), span: span);
   final trail = [
     for (final spot in spots) box.center + (spot - view.centre) * scale,
   ];
   // Several at one place share a mark: one over the other would hide it.
   final numbers = <Offset, List<int>>{};
+  final arrival = <Offset, double>{};
   for (final (index, at) in trail.indexed) {
+    // It is all there a moment before the way gets to it.
+    arrival[at] ??= ((reached - index) * 5 + 1).clamp(0, 1).toDouble();
     (numbers[at] ??= []).add(placed[index].number!);
   }
   final caption = typography.styles.others.caption;
@@ -295,9 +347,16 @@ List<EventSummaryMark> eventSummaryMap(
         words(some.join(', '), eventSummaryNumberStyle(words.tokens)),
         at,
         colors.interactive.enabled,
+        // Nor over what is written on the lowest part.
+        shown:
+            arrival[at]! *
+            ((box.bottom - low - at.dy) / (NumberMark.least.height / 2)).clamp(
+              0,
+              1,
+            ),
       ),
   ];
-  final names = <WordsMark>[
+  final stopNames = <WordsMark>[
     if (hasNames)
       ..._namesOnMap(placed, numbers, dots, trail, box, creditBox, words),
   ];
@@ -309,14 +368,17 @@ List<EventSummaryMark> eventSummaryMap(
       brightness: brightness,
       radius: radius,
       taken: [
-        if (names.isNotEmpty) box,
+        if (stopNames.isNotEmpty) box,
         creditBox,
         if (low > 0)
           Rect.fromLTRB(box.left, box.bottom - low, box.right, box.bottom),
         for (final dot in dots) dot.box.inflate(spacing.step1),
       ],
+      reached: reached,
+      names: names,
+      isFlown: isFlown,
     ),
-    ...names,
+    ...stopNames,
     ...dots,
     WordsMark(by, creditBox.topLeft),
   ];

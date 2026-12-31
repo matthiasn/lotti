@@ -4,7 +4,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:collection/collection.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/logic/video/frame_isolate.dart';
 import 'package:lotti/logic/video/mp4_file.dart';
 import 'package:lotti/logic/video/slide_video.dart';
 import 'package:lotti/utils/platform.dart';
@@ -18,6 +20,14 @@ const eventSlideScale = 3.0;
 /// For how many frames a slide is up, with the two it shares with its neighbours.
 int storyFrames(EventSummaryPage slide) =>
     (slide.seconds * videoFramesPerSecond).round();
+
+/// How many of them its map is flown over for.
+int storyFlightFrames(EventSummaryPage slide) =>
+    ((slide.flight?.seconds ?? 0) * videoFramesPerSecond).round();
+
+/// A [frame] of the flight over a map.
+EventSummaryPage storyFlightAt(EventSummaryPage slide, int frame) =>
+    slide.flight!.at(frame / videoFramesPerSecond);
 
 /// How long the video of [slides] is.
 Duration storyLength(Iterable<EventSummaryPage> slides) => Duration(
@@ -59,7 +69,8 @@ Future<Uint8List?> eventStoryVideo(
     final words = front == null ? null : await draw(front);
     try {
       size = ui.Size(
-        (words ?? back).width.toDouble(),
+        // What is wider than the slide moves past.
+        (back.width * slide.size.width / slide.back.size.width).roundToDouble(),
         back.height.toDouble(),
       );
       return (
@@ -73,31 +84,86 @@ Future<Uint8List?> eventStoryVideo(
     }
   }
 
-  var next = await drawn(slides.first);
-  for (var i = 0; i < slides.length; i++) {
-    final now = next;
-    final isLast = i == slides.length - 1;
-    if (!isLast) next = await drawn(slides[i + 1]);
+  final frames = slides.map(storyFrames).sum;
+  void report(int more) => onProgress?.call((done += more) / frames);
+
+  Future<List<VideoSample>?> flown(
+    EventSummaryPage slide, {
+    required int from,
+    required int id,
+  }) async {
+    final samples = <Future<VideoSample>>[];
+    FrameIsolate? isolate;
+    try {
+      EventSummaryPage? before;
+      for (var i = from; i < storyFlightFrames(slide); i++) {
+        if (isCancelled?.call() ?? false) return null;
+        final page = storyFlightAt(slide, i);
+        final image = await draw(page);
+        final ByteData pixels;
+        try {
+          isolate ??= await FrameIsolate.start(
+            width: image.width,
+            height: image.height,
+            id: id,
+          );
+          pixels = await _pixels(image);
+        } finally {
+          image.dispose();
+        }
+        // One is drawn while the one before is encoded, and no more than that.
+        if (samples.lastOrNull case final last?) await last;
+        samples.add(isolate.add(pixels, _shift(before ?? page, page)));
+        before = page;
+        report(1);
+      }
+      return await Future.wait(samples);
+    } finally {
+      isolate?.close();
+    }
+  }
+
+  // What the slide before goes over into.
+  EventSummaryPage start(EventSummaryPage slide) =>
+      slide.flight == null ? slide : storyFlightAt(slide, 0);
+
+  var id = 0;
+  var next = await drawn(start(slides.first));
+  for (final (i, slide) in slides.indexed) {
+    final flight = storyFlightFrames(slide);
+    final now = flight == 0 ? next : await drawn(slide);
+    final coming = i == slides.length - 1 ? null : slides[i + 1];
+    if (coming != null) next = await drawn(start(coming));
     while (running.length >= most) {
       await Future.any(running);
     }
     if (isCancelled?.call() ?? false) return null;
+    final from = i == 0 ? 0 : videoFade;
+    // Taken now: by the time a flight is over, other slides had their turn.
+    final flownId = flight == 0 ? 0 : id++ & 1;
+    final standingId = id++ & 1;
+    final standing = _sent(now);
+    final after = coming == null ? null : _sent(next);
     late final Future<void> job;
-    job =
-        _encode(
-              _sent(now),
-              slides[i],
-              isLast ? null : _sent(next),
-              isLast ? null : slides[i + 1],
-              index: i,
-              width: size.width.toInt(),
-              height: size.height.toInt(),
-            )
-            .then((part) {
-              parts[i] = part;
-              onProgress?.call(++done / slides.length);
-            })
-            .whenComplete(() => running.remove(job));
+    job = () async {
+      final before = flight == 0
+          ? const <VideoSample>[]
+          : await flown(slide, from: from, id: flownId);
+      if (before == null) return;
+      final rest = await _encode(
+        standing,
+        slide,
+        after,
+        coming,
+        frames: storyFrames(slide) - flight,
+        from: flight == 0 ? from : 0,
+        id: standingId,
+        width: size.width.toInt(),
+        height: size.height.toInt(),
+      );
+      parts[i] = [...before, ...rest];
+      report(storyFrames(slide) - math.max(0, flight - from));
+    }().whenComplete(() => running.remove(job));
     running.add(job);
   }
   await Future.wait(running.toList());
@@ -127,11 +193,12 @@ Future<List<VideoSample>> _encode(
   EventSummaryPage slide,
   _Layers? next,
   EventSummaryPage? coming, {
-  required int index,
+  required int frames,
+  required int from,
+  required int id,
   required int width,
   required int height,
 }) {
-  final frames = storyFrames(slide);
   final isLeftwards = slide.isLeftwards;
   final framesAfter = coming == null ? 0 : storyFrames(coming);
   final isLeftwardsAfter = coming?.isLeftwards ?? false;
@@ -141,7 +208,8 @@ Future<List<VideoSample>> _encode(
       next == null
           ? null
           : _received(next, framesAfter, isLeftwards: isLeftwardsAfter),
-      index: index,
+      from: from,
+      id: id,
       width: width,
       height: height,
     ),
@@ -159,3 +227,18 @@ VideoSlide _received(
   frames: frames,
   isLeftwards: isLeftwards,
 );
+
+/// How the ground of the map lies [now] by where it was [before].
+VideoShift _shift(EventSummaryPage before, EventSummaryPage now) {
+  final MapMark(:box, view: from) = before.maps.single;
+  final to = now.maps.single.view;
+  final scale = to.span / from.span;
+  final moved =
+      (to.centre - from.centre) * (box.shortestSide / from.span) +
+      box.center * (1 - scale);
+  return (
+    scale: scale,
+    x: moved.dx * eventSlideScale,
+    y: moved.dy * eventSlideScale,
+  );
+}

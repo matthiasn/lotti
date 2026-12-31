@@ -122,6 +122,59 @@ void main() {
     }
   });
 
+  test('the map is flown over, from stop to stop', () {
+    final slide = _slides(
+      shareSummary(EventShareChoice.opening(shareSource)),
+    )[1];
+    final (:seconds, :at) = slide.flight!;
+    // And then it stands for long enough to be looked at.
+    expect(slide.seconds, greaterThan(seconds + 2));
+
+    Iterable<double> numbers(EventSummaryPage page) => [
+      for (final mark in page.marks)
+        if (mark is NumberMark) mark.shown,
+    ];
+    final first = at(0);
+    // Three on the map that are not there yet, and three in the list.
+    expect(numbers(first), [0, 0, 0, 1, 1, 1]);
+    expect(first.maps.single.names, 0);
+    expect(
+      first.maps.single.view.span,
+      greaterThan(slide.maps.single.view.span),
+    );
+
+    // It ends as the slide then stands, or that would be a jump.
+    final last = at(seconds);
+    expect(numbers(last), numbers(slide));
+    expect(last.maps.single.names, 1);
+    final (view, end) = (last.maps.single.view, slide.maps.single.view);
+    expect((view.centre - end.centre).distance, lessThan(1e-12));
+    expect(view.span, closeTo(end.span, 1e-12));
+    expect(wordsOn([last]), wordsOn([slide]));
+
+    // On the way no number lies over the list.
+    for (var time = 0.0; time < seconds; time += 0.1) {
+      final marks = at(time).marks;
+      final list = marks.whereType<NumberMark>().skip(3).first.box.top;
+      for (final mark in marks.whereType<NumberMark>().take(3)) {
+        if (mark.shown > 0) expect(mark.centre.dy, lessThan(list));
+      }
+    }
+  });
+
+  test('words are apart from what they stand on, also where nothing moves', () {
+    final slides = _slides(
+      shareSummary(EventShareChoice.opening(shareSource)),
+    );
+    for (final slide in slides) {
+      expect(wordsOn([slide.back]), isEmpty);
+      expect(slide.back.photos.length, slide.photos.length);
+      expect(slide.back.maps.length, slide.maps.length);
+      expect(wordsOn([slide.front!]), wordsOn([slide]));
+      expect(slide.front!.ground.a, 0);
+    }
+  });
+
   test('long words go on over more slides', () {
     final text = [for (var i = 0; i < 90; i++) 'Sentence number $i.'];
     final slides = _slides(

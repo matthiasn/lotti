@@ -25,9 +25,13 @@ bring one library and one licence question for each of the five systems.
 - **A story is one MP4 file without sound.** A photo that is wider than the screen
   moves past, so that all of it is seen, while the words stand still. Slides fade
   into each other. How long one is up depends on how much there is to read.
+- **The map is flown over.** The camera comes in from further out, rests at each stop
+  while the way grows along with it, and ends where all of them are seen. Between two
+  sights it takes the way of van Wijk and Nuij (2003), which goes up first on a long
+  one, and it starts and stops softly. A flight takes 13 seconds at the most.
 - **Lotti encodes it itself, in plain Dart:** H.264, constrained baseline profile,
-  in `lib/logic/video/`. Slides only stand, move sideways or fade, so the encoder is
-  told how a picture moves and never searches for it. That is what makes it small
+  in `lib/logic/video/`. Slides only stand, move or grow as a whole, or fade, so the
+  encoder is told how a picture moves and never searches for it. That is what makes it small
   enough to own and fast enough without the GPU.
 - **A PDF has a front and pages behind it.** The front has the cover, the title,
   the report and a photo of each stop or the list of them. Behind it comes the map,
@@ -54,6 +58,8 @@ everything but the map tiles is made on the device.
   encoder.
 - Some apps may want a sound track, even a silent one. We have none until one is
   seen to.
+- A flight asks the map server for the closer tiles on its way, some 30 of them, as
+  soon as the story is looked at in the sheet. They stay in the cache for 90 days.
 - Making a video takes seconds, not moments. The sheet shows how far it is, and
   closing it stops the work.
 

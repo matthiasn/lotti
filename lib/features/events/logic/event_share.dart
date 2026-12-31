@@ -351,7 +351,6 @@ class EventSummaryStop {
     this.texts = const [],
     this.photos = const [],
     this.place,
-    this.isContinued = false,
   });
 
   final String time;
@@ -365,23 +364,6 @@ class EventSummaryStop {
   /// Of an entry that is in: a stop whose entries are all left out, or have no
   /// place, has no dot.
   final Geolocation? place;
-
-  /// The rest of a stop that is too long for one column. It has no heading.
-  final bool isContinued;
-
-  EventSummaryStop copyWith({
-    List<String>? texts,
-    List<EventSummaryPhoto>? photos,
-    bool? isContinued,
-  }) => EventSummaryStop(
-    time: time,
-    number: number,
-    name: name,
-    texts: texts ?? this.texts,
-    photos: photos ?? this.photos,
-    place: place,
-    isContinued: isContinued ?? this.isContinued,
-  );
 }
 
 /// What the user picked, and nothing else: both formats are drawn from this.
