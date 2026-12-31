@@ -274,6 +274,15 @@ void main() {
         null,
         null,
       ])
+      // Cut off: it must not keep the journal from opening.
+      ..execute(insert, [
+        'corrupt',
+        'JournalEvent',
+        payload.substring(0, payload.length - 1),
+        null,
+        null,
+        null,
+      ])
       ..close();
 
     final db = JournalDb(overriddenFilename: 'v54.db');

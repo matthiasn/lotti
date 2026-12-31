@@ -379,7 +379,7 @@ CREATE TABLE config_flags_v48 (
         r"longitude = json_extract(serialized, '$.geolocation.longitude'), "
         'geohash_string = '
         r"json_extract(serialized, '$.geolocation.geohashString') "
-        'WHERE latitude IS NULL '
+        'WHERE latitude IS NULL AND json_valid(serialized) '
         """AND instr(serialized, '"geolocation":{') > 0""",
       );
     }

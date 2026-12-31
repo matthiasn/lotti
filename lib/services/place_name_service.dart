@@ -85,15 +85,15 @@ List<EntryPlace> _placesOf((String, List<EntrySpot>) it) {
   final (source, spots) = it;
   final cities = Cities.parse(source);
   final towns = <(int, int), City?>{};
+  // Asked for the middle of the cell, so that its entries get the same town on
+  // every device, whichever is named first.
+  City? townAt((int, int) cell) => towns.putIfAbsent(
+    cell,
+    () => cities.near(cell.$1 / 1000, cell.$2 / 1000),
+  );
   return [
     for (final spot in spots)
-      _placeOf(
-        spot,
-        towns.putIfAbsent(
-          mapCell(spot.latitude, spot.longitude),
-          () => cities.near(spot.latitude, spot.longitude),
-        ),
-      ),
+      _placeOf(spot, townAt(mapCell(spot.latitude, spot.longitude))),
   ];
 }
 

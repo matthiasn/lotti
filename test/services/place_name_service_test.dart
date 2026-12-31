@@ -154,6 +154,20 @@ void main() {
     );
   });
 
+  test('two entries some metres apart get the same place, whichever comes '
+      'first', () async {
+    // The 50 km around Ushuaia end between them.
+    await save(_entry('outside', _at(-54.360314748201446, -68.32)));
+    await service.start();
+    await save(_entry('inside', _at(-54.360404676258995, -68.32)));
+    await service.start();
+
+    expect(
+      (await stored('inside')).take(3),
+      (await stored('outside')).take(3),
+    );
+  });
+
   test('a failure is logged, and the next change names what is left', () async {
     await save(_entry('munich', _at(48.1374, 11.5755)));
     citiesSource = () async => throw StateError('no list');
