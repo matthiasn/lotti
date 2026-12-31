@@ -5,6 +5,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/remove_location.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/modal/modal_action_sheet.dart';
 import 'package:lotti/widgets/modal/modal_sheet_action.dart';
@@ -49,6 +50,27 @@ class ModernToggleMapItem extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Takes the location off the entry, with the map and the names of the place.
+class ModernRemoveLocationItem extends StatelessWidget {
+  const new({required this.entryId, super.key});
+
+  final String entryId;
+
+  @override
+  Widget build(BuildContext context) => DsActionRow(
+    icon: LottiIcons.locationOff,
+    title: context.messages.dailyOsNextMapRemovePlace,
+    onTap: () async {
+      await confirmRemoveLocation(
+        context,
+        entryId,
+        message: context.messages.dailyOsNextMapRemovePlaceMessage,
+      );
+      if (context.mounted) Navigator.of(context).pop();
+    },
+  );
 }
 
 /// Deletes the entry, behind the shared confirmation sheet.

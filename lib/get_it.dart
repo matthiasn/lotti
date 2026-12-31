@@ -118,6 +118,7 @@ import 'package:lotti/logic/repositories/saved_task_filters_repository.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/logic/sleep_asleep_backfill_service.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/editor_state_service.dart';
@@ -129,6 +130,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/notification_service.dart';
 import 'package:lotti/services/notification_tap_handler.dart';
 import 'package:lotti/services/outbox_service.dart';
+import 'package:lotti/services/place_name_service.dart';
 import 'package:lotti/services/search_index_service.dart';
 import 'package:lotti/services/secure_storage.dart';
 import 'package:lotti/services/startup_tasks.dart';
@@ -208,6 +210,15 @@ Future<void> registerSingletons({
     SearchIndexService(
       journalDb: getIt<JournalDb>(),
       fts5Db: getIt.get<Fts5Db>,
+      updateNotifications: getIt<UpdateNotifications>(),
+      domainLogger: domainLogger,
+    ),
+    dispose: (service) => service.dispose(),
+  );
+  getIt.registerSingleton<PlaceNameService>(
+    PlaceNameService(
+      journalDb: getIt<JournalDb>(),
+      placeFiles: PlaceFiles(),
       updateNotifications: getIt<UpdateNotifications>(),
       domainLogger: domainLogger,
     ),

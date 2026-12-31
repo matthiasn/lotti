@@ -8,6 +8,7 @@ import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/services/dev_logger.dart';
+import 'package:lotti/utils/geohash.dart';
 
 JournalDbEntity toDbEntity(JournalEntity entity) {
   final createdAt = entity.meta.createdAt;
@@ -42,16 +43,7 @@ JournalDbEntity toDbEntity(JournalEntity entity) {
     orElse: () => false,
   );
 
-  Geolocation? geolocation;
-  entity.mapOrNull(
-    journalAudio: (item) => geolocation = item.geolocation,
-    journalImage: (item) => geolocation = item.geolocation,
-    journalVideo: (item) => geolocation = item.geolocation,
-    journalEntry: (item) => geolocation = item.geolocation,
-    measurement: (item) => geolocation = item.geolocation,
-    task: (item) => geolocation = item.geolocation,
-    socialPost: (item) => geolocation = item.geolocation,
-  );
+  final geolocation = entity.geolocation;
 
   final taskStatus = entity.maybeMap(
     task: (task) => task.data.status.toDbString,
@@ -103,7 +95,11 @@ JournalDbEntity toDbEntity(JournalEntity entity) {
     schemaVersion: 0,
     longitude: geolocation?.longitude,
     latitude: geolocation?.latitude,
-    geohashString: geolocation?.geohashString,
+    geohashString: switch (geolocation) {
+      Geolocation(geohashString: '', :final latitude, :final longitude) =>
+        getGeoHash(latitude: latitude, longitude: longitude),
+      _ => geolocation?.geohashString,
+    },
   );
 
   return dbEntity;

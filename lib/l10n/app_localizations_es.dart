@@ -7940,6 +7940,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get entryLabelsNoLabels => 'Sin etiquetas asignadas';
 
   @override
+  String get entryPlaceCredit =>
+      'Nombres de lugares: GeoNames, CC BY 4.0\nFronteras: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'Respuesta de IA';
 
   @override

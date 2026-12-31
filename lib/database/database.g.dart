@@ -246,6 +246,35 @@ class Journal extends Table with TableInfo<Journal, JournalDbEntity> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
+  static const VerificationMeta _countryMeta = const VerificationMeta(
+    'country',
+  );
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _regionMeta = const VerificationMeta('region');
+  late final GeneratedColumn<String> region = GeneratedColumn<String>(
+    'region',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _cityMeta = const VerificationMeta('city');
+  late final GeneratedColumn<String> city = GeneratedColumn<String>(
+    'city',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _categoryMeta = const VerificationMeta(
     'category',
   );
@@ -322,6 +351,9 @@ class Journal extends Table with TableInfo<Journal, JournalDbEntity> {
     longitude,
     geohashString,
     geohashInt,
+    country,
+    region,
+    city,
     category,
     projectId,
     dayId,
@@ -495,6 +527,24 @@ class Journal extends Table with TableInfo<Journal, JournalDbEntity> {
         geohashInt.isAcceptableOrUnknown(data['geohash_int']!, _geohashIntMeta),
       );
     }
+    if (data.containsKey('country')) {
+      context.handle(
+        _countryMeta,
+        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
+      );
+    }
+    if (data.containsKey('region')) {
+      context.handle(
+        _regionMeta,
+        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
+      );
+    }
+    if (data.containsKey('city')) {
+      context.handle(
+        _cityMeta,
+        city.isAcceptableOrUnknown(data['city']!, _cityMeta),
+      );
+    }
     if (data.containsKey('category')) {
       context.handle(
         _categoryMeta,
@@ -625,6 +675,18 @@ class Journal extends Table with TableInfo<Journal, JournalDbEntity> {
         DriftSqlType.int,
         data['${effectivePrefix}geohash_int'],
       ),
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      ),
+      region: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}region'],
+      ),
+      city: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}city'],
+      ),
       category: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category'],
@@ -682,6 +744,13 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
   final double? longitude;
   final String? geohashString;
   final int? geohashInt;
+
+  /// Where latitude and longitude are, by the files of PlaceFiles: not in
+  /// `serialized` and not synced, every device names them itself. A NULL
+  /// country is not named yet, an empty one is far from any land.
+  final String? country;
+  final String? region;
+  final String? city;
   final String category;
   final String? projectId;
 
@@ -718,6 +787,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
     this.longitude,
     this.geohashString,
     this.geohashInt,
+    this.country,
+    this.region,
+    this.city,
     required this.category,
     this.projectId,
     this.dayId,
@@ -766,6 +838,15 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
     }
     if (!nullToAbsent || geohashInt != null) {
       map['geohash_int'] = Variable<int>(geohashInt);
+    }
+    if (!nullToAbsent || country != null) {
+      map['country'] = Variable<String>(country);
+    }
+    if (!nullToAbsent || region != null) {
+      map['region'] = Variable<String>(region);
+    }
+    if (!nullToAbsent || city != null) {
+      map['city'] = Variable<String>(city);
     }
     map['category'] = Variable<String>(category);
     if (!nullToAbsent || projectId != null) {
@@ -825,6 +906,13 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
       geohashInt: geohashInt == null && nullToAbsent
           ? const Value.absent()
           : Value(geohashInt),
+      country: country == null && nullToAbsent
+          ? const Value.absent()
+          : Value(country),
+      region: region == null && nullToAbsent
+          ? const Value.absent()
+          : Value(region),
+      city: city == null && nullToAbsent ? const Value.absent() : Value(city),
       category: Value(category),
       projectId: projectId == null && nullToAbsent
           ? const Value.absent()
@@ -869,6 +957,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
       longitude: serializer.fromJson<double?>(json['longitude']),
       geohashString: serializer.fromJson<String?>(json['geohash_string']),
       geohashInt: serializer.fromJson<int?>(json['geohash_int']),
+      country: serializer.fromJson<String?>(json['country']),
+      region: serializer.fromJson<String?>(json['region']),
+      city: serializer.fromJson<String?>(json['city']),
       category: serializer.fromJson<String>(json['category']),
       projectId: serializer.fromJson<String?>(json['project_id']),
       dayId: serializer.fromJson<String?>(json['day_id']),
@@ -904,6 +995,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
       'longitude': serializer.toJson<double?>(longitude),
       'geohash_string': serializer.toJson<String?>(geohashString),
       'geohash_int': serializer.toJson<int?>(geohashInt),
+      'country': serializer.toJson<String?>(country),
+      'region': serializer.toJson<String?>(region),
+      'city': serializer.toJson<String?>(city),
       'category': serializer.toJson<String>(category),
       'project_id': serializer.toJson<String?>(projectId),
       'day_id': serializer.toJson<String?>(dayId),
@@ -935,6 +1029,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
     Value<double?> longitude = const Value.absent(),
     Value<String?> geohashString = const Value.absent(),
     Value<int?> geohashInt = const Value.absent(),
+    Value<String?> country = const Value.absent(),
+    Value<String?> region = const Value.absent(),
+    Value<String?> city = const Value.absent(),
     String? category,
     Value<String?> projectId = const Value.absent(),
     Value<String?> dayId = const Value.absent(),
@@ -967,6 +1064,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
         ? geohashString.value
         : this.geohashString,
     geohashInt: geohashInt.present ? geohashInt.value : this.geohashInt,
+    country: country.present ? country.value : this.country,
+    region: region.present ? region.value : this.region,
+    city: city.present ? city.value : this.city,
     category: category ?? this.category,
     projectId: projectId.present ? projectId.value : this.projectId,
     dayId: dayId.present ? dayId.value : this.dayId,
@@ -1013,6 +1113,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
       geohashInt: data.geohashInt.present
           ? data.geohashInt.value
           : this.geohashInt,
+      country: data.country.present ? data.country.value : this.country,
+      region: data.region.present ? data.region.value : this.region,
+      city: data.city.present ? data.city.value : this.city,
       category: data.category.present ? data.category.value : this.category,
       projectId: data.projectId.present ? data.projectId.value : this.projectId,
       dayId: data.dayId.present ? data.dayId.value : this.dayId,
@@ -1048,6 +1151,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
           ..write('longitude: $longitude, ')
           ..write('geohashString: $geohashString, ')
           ..write('geohashInt: $geohashInt, ')
+          ..write('country: $country, ')
+          ..write('region: $region, ')
+          ..write('city: $city, ')
           ..write('category: $category, ')
           ..write('projectId: $projectId, ')
           ..write('dayId: $dayId, ')
@@ -1081,6 +1187,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
     longitude,
     geohashString,
     geohashInt,
+    country,
+    region,
+    city,
     category,
     projectId,
     dayId,
@@ -1113,6 +1222,9 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
           other.longitude == this.longitude &&
           other.geohashString == this.geohashString &&
           other.geohashInt == this.geohashInt &&
+          other.country == this.country &&
+          other.region == this.region &&
+          other.city == this.city &&
           other.category == this.category &&
           other.projectId == this.projectId &&
           other.dayId == this.dayId &&
@@ -1143,6 +1255,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
   final Value<double?> longitude;
   final Value<String?> geohashString;
   final Value<int?> geohashInt;
+  final Value<String?> country;
+  final Value<String?> region;
+  final Value<String?> city;
   final Value<String> category;
   final Value<String?> projectId;
   final Value<String?> dayId;
@@ -1172,6 +1287,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
     this.longitude = const Value.absent(),
     this.geohashString = const Value.absent(),
     this.geohashInt = const Value.absent(),
+    this.country = const Value.absent(),
+    this.region = const Value.absent(),
+    this.city = const Value.absent(),
     this.category = const Value.absent(),
     this.projectId = const Value.absent(),
     this.dayId = const Value.absent(),
@@ -1202,6 +1320,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
     this.longitude = const Value.absent(),
     this.geohashString = const Value.absent(),
     this.geohashInt = const Value.absent(),
+    this.country = const Value.absent(),
+    this.region = const Value.absent(),
+    this.city = const Value.absent(),
     this.category = const Value.absent(),
     this.projectId = const Value.absent(),
     this.dayId = const Value.absent(),
@@ -1238,6 +1359,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
     Expression<double>? longitude,
     Expression<String>? geohashString,
     Expression<int>? geohashInt,
+    Expression<String>? country,
+    Expression<String>? region,
+    Expression<String>? city,
     Expression<String>? category,
     Expression<String>? projectId,
     Expression<String>? dayId,
@@ -1268,6 +1392,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
       if (longitude != null) 'longitude': longitude,
       if (geohashString != null) 'geohash_string': geohashString,
       if (geohashInt != null) 'geohash_int': geohashInt,
+      if (country != null) 'country': country,
+      if (region != null) 'region': region,
+      if (city != null) 'city': city,
       if (category != null) 'category': category,
       if (projectId != null) 'project_id': projectId,
       if (dayId != null) 'day_id': dayId,
@@ -1301,6 +1428,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
     Value<double?>? longitude,
     Value<String?>? geohashString,
     Value<int?>? geohashInt,
+    Value<String?>? country,
+    Value<String?>? region,
+    Value<String?>? city,
     Value<String>? category,
     Value<String?>? projectId,
     Value<String?>? dayId,
@@ -1331,6 +1461,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
       longitude: longitude ?? this.longitude,
       geohashString: geohashString ?? this.geohashString,
       geohashInt: geohashInt ?? this.geohashInt,
+      country: country ?? this.country,
+      region: region ?? this.region,
+      city: city ?? this.city,
       category: category ?? this.category,
       projectId: projectId ?? this.projectId,
       dayId: dayId ?? this.dayId,
@@ -1409,6 +1542,15 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
     if (geohashInt.present) {
       map['geohash_int'] = Variable<int>(geohashInt.value);
     }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (region.present) {
+      map['region'] = Variable<String>(region.value);
+    }
+    if (city.present) {
+      map['city'] = Variable<String>(city.value);
+    }
     if (category.present) {
       map['category'] = Variable<String>(category.value);
     }
@@ -1455,6 +1597,9 @@ class JournalCompanion extends UpdateCompanion<JournalDbEntity> {
           ..write('longitude: $longitude, ')
           ..write('geohashString: $geohashString, ')
           ..write('geohashInt: $geohashInt, ')
+          ..write('country: $country, ')
+          ..write('region: $region, ')
+          ..write('city: $city, ')
           ..write('category: $category, ')
           ..write('projectId: $projectId, ')
           ..write('dayId: $dayId, ')
@@ -6607,6 +6752,10 @@ abstract class _$JournalDb extends GeneratedDatabase {
     'idx_journal_tasks_due',
     'CREATE INDEX idx_journal_tasks_due ON journal (due_at ASC) WHERE type = \'Task\' AND task = 1 AND deleted = FALSE AND due_at IS NOT NULL',
   );
+  late final Index idxJournalPlaceUnnamed = Index(
+    'idx_journal_place_unnamed',
+    'CREATE INDEX idx_journal_place_unnamed ON journal (id ASC) WHERE latitude IS NOT NULL AND country IS NULL',
+  );
   late final Index idxJournalTaskStatusPrivate = Index(
     'idx_journal_task_status_private',
     'CREATE INDEX idx_journal_task_status_private ON journal (task_status COLLATE BINARY ASC, private COLLATE BINARY ASC) WHERE type = \'Task\' AND task = 1 AND deleted = FALSE',
@@ -8457,6 +8606,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     idxJournalTypeSubtype,
     idxJournalTasksDueOpen,
     idxJournalTasksDue,
+    idxJournalPlaceUnnamed,
     idxJournalTaskStatusPrivate,
     idxJournalProjectId,
     idxJournalProjectTaskStatus,
@@ -8550,6 +8700,9 @@ typedef $JournalCreateCompanionBuilder = JournalCompanion Function({
   Value<double?> longitude,
   Value<String?> geohashString,
   Value<int?> geohashInt,
+  Value<String?> country,
+  Value<String?> region,
+  Value<String?> city,
   Value<String> category,
   Value<String?> projectId,
   Value<String?> dayId,
@@ -8580,6 +8733,9 @@ typedef $JournalUpdateCompanionBuilder = JournalCompanion Function({
   Value<double?> longitude,
   Value<String?> geohashString,
   Value<int?> geohashInt,
+  Value<String?> country,
+  Value<String?> region,
+  Value<String?> city,
   Value<String> category,
   Value<String?> projectId,
   Value<String?> dayId,
@@ -8703,6 +8859,21 @@ class $JournalFilterComposer extends Composer<_$JournalDb, Journal> {
 
   ColumnFilters<int> get geohashInt => $composableBuilder(
     column: $table.geohashInt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get region => $composableBuilder(
+    column: $table.region,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get city => $composableBuilder(
+    column: $table.city,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8850,6 +9021,21 @@ class $JournalOrderingComposer extends Composer<_$JournalDb, Journal> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get region => $composableBuilder(
+    column: $table.region,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get city => $composableBuilder(
+    column: $table.city,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get category => $composableBuilder(
     column: $table.category,
     builder: (column) => ColumnOrderings(column),
@@ -8964,6 +9150,15 @@ class $JournalAnnotationComposer extends Composer<_$JournalDb, Journal> {
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => column);
+
+  GeneratedColumn<String> get city =>
+      $composableBuilder(column: $table.city, builder: (column) => column);
+
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
@@ -9035,6 +9230,9 @@ class $JournalTableManager
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> geohashString = const Value.absent(),
                 Value<int?> geohashInt = const Value.absent(),
+                Value<String?> country = const Value.absent(),
+                Value<String?> region = const Value.absent(),
+                Value<String?> city = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
                 Value<String?> dayId = const Value.absent(),
@@ -9064,6 +9262,9 @@ class $JournalTableManager
                 longitude: longitude,
                 geohashString: geohashString,
                 geohashInt: geohashInt,
+                country: country,
+                region: region,
+                city: city,
                 category: category,
                 projectId: projectId,
                 dayId: dayId,
@@ -9095,6 +9296,9 @@ class $JournalTableManager
                 Value<double?> longitude = const Value.absent(),
                 Value<String?> geohashString = const Value.absent(),
                 Value<int?> geohashInt = const Value.absent(),
+                Value<String?> country = const Value.absent(),
+                Value<String?> region = const Value.absent(),
+                Value<String?> city = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
                 Value<String?> dayId = const Value.absent(),
@@ -9124,6 +9328,9 @@ class $JournalTableManager
                 longitude: longitude,
                 geohashString: geohashString,
                 geohashInt: geohashInt,
+                country: country,
+                region: region,
+                city: city,
                 category: category,
                 projectId: projectId,
                 dayId: dayId,

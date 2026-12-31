@@ -7952,6 +7952,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get entryLabelsNoLabels => 'Nenhum rótulo atribuído';
 
   @override
+  String get entryPlaceCredit =>
+      'Nomes dos lugares: GeoNames, CC BY 4.0\nFronteiras: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'Resposta de IA';
 
   @override

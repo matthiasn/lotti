@@ -5826,6 +5826,7 @@
   "entryLabelsEditTooltip": "Edit labels",
   "entryLabelsHeaderTitle": "Labels",
   "entryLabelsNoLabels": "No labels assigned",
+  "entryPlaceCredit": "Place names: GeoNames, CC BY 4.0\nBorders: Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "AI Response",
   "entryTypeLabelCheckIn": "Check-in",
   "entryTypeLabelChecklist": "Checklist",

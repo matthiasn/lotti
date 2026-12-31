@@ -5,7 +5,7 @@ description: The eleven Drift/SQLite databases, attachment storage, how connecti
 resource: ../../lib/database
 tags: [architecture, persistence, drift, sqlite, migrations]
 status: stable
-generated: { by: claude-code/opus-5-6, at: 2026-12-28T00:06:41Z }
+generated: { by: claude-code/opus-5-6, at: 2026-12-31T13:30:00Z }
 stale_after: 2027-04-03
 sources:
   - id: local-preferences
@@ -595,6 +595,15 @@ agenda's tasks due on a day (`getTasksDueOnAnyStatus`). Without statistics the
 planner prefers the broad `idx_journal_browse` for both, so both reads pin
 their index with `INDEXED BY` and fall back to an unpinned query, logged, if
 SQLite rejects the pin.
+
+`idx_journal_place_unnamed` (v55) holds the rows whose coordinates still have
+no `country`; it is what [naming places](device-location.md#the-name-of-the-place)
+asks for after every write, and is empty most of the time.
+
+SQLite's cost estimate counts the declared width of the row, so **a new column
+on `journal` can change the plan of a query that never mentions it**. The third
+of v55's columns made `checklistItemsNaming` leave
+`idx_journal_checklist_item_home` for `idx_journal_browse`; it is pinned now.
 
 They also cost: every journal upsert rewrites the row, so each index is paid
 for on every write. v46 dropped nine that duplicated an index SQLite already

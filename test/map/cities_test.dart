@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
 
 void main() {
@@ -36,6 +39,59 @@ void main() {
 
   test('the open sea is near no town', () {
     expect(at(0, -30), isNull);
+  });
+
+  test('at a pole, every direction is near', () {
+    final camp = Cities.parse('=Antarctica\nCamp\t-89.90\t100.00\t1\n');
+    expect(camp.near(-89.9, -80)?.name, 'Camp');
+    expect(camp.near(-89.5, 100)?.name, 'Camp');
+    expect(camp.near(-89, 100), isNull);
+  });
+
+  group('placeAt', () {
+    // Cut from the files of PlaceFiles, around the spots below.
+    List<int> read(String name) =>
+        File('test/test_data/places/$name').readAsBytesSync();
+    final all = Cities.parse(
+      utf8.decode(gzip.decode(read('cities.tsv.gz'))),
+    );
+    final borders = Borders.decode(
+      Uint8List.fromList(read('borders.bin.gz')),
+    );
+    String? placeAt(double latitude, double longitude) {
+      final place = all.placeAt(latitude, longitude, borders);
+      return place == null
+          ? null
+          : '${place.town?.name}, ${place.region}, ${place.country}';
+    }
+
+    test('a spot next to a border is on its own side of it', () {
+      // San Ysidro, north of the fence, and Tijuana, south of it.
+      expect(
+        placeAt(32.5440, -117.0300),
+        endsWith('California, United States'),
+      );
+      expect(placeAt(32.5380, -117.0300), 'Tijuana, Baja California, Mexico');
+      // Two towns that have grown together.
+      expect(
+        placeAt(47.6600, 9.1750),
+        'Konstanz, Baden-Württemberg, Germany',
+      );
+      expect(placeAt(47.6500, 9.1750), 'Kreuzlingen, Thurgau, Switzerland');
+      // The part of Italy that Switzerland is all around.
+      expect(placeAt(45.9720, 8.9700), endsWith('Lombardy, Italy'));
+      expect(placeAt(41.9022, 12.4533), endsWith('Vatican City'));
+    });
+
+    test('a spot far from any town still has its country and region', () {
+      expect(placeAt(26, 3), 'null, In Salah, Algeria');
+      expect(placeAt(72, -40), endsWith('Greenland'));
+      expect(placeAt(-80, 20), 'null, , Antarctica');
+    });
+
+    test('the open sea is in no country', () {
+      expect(placeAt(0, -30), isNull);
+    });
   });
 
   test('a town across the date line is as near as any other', () {

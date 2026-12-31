@@ -21,6 +21,12 @@ CREATE TABLE journal (
   longitude REAL,
   geohash_string TEXT,
   geohash_int INTEGER,
+  -- Where latitude and longitude are, by the files of PlaceFiles: not in
+  -- `serialized` and not synced, every device names them itself. A NULL
+  -- country is not named yet, an empty one is far from any land.
+  country TEXT,
+  region TEXT,
+  city TEXT,
   category TEXT NOT NULL DEFAULT '',
   project_id TEXT,
   -- Daily OS audio lookup keys denormalized from
@@ -118,6 +124,11 @@ WHERE type = 'Task'
   AND task = 1
   AND deleted = FALSE
   AND due_at IS NOT NULL;
+-- What PlaceNameService still has to name.
+CREATE INDEX idx_journal_place_unnamed ON journal(id ASC)
+WHERE latitude IS NOT NULL
+  AND country IS NULL;
+
 -- Covers `countInProgressTasks` and any other global task-status counts.
 -- task_status leads because queries filter it; private trails because it is
 -- small-cardinality. Both task signals (`type = 'Task'` and `task = 1`) are

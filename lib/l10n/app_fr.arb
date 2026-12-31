@@ -3023,6 +3023,7 @@
   "entryLabelsEditTooltip": "Modifier les étiquettes",
   "entryLabelsHeaderTitle": "Étiquettes",
   "entryLabelsNoLabels": "Aucune étiquette assignée",
+  "entryPlaceCredit": "Noms des lieux : GeoNames, CC BY 4.0\nFrontières : Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "Réponse IA",
   "entryTypeLabelCheckIn": "Échange",
   "entryTypeLabelChecklist": "Liste de contrôle",

@@ -16,7 +16,8 @@ be scoped to a widget tree.
   file sink —
   [knowledge/architecture/logging-and-diagnostics.md](../../knowledge/architecture/logging-and-diagnostics.md)
 - **Device location**: platform routing, the native sources on each platform,
-  permission and the IP fallback —
+  permission, the IP fallback, and the town, region and country of each entry
+  from towns and borders kept on the device —
   [knowledge/architecture/device-location.md](../../knowledge/architecture/device-location.md)
 - **Change notification** and the three update streams —
   [knowledge/architecture/persistence.md](../../knowledge/architecture/persistence.md)

@@ -3023,6 +3023,7 @@
   "entryLabelsEditTooltip": "Labels bearbeiten",
   "entryLabelsHeaderTitle": "Labels",
   "entryLabelsNoLabels": "Keine Labels zugewiesen",
+  "entryPlaceCredit": "Ortsnamen: GeoNames, CC BY 4.0\nGrenzen: Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "KI-Antwort",
   "entryTypeLabelCheckIn": "Check-in",
   "entryTypeLabelChecklist": "Checkliste",

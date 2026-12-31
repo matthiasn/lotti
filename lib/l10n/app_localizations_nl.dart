@@ -7880,6 +7880,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get entryLabelsNoLabels => 'Geen labels toegewezen';
 
   @override
+  String get entryPlaceCredit =>
+      'Plaatsnamen: GeoNames, CC BY 4.0\nGrenzen: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'AI-respons';
 
   @override

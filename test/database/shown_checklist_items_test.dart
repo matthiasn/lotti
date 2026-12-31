@@ -181,6 +181,7 @@ void main() {
       final plan = await db
           .customSelect(
             'EXPLAIN QUERY PLAN SELECT * FROM journal '
+            'INDEXED BY idx_journal_checklist_item_home '
             "WHERE type = 'ChecklistItem' AND deleted = FALSE "
             'AND json_valid(serialized) '
             r"AND json_extract(serialized, '$.data.linkedChecklists[0]') "

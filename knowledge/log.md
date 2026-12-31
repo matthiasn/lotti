@@ -4,6 +4,9 @@
 * **Update**: [Goals](features/goals.md) and
   [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — *Go through today* is
   called *Go through goals*.
+* **Update**: [Device location](architecture/device-location.md) and
+  [Persistence](architecture/persistence.md) — every entry with coordinates gets its town,
+  region and country on each device, from files downloaded once (ADR 0249).
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the week
   strip follows the finger, the tabs fill a phone's row, the count and the switch head
   the lists, finished items fold last, and the written briefing holds only what the lists

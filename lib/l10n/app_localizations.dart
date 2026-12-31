@@ -12870,6 +12870,12 @@ abstract class AppLocalizations {
   /// **'No labels assigned'**
   String get entryLabelsNoLabels;
 
+  /// No description provided for @entryPlaceCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Place names: GeoNames, CC BY 4.0\nBorders: Overture Maps, OpenStreetMap, ODbL'**
+  String get entryPlaceCredit;
+
   /// No description provided for @entryTypeLabelAiResponse.
   ///
   /// In en, this message translates to:

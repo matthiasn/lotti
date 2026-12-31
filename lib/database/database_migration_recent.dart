@@ -362,6 +362,27 @@ CREATE TABLE config_flags_v48 (
     // v54 declares idx_journal_tasks_due, the all-status due-date index the
     // Daily OS agenda reads; the index reconcile that ends every upgrade
     // creates it, so no step is needed.
+    if (from < 55) {
+      // Where an entry's coordinates are; PlaceNameService fills them in.
+      for (final column in ['country', 'region', 'city']) {
+        await _addColumnUnlessPresent(
+          'journal',
+          column,
+          () => customStatement('ALTER TABLE journal ADD COLUMN $column TEXT'),
+        );
+      }
+      // Events, habits, workouts and others had their coordinates in the
+      // payload only.
+      await customStatement(
+        'UPDATE journal SET '
+        r"latitude = json_extract(serialized, '$.geolocation.latitude'), "
+        r"longitude = json_extract(serialized, '$.geolocation.longitude'), "
+        'geohash_string = '
+        r"json_extract(serialized, '$.geolocation.geohashString') "
+        'WHERE latitude IS NULL AND json_valid(serialized) '
+        """AND instr(serialized, '"geolocation":{') > 0""",
+      );
+    }
   }
 
   /// v50: one conflict row per concurrent version of an entry (ADR 0092).

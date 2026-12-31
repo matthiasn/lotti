@@ -3023,6 +3023,7 @@
   "entryLabelsEditTooltip": "Editați etichetele",
   "entryLabelsHeaderTitle": "Etichete",
   "entryLabelsNoLabels": "Nicio etichetă atribuită",
+  "entryPlaceCredit": "Numele locurilor: GeoNames, CC BY 4.0\nGranițe: Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "Răspuns AI",
   "entryTypeLabelCheckIn": "Contact",
   "entryTypeLabelChecklist": "Listă de verificare",

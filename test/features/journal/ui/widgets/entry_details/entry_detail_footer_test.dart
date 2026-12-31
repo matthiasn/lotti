@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -24,7 +26,9 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../../helpers/fake_entry_controller.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../test_data/test_data.dart';
+import '../../../../../test_utils/material_ui_finders.dart';
 import '../../../../../widget_test_utils.dart';
+import '../../../../../widgets/map/map_test_utils.dart';
 
 /// Fake controller that resolves to an [EntryState] with a `null` entry, used
 /// to exercise the footer's empty-state (`SizedBox.shrink`) branch.
@@ -313,6 +317,73 @@ void main() {
       expect(mapFinder, findsOneWidget);
       // No geolocation -> no FlutterMap (no network tile loading).
       expect(find.byType(FlutterMap), findsNothing);
+    });
+
+    group('the place under the map', () {
+      Future<void> pumpPlace(
+        WidgetTester tester,
+        Stream<List<String>> place, {
+        bool showMap = true,
+      }) async {
+        when(
+          () => mockJournalDb.watchPlace(testTextEntry.meta.id),
+        ).thenAnswer((_) => place);
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            EntryDetailFooter(
+              entryId: testTextEntry.meta.id,
+              linkedFrom: null,
+            ),
+            overrides: [
+              mapTilesOverride(),
+              entryControllerProvider(testTextEntry.meta.id).overrideWith(
+                () => FakeEntryController(testTextEntry, showMap: showMap),
+              ),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+
+      testWidgets('names it, from the town to the country, once it is known', (
+        tester,
+      ) async {
+        final place = StreamController<List<String>>();
+        addTearDown(place.close);
+        await pumpPlace(tester, place.stream);
+        expect(find.byType(FlutterMap), findsOneWidget);
+        expect(find.byIcon(LottiIcons.location), findsNothing);
+
+        place.add(['Ushuaia', 'Tierra del Fuego', 'Argentina']);
+        await tester.pump();
+        await tester.pump();
+
+        final names = find.text('Ushuaia, Tierra del Fuego, Argentina');
+        expect(
+          tester.getTopLeft(names).dy,
+          greaterThan(tester.getBottomLeft(find.byType(FlutterMap)).dy),
+        );
+        expect(find.byIcon(LottiIcons.location), findsOneWidget);
+        expect(
+          findMaterialTooltip(
+            'Place names: GeoNames, CC BY 4.0\n'
+            'Borders: Overture Maps, OpenStreetMap, ODbL',
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('says nothing near no town', (tester) async {
+        await pumpPlace(tester, Stream.value(const []));
+        expect(find.byType(FlutterMap), findsOneWidget);
+        expect(find.byIcon(LottiIcons.location), findsNothing);
+      });
+
+      testWidgets('is hidden with the map', (tester) async {
+        await pumpPlace(tester, Stream.value(['Ushuaia']), showMap: false);
+        expect(find.text('Ushuaia'), findsNothing);
+      });
     });
 
     testWidgets('renders nothing when the entry is null', (tester) async {

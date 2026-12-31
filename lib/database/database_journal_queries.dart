@@ -228,10 +228,11 @@ mixin _JournalDbJournalQueries on _$JournalDb, _JournalDbConfigFlags {
     for (var i = 0; i < idList.length; i += _sqliteInListChunk) {
       final end = (i + _sqliteInListChunk).clamp(0, idList.length);
       final chunk = idList.sublist(i, end);
-      // The expression and the WHERE repeat idx_journal_checklist_item_home's,
-      // so the planner serves this from the index.
+      // The expression and the WHERE repeat idx_journal_checklist_item_home's.
+      // Pinned: the planner weighs the row's width, and one more column on the
+      // table made it walk every checklist item through idx_journal_browse.
       final rows = await customSelect(
-        'SELECT * FROM journal '
+        'SELECT * FROM journal INDEXED BY idx_journal_checklist_item_home '
         "WHERE type = 'ChecklistItem' AND deleted = FALSE "
         'AND json_valid(serialized) '
         r"AND json_extract(serialized, '$.data.linkedChecklists[0]') "

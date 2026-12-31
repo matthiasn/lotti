@@ -83,6 +83,9 @@ Future<void> _registerLateAndOptionalServices({
   // index still owes the journal; see SearchIndexService.
   getIt<StartupTasks>().track(getIt<SearchIndexService>().start());
 
+  // Names the places of entries from before, then of every new one.
+  getIt<StartupTasks>().track(getIt<PlaceNameService>().start());
+
   // Label validator used by the assignment processor
   _registerLazyServiceSafely<LabelValidator>(
     LabelValidator.new,

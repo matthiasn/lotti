@@ -7905,6 +7905,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get entryLabelsNoLabels => 'Keine Labels zugewiesen';
 
   @override
+  String get entryPlaceCredit =>
+      'Ortsnamen: GeoNames, CC BY 4.0\nGrenzen: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'KI-Antwort';
 
   @override

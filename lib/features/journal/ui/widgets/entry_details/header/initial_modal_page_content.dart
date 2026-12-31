@@ -105,8 +105,9 @@ class InitialModalPageContent extends ConsumerWidget {
         if (hasText) ModernCopyEntryTextItem(entryId: entryId, markdown: false),
         if (hasText) ModernCopyEntryTextItem(entryId: entryId, markdown: true),
 
-        // Map toggle - only for entries with geolocation (not tasks)
+        // Where it was made - only for entries with geolocation (not tasks)
         if (hasGeolocation) ModernToggleMapItem(entryId: entryId),
+        if (hasGeolocation) ModernRemoveLocationItem(entryId: entryId),
 
         // The media it carries ─────────────────────────────────────────────
         // Speech recognition - only for audio entries
