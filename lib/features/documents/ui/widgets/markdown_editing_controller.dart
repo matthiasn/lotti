@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
+import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +13,6 @@ final _heading = RegExp('^( {0,3}(#{1,6}) +)');
 final _bullet = RegExp('^( *)([-*+])( +)');
 final _numbered = RegExp(r'^( *)(\d{1,9})([.)])( +)');
 final _question = RegExp(r'^( {0,3}> ?\[!question\] *)', caseSensitive: false);
-final _fence = RegExp('^ {0,3}(```|~~~)');
 final _bold = RegExp(r'(\*\*|__)(?=\S)(.+?)(?<=\S)\1');
 final _italic = RegExp(
   r'(?<![*\w])(\*)(?=[^\s*])([^*]+?)(?<=[^\s*])\*(?![*\w])',
@@ -53,11 +53,10 @@ class MarkdownEditingController extends TextEditingController {
     }
 
     var offset = 0;
-    var fenced = false;
-    for (final line in text.split('\n')) {
-      final isFence = _fence.hasMatch(line);
-      if (isFence || fenced || line.trimLeft().startsWith('|')) {
-        if (isFence) fenced = !fenced;
+    final lines = text.split('\n');
+    final code = linesInCode(lines);
+    for (final (index, line) in lines.indexed) {
+      if (code[index] || line.trimLeft().startsWith('|')) {
         add(
           offset,
           offset + line.length,
@@ -239,7 +238,11 @@ class MarkdownEditingController extends TextEditingController {
   }) {
     final at = _selected;
     final start = _lineStart(text, at.start);
-    final end = _lineEnd(text, firstOnly ? at.start : at.end);
+    // Selected up to the start of a line, that line is not in it.
+    final last = !at.isCollapsed && text[at.end - 1] == '\n'
+        ? at.end - 1
+        : at.end;
+    final end = _lineEnd(text, firstOnly ? at.start : last);
     final before = text.substring(start, end);
     final after = edit(before.split('\n')).join('\n');
     final moved = after.length - before.length;
@@ -313,7 +316,7 @@ int _lineEnd(String text, int offset) {
 
 /// Whether the line at [start] stands in fenced code, where signs are just that.
 bool _isInCode(String text, int start) =>
-    text.substring(0, start).split('\n').where(_fence.hasMatch).length.isOdd;
+    linesInCode(text.substring(0, _lineEnd(text, start)).split('\n')).last;
 
 /// Keeps typing in step with what [MarkdownEditingController] shows: Enter goes
 /// on with a list and ends it on an empty item, Backspace at the start of a

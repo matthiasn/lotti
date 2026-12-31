@@ -12858,6 +12858,12 @@ abstract class AppLocalizations {
   /// **'You changed the title.'**
   String get documentVersionYouRenamed;
 
+  /// Stands for the model's name at the start of a sentence such as 'The model is working on it', while its name is not known
+  ///
+  /// In en, this message translates to:
+  /// **'The model'**
+  String get documentWriterUnnamed;
+
   /// How a proposed document gets written: How it is written
   ///
   /// In en, this message translates to:
@@ -33908,7 +33914,7 @@ abstract class AppLocalizations {
   /// Editor error: the document changed on this or another device while it was being edited, so the save was refused. Saving again writes over the newer version, which stays in the history.
   ///
   /// In en, this message translates to:
-  /// **'This document changed while you were editing. Save again to keep your text; the other version stays in History.'**
+  /// **'This document changed while you were editing. Save again to keep your text; the other version stays in Versions.'**
   String get taskDocumentsStale;
 
   /// Hint in an empty task document text field.

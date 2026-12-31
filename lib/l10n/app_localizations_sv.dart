@@ -7876,6 +7876,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentVersionYouRenamed => 'Du ändrade titeln.';
 
   @override
+  String get documentWriterUnnamed => 'Modellen';
+
+  @override
   String get documentWritingHow => 'Hur det skrivs';
 
   @override
@@ -21196,7 +21199,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Dokumentet ändrades medan du redigerade det. Spara igen för att behålla din text; den andra versionen finns kvar i historiken.';
+      'Dokumentet ändrades medan du redigerade det. Spara igen för att behålla din text; den andra versionen finns kvar under Versioner.';
 
   @override
   String get taskDocumentsTextHint => 'Börja skriva';

@@ -60,6 +60,12 @@ void main() {
     expect(find.byIcon(LottiIcons.cloud), findsNothing);
   });
 
+  testWidgets('says no place while one of them is not known', (tester) async {
+    await show(tester, changer: (name: 'Fern 2', runsOnThisDevice: null));
+    expect(find.byIcon(LottiIcons.phone), findsNothing);
+    expect(find.byIcon(LottiIcons.cloud), findsNothing);
+  });
+
   testWidgets('has the cloud wherever any of it was written there', (
     tester,
   ) async {

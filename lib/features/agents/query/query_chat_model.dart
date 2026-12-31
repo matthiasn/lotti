@@ -61,14 +61,25 @@ queryChatProfileProvider = FutureProvider.autoDispose
             queryChatModelChoiceProvider(key.scope).future,
           );
           if (profile == null || chosen == null) return profile;
-          final model = await ref.watch(aiConfigByIdProvider(chosen).future);
-          if (model is! AiConfigModel) return profile;
-          final provider = await ref.watch(
-            aiConfigByIdProvider(model.inferenceProviderId).future,
-          );
-          return provider is AiConfigInferenceProvider
-              ? profile.withChatRoute(model: model, provider: provider)
-              : profile;
+          final model =
+              (await ref.watch(
+                    aiConfigByTypeControllerProvider(AiConfigType.model).future,
+                  ))
+                  .whereType<AiConfigModel>()
+                  .where((it) => it.id == chosen)
+                  .firstOrNull;
+          final provider =
+              (await ref.watch(
+                    aiConfigByTypeControllerProvider(
+                      AiConfigType.inferenceProvider,
+                    ).future,
+                  ))
+                  .whereType<AiConfigInferenceProvider>()
+                  .where((it) => it.id == model?.inferenceProviderId)
+                  .firstOrNull;
+          return model == null || provider == null
+              ? profile
+              : profile.withChatRoute(model: model, provider: provider);
         } finally {
           loading.close();
         }

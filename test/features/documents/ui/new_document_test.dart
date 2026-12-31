@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/documents/state/document_editing.dart';
 import 'package:lotti/features/documents/ui/new_document.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -60,6 +64,29 @@ void main() {
     expect(bench.versions['new'], isEmpty);
   });
 
+  testWidgets('one made for a page that is gone by then is taken away again', (
+    tester,
+  ) async {
+    final bench = DocumentFlowBench(showsSection: true, hasAgent: false);
+    await tester.pumpWidget(bench.build());
+    await tester.pumpAndSettle();
+    final made = Completer<TaskDocumentEntry?>();
+    when(
+      () => bench.repository.create(
+        taskId: any(named: 'taskId'),
+        title: any(named: 'title'),
+      ),
+    ).thenAnswer((_) => made.future);
+    final writing = writeDocumentByHand(
+      tester.element(find.byType(TaskDocumentsSection)),
+      taskId: DocumentFlowBench.taskId,
+    );
+    await tester.pumpWidget(const SizedBox());
+    made.complete(bench.document('note'));
+    await writing;
+    verify(() => bench.repository.delete('note')).called(1);
+  });
+
   testWidgets('one that could not be made says so and opens nothing', (
     tester,
   ) async {
@@ -72,6 +99,7 @@ void main() {
     ).thenAnswer((_) async => null);
     await start(tester, bench, byHand: true);
     expect(bench.container(tester).read(documentEditingProvider), isNull);
+    expect(find.text("That didn't save — please try again."), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 10));
   });

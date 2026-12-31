@@ -56,10 +56,16 @@ Future<void> writeDocumentByHand(
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   final messages = context.messages;
-  final document = await container
-      .read(taskDocumentRepositoryProvider)
-      .create(taskId: taskId, title: messages.taskDocumentsUntitled);
-  if (!context.mounted) return;
+  final repository = container.read(taskDocumentRepositoryProvider);
+  final document = await repository.create(
+    taskId: taskId,
+    title: messages.taskDocumentsUntitled,
+  );
+  if (!context.mounted) {
+    // Nobody is there to write in it.
+    if (document != null) await repository.delete(document.id);
+    return;
+  }
   if (document == null) {
     context.showToast(
       tone: DesignSystemToastTone.error,

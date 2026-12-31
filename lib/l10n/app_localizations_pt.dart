@@ -7555,7 +7555,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get documentChatAboutTask => 'Falar antes da tarefa toda';
+  String get documentChatAboutTask => 'Falar sobre a tarefa toda';
 
   @override
   String get documentChatOpen => 'Conversa sobre este documento';
@@ -7953,6 +7953,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get documentVersionYouRenamed => 'Alteraste o título.';
+
+  @override
+  String get documentWriterUnnamed => 'O modelo';
 
   @override
   String get documentWritingHow => 'Como é escrito';
@@ -21360,7 +21363,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Este documento mudou enquanto o editavas. Guarda de novo para manteres o teu texto; a outra versão fica no histórico.';
+      'Este documento mudou enquanto o editavas. Guarda de novo para manteres o teu texto; a outra versão fica em Versões.';
 
   @override
   String get taskDocumentsTextHint => 'Começa a escrever';

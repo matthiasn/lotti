@@ -5,7 +5,7 @@ description: Task, project and category conversations with isolated source check
 resource: ../../../lib/features/agents/query
 tags: [agents, chat, retrieval, evidence, privacy, sync]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-31T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T19:00:00Z }
 stale_after: 2027-03-29
 sources:
   - id: document-proposal-card

@@ -114,6 +114,7 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
     );
     if (!mounted) return;
     _opened = opened;
+    _title.text = opened.title;
     _text.text = opened.markdown;
     setState(() => _loaded = true);
   }

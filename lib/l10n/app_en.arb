@@ -5902,6 +5902,10 @@
   "@documentVersionYouRenamed": {
     "description": "Versions of a document: You changed the title."
   },
+  "documentWriterUnnamed": "The model",
+  "@documentWriterUnnamed": {
+    "description": "Stands for the model's name at the start of a sentence such as 'The model is working on it', while its name is not known"
+  },
   "documentWritingHow": "How it is written",
   "@documentWritingHow": {
     "description": "How a proposed document gets written: How it is written"
@@ -15332,7 +15336,7 @@
   "@taskDocumentsRestoreStale": {
     "description": "Toast: the restore was refused because a newer version arrived while the user was looking."
   },
-  "taskDocumentsStale": "This document changed while you were editing. Save again to keep your text; the other version stays in History.",
+  "taskDocumentsStale": "This document changed while you were editing. Save again to keep your text; the other version stays in Versions.",
   "@taskDocumentsStale": {
     "description": "Editor error: the document changed on this or another device while it was being edited, so the save was refused. Saving again writes over the newer version, which stays in the history."
   },

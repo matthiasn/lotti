@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/chat/dictated_input.dart';
@@ -99,6 +101,22 @@ void main() {
     input(tester).onSend!();
     await tester.pump();
     expect(input(tester).errorText, 'From the page');
+  });
+
+  testWidgets('a second tap while a take begins starts none, and a take that '
+      'never began can be tried again', (tester) async {
+    await show(tester);
+    final tap = input(tester).onStartRecording!;
+    recorder.startGate = Completer<void>();
+    tap();
+    await tester.pump();
+    expect(input(tester).onStartRecording, isNull);
+    expect(recorder.isForField, isTrue);
+
+    recorder.startGate!.complete();
+    await settle(tester);
+    expect(input(tester).onStartRecording, isNotNull);
+    expect(recorder.isForField, isFalse);
   });
 
   testWidgets('a cancelled take leaves the field as it was', (tester) async {

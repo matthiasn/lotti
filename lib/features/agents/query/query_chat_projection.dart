@@ -67,10 +67,10 @@ class QueryChatHistory {
             ).entityId(taskDocumentEffectRole),
   ];
 
-  /// The document this chat is about: the one it was opened on, else the last
-  /// of [existing] written from it. Null for one about the whole task.
+  /// The document this chat is about: the last of [existing] written from it,
+  /// else the one it was opened on. Null for one about the whole task.
   String? aboutDocumentId(Iterable<String> existing) =>
-      documentId ?? createdDocumentIds.where(existing.contains).lastOrNull;
+      createdDocumentIds.where(existing.contains).lastOrNull ?? documentId;
 
   List<AgentQueryChatEventEntity> get questions => events
       .where((event) => event.data is QueryChatQuestion)

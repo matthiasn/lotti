@@ -2,7 +2,7 @@
 - **A new document starts with a conversation.** "New document" on a task opens its
   chat and asks what you need. The agent asks back when your answer would change the
   text, then proposes it. The same chat stays with the document for every change after
-  that.
+  that. A task without an agent, or with its chat off, opens an empty document to write in.
 - **You choose which model writes and which one answers.** The models on your device
   come first, and every one says where your words go.
 - **Ask for a change on the document itself.** Tap a line, or ask about the whole text,

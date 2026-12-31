@@ -182,7 +182,7 @@ class _ModelChoiceListState extends ConsumerState<ModelChoiceList> {
             ),
           ...group(messages.modelChoiceOnThisDevice, here),
           ...group(messages.modelChoiceInTheCloud, cloud),
-          if (offered.isEmpty)
+          if (shown.isEmpty)
             Padding(
               padding: EdgeInsets.all(tokens.spacing.step5),
               child: Text(

@@ -243,7 +243,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
                   title,
                   Text(
                     messages.documentWritingRunning(
-                      writing.model?.name ?? messages.taskDocumentsModelUnknown,
+                      writing.model?.name ?? messages.documentWriterUnnamed,
                     ),
                     style: tokens.typography.styles.others.caption.copyWith(
                       color: tokens.colors.text.mediumEmphasis,

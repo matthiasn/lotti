@@ -279,7 +279,7 @@ void main() {
         expect(
           find.text(
             'This document changed while you were editing. Save again to '
-            'keep your text; the other version stays in History.',
+            'keep your text; the other version stays in Versions.',
           ),
           findsOneWidget,
         );

@@ -75,22 +75,70 @@ void main() {
       'And then',
       '1. Fish',
     ]);
-    // One that went does not count.
+    // What went neither ends the list nor counts.
+    expect(
+      drawn(
+        '1. Ice\n1. Heater',
+        base: '1. Ice\n\nBetween\n\n1. Heater',
+      ).last,
+      '2. Heater',
+    );
     expect(
       drawn('1. Ice\n1. Heater', base: '1. Ice\n1. Fish\n1. Heater').last,
       '2. Heater',
     );
   });
 
-  test('changed code is marked as a whole, code that went leaves nothing', () {
-    const after = '```\nnew\n```';
-    final changed = documentLines(after, base: '```\nold\n```');
-    expect(
-      changed.where((line) => line.source == after).single.isReplaced,
-      isTrue,
+  test(
+    'changed code is marked as a whole, code that went stays to be read',
+    () {
+      const after = '```\nnew\n```';
+      final changed = documentLines(after, base: '```\nold\n```');
+      expect(
+        changed.where((line) => line.source == after).single.isReplaced,
+        isTrue,
+      );
+      final gone = documentLines('Text.', base: 'Text.\n\n```\nold\n```');
+      expect(gone.map((line) => line.source), ['Text.', null]);
+      expect(gone.last.text, '```\nold\n```');
+      expect(gone.last.isReplaced, isTrue);
+      // Nor can a word of a link be marked.
+      final link = documentLines('Text.', base: 'Text.\n\n[ice](a.md)').last;
+      expect(link.isReplaced, isTrue);
+    },
+  );
+
+  test('an item that only moved in its list has not changed', () {
+    final lines = documentLines(
+      '1. Ice\n2. Fish\n3. Heater',
+      base: '1. Ice\n2. Heater',
     );
-    final gone = documentLines('Text.', base: 'Text.\n\n```\nold\n```');
-    expect(gone.map((line) => line.source), ['Text.']);
+    expect(lines.map((line) => line.isChanged), [false, true, false]);
+    expect(lines.map((line) => line.source), [
+      '1. Ice',
+      '2. Fish',
+      '3. Heater',
+    ]);
+  });
+
+  test('lines that read the same are told apart, each where it stands', () {
+    const text = 'Same.\n\nOther, not the Same.\n\nSame.';
+    final [first, _, last] = documentLines(text);
+    expect(first, isNot(last));
+    expect(first, documentLines(text).first);
+    expect(documentLineEnd(text, first), 'Same.'.length);
+    expect(documentLineEnd(text, last), text.length);
+    expect(documentLineEnd(text, const DocumentLine('Gone.')), 0);
+  });
+
+  test('what looks like an open question in code is code', () {
+    const code = '```\n> [!question] Who?\n```';
+    expect(documentLines(code).single.openQuestion, isNull);
+    expect(documentLines(code).single.text, code);
+    expect(
+      withoutOpenQuestionMarks('> [!question] A?\n\n$code'),
+      '> A?\n\n$code',
+    );
   });
 
   test('an open question is read without its sign', () {

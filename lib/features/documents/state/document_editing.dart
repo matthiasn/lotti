@@ -1,14 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/documents/logic/document_lines.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 
 /// The document being typed in on its page; `isNew` while it was only made to
 /// be written by hand, and leaving it empty takes it away again. `line` is the
-/// one the cursor starts at the end of, as the document has it.
+/// one the cursor starts at the end of.
 typedef DocumentEditing = ({
   TaskDocumentKey document,
   bool isNew,
-  String? line,
+  DocumentLine? line,
 });
 
 /// Which document its page shows open to be typed in; null while none is. In
@@ -24,8 +25,11 @@ class DocumentEditingController extends Notifier<DocumentEditing?> {
   @override
   DocumentEditing? build() => null;
 
-  void open(TaskDocumentKey document, {bool isNew = false, String? line}) =>
-      state = (document: document, isNew: isNew, line: line);
+  void open(
+    TaskDocumentKey document, {
+    bool isNew = false,
+    DocumentLine? line,
+  }) => state = (document: document, isNew: isNew, line: line);
 
   /// Whether [editing] is still the one going on.
   bool isOn(DocumentEditing editing) => ref.mounted && state == editing;

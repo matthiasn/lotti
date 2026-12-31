@@ -7614,7 +7614,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documentEditDiscardTitle => 'Abandonner tes modifications ?';
 
   @override
-  String get documentEditDone => 'Terminé';
+  String get documentEditDone => 'Terminer';
 
   @override
   String get documentEditHeading => 'Titre';
@@ -7979,6 +7979,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get documentVersionYouRenamed => 'Tu as modifié le titre.';
+
+  @override
+  String get documentWriterUnnamed => 'Le modèle';
 
   @override
   String get documentWritingHow => 'Comment c’est écrit';
@@ -21480,7 +21483,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Ce document a changé pendant que tu le modifiais. Enregistre à nouveau pour garder ton texte ; l’autre version reste dans l’historique.';
+      'Ce document a changé pendant que tu le modifiais. Enregistre à nouveau pour garder ton texte ; l’autre version reste dans Versions.';
 
   @override
   String get taskDocumentsTextHint => 'Commence à écrire';

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/documents/logic/document_lines.dart';
 import 'package:lotti/features/documents/state/document_editing.dart';
 
 void main() {
@@ -9,9 +10,13 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final editing = container.read(documentEditingProvider.notifier)
-      ..open(document, line: 'A line');
+      ..open(document, line: const DocumentLine('A line'));
     final first = container.read(documentEditingProvider)!;
-    expect(first, (document: document, isNew: false, line: 'A line'));
+    expect(first, (
+      document: document,
+      isNew: false,
+      line: const DocumentLine('A line'),
+    ));
     expect(editing.isOn(first), isTrue);
 
     editing.open((taskId: 'task-1', documentId: 'note'), isNew: true);

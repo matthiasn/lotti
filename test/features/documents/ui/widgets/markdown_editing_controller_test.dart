@@ -158,6 +158,14 @@ void main() {
       expect(it.text, 'one\ntwo\nthree');
     });
 
+    test('List leaves the line the selection only ends in front of', () {
+      final it = MarkdownEditingController(text: 'one\ntwo')
+        ..selection = const TextSelection(baseOffset: 0, extentOffset: 4);
+      addTearDown(it.dispose);
+      it.toggleList();
+      expect(it.text, '- one\ntwo');
+    });
+
     test('Bold takes the word the cursor is in, and gives it back', () {
       final it = controller('two spa¦re heaters')..toggleBold();
       expect(it.text, 'two **spare** heaters');
@@ -225,6 +233,12 @@ void main() {
         '```\n## ¦Head\n```',
         '\b',
         '```\n##¦Head\n```',
+      ),
+      (
+        'a shorter fence does not end the code',
+        '````\n```\n- one¦\n````',
+        '\n',
+        '````\n```\n- one\n¦\n````',
       ),
       (
         'after code a list is one again',

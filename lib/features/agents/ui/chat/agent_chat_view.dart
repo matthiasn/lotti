@@ -177,6 +177,8 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
     ChatRecorderState? previous,
     ChatRecorderState next,
   ) {
+    // Said into a field on the page this lies over: it lands there.
+    if (ref.read(chatRecorderControllerProvider.notifier).isForField) return;
     final error = next.error?.trim();
     if (error != null && error.isNotEmpty && error != previous?.error) {
       context.showToast(

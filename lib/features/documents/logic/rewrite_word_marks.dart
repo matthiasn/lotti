@@ -87,6 +87,10 @@ final _opaque = RegExp(r'`+[^`]*`+|!?\[[^\]]*\]\([^)]*\)');
   );
 }
 
+/// Whether any word of [text] is marked by [mergeRewrittenWords].
+bool hasRewriteMarks(String text) =>
+    text.contains(rewriteWordMarkOpen) || text.contains(droppedWordMarkOpen);
+
 /// [base] rewritten as [proposed], in one text: the new block with the words it
 /// brought in [rewriteWordMarkOpen] … [rewriteWordMarkClose], and the words it
 /// lost, as plain text, in [droppedWordMarkOpen] … [droppedWordMarkClose] where

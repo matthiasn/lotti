@@ -83,7 +83,11 @@ class _DictatedInputState extends ConsumerState<DictatedInput> {
         return;
       }
       setState(() => _isOwn = false);
-      Future.microtask(_recorder.clearResult);
+      Future.microtask(() {
+        _recorder
+          ..clearResult()
+          ..isForField = false;
+      });
     });
   }
 
@@ -92,6 +96,7 @@ class _DictatedInputState extends ConsumerState<DictatedInput> {
     if (_isOwn) {
       // Nothing is changed while widgets are taken down.
       _isOwn = false;
+      _recorder.isForField = false;
       Future.microtask(_recorder.cancel);
     }
     _review.dispose();
@@ -114,13 +119,29 @@ class _DictatedInputState extends ConsumerState<DictatedInput> {
       _isOwn = true;
       _error = null;
     });
+    _recorder.isForField = true;
     _recorder
         .start(
           resolveTranscriptionTarget: dictation.resolveTarget,
           proposeCorrections: dictation.proposeCorrections,
           resolveDictionaryCategory: dictation.dictionaryCategory,
         )
+        .whenComplete(_started)
         .ignore();
+  }
+
+  /// A take that did not begin, and said nothing, leaves the mic to be tapped
+  /// again.
+  void _started() {
+    if (!mounted || !_isOwn) return;
+    final now = ref.read(chatRecorderControllerProvider);
+    if (now.status != ChatRecorderStatus.idle ||
+        now.error != null ||
+        now.transcript != null) {
+      return;
+    }
+    _recorder.isForField = false;
+    setState(() => _isOwn = false);
   }
 
   @override
@@ -154,7 +175,8 @@ class _DictatedInputState extends ConsumerState<DictatedInput> {
           levels: _recorder.getNormalizedAmplitudeHistory(),
           elapsed: recorder.elapsed,
           partialTranscript: recorder.partialTranscript,
-          onStartRecording: recorder.status == ChatRecorderStatus.idle
+          onStartRecording:
+              !_isOwn && recorder.status == ChatRecorderStatus.idle
               ? _record
               : null,
           onFinishRecording: _recorder.stopAndTranscribe,

@@ -264,13 +264,18 @@ taskDocumentAuthorsProvider = FutureProvider.autoDispose
           version.data.author == TaskDocumentAuthor.agent;
       final first = lineage.first;
       final writer = byModel(first) ? await modelOf(first) : null;
-      final changed = lineage.skip(1).where(byModel).lastOrNull;
-      final changer = changed == null ? null : await modelOf(changed);
+      var isChangedByModel = false;
+      TaskDocumentModel? changer;
+      for (final version in lineage.skip(1).where(byModel)) {
+        final model = await modelOf(version);
+        if (byModel(first) && model == writer) continue;
+        isChangedByModel = true;
+        changer = model;
+      }
       return (
         isWrittenByUser: !byModel(first),
         writer: writer,
-        isChangedByModel:
-            changed != null && (!byModel(first) || changer != writer),
+        isChangedByModel: isChangedByModel,
         changer: changer,
         isEditedByUser:
             byModel(first) && lineage.any((version) => !byModel(version)),

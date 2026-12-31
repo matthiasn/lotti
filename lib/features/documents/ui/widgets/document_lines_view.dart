@@ -78,6 +78,8 @@ class DocumentLinesView extends StatelessWidget {
     final tokens = context.designTokens;
     final diff = tokens.colors.diff;
     final isOpen = line.openQuestion != null;
+    // One that went and that no word marks could be put in.
+    final isRemoved = line.source == null && line.isReplaced;
     final isPicked = line.source != null && line == picked;
     final canPick = onPick != null && line.source != null;
     final radius = BorderRadius.circular(tokens.radii.s);
@@ -109,9 +111,11 @@ class DocumentLinesView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Said, so it is not read as a sentence of the text.
-          if (isOpen)
+          if (isOpen || isRemoved)
             Text(
-              context.messages.documentOpenQuestion,
+              isOpen
+                  ? context.messages.documentOpenQuestion
+                  : context.messages.documentReviewRemoved,
               style: tokens.typography.styles.others.caption.copyWith(
                 color: tokens.colors.text.mediumEmphasis,
               ),
@@ -155,6 +159,8 @@ class DocumentLinesView extends StatelessWidget {
       key: DocumentLinesKeys.line(index),
       color: isPicked
           ? tokens.colors.surface.selected
+          : isRemoved
+          ? diff.removed.surface
           : line.isReplaced
           ? diff.added.surface
           : isOpen

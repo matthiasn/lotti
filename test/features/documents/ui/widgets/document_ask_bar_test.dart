@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/agents/query/query_chat_controller.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
@@ -9,6 +10,7 @@ import 'package:lotti/features/design_system/components/chat_input/design_system
 import 'package:lotti/features/documents/ui/widgets/document_ask_bar.dart';
 import 'package:lotti/features/documents/ui/widgets/document_lines_view.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
 import '../document_flow_bench.dart';
@@ -59,6 +61,7 @@ void main() {
   testWidgets("a request goes to the document's chat; made as a change, the "
       'user stays on the page', (tester) async {
     await show(tester);
+    final field = input(tester).controller;
     bench.answer = () async {
       bench.write('letter', 'Shorter.', author: TaskDocumentAuthor.agent);
       return QueryTurnStatus.idle;
@@ -68,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(bench.calls, ['about letter', 'send Make it shorter']);
-    expect(input(tester).controller.text, isEmpty);
+    expect(field.text, isEmpty);
     expect(isChatOpen(tester), isFalse);
   });
 
@@ -147,6 +150,13 @@ void main() {
     expect(bench.calls, ['send Why two heaters?', 'about letter']);
     expect(isChatOpen(tester), isTrue);
     expect(words.text, 'Make it shorter');
+    expect(
+      tester
+          .widgetList<DesignSystemChatInput>(find.byType(DesignSystemChatInput))
+          .map((field) => field.errorText)
+          .nonNulls,
+      isEmpty,
+    );
     answer.complete(QueryTurnStatus.idle);
     await tester.pumpAndSettle();
   });
@@ -165,7 +175,7 @@ void main() {
     expect(isChatOpen(tester), isFalse);
   });
 
-  testWidgets('words typed meanwhile are not replaced by the failed ones', (
+  testWidgets('words typed meanwhile stay, after the ones that failed', (
     tester,
   ) async {
     await show(tester);
@@ -176,6 +186,41 @@ void main() {
     answer.complete(QueryTurnStatus.failed);
     await tester.pumpAndSettle();
 
-    expect(input(tester).controller.text, 'Or longer');
+    expect(input(tester).controller.text, 'Make it shorter\nOr longer');
+  });
+
+  testWidgets(
+    'words typed while the chat is looked for are not sent, and stay',
+    (
+      tester,
+    ) async {
+      await show(tester);
+      final field = input(tester).controller;
+      final read = Completer<TaskDocumentEntry?>();
+      when(
+        () => bench.repository.document('letter'),
+      ).thenAnswer((_) => read.future);
+      await ask(tester, 'Make it shorter');
+      field.text = 'Make it shorter, please';
+      read.complete(bench.document('letter'));
+      await tester.pumpAndSettle();
+
+      expect(bench.calls, ['about letter', 'send Make it shorter']);
+      expect(field.text, ', please');
+    },
+  );
+
+  testWidgets('a version from another device does not hide a question back', (
+    tester,
+  ) async {
+    await show(tester);
+    bench.answer = () async {
+      bench.write('letter', 'Typed on the phone.');
+      return QueryTurnStatus.idle;
+    };
+    await ask(tester, 'Make it shorter');
+    await tester.pumpAndSettle();
+
+    expect(isChatOpen(tester), isTrue);
   });
 }

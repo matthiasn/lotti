@@ -5,8 +5,11 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/ui/query/document_chat_slots.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
+import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart'
+    show taskDocumentEffectRole;
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -138,19 +141,21 @@ class _About extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
+    // The next one only once the one before is known to be gone, not while it
+    // loads: the request goes to that one all the same.
     final about = documentIds
         .map((id) => (taskId: taskId, documentId: id))
-        .map((key) => (key: key, entry: ref.watch(taskDocumentProvider(key))))
-        .where((it) => it.entry != null)
+        .where((key) => !ref.watch(taskDocumentGoneProvider(key)))
         .firstOrNull;
-    if (about == null) return const SizedBox.shrink();
+    final entry = about == null ? null : ref.watch(taskDocumentProvider(about));
+    if (about == null || entry == null) return const SizedBox.shrink();
     return Row(
       children: [
         Flexible(
           child: InkWell(
             key: TaskDocumentChatKeys.about,
             borderRadius: BorderRadius.circular(tokens.radii.s),
-            onTap: () => _showDocument(context, about.key),
+            onTap: () => _showDocument(context, about),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: TapTargets.compact),
               child: Row(
@@ -164,7 +169,7 @@ class _About extends ConsumerWidget {
                   ),
                   Flexible(
                     child: Text(
-                      messages.documentChatAbout(about.entry!.data.title),
+                      messages.documentChatAbout(entry.data.title),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.typography.styles.others.caption.copyWith(
@@ -210,8 +215,17 @@ class _Written extends ConsumerWidget {
         .value;
     final body = tokens.typography.styles.body.bodySmall;
     if (applied == null) {
+      // Not found yet is not gone.
+      final isGone = ref.watch(
+        taskDocumentGoneProvider((
+          taskId: taskId,
+          documentId:
+              item.args['documentId'] as String? ??
+              ChangeEffect(key: effectKey).entityId(taskDocumentEffectRole),
+        )),
+      );
       return Text(
-        messages.taskDocumentsGone,
+        isGone ? messages.taskDocumentsGone : item.humanSummary,
         style: body.copyWith(color: tokens.colors.text.mediumEmphasis),
       );
     }

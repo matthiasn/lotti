@@ -91,7 +91,8 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
       _sending = true;
       _error = null;
     });
-    var status = QueryTurnStatus.failed;
+    // What it stays at when nothing is sent, which is no failure.
+    var status = QueryTurnStatus.cancelled;
     var isChanged = false;
     try {
       final before = (await repository.document(documentId))?.data.current?.id;
@@ -106,16 +107,30 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
       }
       if (mounted) {
         setState(() => _chatId = id);
-        widget.words.clear();
+        // Not what was typed since.
+        final now = widget.words.text;
+        widget.words.text = now.startsWith(words)
+            ? now.substring(words.length).trimLeft()
+            : now;
         widget.onAsked();
       }
+      status = QueryTurnStatus.failed;
       await chat.send(
         id,
         text: line.isEmpty ? words.trim() : '“$line”\n${words.trim()}',
       );
       status = container.read(provider).local(id).status;
+      final document = await repository.document(documentId);
+      final version = document == null
+          ? null
+          : await repository.currentVersion(document);
+      // Another device may have written one of its own meanwhile.
       isChanged =
-          (await repository.document(documentId))?.data.current?.id != before;
+          version?.meta.id != before &&
+          (version?.data.changeEffectKey?.startsWith('query-chat:') ?? false);
+    } on Object {
+      status = QueryTurnStatus.failed;
+      rethrow;
     } finally {
       if (mounted) {
         setState(() {
@@ -125,9 +140,11 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
             _error = messages.documentAskFailed;
           }
         });
-        // Nothing came of it: the words are the user's to send again.
-        if (status != QueryTurnStatus.idle && widget.words.text.isEmpty) {
-          widget.words.text = words;
+        // Nothing came of it: the words are the user's to send again, before
+        // whatever was typed since.
+        final now = widget.words.text;
+        if (status != QueryTurnStatus.idle && !now.startsWith(words)) {
+          widget.words.text = now.isEmpty ? words : '$words\n$now';
         }
       }
     }
@@ -195,7 +212,7 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
           errorText: _error,
           helperText: _sending
               ? messages.documentChangeRunning(
-                  model ?? messages.taskDocumentsModelUnknown,
+                  model ?? messages.documentWriterUnnamed,
                 )
               : null,
           dictation: () =>

@@ -318,6 +318,14 @@ void main() {
     });
   });
 
+  test('a document started twice at once is one chat', () async {
+    await Future.wait([
+      controller.startDocument(title: 'New document'),
+      controller.startDocument(title: 'New document'),
+    ]);
+    expect((await bench.store.load('agent')).chats, hasLength(1));
+  });
+
   group('the chat about a document', () {
     const written = ChangeItem(
       toolName: 'write_document_version',

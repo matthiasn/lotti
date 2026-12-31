@@ -29,6 +29,7 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/features/documents/ui/widgets/document_edit_view.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -163,9 +164,6 @@ void main() {
 
   setUpAll(() async {
     registerAllFallbackValues();
-    registerFallbackValue(
-      taskDocumentEntry(clock: {'a': 1}, id: 'fallback', title: 'Fallback'),
-    );
     await loadScreenshotFonts();
   });
 
@@ -317,6 +315,8 @@ void main() {
         );
         await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
         await settleFrames(tester, 30);
+        expect(find.byType(DocumentEditView), findsOneWidget);
+        expect(find.textContaining(_agentParagraph), findsOneWidget);
         await capture(tester, 'editing');
       });
 

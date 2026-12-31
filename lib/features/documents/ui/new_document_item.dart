@@ -3,6 +3,7 @@ import 'package:lotti/features/design_system/components/action_modal/ds_action_r
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/new_document.dart';
+import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_modal.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,12 +23,10 @@ class NewDocumentItem extends StatelessWidget {
       subtitle: context.messages.taskDocumentsAddActionHint,
       // Chevron, not plus: the row leads to the chat.
       trailing: DsActionRowTrailing.chevron,
-      onTap: () async {
-        // The sheet is gone by the time the chat opens; its host is not.
-        final host = Navigator.of(context).context;
-        Navigator.of(context).pop();
-        await startNewDocument(host, taskId: taskId);
-      },
+      // The sheet is gone by the time the chat opens; the page under it is not.
+      onTap: () => Navigator.of(context).pop<CreateEntryFollowUp>(
+        (host) => startNewDocument(host, taskId: taskId),
+      ),
     );
   }
 }

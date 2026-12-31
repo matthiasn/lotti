@@ -37,18 +37,21 @@ class TaskDocumentByline extends ConsumerWidget {
     final style = tokens.typography.styles.others.caption.copyWith(color: ink);
     final authors = ref.watch(taskDocumentAuthorsProvider(documentKey)).value;
     // The cloud wherever any of it was written there; the phone only where all
-    // of it stayed here.
+    // of it is known to have stayed here.
     final places = {
-      for (final model in [authors?.writer, authors?.changer])
-        ?model?.runsOnThisDevice,
+      if (authors != null && !authors.isWrittenByUser)
+        authors.writer?.runsOnThisDevice,
+      if (authors != null && authors.isChangedByModel)
+        authors.changer?.runsOnThisDevice,
     };
+    final isRemote = places.contains(false);
     final line = Row(
       mainAxisSize: MainAxisSize.min,
       spacing: tokens.spacing.step2,
       children: [
-        if (places.isNotEmpty)
+        if (isRemote || places.isNotEmpty && !places.contains(null))
           Icon(
-            modelPlaceIcon(runsOnThisDevice: !places.contains(false)),
+            modelPlaceIcon(runsOnThisDevice: !isRemote),
             size: IconSizes.s,
             color: ink,
           ),

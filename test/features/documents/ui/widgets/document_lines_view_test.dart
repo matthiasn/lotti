@@ -135,6 +135,9 @@ void main() {
       tester,
       documentLines('```\nnew\n```', base: '```\nold\n```'),
     );
-    expect(line(tester, 0).color, tokens(tester).colors.diff.added.surface);
+    final diff = tokens(tester).colors.diff;
+    expect(line(tester, 0).color, diff.removed.surface);
+    expect(line(tester, 1).color, diff.added.surface);
+    expect(find.text('Removed in this version'), findsOneWidget);
   });
 }

@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-31T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T19:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: new-document
@@ -510,10 +510,11 @@ flowchart TD
 - **A document the agent proposes is written from its card** (ADR 0187, ADR 0250).
   [`DocumentProposalCard`](../../lib/features/agents/ui/ai_summary_card/document_proposal_card.dart)
   shows the title, the request, how many questions the agent sees open
-  (`openQuestions`, optional on `propose_document`) and one row that says who
-  writes it, where the words go, as what kind and from how much. A clear choice
-  is one tap on *Write it*; with the chat on, *Discuss* is the other, and
-  the filled one while a question is open. The row
+  (`openQuestions`, optional on `propose_document`). With the chat on it offers
+  *Discuss* alone: the document starts in the chat, whose own card has *Write
+  it*. With the chat off, or once a draft was written that could not be saved,
+  *Write it* is on this card. Beside *Write it*, on either card, one row says who
+  writes it, where the words go, as what kind and from how much. The row
   ([`DocumentWritingControls`](../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart))
   opens *How it is written*: the model
   ([`ModelChoiceList`](../../lib/features/ai/ui/widgets/model_choice.dart): the

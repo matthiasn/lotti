@@ -3,6 +3,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_editing.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_chat_slots.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,7 +107,8 @@ void main() {
 
     expect(find.text("That didn't save — please try again."), findsOneWidget);
     expect(find.byKey(TaskDocumentChatKeys.undo), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a change with a newer version on top opens the document and '
@@ -121,6 +123,25 @@ void main() {
       bench.container(tester).read(documentChangeShownProvider),
       isNull,
     );
+  });
+
+  testWidgets('a document not found yet is not called deleted', (tester) async {
+    bench = changed()..versions['letter']!.clear();
+    await tester.pumpWidget(
+      bench.build(
+        extra: [
+          taskDocumentProvider(
+            DocumentFlowBench.letterKey,
+          ).overrideWithValue(null),
+          taskDocumentGoneProvider(
+            DocumentFlowBench.letterKey,
+          ).overrideWithValue(false),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('This document was deleted.'), findsNothing);
+    expect(find.byKey(TaskDocumentChatKeys.see), findsNothing);
   });
 
   testWidgets('a document deleted since says so', (tester) async {

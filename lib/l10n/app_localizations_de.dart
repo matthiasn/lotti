@@ -7909,6 +7909,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentVersionYouRenamed => 'Du hast den Titel geändert.';
 
   @override
+  String get documentWriterUnnamed => 'Das Modell';
+
+  @override
   String get documentWritingHow => 'Wie es geschrieben wird';
 
   @override
@@ -21305,7 +21308,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Dieses Dokument hat sich geändert, während du es bearbeitet hast. Speichere noch einmal, um deinen Text zu behalten; die andere Version bleibt im Verlauf.';
+      'Dieses Dokument hat sich geändert, während du es bearbeitet hast. Speichere noch einmal, um deinen Text zu behalten; die andere Version bleibt unter Versionen.';
 
   @override
   String get taskDocumentsTextHint => 'Schreib los';

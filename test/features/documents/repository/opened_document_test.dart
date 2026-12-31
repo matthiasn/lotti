@@ -2,9 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/documents/repository/opened_document.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 
+import '../../../helpers/fallbacks.dart';
 import '../ui/document_flow_bench.dart';
 
 void main() {
+  setUpAll(registerAllFallbackValues);
+
   late DocumentFlowBench bench;
   setUp(() => bench = DocumentFlowBench());
 

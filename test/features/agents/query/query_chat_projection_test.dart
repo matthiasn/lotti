@@ -112,6 +112,10 @@ void main() {
       expect(chat(events).aboutDocumentId([ids.first]), ids.first);
       expect(chat(events).aboutDocumentId(const []), isNull);
       expect(
+        chat(events, documentId: 'note').aboutDocumentId(ids),
+        ids.last,
+      );
+      expect(
         chat(events, documentId: 'note').aboutDocumentId(const []),
         'note',
       );

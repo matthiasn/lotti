@@ -367,12 +367,13 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
         (state) => state.sourceId == sourceId && state.isBusy,
       ),
     );
-    final picked = lines.contains(_picked) ? _picked : null;
+    // Nothing can be done with a line while the chat beside it is what one asks.
+    final picked = !isChatBeside && lines.contains(_picked) ? _picked : null;
 
     void edit({DocumentLine? line}) {
       _shownChange.clear();
       setState(() => _picked = null);
-      _editing.open(key, line: line?.source);
+      _editing.open(key, line: line);
     }
 
     // While reviewing, back — the arrow, the system back, the iOS swipe —
@@ -454,6 +455,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                                           version.data.markdown,
                                         ),
                                       ),
+                                      said: messages.queryCopied,
                                     ),
                               onReadAloud: version == null || !canSpeak
                                   ? null

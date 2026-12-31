@@ -9,7 +9,6 @@ import 'package:meta/meta.dart';
 final _openQuestion = RegExp(
   r'^ {0,3}> ?\[!question\][ \t]*',
   caseSensitive: false,
-  multiLine: true,
 );
 final _numbered = RegExp(r'^( {0,3})(\d{1,9})([.)])(?=\s|$)');
 final _item = RegExp(r'^( {0,3})([-*+]|\d{1,9}[.)])(\s|$)');
@@ -18,7 +17,12 @@ final _item = RegExp(r'^( {0,3})([-*+]|\d{1,9}[.)])(\s|$)');
 /// a list item with whatever is nested in it, a table, a block of code.
 @immutable
 class DocumentLine {
-  const new(this.source, {this.shown, this.isReplaced = false});
+  const new(
+    this.source, {
+    this.shown,
+    this.isReplaced = false,
+    this.occurrence = 0,
+  });
 
   /// The line as the document has it, in Markdown; one that a change took out
   /// is not there any more and has none.
@@ -30,6 +34,9 @@ class DocumentLine {
 
   /// It changed as a whole, in a way no word can show: code.
   final bool isReplaced;
+
+  /// How many lines before it read the same.
+  final int occurrence;
 
   /// The point it leaves open, in plain Markdown; null for any other line.
   String? get openQuestion => switch (source) {
@@ -60,10 +67,11 @@ class DocumentLine {
       other is DocumentLine &&
       other.source == source &&
       other.shown == shown &&
-      other.isReplaced == isReplaced;
+      other.isReplaced == isReplaced &&
+      other.occurrence == occurrence;
 
   @override
-  int get hashCode => Object.hash(source, shown, isReplaced);
+  int get hashCode => Object.hash(source, shown, isReplaced, occurrence);
 }
 
 /// The lines of [markdown], each one that can be pointed at on its own.
@@ -91,6 +99,15 @@ List<String> _linesOf(String block) {
   return [for (final line in lines) line.trimRight()];
 }
 
+/// [line] without which one of a numbered list it is.
+String _unnumbered(String line) => line.replaceFirst(_numbered, '1.');
+
+/// [line] with the number [other] has, where both have one.
+String? _numberedAs(String? other, String? line) {
+  final number = _numbered.stringMatch(other ?? '');
+  return number == null ? line : line?.replaceFirst(_numbered, number);
+}
+
 /// What each of [lines] is drawn as on its own. A numbered item then has to say
 /// which one it is: Markdown lets every item of a list be written as `1.`.
 List<String> drawnLines(List<DocumentLine> lines) {
@@ -100,7 +117,8 @@ List<String> drawnLines(List<DocumentLine> lines) {
   for (final line in lines) {
     final match = _numbered.firstMatch(line.text);
     if (match == null) {
-      next = null;
+      // What a change took out does not end the list.
+      if (line.source != null) next = null;
       drawn.add(line.text);
       continue;
     }
@@ -119,23 +137,65 @@ List<String> drawnLines(List<DocumentLine> lines) {
 /// it changed; without a [base], as they are.
 List<DocumentLine> documentLines(String markdown, {String? base}) {
   final lines = splitDocumentLines(markdown);
-  if (base == null) return [for (final line in lines) DocumentLine(line)];
+  final seen = <String, int>{};
+  int occurrence(String? line) =>
+      line == null ? 0 : (seen[line] = (seen[line] ?? -1) + 1);
+  if (base == null) {
+    return [
+      for (final line in lines)
+        DocumentLine(line, occurrence: occurrence(line)),
+    ];
+  }
+  final was = splitDocumentLines(base).iterator;
+  final now = lines.iterator;
+  String? next(Iterator<String> of, String? aligned) =>
+      aligned != null && of.moveNext() ? of.current : null;
+  // Aligned without their numbers: an item that only moved in its list counts
+  // on, and nothing changed in it.
   return [
-    for (final MarkdownBlockPair(:kind, base: before, :proposed)
-        in alignMarkdownBlocks(splitDocumentLines(base), lines))
-      if (kind == MarkdownBlockChange.same)
-        DocumentLine(proposed)
-      else
-        switch (mergeRewrittenWords(before, proposed)) {
-          // Code that is gone leaves nothing to show.
-          null when proposed == null => null,
-          null => DocumentLine(proposed, isReplaced: true),
-          final shown => DocumentLine(proposed, shown: shown),
+    for (final pair in alignMarkdownBlocks(
+      splitDocumentLines(base).map(_unnumbered).toList(),
+      lines.map(_unnumbered).toList(),
+    ))
+      switch ((next(was, pair.base), next(now, pair.proposed))) {
+        (_, final proposed) when pair.kind == MarkdownBlockChange.same =>
+          DocumentLine(proposed, occurrence: occurrence(proposed)),
+        (final before, final proposed) => switch (mergeRewrittenWords(
+          _numberedAs(proposed, before),
+          proposed,
+        )) {
+          final shown => DocumentLine(
+            proposed,
+            // What is gone is still there to be read, marked or not.
+            shown: shown ?? (proposed == null ? before : null),
+            isReplaced: shown == null || !hasRewriteMarks(shown),
+            occurrence: occurrence(proposed),
+          ),
         },
-  ].nonNulls.toList();
+      },
+  ];
+}
+
+/// Where [line] ends in [markdown]; its start when it is not in there.
+int documentLineEnd(String markdown, DocumentLine line) {
+  var from = 0;
+  var before = line.occurrence;
+  for (final text in splitDocumentLines(markdown)) {
+    final at = markdown.indexOf(text, from);
+    if (at < 0) continue;
+    from = at + text.length;
+    if (text == line.source && before-- == 0) return from;
+  }
+  return 0;
 }
 
 /// [markdown] with the points it leaves open as plain quotes, for a reader that
 /// does not know the callout.
-String withoutOpenQuestionMarks(String markdown) =>
-    markdown.replaceAll(_openQuestion, '> ');
+String withoutOpenQuestionMarks(String markdown) {
+  final lines = markdown.split('\n');
+  final code = linesInCode(lines);
+  return [
+    for (final (index, line) in lines.indexed)
+      if (code[index]) line else line.replaceFirst(_openQuestion, '> '),
+  ].join('\n');
+}

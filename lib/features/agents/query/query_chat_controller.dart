@@ -333,8 +333,15 @@ class QueryChatController extends Notifier<QueryChatSession> {
 
   /// Opens a chat to have a new document written, called [title] until the user
   /// has said what they need. One that was opened and never used is opened
-  /// again.
-  Future<void> startDocument({required String title}) async {
+  /// again; asked for twice at once, one is started.
+  Future<void> startDocument({required String title}) =>
+      _startingDocument ??= _startDocument(
+        title,
+      ).whenComplete(() => _startingDocument = null);
+
+  Future<void>? _startingDocument;
+
+  Future<void> _startDocument(String title) async {
     final open = await _open(
       (chat) => chat.startsDocument && chat.questions.isEmpty,
     );

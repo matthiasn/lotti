@@ -12,5 +12,6 @@ void main() {
     final cut = shortTitle('penguin ' * 12);
     expect(cut, '${('penguin ' * 7).trim()}…');
     expect(shortTitle('p' * 80), '${'p' * 60}…');
+    expect(shortTitle('${'p' * 59}🐧🐧'), '${'p' * 59}🐧…');
   });
 }

@@ -7977,6 +7977,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentVersionYouRenamed => 'Tvoje změna názvu.';
 
   @override
+  String get documentWriterUnnamed => 'Model';
+
+  @override
   String get documentWritingHow => 'Jak se píše';
 
   @override
@@ -21465,7 +21468,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Tento dokument se mezitím změnil. Ulož znovu, ať ti tvůj text zůstane; druhá verze zůstane v historii.';
+      'Tento dokument se mezitím změnil. Ulož znovu, ať ti tvůj text zůstane; druhá verze zůstane mezi verzemi.';
 
   @override
   String get taskDocumentsTextHint => 'Začni psát';

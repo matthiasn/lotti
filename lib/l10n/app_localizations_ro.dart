@@ -8006,6 +8006,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentVersionYouRenamed => 'Ați modificat titlul.';
 
   @override
+  String get documentWriterUnnamed => 'Modelul';
+
+  @override
   String get documentWritingHow => 'Cum este scris';
 
   @override
@@ -21598,7 +21601,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Acest document s-a modificat în timp ce îl editați. Salvați din nou pentru a vă păstra textul; cealaltă versiune rămâne în istoric.';
+      'Acest document s-a modificat în timp ce îl editați. Salvați din nou pentru a vă păstra textul; cealaltă versiune rămâne în Versiuni.';
 
   @override
   String get taskDocumentsTextHint => 'Începeți să scrieți';

@@ -5,16 +5,18 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Puts a document's [markdown] on the clipboard and says so — the one copy
-/// path the section's rows and the document page share.
+/// path the section's rows and the document page share. [said] is for one that
+/// is no Markdown any more.
 Future<void> copyTaskDocumentMarkdown(
   BuildContext context,
-  String markdown,
-) async {
+  String markdown, {
+  String? said,
+}) async {
   await Clipboard.setData(ClipboardData(text: markdown));
   if (!context.mounted) return;
   context.showToast(
     tone: DesignSystemToastTone.success,
-    title: context.messages.taskDocumentsCopied,
+    title: said ?? context.messages.taskDocumentsCopied,
     duration: const Duration(seconds: 2),
   );
 }

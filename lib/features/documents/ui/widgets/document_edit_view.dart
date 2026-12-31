@@ -6,6 +6,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
+import 'package:lotti/features/documents/logic/document_lines.dart';
 import 'package:lotti/features/documents/repository/opened_document.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_editing.dart';
@@ -76,6 +77,9 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
   /// A heading that only repeats the title, which the page does not show twice.
   String _heading = '';
   bool _saving = false;
+
+  /// The write Done is waiting for.
+  Future<TaskDocumentWriteStatus>? _writing;
   bool _isSettled = false;
   String? _error;
 
@@ -97,12 +101,13 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
       opened.markdown.length - body.length,
     );
     _opened = opened;
+    // It may have been renamed since the page read it.
+    if (!widget.editing.isNew) _title.text = opened.title;
     final line = widget.editing.line;
-    final at = line == null ? -1 : body.indexOf(line);
     _text.value = TextEditingValue(
       text: body,
       selection: TextSelection.collapsed(
-        offset: at < 0 ? 0 : at + line!.length,
+        offset: line == null ? 0 : documentLineEnd(body, line),
       ),
     );
     setState(() {});
@@ -115,7 +120,9 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
   String get _newTitle {
     final typed = _title.text.trim();
     if (typed.isNotEmpty) return typed;
-    if (!widget.editing.isNew) return widget.document.data.title;
+    if (!widget.editing.isNew) {
+      return _opened?.title ?? widget.document.data.title;
+    }
     final first = shortTitle(withoutMarkdown(_text.text));
     return first.isEmpty ? widget.document.data.title : first;
   }
@@ -149,10 +156,16 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
     final isChanged = _isChanged;
     final title = _newTitle;
     final markdown = _markdown;
+    final writing = _writing;
     // Nothing is changed while widgets are taken down.
     await Future<void>.value();
     if (_editing.isOn(widget.editing)) _editing.close();
     try {
+      // Done was pressed already: the same words are not written twice.
+      if (await writing?.catchError((_) => TaskDocumentWriteStatus.failed) ==
+          TaskDocumentWriteStatus.written) {
+        return;
+      }
       if (isAbandoned) {
         await _repository.delete(widget.document.id);
       } else if (isChanged) {
@@ -182,9 +195,17 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
   Future<void> _leaveEmpty() async {
     if (_isSettled) return;
     _isSettled = true;
+    final messages = context.messages;
     final onLeft = widget.onLeft;
-    await _repository.delete(widget.document.id);
+    final isGone = await _repository.delete(widget.document.id);
     if (!mounted) return;
+    if (!isGone) {
+      return setState(() {
+        _isSettled = false;
+        _error = messages.journalDeleteFailed;
+      });
+    }
+    if (!_editing.isOn(widget.editing)) return;
     _editing.close();
     // Only once this view is gone does the page let itself be left.
     WidgetsBinding.instance.addPostFrameCallback((_) => onLeft());
@@ -218,15 +239,20 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
     });
     var status = TaskDocumentWriteStatus.failed;
     try {
-      status = await opened.save(title: _newTitle, markdown: _markdown);
+      status = await (_writing = opened.save(
+        title: _newTitle,
+        markdown: _markdown,
+      ));
     } catch (error, stackTrace) {
       _failed(error, stackTrace);
     }
     if (status == TaskDocumentWriteStatus.written) {
       _isSettled = true;
-      _editing.close();
+      // Another document may be open to be typed in by now.
+      if (_editing.isOn(widget.editing)) _editing.close();
       return;
     }
+    _writing = null;
     if (!mounted) return;
     setState(() {
       _saving = false;
@@ -304,7 +330,7 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
                       controller: _title,
                       semanticsLabel: messages.taskDocumentsTitleLabel,
                       hintText: messages.taskDocumentsUntitled,
-                      enabled: isLoaded,
+                      enabled: isLoaded && !_saving,
                       textInputAction: TextInputAction.next,
                       style: detailPageTitleStyle(tokens),
                     ),
@@ -332,7 +358,7 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
                       undoController: _undo,
                       semanticsLabel: messages.taskDocumentsTextLabel,
                       hintText: messages.taskDocumentsTextHint,
-                      enabled: isLoaded,
+                      enabled: isLoaded && !_saving,
                       style: tokens.typography.styles.body.bodySmall.copyWith(
                         color: tokens.colors.text.highEmphasis,
                       ),
@@ -360,7 +386,13 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
                         ),
                       ),
                     ),
-                  MarkdownFormatRow(controller: _text, undoController: _undo),
+                  IgnorePointer(
+                    ignoring: _saving,
+                    child: MarkdownFormatRow(
+                      controller: _text,
+                      undoController: _undo,
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/new_document_item.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_modal.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,12 +24,13 @@ void main() {
       final bench = DocumentFlowBench(showsSection: true);
       await tester.pumpWidget(bench.build());
       await tester.pump();
+      final page = tester.element(find.byType(TaskDocumentsSection));
       unawaited(
-        ModalUtils.showSinglePageModal<void>(
-          context: tester.element(find.byType(TaskDocumentsSection)),
+        ModalUtils.showSinglePageModal<CreateEntryFollowUp>(
+          context: page,
           title: 'Add',
           builder: (_) => const NewDocumentItem(taskId),
-        ),
+        ).then((then) => then!(page)),
       );
       await tester.pumpAndSettle();
       expect(find.text('Write a document'), findsOneWidget);

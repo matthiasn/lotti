@@ -328,6 +328,9 @@ class DocumentFlowBench extends ChangeNotifier {
         title: title,
         restoredFromVersionId: restoredFrom,
         modelId: author == TaskDocumentAuthor.agent ? 'mistral-large-4' : null,
+        changeEffectKey: author == TaskDocumentAuthor.agent
+            ? 'query-chat:e1:actions:${before.length}'
+            : null,
       ),
     );
     versions[documentId] = [...before, version];
@@ -337,9 +340,6 @@ class DocumentFlowBench extends ChangeNotifier {
   }
 
   void _stub() {
-    registerFallbackValue(
-      taskDocumentEntry(clock: const {'a': 1}, id: 'fallback'),
-    );
     when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
     when(() => navService.desktopTaskDocument).thenReturn(openDocument);
     when(() => repository.document(any())).thenAnswer(

@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_editing.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/widgets/document_edit_view.dart';
+import 'package:lotti/features/documents/ui/widgets/markdown_text_field.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -123,6 +128,102 @@ void main() {
     );
   });
 
+  /// Holds the next write until the returned one is completed.
+  Completer<void> holdWrite() {
+    final gate = Completer<void>();
+    when(
+      () => bench.repository.writeVersion(
+        documentId: any(named: 'documentId'),
+        markdown: any(named: 'markdown'),
+        author: TaskDocumentAuthor.user,
+        baseVersionId: any(named: 'baseVersionId'),
+        title: any(named: 'title'),
+      ),
+    ).thenAnswer((call) async {
+      await gate.future;
+      return (
+        status: TaskDocumentWriteStatus.written,
+        version: bench.write(
+          'letter',
+          call.namedArguments[#markdown] as String,
+        ),
+      );
+    });
+    return gate;
+  }
+
+  testWidgets('while Done is saving nothing more can be typed', (tester) async {
+    await edit(tester);
+    await type(tester, 'Mine.');
+    final gate = holdWrite();
+    await tester.tap(find.byKey(DocumentEditViewKeys.done));
+    await tester.pump();
+    for (final key in [
+      DocumentEditViewKeys.title,
+      DocumentEditViewKeys.text,
+    ]) {
+      expect(tester.widget<PageTextField>(find.byKey(key)).enabled, isFalse);
+    }
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentEditView), findsNothing);
+  });
+
+  testWidgets('taken away while Done is saving, it is written once, and '
+      'another document stays open', (tester) async {
+    await edit(tester);
+    final editing = bench
+        .container(tester)
+        .read(documentEditingProvider.notifier);
+    await type(tester, 'Mine.');
+    final gate = holdWrite();
+    await tester.tap(find.byKey(DocumentEditViewKeys.done));
+    await tester.pump();
+    editing.open((taskId: DocumentFlowBench.taskId, documentId: 'note'));
+    await tester.pump();
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(versions(), 2);
+    expect(
+      bench
+          .container(tester)
+          .read(documentEditingProvider)
+          ?.document
+          .documentId,
+      'note',
+    );
+  });
+
+  testWidgets('starts from the title the document has by now', (tester) async {
+    bench = DocumentFlowBench();
+    final opened = Completer<TaskDocumentEntry?>();
+    await tester.pumpWidget(bench.build());
+    await tester.pumpAndSettle();
+    when(
+      () => bench.repository.document('letter'),
+    ).thenAnswer((_) => opened.future);
+    bench
+        .container(tester)
+        .read(documentEditingProvider.notifier)
+        .open(DocumentFlowBench.letterKey);
+    await tester.pump();
+    final now = bench.document('letter')!;
+    opened.complete(
+      now.copyWith(data: now.data.copyWith(title: 'Renamed elsewhere')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<EditableText>(field(DocumentEditViewKeys.title))
+          .controller
+          .text,
+      'Renamed elsewhere',
+    );
+    await tap(tester, DocumentEditViewKeys.done);
+    expect(versions(), 1);
+  });
+
   for (final isStale in [false, true]) {
     testWidgets('a page taken away keeps what was typed'
         '${isStale ? ', also over a version that arrived meanwhile' : ''}', (
@@ -147,6 +248,21 @@ void main() {
       expect(find.byType(BackWidget), findsNothing);
       await tap(tester, DocumentEditViewKeys.done);
       expect(bench.versions.containsKey('letter'), isFalse);
+    });
+
+    testWidgets('left empty and not taken away, stays open and says so', (
+      tester,
+    ) async {
+      await edit(tester, isNew: true);
+      when(
+        () => bench.repository.delete(any()),
+      ).thenAnswer((_) async => false);
+      await tap(tester, DocumentEditViewKeys.cancel);
+      expect(find.byType(DocumentEditView), findsOneWidget);
+      expect(
+        find.text("Couldn't delete the entry — try again"),
+        findsOneWidget,
+      );
     });
 
     testWidgets('without a title is called after its first line', (

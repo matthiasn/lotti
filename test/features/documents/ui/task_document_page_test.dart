@@ -1216,7 +1216,8 @@ void main() {
 
         expect(find.text(message), findsOneWidget);
         expect(marked(), findsOneWidget);
-        await tester.pumpAndSettle(const Duration(seconds: 10));
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pumpAndSettle();
       });
     }
 
@@ -1262,6 +1263,8 @@ void main() {
 
     testWidgets('it is read aloud from the menu, without the signs of an open '
         'question, and can be stopped on the bar', (tester) async {
+      final player = FakeTtsAudioPlayer();
+      addTearDown(player.dispose);
       final engine = FakeTtsEngine();
       bench = DocumentFlowBench();
       tester.view
@@ -1275,7 +1278,7 @@ void main() {
               (ref, flag) => Stream.value(flag == enableAiSummaryTtsFlag),
             ),
             ttsEngineProvider.overrideWithValue(engine),
-            ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+            ttsAudioPlayerProvider.overrideWithValue(player),
             ttsModelRepositoryProvider.overrideWithValue(
               FakeTtsModelRepository(),
             ),

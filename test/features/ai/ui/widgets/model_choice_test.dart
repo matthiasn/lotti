@@ -120,6 +120,10 @@ void main() {
     expect(rows(tester).map((row) => row.title), ['Model 11']);
     await search('mistral');
     expect(rows(tester), hasLength(6));
+    await search('nothing like it');
+    expect(rows(tester), isEmpty);
+    expect(find.text('No matches'), findsOneWidget);
+    expect(find.byKey(ModelChoiceKeys.search), findsOneWidget);
   });
 
   testWidgets('nothing to choose from says so', (tester) async {
