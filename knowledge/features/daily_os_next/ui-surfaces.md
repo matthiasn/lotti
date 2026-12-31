@@ -728,16 +728,17 @@ sentence, line and its planned/free captions, without the legend.
 
 ## The Agenda list
 
-The groups come in one order on every day: Plan, Events, "Due and not
-planned", Goals, "Time spent today". A task or an event the plan has is under
-Plan only, done or not.
+The groups come in one order on every day: the plan's items, Events, "Due and not
+planned", Goals, "Time spent today". A task or an event the plan has is among the
+plan's items only, done or not.
 
 On macOS the list does not pull past its ends (`_NoOverscrollPhysics`): dragged
 away from the header standing still above it, it looked like a pull to refresh.
 
-Plan is a header ("N of M left") over one `DsRowsCard` of `DayAgendaRow`s
+The plan's items have no header of their own: under `DayAgendaProgress` stands one
+`DsRowsCard` of `DayAgendaRow`s
 ([day_agenda_row.dart](../../../lib/features/daily_os_next/ui/widgets/day_agenda_row.dart)),
-keyed by item id.
+keyed by item id, with the done ones folded into its last row.
 
 - **The time column orders the list.** Each row leads with its item's first
   block start (dropped blocks hold no time); items are sorted by it, ties keep
