@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-31T08:45:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T09:02:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -705,6 +705,12 @@ circle in the category's colour, named by its tooltip.
   time. The row under way (`active`) has a `step1` teal edge.
 - Rows are at least `TapTargets.minimum` tall, inset by `cardPadding`
   (`step4` on a phone, `DayRowScaffold.inset`).
+- **Large text on a phone stacks the row** (`DayRowScaffold.isStacked`: a text scale
+  above 1.3, below the desktop breakpoint or in a narrow list). The mark, the time,
+  "Now" and the trailing share a first line, and the name and `below` get the full
+  width under it: beside the time column they kept about half. A row with only a
+  mark and a chevron stays on one line. The summary card's Briefing button and a
+  section's summary make room by the same rule. Names are never cut, at any size.
 
 Groups are named by `DaySectionHeader`
 ([day_section_header.dart](../../../lib/features/daily_os_next/ui/widgets/day_section_header.dart)),

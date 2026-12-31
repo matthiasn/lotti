@@ -168,8 +168,6 @@ class _TaskTotalRow extends ConsumerWidget {
                 ),
           child: Text(
             live.title ?? total.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: tokens.typography.styles.body.bodySmall.copyWith(
               fontWeight: tokens.typography.weight.semiBold,
               color: tokens.colors.text.highEmphasis,

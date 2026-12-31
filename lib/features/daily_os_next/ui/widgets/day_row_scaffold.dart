@@ -32,6 +32,10 @@ const List<FontFeature> dayFigures = [FontFeature.tabularFigures()];
 /// runs under [trailing] too: only the first line gives up width to the
 /// figure.
 ///
+/// At a large text size on a phone ([isStacked]) the columns would leave the
+/// words a strip of the row: there the mark, the time, "Now" and the trailing
+/// share a first line, and the name and [below] get the full width under it.
+///
 /// Rows are at least [TapTargets.minimum] tall, inset by `cardPadding`
 /// (`step4` on a phone), and a one-line row centres in that height. The time
 /// and the mark centre on the first line of [child], whose line height is
@@ -124,9 +128,16 @@ class DayRowScaffold extends StatelessWidget {
     ].reduce((a, b) => a > b ? a : b).ceilToDouble();
   }
 
+  /// Whether the time stands over the words and not beside them: where large
+  /// text leaves no room for both.
+  static bool isStacked(BuildContext context, {bool isNarrow = false}) =>
+      (isNarrow || !isDesktopLayout(context)) &&
+      MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
   /// Where a row's words start, from the row's inner edge: the time column,
-  /// its gutter, the mark slot and the gap after it.
+  /// its gutter, the mark slot and the gap after it. The edge itself, stacked.
   static double wordsInset(BuildContext context) {
+    if (isStacked(context)) return 0;
     final tokens = context.designTokens;
     return timeColumnWidth(context) +
         tokens.spacing.step2 +
@@ -168,7 +179,30 @@ class DayRowScaffold extends StatelessWidget {
     final captionLine = scaler.scale(tokens.typography.lineHeight.caption);
     final trailing = this.trailing;
     final below = this.below;
+    final stacked = isStacked(context, isNarrow: isNarrow);
     final timeColumn = timeColumnWidth(context, isNarrow: isNarrow);
+    final timeText = Text(
+      _timeOf(context, time, isNarrow: isNarrow),
+      semanticsLabel: isNarrow ? time : null,
+      textAlign: TextAlign.end,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: _timeStyle(tokens).copyWith(color: timeColor),
+    );
+    final overlineText = switch (timeOverline) {
+      null => null,
+      final overline => Text(
+        overline,
+        key: const Key('day_row_overline'),
+        textAlign: TextAlign.end,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: captionLabelStyle(
+          tokens,
+          color: tokens.colors.text.highEmphasis,
+        ),
+      ),
+    };
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: TapTargets.minimum),
       child: Align(
@@ -182,89 +216,73 @@ class DayRowScaffold extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    key: const Key('day_row_time'),
-                    width: timeColumn,
-                    height: timeMark == null ? null : line,
-                    alignment: timeMark == null
-                        ? AlignmentDirectional.topEnd
-                        : AlignmentDirectional.centerEnd,
-                    padding: timeMark == null
-                        ? EdgeInsets.only(top: centred(captionLine))
-                        : null,
-                    child:
-                        timeMark ??
-                        Text(
-                          _timeOf(context, time, isNarrow: isNarrow),
-                          semanticsLabel: isNarrow ? time : null,
-                          textAlign: TextAlign.end,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _timeStyle(tokens).copyWith(color: timeColor),
+            children: stacked
+                ? _stacked(tokens, timeText, overlineText)
+                : [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          key: const Key('day_row_time'),
+                          width: timeColumn,
+                          height: timeMark == null ? null : line,
+                          alignment: timeMark == null
+                              ? AlignmentDirectional.topEnd
+                              : AlignmentDirectional.centerEnd,
+                          padding: timeMark == null
+                              ? EdgeInsets.only(top: centred(captionLine))
+                              : null,
+                          child: timeMark ?? timeText,
                         ),
-                  ),
-                  SizedBox(width: tokens.spacing.step2),
-                  Padding(
-                    padding: EdgeInsets.only(top: centred(markSlot)),
-                    child: SizedBox.square(
-                      dimension: markSlot,
-                      child: Center(child: leading),
-                    ),
-                  ),
-                  SizedBox(width: tokens.spacing.step3),
-                  Expanded(child: child),
-                  if (trailing != null) ...[
-                    SizedBox(width: tokens.spacing.step3),
-                    Padding(
-                      padding: EdgeInsets.only(top: centred(captionLine)),
-                      child: trailing,
-                    ),
-                  ],
-                ],
-              ),
-              // The second line onwards: the overline beside what follows
-              // the name, so "Now" never pushes the row's meta down.
-              if (below != null || timeOverline != null)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: timeColumn,
-                      child: switch (timeOverline) {
-                        final overline? => Padding(
-                          // Level with the first line beneath the name.
-                          padding: EdgeInsets.only(
-                            top: below == null ? 0 : tokens.spacing.step1,
-                          ),
-                          child: Text(
-                            overline,
-                            key: const Key('day_row_overline'),
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: captionLabelStyle(
-                              tokens,
-                              color: tokens.colors.text.highEmphasis,
-                            ),
+                        SizedBox(width: tokens.spacing.step2),
+                        Padding(
+                          padding: EdgeInsets.only(top: centred(markSlot)),
+                          child: SizedBox.square(
+                            dimension: markSlot,
+                            child: Center(child: leading),
                           ),
                         ),
-                        null => null,
-                      },
+                        SizedBox(width: tokens.spacing.step3),
+                        Expanded(child: child),
+                        if (trailing != null) ...[
+                          SizedBox(width: tokens.spacing.step3),
+                          Padding(
+                            padding: EdgeInsets.only(top: centred(captionLine)),
+                            child: trailing,
+                          ),
+                        ],
+                      ],
                     ),
-                    SizedBox(
-                      width:
-                          tokens.spacing.step2 +
-                          markSlot +
-                          tokens.spacing.step3,
-                    ),
-                    Expanded(child: below ?? const SizedBox.shrink()),
+                    // The second line onwards: the overline beside what follows
+                    // the name, so "Now" never pushes the row's meta down.
+                    if (below != null || timeOverline != null)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: timeColumn,
+                            child: overlineText == null
+                                ? null
+                                : Padding(
+                                    // Level with the first line beneath the name.
+                                    padding: EdgeInsets.only(
+                                      top: below == null
+                                          ? 0
+                                          : tokens.spacing.step1,
+                                    ),
+                                    child: overlineText,
+                                  ),
+                          ),
+                          SizedBox(
+                            width:
+                                tokens.spacing.step2 +
+                                markSlot +
+                                tokens.spacing.step3,
+                          ),
+                          Expanded(child: below ?? const SizedBox.shrink()),
+                        ],
+                      ),
                   ],
-                ),
-            ],
           ),
         ),
       ),
@@ -283,6 +301,44 @@ class DayRowScaffold extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  /// The row read large: what sorts it first, then its words. A row with
+  /// nothing but its mark and a chevron keeps them on the name's line.
+  List<Widget> _stacked(DsTokens tokens, Widget timeText, Widget? overline) {
+    final trailing = this.trailing;
+    final heads =
+        time.isNotEmpty ||
+        timeMark != null ||
+        overline != null ||
+        (trailing is DayRowTrailing &&
+            (trailing.figure != null || trailing.progress != null));
+    final first = Row(
+      spacing: tokens.spacing.step3,
+      children: [
+        SizedBox.square(
+          dimension: tokens.typography.size.caption,
+          child: Center(child: leading),
+        ),
+        Expanded(
+          child: heads
+              ? Wrap(
+                  spacing: tokens.spacing.step3,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    KeyedSubtree(
+                      key: const Key('day_row_time'),
+                      child: timeMark ?? timeText,
+                    ),
+                    ?overline,
+                  ],
+                )
+              : child,
+        ),
+        ?trailing,
+      ],
+    );
+    return [first, if (heads) child, ?below];
   }
 }
 

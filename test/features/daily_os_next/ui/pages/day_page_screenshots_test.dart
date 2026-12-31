@@ -68,12 +68,16 @@ import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/sidebar_calendar.dart';
@@ -2572,6 +2576,46 @@ void main() {
     expect(find.byType(AgendaView), findsOneWidget);
     await captureScreenshot(tester, 'day_mini_07_agenda_dark_ts20');
   });
+
+  // Every list of the Agenda, and the day's log, at the same size.
+  for (final brightness in Brightness.values) {
+    testWidgets('pro lists — ${brightness.name}, 2.0x text', (tester) async {
+      await _pumpDayPage(
+        tester,
+        device: proDevice,
+        brightness: brightness,
+        textScale: 2,
+      );
+      await _switchToAgendaView(tester);
+      for (final (name, list) in [
+        ('summary', find.byType(DayAgendaSummary)),
+        ('plan', find.byType(DayAgendaRow)),
+        ('events', find.byType(DayEventsSection)),
+        ('goals', find.byType(DayGoalsSection)),
+        ('spent', find.byType(DayTaskTotalsCard)),
+      ]) {
+        await tester.scrollUntilVisible(
+          list.first,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(AgendaView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await Scrollable.ensureVisible(tester.element(list.first));
+        await settleFrames(tester);
+        await captureScreenshot(
+          tester,
+          'day_pro_large_${name}_${brightness.name}',
+        );
+      }
+      await _switchToActivityView(tester);
+      await settleFrames(tester);
+      await captureScreenshot(tester, 'day_pro_large_log_${brightness.name}');
+    });
+  }
 
   testWidgets('mini planner chat opening — dark, 2.0x text', (tester) async {
     await _pumpDayPage(

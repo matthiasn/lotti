@@ -66,6 +66,7 @@ Future<void> _pump(
   Size size = const Size(1280, 900),
   bool goalNeedsUser = false,
   bool briefingOpen = false,
+  double textScale = 1,
 }) async {
   setTestSurfaceSize(tester, size);
   final now = DateTime(2026, 6, 8, 9);
@@ -112,7 +113,10 @@ Future<void> _pump(
           ],
         )),
       ],
-      mediaQueryData: MediaQueryData(size: size),
+      mediaQueryData: MediaQueryData(
+        size: size,
+        textScaler: TextScaler.linear(textScale),
+      ),
     ),
   );
   await tester.pump();
@@ -198,6 +202,26 @@ void main() {
       tester.getSize(find.byType(DayAgendaSummary)).height,
       greaterThan(wide),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on a phone the briefing button is beside the words, and under '
+      'them at a large text size', (tester) async {
+    const phone = Size(390, 844);
+    final button = find.byType(DayBriefingButton);
+    await _pump(tester, _plan(done: 1, open: 1), size: phone);
+    expect(
+      tester.getTopLeft(button).dx,
+      greaterThan(tester.getTopRight(line).dx),
+    );
+    final beside = tester.getSize(line).width;
+
+    await _pump(tester, _plan(done: 1, open: 1), size: phone, textScale: 2);
+    expect(
+      tester.getTopLeft(button).dy,
+      greaterThan(tester.getBottomLeft(line).dy),
+    );
+    expect(tester.getSize(line).width, greaterThan(beside));
     expect(tester.takeException(), isNull);
   });
 

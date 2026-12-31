@@ -173,10 +173,10 @@ void main() {
         expect(width, greaterThanOrEqualTo(text));
         expect(width, lessThan(text + 2), reason: 'no width spent on a guess');
 
-        await _pump(tester, time: '10:55 PM', textScale: 1.5);
+        await _pump(tester, time: '10:55 PM', textScale: 1.3);
         expect(
           tester.getSize(find.byKey(const Key('day_row_time'))).width,
-          greaterThan(width * 1.4),
+          greaterThan(width * 1.25),
         );
       },
     );
@@ -214,6 +214,95 @@ void main() {
         );
       },
     );
+
+    group('at a large text size on a phone', () {
+      const long = Key('below');
+      const below = SizedBox(key: long, height: 10, width: double.infinity);
+
+      testWidgets(
+        'the mark, the time, Now and the trailing lead, and the words '
+        'get the full width under them',
+        (tester) async {
+          await _pump(
+            tester,
+            overline: 'Now',
+            trailing: const SizedBox.square(key: _trailing, dimension: 10),
+            below: below,
+            width: 390,
+            textScale: 2,
+          );
+          final tokens = _tokens(tester);
+          final words = tester.getRect(find.byKey(_child));
+          final context = tester.element(find.byType(DayRowScaffold));
+
+          expect(words.left, tokens.spacing.step4);
+          expect(words.right, 390 - tokens.spacing.step4);
+          expect(DayRowScaffold.wordsInset(context), 0);
+          expect(tester.getRect(find.byKey(long)).left, words.left);
+          expect(tester.getRect(find.byKey(long)).right, words.right);
+          final time = tester.getRect(find.text('9:00 AM'));
+          final now = tester.getRect(find.text('Now'));
+          expect(now.left, greaterThan(time.right));
+          expect(
+            tester.getCenter(find.byKey(_leading)).dx,
+            lessThan(time.left),
+          );
+          for (final head in [
+            time,
+            now,
+            tester.getRect(find.byKey(_trailing)),
+          ]) {
+            expect(head.bottom, lessThanOrEqualTo(words.top));
+          }
+        },
+      );
+
+      testWidgets('a row with only its mark and a chevron stays on one line; a '
+          'figure or a mark for the time goes above', (tester) async {
+        Future<bool> isAbove(Widget trailing, {Widget? timeMark}) async {
+          await _pump(
+            tester,
+            time: '',
+            timeMark: timeMark,
+            trailing: trailing,
+            width: 390,
+            textScale: 2,
+          );
+          return tester.getCenter(find.byType(DayRowTrailing)).dy <
+              tester.getTopLeft(find.byKey(_child)).dy;
+        }
+
+        const chevron = DayRowTrailing(icon: Icons.chevron_right);
+        expect(await isAbove(chevron), isFalse);
+        expect(await isAbove(const DayRowTrailing(figure: '1h')), isTrue);
+        expect(await isAbove(const DayRowTrailing(progress: 0.4)), isTrue);
+        expect(
+          await isAbove(chevron, timeMark: const SizedBox.square(dimension: 9)),
+          isTrue,
+        );
+      });
+
+      testWidgets(
+        'a wide pane keeps its columns, a narrow list in one does not',
+        (
+          tester,
+        ) async {
+          Future<bool> isStacked({required bool isNarrow}) async {
+            await _pump(
+              tester,
+              width: kDesktopBreakpoint,
+              textScale: 2,
+              isNarrow: isNarrow,
+            );
+            return tester.getTopLeft(find.byKey(_child)).dy >=
+                tester.getRect(find.byKey(const Key('day_row_time'))).bottom;
+          }
+
+          expect(await isStacked(isNarrow: false), isFalse);
+          expect(await isStacked(isNarrow: true), isTrue);
+        },
+      );
+    });
 
     testWidgets('an active row carries a teal edge at its start', (
       tester,

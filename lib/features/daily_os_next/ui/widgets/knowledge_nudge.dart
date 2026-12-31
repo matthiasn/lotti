@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
 import 'package:lotti/features/agents/ui/knowledge/agent_knowledge_panel.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
@@ -67,7 +68,8 @@ class KnowledgeNudge extends ConsumerWidget {
               Flexible(
                 child: Text(
                   context.messages.dailyOsNextKnowledgeNudge(proposedCount),
-                  maxLines: 1,
+                  // One quiet line, unless large text would cut it.
+                  maxLines: DayRowScaffold.isStacked(context) ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
                   style: tokens.typography.styles.others.caption.copyWith(
                     color: tokens.colors.text.mediumEmphasis,
