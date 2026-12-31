@@ -25,6 +25,7 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
+from tool.small_model.language import resolve_date
 from tool.small_model.notes import PRIORITIES, InvalidAnswer, append_lines, parse_answer, private_path, read_lines
 from tool.small_model.score import difference, valid_items, whole_minutes
 
@@ -55,7 +56,7 @@ def _plain(text):
     return "".join(c for c in " ".join(text.split()) if c.isprintable())
 
 
-def readable(reply):
+def readable(reply, today):
     """An answer as a person reads it. Two answers that mean the same look the same, so the form gives nothing away."""
     try:
         answer = parse_answer(reply)
@@ -65,14 +66,12 @@ def readable(reply):
     if not isinstance(title, str) or not title.strip() or not valid_items(answer["items"]):
         return UNUSABLE
     lines = [_plain(title), *(f"  [{'x' if i.get('isChecked') else ' '}] {_plain(i['title'])}" for i in answer["items"])]
-    due, priority = answer["dueDate"], answer["priority"]
-    try:
-        weekday = "Mon Tue Wed Thu Fri Sat Sun".split()[date.fromisoformat(due).weekday()] if due is not None else ""
-    except (TypeError, ValueError):
+    due, priority = resolve_date(answer["dueDate"], today), answer["priority"]
+    if due is None and answer["dueDate"] is not None:
         return UNUSABLE
     if priority not in (None, *PRIORITIES) or not (minutes is None or type(minutes) is int and 1 <= minutes <= 1440):
         return UNUSABLE
-    lines += [f"  due {weekday} {due}"] if due else []
+    lines += [f"  due {'Mon Tue Wed Thu Fri Sat Sun'.split()[due.weekday()]} {due}"] if due else []
     lines += [f"  priority {priority}"] if priority else []
     lines += [f"  {minutes} minutes"] if minutes is not None else []
     return "\n".join(lines)
@@ -95,7 +94,7 @@ def judge(notes, answers, out, ask=input, show=print, rng=random):
         if key in done:
             continue
         order = rng.sample(names, 2)
-        texts = [readable(replies[name][key]) for name in order]
+        texts = [readable(replies[name][key], date.fromisoformat(note["today"])) for name in order]
         if texts[0] == texts[1]:
             better = "neither" if texts[0] == UNUSABLE else "same"
         else:

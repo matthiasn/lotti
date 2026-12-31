@@ -10,6 +10,8 @@ import math
 import re
 from datetime import date
 
+from tool.small_model.language import date_forms, resolve_date
+
 MAX_INPUT_TOKENS = 3000
 MAX_ANSWER_TOKENS = 200
 FIELDS = ("title", "items", "dueDate", "priority", "minutes")
@@ -26,16 +28,21 @@ Use only what the note says. A field the note does not mention stays empty: null
 
 - title: what the task is about, as a short action in the language of the note.
 - items: the checklist, one entry per separate step the speaker names, in the order they are to be done and in the language of the note. Keep names, numbers and dates that belong to a step in its text. Do not repeat the task itself as a step. isChecked is true only for a step the speaker says is already done.
-- dueDate: the date the whole task is due, as YYYY-MM-DD. A date that belongs to one step stays in that step and is not the due date.
-- priority: only when the speaker says how urgent or important the task is. P0 urgent, P1 high or important, P2 medium or normal, P3 low or no hurry.
+- dueDate: when the whole task is due, in one of the forms below. A date that belongs to one step stays in that step and is not the due date.
+- priority: only when the speaker says how urgent or important the task is. P0 urgent ("as soon as possible", "das eilt"), P1 high or important, P2 medium or normal, P3 low or no hurry ("no rush", "das eilt nicht").
 - minutes: how long the speaker expects the whole task to take, as a whole number from 1 to 1440.
 
-Reading dates: a weekday is its next occurrence after today. "In two weeks" is 14 days from today. "End of the month" is its last day. A day and month without a year is the next one to come.
+Write a date the way it was said and do not work out the day:
+- a weekday: "sunday"
+- today "+0d", tomorrow "+1d", the day after tomorrow "+2d", in five days "+5d", in two weeks "+2w"
+- a day and month, month first: 27 October is "10-27", and "2027-10-27" when the year is said
+- only a day, as in "by the 5th": "05"
+- the end of this month: "month end"
 When the speaker corrects themselves, only the correction counts. Leave out ideas the speaker puts off or rules out.
 
 Example. Today is Tuesday, 2026-02-03.
 Note: um so the bike, I need to get the bike ready for spring, so first uh pump up the tyres, then oil the chain, by Friday, no wait, by Saturday, and maybe a new bell some day but not now
-{"title":"Get the bike ready for spring","items":[{"title":"Pump up the tyres","isChecked":false},{"title":"Oil the chain","isChecked":false}],"dueDate":"2026-02-07","priority":null,"minutes":null}
+{"title":"Get the bike ready for spring","items":[{"title":"Pump up the tyres","isChecked":false},{"title":"Oil the chain","isChecked":false}],"dueDate":"saturday","priority":null,"minutes":null}
 
 Example. Today is Tuesday, 2026-02-03.
 Note: also ich muss die Fenster putzen, das ist nicht so dringend, dauert ungefähr anderthalb Stunden
@@ -72,6 +79,21 @@ def answer_text(expected):
         ensure_ascii=False,
         separators=(",", ":"),
     )
+
+
+def training_answer(note):
+    """The line a model learns to reply with: the due date as it was said, not worked out."""
+    expected = note["expected"]
+    if expected["dueDate"] is None:
+        return answer_text(expected)
+    today = date.fromisoformat(note["today"])
+    forms = lambda text: {f for f in date_forms(text, today, note["language"])[0] if str(resolve_date(f, today)) == expected["dueDate"]}
+    said = forms(note["transcript"])
+    # "In four days" and a step "by Sunday" may be the same day.
+    own = said - forms("\n".join(item["title"][0] for item in expected["items"])) or said
+    if not own:
+        raise ValueError("The due date is not said in the note")
+    return answer_text(expected | {"dueDate": min(own)})
 
 
 class InvalidAnswer(ValueError):

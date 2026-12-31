@@ -5,10 +5,13 @@ a task, and train a small one on a Mac. The note is English or German. The
 answer is one line of JSON with the app's own field names:
 
 ```json
-{"title":"Get the bike ready for spring","items":[{"title":"Oil the chain","isChecked":false}],"dueDate":"2026-02-07","priority":null,"minutes":null}
+{"title":"Get the bike ready for spring","items":[{"title":"Oil the chain","isChecked":false}],"dueDate":"saturday","priority":null,"minutes":null}
 ```
 
-A field the note does not mention stays empty. Python 3.11 or newer is enough;
+A field the note does not mention stays empty. The due date is written the way
+it was said, such as `saturday`, `+2w`, `10-27` or `month end`, and
+`resolve_date` in `language.py` works out the day: small models read a date well
+and calculate it badly. A full date is accepted too. Python 3.11 or newer is enough;
 only training needs more. Run everything from the repository root.
 
 | Command | What it does |
@@ -71,10 +74,12 @@ compares two models:
 ## Training on a Mac
 
 Install `mlx-lm[train]` in a virtual environment and use that Python for the
-commands. After training, serve the result and collect its answers:
+commands. Training saves five states, measures each on all tuning notes and
+copies the best one to `OUT/best`, because the loss can jump just before the
+end. Then serve that state and collect its answers:
 
 ```sh
-python -m mlx_lm server --model MODEL_FOLDER --adapter-path OUT/adapters --chat-template-args '{"enable_thinking":false}'
+python -m mlx_lm server --model MODEL_FOLDER --adapter-path OUT/best --chat-template-args '{"enable_thinking":false}'
 python -m tool.small_model.ask NOTES --out ANSWERS --model NAME --request-name default_model \
   --base-url http://127.0.0.1:8080/v1 --step STEP --costs LOG
 ```

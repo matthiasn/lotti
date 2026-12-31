@@ -13,13 +13,14 @@ one, copy its line into the rulings file with "ok": true or false.
 import argparse
 import math
 import sys
+from datetime import date
 from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from tool.lotti_gym import atomic_json, file_hash, read_json
-from tool.small_model.language import LANGUAGES, details, judge_wording
+from tool.small_model.language import LANGUAGES, details, judge_wording, resolve_date
 from tool.small_model.notes import FIELDS, InvalidAnswer, parse_answer, private_path, read_lines
 
 ORDER = ("right", "doubtful", "wrong")
@@ -132,8 +133,11 @@ def score_note(note, reply, rulings=None):
     open_pairs = [("title", expected["title"][0], title)] if fields["title"] == "doubtful" else []
     fields["items"], pairs = _score_items(note, answer["items"])
     open_pairs += [("items", wanted, said) for wanted, said in pairs]
-    for field in ("dueDate", "priority"):
-        fields[field] = "right" if answer[field] == expected[field] else "wrong"
+    due = answer["dueDate"]
+    # A form that names no day is wrong, also where no date is expected.
+    due = due and str(resolve_date(due, date.fromisoformat(note["today"])))
+    fields["dueDate"] = "right" if due == expected["dueDate"] else "wrong"
+    fields["priority"] = "right" if answer["priority"] == expected["priority"] else "wrong"
     fields["minutes"] = "right" if whole_minutes(answer["minutes"]) == expected["minutes"] else "wrong"
 
     doubtful = []

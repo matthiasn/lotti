@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,7 @@ if __package__ in (None, ""):
 from tool.lotti_gym import positive
 from tool.small_model.check import SAMPLES
 from tool.small_model.costs import log_cost
-from tool.small_model.notes import answer_text, append_lines, messages, private_path, read_lines
+from tool.small_model.notes import append_lines, messages, private_path, read_lines, training_answer
 
 BATCH = 4
 PASSES = 3
@@ -34,6 +35,11 @@ TUNING_NOTES = 500
 # mlx-lm 0.28 logs "Tokens/sec 250.1, Trained Tokens 1234"; 0.32 a table row "10  2.100 ▼  250  1.2k".
 _LINE = re.compile(r"Iter \d+: Train.*Tokens/sec ([\d.]+), Trained Tokens (\d+)")
 _ROW = re.compile(r"^\s*\d+\s+[\d.]+ [▲▼]\s+([\d,]+)\s+([\d.]+)k\s*$")
+
+
+# The tuning loss, as "Iter 200: Val loss 0.147, ..." or as a table row "200  val 0.147  79.28s".
+_TUNING = re.compile(r"^\s*(?:Iter )?(\d+):?\s+[Vv]al (?:loss )?([\d.]*\d)", re.M)
+STATES = 5
 
 
 def command(model, data, adapters, steps, *, seed=0, mask=True):
@@ -46,9 +52,25 @@ def command(model, data, adapters, steps, *, seed=0, mask=True):
     ]
 
 
+def pick_state(out, log, steps, every):
+    """Copy the saved state with the lowest tuning loss to out/best; the later one on a tie. Returns its step.
+
+    The loss can jump at any step, so the end of a run is not always its best.
+    """
+    losses = {int(step): float(loss) for step, loss in _TUNING.findall(re.sub(r"\x1b\[[\d;]*m", "", log))}
+    saved = [step for step in losses if step == steps or step % every == 0]
+    if not saved:
+        raise ValueError(f"No tuning loss in the training log; every saved state is in {out / 'adapters'}")
+    best = min(saved, key=lambda step: (losses[step], -step))
+    (out / "best").mkdir()
+    shutil.copy(out / "adapters/adapter_config.json", out / "best")
+    shutil.copy(out / "adapters" / ("adapters.safetensors" if best == steps else f"{best:07d}_adapters.safetensors"), out / "best/adapters.safetensors")
+    return best
+
+
 def example(note):
     """One training example: what the model will be sent, and the answer it should give."""
-    return {"messages": [*messages(note), {"role": "assistant", "content": answer_text(note["expected"])}]}
+    return {"messages": [*messages(note), {"role": "assistant", "content": training_answer(note)}]}
 
 
 def read_speed(log):
@@ -112,16 +134,23 @@ def train(args):
     # The smaller runs use the first part of the larger ones, and all tune on the same notes.
     append_lines(out / "data/train.jsonl", [example(n) for n in notes[: args.count]])
     append_lines(out / "data/valid.jsonl", [example(n) for n in notes[-TUNING_NOTES:]])
+    steps = args.count * PASSES // BATCH
+    every = max(1, steps // STATES)
     clock = time.monotonic()
     try:
-        run(command(args.model, out / "data", out / "adapters", args.count * PASSES // BATCH, seed=args.seed))
+        log = run([
+            *command(args.model, out / "data", out / "adapters", steps, seed=args.seed),
+            # Each saved state is judged on all tuning notes: on a sample of them, chance decides.
+            "--save-every", str(every), "--steps-per-eval", str(every), "--val-batches", "-1",
+        ])
     finally:
         # A failed run used the machine as well.
         hours = (time.monotonic() - clock) / 3600
         log_cost(args.costs, args.step, gpu_hours=f"{hours:.4f}", note=f"{args.model.name}, {args.count} notes, seed {args.seed}")
-    serve = [sys.executable, "-m", "mlx_lm", "server", "--model", str(args.model), "--adapter-path", str(out / "adapters"),
+    best = pick_state(out, log, steps, every)
+    serve = [sys.executable, "-m", "mlx_lm", "server", "--model", str(args.model), "--adapter-path", str(out / "best"),
              "--chat-template-args", json.dumps({"enable_thinking": False})]
-    print(f"\n{hours:.1f} hours. To try the result:\n  {shlex.join(serve)}")
+    print(f"\n{hours:.1f} hours. Kept as the best: step {best} of {steps}. To try it:\n  {shlex.join(serve)}")
 
 
 def main(argv=None):

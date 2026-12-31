@@ -2,10 +2,12 @@ import json
 import re
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 from tool.lotti_gym import ROOT
 from tool.small_model.check import SAMPLES
+from tool.small_model.language import resolve_date
 from tool.small_model.notes import (
     FIELDS,
     INSTRUCTIONS,
@@ -20,6 +22,7 @@ from tool.small_model.notes import (
     parse_answer,
     private_path,
     read_lines,
+    training_answer,
 )
 
 TOOLS = ROOT / "lib/features/agents/tools"
@@ -43,6 +46,32 @@ class FormatTest(unittest.TestCase):
         self.assertEqual(len(answers), 3)
         for answer in answers:
             self.assertEqual(set(json.loads(answer)), set(FIELDS))
+
+    def test_the_instructions_tell_apart_what_eilt_means(self):
+        self.assertIn('"das eilt"', INSTRUCTIONS)
+        self.assertIn('"das eilt nicht"', INSTRUCTIONS)
+
+    def test_the_model_learns_the_date_as_it_was_said(self):
+        notes = {note["id"]: note for note in read_lines(SAMPLES)}
+        for note in notes.values():
+            answer = json.loads(training_answer(note))
+            said, today = answer["dueDate"], date.fromisoformat(note["today"])
+            with self.subTest(note=note["id"], said=said):
+                due = note["expected"]["dueDate"]
+                self.assertEqual(said and resolve_date(said, today).isoformat(), due)
+                self.assertEqual(answer | {"dueDate": due}, json.loads(answer_text(note["expected"])))
+        self.assertEqual(json.loads(training_answer(notes["sample-en-01"]))["dueDate"], "03-28")
+        self.assertEqual(json.loads(training_answer(notes["sample-en-03"]))["dueDate"], "monday")
+
+    def test_a_date_that_belongs_to_a_step_is_not_taken_for_the_due_date(self):
+        # Both mean Sunday; only one of them is the deadline.
+        note = {"language": "en", "today": "2026-03-11", "transcript": "sell the sofa in four days and label the boxes by Sunday",
+                "expected": {"title": ["Sell the sofa"], "items": [{"title": ["Label the boxes by Sunday"], "isChecked": False}],
+                             "dueDate": "2026-03-15", "priority": None, "minutes": None}}
+        self.assertEqual(json.loads(training_answer(note))["dueDate"], "+4d")
+        note["expected"]["dueDate"] = "2026-03-20"
+        with self.assertRaisesRegex(ValueError, "not said"):
+            training_answer(note)
 
     def test_sample_notes_stay_well_within_the_limits(self):
         for note in read_lines(SAMPLES):

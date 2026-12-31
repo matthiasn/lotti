@@ -56,12 +56,24 @@ class TrainTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
         (self.folder / "config.json").write_text("{}")
+        self.log = "     1    val 0.767    67.27s\n   150    val 0.010    63.42s\n"
         self.notes = [read_lines(SAMPLES)[n % 20] | {"split": "train", "id": str(n)} for n in range(700)]
+
+    def fake_run(self, arguments):
+        """Leave the files mlx-lm leaves, and log the tuning losses of this test."""
+        value = lambda name: arguments[arguments.index(name) + 1]
+        adapters, steps, every = Path(value("--adapter-path")), int(value("--iters")), int(value("--save-every"))
+        adapters.mkdir(parents=True)
+        (adapters / "adapter_config.json").write_text("{}")
+        for step in range(every, steps + 1, every):
+            (adapters / f"{step:07d}_adapters.safetensors").write_text(f"step {step}")
+        (adapters / "adapters.safetensors").write_text("the end")
+        return self.log
 
     def train(self, notes, count, out="run", **mocked):
         path = self.folder / "notes.jsonl"
         path.write_text("".join(json.dumps(n) + "\n" for n in notes))
-        with mock.patch.object(mac, "run", **mocked) as run, contextlib.redirect_stdout(io.StringIO()) as self.screen:
+        with mock.patch.object(mac, "run", **({"side_effect": self.fake_run} | mocked)) as run, contextlib.redirect_stdout(io.StringIO()) as self.screen:
             mac.main(["train", "--model", str(self.folder), "--notes", str(path), "--count", str(count), "--out", str(self.folder / out),
                       "--costs", str(self.folder / "costs.jsonl"), "--step", "train"])
         return run
@@ -71,16 +83,36 @@ class TrainTest(unittest.TestCase):
         rows, tuning = (read_lines(self.folder / f"run/data/{name}.jsonl") for name in ("train", "valid"))
         self.assertEqual((len(rows), len(tuning)), (200, 500))
         self.assertEqual([m["role"] for m in rows[0]["messages"]], ["system", "user", "assistant"])
-        self.assertEqual(json.loads(rows[0]["messages"][2]["content"])["dueDate"], "2026-03-28")
+        self.assertEqual(json.loads(rows[0]["messages"][2]["content"])["dueDate"], "03-28")
         self.assertLess(sum(len(m["content"]) for m in rows[0]["messages"]) / 3, MAX_INPUT_TOKENS)
         arguments = run.call_args[0][0]
-        self.assertEqual(arguments[arguments.index("--iters") + 1], "150")
+        for name, value in (("--iters", "150"), ("--steps-per-eval", "30"), ("--save-every", "30"), ("--val-batches", "-1")):
+            self.assertEqual(arguments[arguments.index(name) + 1], value)
         self.assertEqual(read_lines(self.folder / "costs.jsonl")[0]["step"], "train")
+
+    def test_the_state_with_the_lowest_tuning_loss_is_kept_as_the_best(self):
+        for n, (log, best, step) in enumerate((
+            ("     1    val 0.001    6s\n    30    val 0.300    6s\n    60    val 0.007    6s\n   150    val 0.020    6s\n", "step 60", 60),
+            ("Iter 1: Val loss 2.310, Val took 3.2s\nIter 90: Val loss 0.030, Val took 3s\nIter 150: Val loss 0.010, Val took 3s\n", "the end", 150),
+            ("    90    \x1b[1mval 0.010\x1b[0m    6s\n   150    val 0.010    6s\n", "the end", 150),
+        )):
+            with self.subTest(best=best, n=n):
+                self.log = log
+                self.train(self.notes, 200, out=f"run{n}")
+                self.assertEqual((self.folder / f"run{n}/best/adapters.safetensors").read_text(), best)
+                self.assertTrue((self.folder / f"run{n}/best/adapter_config.json").exists())
+                self.assertIn(f"step {step} of 150", self.screen.getvalue())
+
+    def test_a_log_without_tuning_losses_is_no_reason_to_pick_a_state(self):
+        self.log = "nothing here"
+        with self.assertRaisesRegex(ValueError, "No tuning loss"):
+            self.train(self.notes, 200)
+        self.assertEqual(len(read_lines(self.folder / "costs.jsonl")), 1)
 
     def test_the_command_to_serve_the_result_survives_spaces(self):
         self.train(self.notes, 200, out="my run")
         shown = shlex.split(self.screen.getvalue().splitlines()[-1])
-        self.assertEqual(shown[shown.index("--adapter-path") + 1], str((self.folder / "my run/adapters").resolve()))
+        self.assertEqual(shown[shown.index("--adapter-path") + 1], str((self.folder / "my run/best").resolve()))
         self.assertEqual(json.loads(shown[shown.index("--chat-template-args") + 1]), {"enable_thinking": False})
 
     def test_sealed_notes_cannot_be_trained_on(self):

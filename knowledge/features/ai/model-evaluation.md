@@ -35,7 +35,7 @@ sources:
   - id: small-model
     resource: ../../../tool/small_model/README.md
     title: Note generator, checker and scorer for one small-model job
-    last_modified: 2026-12-30
+    last_modified: 2026-12-31
   - id: judge
     resource: ../../../tool/task_agent_model_eval_judge.py
     title: Diagnostic task-report rubric
@@ -516,7 +516,8 @@ ambient standalone switches do not alter a Gym run.
 a spoken note, in English or German, becomes a title, checklist, due date,
 priority and estimate. It is not a Gym suite and calls no app code. Its answer
 format takes the field names of the task tools, which `notes_test.py` checks
-against the Dart definitions.
+against the Dart definitions. One value differs from the tools: the due date is
+a short form of what was said (`saturday`, `+2w`), which code turns into the day.
 
 Notes, answers and results stay outside any Git checkout; the commands refuse a
 path inside one. The note checker rejects anything that repeats the text of a

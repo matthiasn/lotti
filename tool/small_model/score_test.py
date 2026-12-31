@@ -47,6 +47,14 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(self.fields(BALCONY, items=steps)["items"], "right")
         self.assertEqual(self.fields(BALCONY, minutes=180.0)["minutes"], "right")
 
+    def test_code_works_out_the_due_date(self):
+        # Said as the twenty eighth of March, on Wednesday 11 March 2026.
+        for said, verdict in (("03-28", "right"), ("2026-03-28", "right"), ("28", "right"), ("+17d", "right"),
+                              ("saturday", "wrong"), ("+2w", "wrong"), ("02-31", "wrong"), ("in 17 days", "wrong"), ("", "wrong")):
+            with self.subTest(said=said):
+                self.assertEqual(self.fields(BALCONY, dueDate=said)["dueDate"], verdict)
+        self.assertEqual(self.fields(NOTES["sample-en-02"], dueDate="02-31")["dueDate"], "wrong")
+
     def test_another_order_of_the_steps_is_for_a_person_to_judge(self):
         steps = [step("Wash the chairs"), step("Sweep the floor"), step("Buy new cushions")]
         result = score_note(BALCONY, json.dumps(json.loads(answer_text(BALCONY["expected"])) | {"items": steps}))

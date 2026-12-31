@@ -159,8 +159,25 @@ _DATES = {
 }
 
 
-def find_dates(text, today, language):
-    """Every date the text names, resolved from `today`, and whether any is vague."""
+def resolve_date(form, today):
+    """The day a short form means, or None. This arithmetic is left to code: small models get it wrong."""
+    form = form.strip().lower() if isinstance(form, str) else ""
+    if form in WEEKDAYS["en"]:
+        return next_weekday(today, WEEKDAYS["en"].index(form))
+    if form == "month end":
+        return _month_end(today.year, today.month)
+    if m := re.fullmatch(r"\+(\d{1,3})([dw])", form):
+        return today + timedelta(days=int(m[1]) * (7 if m[2] == "w" else 1))
+    if m := re.fullmatch(r"(?:(\d{4})-)?(\d\d)-(\d\d)", form):
+        return _upcoming(today, int(m[2]), int(m[3]), m[1])
+    if re.fullmatch(r"\d\d", form):
+        options = (_safe_date(today.year + (today.month - 1 + n) // 12, (today.month - 1 + n) % 12 + 1, int(form)) for n in range(3))
+        return next((d for d in options if d and d >= today), None)
+    return None
+
+
+def date_forms(text, today, language):
+    """The short form of every date the text names, for `resolve_date`, and whether any is vague."""
     names = {"wd": "|".join(WEEKDAYS[language]), "mo": "|".join(MONTHS[language])}
     if language == "de":
         # "sonnabend" is Saturday; "der 12.3." is a date, not a decimal.
@@ -178,7 +195,8 @@ def find_dates(text, today, language):
             spoken,
         )
     month = MONTHS[language].index
-    dates = []
+    day_form = lambda year, number, day: (f"{year}-" if year else "") + f"{number:02}-{int(day):02}"
+    forms = []
 
     def take(name):
         nonlocal spoken
@@ -190,31 +208,31 @@ def find_dates(text, today, language):
     take("ignore")
     vague = bool(take("vague")) or bool(re.search(r"\d/\d", text))
     for m in take("day_month"):
-        dates.append(_upcoming(today, month(m[2]) + 1, int(m[1]), m[3]))
+        forms.append(day_form(m[3], month(m[2]) + 1, m[1]))
     for m in take("month_day"):
-        dates.append(_upcoming(today, month(m[1]) + 1, int(m[2]), m[3]))
-    for m in take("day_only"):
-        options = (
-            _safe_date(today.year + (today.month - 1 + n) // 12, (today.month - 1 + n) % 12 + 1, int(m[1]))
-            for n in range(3)
-        )
-        dates.append(next((d for d in options if d and d >= today), None))
+        forms.append(day_form(m[3], month(m[1]) + 1, m[2]))
+    forms += [f"{int(m[1]):02}" for m in take("day_only")]
     for m in take("named_month_end"):
         number = month(m[1]) + 1
-        dates.append(_month_end(today.year + (number < today.month), number))
-    dates += [_month_end(today.year, today.month) for _ in take("month_end")]
-    dates += [date(today.year, 12, 31) for _ in take("year_end")]
+        forms.append(f"{_month_end(today.year + (number < today.month), number):%m-%d}")
+    forms += ["month end" for _ in take("month_end")]
+    forms += ["12-31" for _ in take("year_end")]
     for m in take("in"):
         count, unit = (m[1], m[2]) if m[1] else (m[3], m[4])
-        count = int(count) if count.isdigit() else 1
-        dates.append(today + timedelta(days=count * (7 if unit in ("week", "woche") else 1)))
-    dates += [today + timedelta(days=2) for _ in take("after_tomorrow")]
-    dates += [today + timedelta(days=1) for _ in take("tomorrow")]
-    dates += [today for _ in take("today")]
+        forms.append(f"+{count if count.isdigit() else 1}{'w' if unit in ('week', 'woche') else 'd'}")
+    for name, form in (("after_tomorrow", "+2d"), ("tomorrow", "+1d"), ("today", "+0d")):
+        forms += [form for _ in take(name)]
     for m in re.finditer(rf"\b({names['wd']})\b", spoken):
-        dates.append(next_weekday(today, WEEKDAYS[language].index(m[1])))
+        forms.append(WEEKDAYS["en"][WEEKDAYS[language].index(m[1])])
+    return set(forms), vague
+
+
+def find_dates(text, today, language):
+    """Every date the text names, resolved from `today`, and whether any is vague."""
+    forms, vague = date_forms(text, today, language)
+    dates = {resolve_date(form, today) for form in forms}
     # A date that does not exist, such as 31 February, is as unusable as a vague one.
-    return {d for d in dates if d}, vague or None in dates
+    return dates - {None}, vague or None in dates
 
 
 # Ordered: a longer expression is consumed before the shorter one inside it.
