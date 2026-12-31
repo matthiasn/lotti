@@ -10,11 +10,6 @@ _DayBriefingData _$DayBriefingDataFromJson(Map<String, dynamic> json) =>
     _DayBriefingData(
       lead: json['lead'] as String,
       mayNamePrivate: json['mayNamePrivate'] as bool,
-      taskLines:
-          (json['taskLines'] as Map<String, dynamic>?)?.map(
-            (k, e) => MapEntry(k, e as String),
-          ) ??
-          const {},
       goalLines:
           (json['goalLines'] as Map<String, dynamic>?)?.map(
             (k, e) => MapEntry(k, e as String),
@@ -31,7 +26,6 @@ Map<String, dynamic> _$DayBriefingDataToJson(_DayBriefingData instance) =>
     <String, dynamic>{
       'lead': instance.lead,
       'mayNamePrivate': instance.mayNamePrivate,
-      'taskLines': instance.taskLines,
       'goalLines': instance.goalLines,
       'goalsFrom': instance.goalsFrom,
     };

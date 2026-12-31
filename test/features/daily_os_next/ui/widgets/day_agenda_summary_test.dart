@@ -78,7 +78,6 @@ Future<void> _pump(
       SingleChildScrollView(
         child: DayAgendaSummary(
           draft: draft,
-          hasPlan: true,
           actualBlocks: [if (tracked) _session],
         ),
       ),

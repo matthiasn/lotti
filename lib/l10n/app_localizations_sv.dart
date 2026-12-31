@@ -5216,17 +5216,8 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingMovedToTomorrow => 'Flyttat till i morgon';
-
-  @override
   String get dailyOsBriefingNoModel =>
       'Ställ in en modell för Daily OS så att den kan skriva genomgången.';
-
-  @override
-  String get dailyOsBriefingNoTimeToday => 'ingen tid använd i dag';
-
-  @override
-  String get dailyOsBriefingNotPlanned => 'Inte planerat';
 
   @override
   String get dailyOsBriefingOpen => 'Genomgång';
@@ -5240,27 +5231,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String dailyOsBriefingPlanAt(String time) {
-    return 'Planera kl. $time';
-  }
-
-  @override
-  String dailyOsBriefingPlannedAt(String time) {
-    return 'Planerat kl. $time';
-  }
-
-  @override
   String get dailyOsBriefingReadAloud => 'Läs upp genomgången';
-
-  @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return '$duration den dagen';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return '$duration i dag';
-  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tid';
@@ -5268,11 +5239,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get dailyOsBriefingUnreadable =>
       'Modellens svar innehöll ingen genomgång. Försök igen.';
-
-  @override
-  String dailyOsBriefingWasPlannedAt(String time) {
-    return 'Var planerat till kl. $time';
-  }
 
   @override
   String get dailyOsBriefingWriting => 'Skriver genomgången';

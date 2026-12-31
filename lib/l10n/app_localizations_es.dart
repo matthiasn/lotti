@@ -5248,17 +5248,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingMovedToTomorrow => 'Movido a mañana';
-
-  @override
   String get dailyOsBriefingNoModel =>
       'Configura un modelo para Daily OS para que escriba el resumen.';
-
-  @override
-  String get dailyOsBriefingNoTimeToday => 'sin tiempo dedicado hoy';
-
-  @override
-  String get dailyOsBriefingNotPlanned => 'Sin planificar';
 
   @override
   String get dailyOsBriefingOpen => 'Resumen';
@@ -5272,27 +5263,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String dailyOsBriefingPlanAt(String time) {
-    return 'Planificar: $time';
-  }
-
-  @override
-  String dailyOsBriefingPlannedAt(String time) {
-    return 'Planificado: $time';
-  }
-
-  @override
   String get dailyOsBriefingReadAloud => 'Leer el resumen en voz alta';
-
-  @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return '$duration ese día';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return '$duration hoy';
-  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tiempo';
@@ -5300,11 +5271,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dailyOsBriefingUnreadable =>
       'La respuesta del modelo no contenía ningún resumen. Inténtalo de nuevo.';
-
-  @override
-  String dailyOsBriefingWasPlannedAt(String time) {
-    return 'Estaba planificado: $time';
-  }
 
   @override
   String get dailyOsBriefingWriting => 'Escribiendo el resumen';

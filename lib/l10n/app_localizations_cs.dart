@@ -5261,17 +5261,8 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingMovedToTomorrow => 'Přesunuto na zítřek';
-
-  @override
   String get dailyOsBriefingNoModel =>
       'Nastav model pro Daily OS, aby mohl přehled napsat.';
-
-  @override
-  String get dailyOsBriefingNoTimeToday => 'dnes žádný strávený čas';
-
-  @override
-  String get dailyOsBriefingNotPlanned => 'Nenaplánováno';
 
   @override
   String get dailyOsBriefingOpen => 'Přehled';
@@ -5285,27 +5276,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String dailyOsBriefingPlanAt(String time) {
-    return 'Naplánovat na $time';
-  }
-
-  @override
-  String dailyOsBriefingPlannedAt(String time) {
-    return 'Naplánováno na $time';
-  }
-
-  @override
   String get dailyOsBriefingReadAloud => 'Přečíst přehled nahlas';
-
-  @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return 'ten den $duration';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return 'dnes $duration';
-  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Čas';
@@ -5313,11 +5284,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get dailyOsBriefingUnreadable =>
       'Odpověď modelu neobsahovala žádný přehled. Zkus to znovu.';
-
-  @override
-  String dailyOsBriefingWasPlannedAt(String time) {
-    return 'Bylo naplánováno na $time';
-  }
 
   @override
   String get dailyOsBriefingWriting => 'Píšu přehled';

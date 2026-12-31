@@ -28,6 +28,7 @@ import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart'
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -235,7 +236,6 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(find.text(testRehearsalEvent.data.title), findsOneWidget);
-        expect(find.textContaining('ice pad is free'), findsOneWidget);
 
         showsPrivate.add(false);
         await tester.pump();
@@ -328,7 +328,8 @@ void main() {
       // The live task name renders on the row's meta line; the row title
       // keeps the agenda intent line.
       expect(find.text('Updated task title'), findsOneWidget);
-      expect(find.text('Complete client animation'), findsOneWidget);
+      // Not the plan's own wording for it besides.
+      expect(find.text('Complete client animation'), findsNothing);
 
       task = TestTaskFactory.create(
         id: 't1',
@@ -383,7 +384,6 @@ void main() {
             draft: draft,
             header: DayAgendaSummary(
               draft: draft,
-              hasPlan: true,
               actualBlocks: const [],
             ),
           ),
@@ -548,11 +548,10 @@ void main() {
     });
 
     testWidgets(
-      "surfaces the linked AI block's reason on the row",
+      "shows the task's own one-liner, never why the planner placed it",
       (tester) async {
-        final day = DateTime(2026, 5, 26);
         final draft = DraftPlan(
-          dayDate: day,
+          dayDate: DateTime(2026, 5, 26),
           blocks: [
             TimeBlock(
               id: 'block-1',
@@ -574,20 +573,57 @@ void main() {
               title: 'Deep work',
               category: _category,
               linkedBlockIds: ['block-1'],
+              taskId: 'task-1',
             ),
           ],
         );
-        await tester.pumpWidget(_wrap(AgendaView(draft: draft)));
+        await tester.pumpWidget(
+          _wrap(
+            AgendaView(draft: draft),
+            overrides: [
+              taskOneLinerProvider.overrideWith(
+                (ref, id) => id == 'task-1' ? 'Two tables are moved.' : null,
+              ),
+            ],
+          ),
+        );
+        await tester.pump();
         await tester.pump();
 
-        // The AI placement's reason reaches the row as its second line.
-        expect(find.text('High-energy window 8-10:30.'), findsOneWidget);
-        expect(
-          tester.widget<DayAgendaRow>(find.byType(DayAgendaRow)).whyReason,
-          'High-energy window 8-10:30.',
-        );
+        expect(find.text('Two tables are moved.'), findsOneWidget);
+        expect(find.text('High-energy window 8-10:30.'), findsNothing);
       },
     );
+
+    testWidgets("a private task's one-liner shows only while private entries "
+        'do', (tester) async {
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      final task = TestTaskFactory.create(id: 't1');
+      when(() => mocks.journalDb.journalEntityById('t1')).thenAnswer(
+        (_) async => task.copyWith(meta: task.meta.copyWith(private: true)),
+      );
+      for (final showsPrivate in [true, false]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          _wrap(
+            AgendaView(draft: _draft(taskId: 't1')),
+            overrides: [
+              taskOneLinerProvider.overrideWith((ref, id) => 'Two are moved.'),
+              configFlagProvider(
+                privateFlag,
+              ).overrideWith((ref) => Stream.value(showsPrivate)),
+            ],
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(
+          find.text('Two are moved.'),
+          showsPrivate ? findsOneWidget : findsNothing,
+        );
+      }
+    });
 
     group('order and card', () {
       TimeBlock block(String id, int hour, {bool dropped = false}) => TimeBlock(

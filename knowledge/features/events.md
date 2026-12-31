@@ -402,13 +402,9 @@ is free only once one is chosen. An agent the event has already is kept, and wak
 # Back returns to where the event was opened
 
 An event opened from another tab — a person, the Day page, a task — goes back to that
-tab, as it was left. `NavService.beamToNamed` notes the tab it came from, and
-`returnFromEvent` brings it back. The event page's `onPopPage` in `EventsLocation` calls
-it, so the arrow, the system's back button and the edge swipe agree; deleting the event
-goes through `beamBack` to the same place. The Events tab is left at its list.
-
-Looking at one of the event's entries keeps the way back. Opening another event from
-within Events, or choosing any other tab, ends it, and Back then uncovers the list.
+tab, as it was left, and the Events tab is left at its list. Looking at one of its
+entries keeps the way back. A task does the same
+([how](../architecture/navigation.md#back-returns-to-where-a-task-or-event-was-opened)).
 
 # The hero is the interaction surface
 

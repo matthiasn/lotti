@@ -69,7 +69,6 @@ class MockDayAgentPlanning {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
-    bool onlyIfFree = false,
   }) async {
     await Future<void>.delayed(triageLatency);
     final block = plan.blocks

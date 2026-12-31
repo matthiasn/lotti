@@ -740,7 +740,6 @@ void main() {
           end: any(named: 'end'),
           title: any(named: 'title'),
           categoryId: any(named: 'categoryId'),
-          onlyIfFree: any(named: 'onlyIfFree'),
         ),
       ).thenAnswer(
         (_) async => AgentDomainEntity.dayPlan(
@@ -785,7 +784,6 @@ void main() {
         end: end,
         title: 'Lunch with Sarah',
         category: category,
-        onlyIfFree: true,
       );
 
       expect(result.blocks.single.start, start);
@@ -800,7 +798,6 @@ void main() {
           end: end,
           title: 'Lunch with Sarah',
           categoryId: 'life',
-          onlyIfFree: true,
         ),
       ).called(1);
     });
@@ -962,24 +959,6 @@ void main() {
           ),
         ),
       );
-
-      final slot = DateTime(2026, 5, 25, 15);
-      when(
-        () => bench.planService.addTaskToPlan(
-          agentId: agentId,
-          dayId: dayId,
-          taskId: 'task-1',
-          start: slot,
-          end: slot.add(const Duration(minutes: 30)),
-        ),
-      ).thenAnswer((_) async => entity([linked]));
-      final afterAdd = await bench.adapter.addTaskToPlan(
-        plan: plan,
-        taskId: 'task-1',
-        start: slot,
-        end: slot.add(const Duration(minutes: 30)),
-      );
-      expect(afterAdd.blocks.single.taskId, 'task-1');
 
       final afterLink = await bench.adapter.linkBlockToTask(
         plan: plan,

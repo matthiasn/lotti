@@ -137,12 +137,12 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('EventDetailPage'), findsOneWidget);
-      verifyNever(() => nav.returnFromEvent(any()));
+      verifyNever(() => nav.returnFrom(any()));
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('EventsOverviewPage'), findsOneWidget);
-      verify(() => nav.returnFromEvent(eventId)).called(1);
+      verify(() => nav.returnFrom('/events/$eventId')).called(1);
     });
 
     test('ignores a non-uuid entry id (event page on top)', () {

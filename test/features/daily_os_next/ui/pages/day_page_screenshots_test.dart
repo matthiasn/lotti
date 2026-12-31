@@ -29,7 +29,6 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/evening_plan.dart';
@@ -89,6 +88,7 @@ import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/get_it.dart';
@@ -380,10 +380,6 @@ DraftPlan _plan() {
         totalEstimateMinutes: 120,
         progress: 1,
         state: AgendaItemState.done,
-        outcome: _t(
-          'Habitat seals green; tiny helmets still pending',
-          'Habitatdichtungen grün; winzige Helme noch ausstehend',
-        ),
       ),
       AgendaItem(
         id: 'ag-design',
@@ -422,10 +418,6 @@ DraftPlan _plan() {
         totalEstimateMinutes: 90,
         progress: 1,
         state: AgendaItemState.done,
-        outcome: _t(
-          'Locked Q3 sardines below the emergency fish ceiling',
-          'Q3-Sardinen unter der Fisch-Notfallgrenze gesichert',
-        ),
       ),
       AgendaItem(
         id: 'ag-slides',
@@ -436,10 +428,6 @@ DraftPlan _plan() {
         totalEstimateMinutes: 180,
         progress: 0.4,
         state: AgendaItemState.inProgress,
-        outcome: _t(
-          'Prototype ready for the live habitat demo',
-          'Prototyp bereit für die Live-Demo des Habitats',
-        ),
       ),
       AgendaItem(
         id: 'ag-email',
@@ -1064,20 +1052,6 @@ DayBriefingEntity _writtenBriefing(DateTime writtenAt) =>
               'Rechtsabteilung noch um 16:15 Uhr.',
         ),
         mayNamePrivate: false,
-        taskLines: {
-          manualSardineCargoTaskId: _t(
-            'Only the reply to the harbour is missing.',
-            'Nur die Antwort an den Hafen fehlt.',
-          ),
-          manualFishFeederTaskId: _t(
-            'Record the demo while the penguins are in.',
-            'Nimm die Demo auf, solange die Pinguine da sind.',
-          ),
-          manualPenguinPassengerTaskId: _t(
-            'One question to Legal settles it.',
-            'Eine Frage an die Rechtsabteilung klärt es.',
-          ),
-        },
         goalLines: {
           'goal-stretch': _t(
             'There is a gap right after the demo.',
@@ -1093,26 +1067,27 @@ DayBriefingEntity _writtenBriefing(DateTime writtenAt) =>
     ) as DayBriefingEntity;
 
 /// The tasks due on the day, as the due lists have them.
+/// What stands under each task's name, on its own page too.
+final Map<String, String> _oneLiners = {
+  manualSardineCargoTaskId: _t(
+    'Pods are packed; only the reply to the harbour is missing.',
+    'Die Kapseln sind gepackt, nur die Antwort an den Hafen fehlt.',
+  ),
+  manualFishFeederTaskId: _t(
+    'Prototype works in zero gravity; the live demo is still to be recorded.',
+    'Der Prototyp läuft in der Schwerelosigkeit, die Live-Demo fehlt noch.',
+  ),
+  manualPenguinPassengerTaskId: _t(
+    'Legal has the ticket rules; one question is still open.',
+    'Die Rechtsabteilung hat die Ticketregeln, eine Frage ist noch offen.',
+  ),
+};
+
 final Set<String> _dueIds = {
   manualPenguinPassengerTaskId,
   manualSardineCargoTaskId,
   manualLaunchReviewTaskId,
 };
-
-ChecklistItem _checklistItem(String title) => ChecklistItem(
-  meta: Metadata(
-    id: 'item-$title',
-    createdAt: _day,
-    updatedAt: _day,
-    dateFrom: _day,
-    dateTo: _day,
-  ),
-  data: ChecklistItemData(
-    title: title,
-    isChecked: false,
-    linkedChecklists: const [],
-  ),
-);
 
 class _OpenPlannerChat extends DayPlannerChatOpen {
   @override
@@ -1537,24 +1512,13 @@ Future<void> _pumpDayPage(
             dayBriefingProvider.overrideWith(
               (ref, day) async => _writtenBriefing(briefingWrittenAt),
             ),
+          taskOneLinerProvider.overrideWith((ref, id) => _oneLiners[id]),
           dayBriefingTaskProvider.overrideWith(
             (ref, id) async => switch (_manualWorld.entityById(id)) {
-              final Task task => (
-                task: _dueIds.contains(id)
+              final Task task =>
+                _dueIds.contains(id)
                     ? task.copyWith(data: task.data.copyWith(due: _day))
                     : task,
-                items: [
-                  if (id == manualFishFeederTaskId)
-                    for (final title in [
-                      _t('Record the demo', 'Demo aufnehmen'),
-                      _t(
-                        'Send it to the habitat crew',
-                        'An die Habitat-Crew schicken',
-                      ),
-                    ])
-                      _checklistItem(title),
-                ],
-              ),
               _ => null,
             },
           ),
@@ -1916,14 +1880,14 @@ void main() {
   });
 
   // The day briefing on the page: as it was just written, two hours later,
-  // with only what is left, and with one task and one goal unfolded.
+  // with only what is left, and with one goal unfolded.
   for (final (device, brightness) in [
     (desktopDevice, Brightness.dark),
     (desktopDevice, Brightness.light),
     (proDevice, Brightness.dark),
     (proDevice, Brightness.light),
   ]) {
-    for (final state in ['written', 'outdated', 'left', 'unfolded']) {
+    for (final state in ['written', 'outdated', 'left', 'unfolded', 'large']) {
       testWidgets('${device.name} day briefing $state — ${brightness.name}', (
         tester,
       ) async {
@@ -1933,6 +1897,7 @@ void main() {
           brightness: brightness,
           companion: true,
           briefingWrittenAt: state == 'outdated' ? _at(12) : _now,
+          textScale: state == 'large' ? 2 : 1,
         );
         await _switchToAgendaView(tester);
         await withClock(Clock.fixed(_now), () async {
@@ -1949,21 +1914,22 @@ void main() {
             state == 'outdated' ? findsOne : findsNothing,
           );
           if (state == 'unfolded') {
-            for (final row in [
-              ValueKey('day_briefing_task_$manualFishFeederTaskId'),
-              const ValueKey('day_briefing_goal_goal-stretch'),
-            ]) {
-              final chevron = find.descendant(
-                of: find.byKey(row),
-                matching: find.byIcon(LottiIcons.chevronDown),
-              );
-              await tester.ensureVisible(chevron);
-              await tester.tap(chevron);
-              await settleFrames(tester);
-            }
+            final chevron = find.descendant(
+              of: find.byKey(const ValueKey('day_briefing_goal_goal-stretch')),
+              matching: find.byIcon(LottiIcons.chevronDown),
+            );
+            await tester.ensureVisible(chevron);
+            await tester.tap(chevron);
+            await settleFrames(tester);
             await Scrollable.ensureVisible(
               tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
               alignment: 0.5,
+            );
+            await settleFrames(tester);
+          }
+          if (state == 'large') {
+            await Scrollable.ensureVisible(
+              tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
             );
             await settleFrames(tester);
           }

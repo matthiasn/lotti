@@ -29,12 +29,17 @@ class InitialModalPageContent extends ConsumerWidget {
     required this.inLinkedEntries,
     required this.link,
     required this.pageIndexNotifier,
+    this.closePage,
     super.key,
   });
 
   final String entryId;
   final String? linkedFromId;
   final bool inLinkedEntries;
+
+  /// Closes the entry's pushed page once it is deleted, instead of beaming
+  /// back from its route.
+  final VoidCallback? closePage;
   final EntryLink? link;
   final ValueNotifier<int> pageIndexNotifier;
 
@@ -84,7 +89,8 @@ class InitialModalPageContent extends ConsumerWidget {
       // above it exists for.
       destructive: ModernDeleteItem(
         entryId: entryId,
-        beamBack: !inLinkedEntries,
+        beamBack: !inLinkedEntries && closePage == null,
+        onDeleted: closePage,
       ),
       children: [
         // What the entry is ────────────────────────────────────────────────

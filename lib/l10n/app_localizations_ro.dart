@@ -5272,17 +5272,8 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingMovedToTomorrow => 'Mutat pe mâine';
-
-  @override
   String get dailyOsBriefingNoModel =>
       'Configurați un model pentru Daily OS ca să scrie briefingul.';
-
-  @override
-  String get dailyOsBriefingNoTimeToday => 'niciun timp petrecut astăzi';
-
-  @override
-  String get dailyOsBriefingNotPlanned => 'Neplanificat';
 
   @override
   String get dailyOsBriefingOpen => 'Briefing';
@@ -5296,27 +5287,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String dailyOsBriefingPlanAt(String time) {
-    return 'Planificați la $time';
-  }
-
-  @override
-  String dailyOsBriefingPlannedAt(String time) {
-    return 'Planificat la $time';
-  }
-
-  @override
   String get dailyOsBriefingReadAloud => 'Citiți briefingul cu voce tare';
-
-  @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return '$duration în ziua aceea';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return '$duration astăzi';
-  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Timp';
@@ -5324,11 +5295,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get dailyOsBriefingUnreadable =>
       'Răspunsul modelului nu a conținut niciun rezumat. Vă rugăm să încercați din nou.';
-
-  @override
-  String dailyOsBriefingWasPlannedAt(String time) {
-    return 'Era planificat la $time';
-  }
 
   @override
   String get dailyOsBriefingWriting => 'Se scrie briefingul';

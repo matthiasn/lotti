@@ -27,10 +27,9 @@ class _Item extends ChecklistItemController {
   Future<ChecklistItem?> build() async => _item;
 
   @override
-  Future<bool> updateChecked({required bool checked}) async {
+  void updateChecked({required bool checked}) {
     _item = _item!.copyWith(data: _item!.data.copyWith(isChecked: checked));
     state = AsyncData(_item);
-    return true;
   }
 }
 
@@ -199,8 +198,7 @@ void main() {
               taskId: 'task-1',
             )).notifier,
           )
-          .updateChecked(checked: true)
-          .ignore();
+          .updateChecked(checked: true);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 300));
@@ -306,8 +304,7 @@ void main() {
             taskId: 'task-1',
           )).notifier,
         )
-        .updateChecked(checked: true)
-        .ignore();
+        .updateChecked(checked: true);
     await tester.pump();
     await tester.pump(checklistCompletionAnimationDuration);
     await tester.pump(checklistCompletionFadeDuration * 2);
@@ -345,8 +342,7 @@ void main() {
             taskId: 'task-1',
           )).notifier,
         )
-        .updateChecked(checked: true)
-        .ignore();
+        .updateChecked(checked: true);
     await tester.pump();
     await tap(tester, ChecklistCardKeys.done);
     await tester.pump(checklistCompletionAnimationDuration);

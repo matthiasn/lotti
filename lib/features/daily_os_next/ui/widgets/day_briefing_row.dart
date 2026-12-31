@@ -4,19 +4,19 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One task or goal of the day briefing, on the Agenda's own row grid: its
-/// name and the planner's [line] on it. Everything else waits in [details],
-/// which a tap unfolds, so the briefing reads as a few lines and not as a
-/// form.
+/// name, one [line] about it, and under both its [flag]. Each has a line to
+/// itself and none is cut, so nothing is lost at a large text size. A tap goes where [onTap] does, or,
+/// without one, unfolds the [details]: the briefing reads as a few lines and
+/// not as a form.
 class DayBriefingRow extends StatefulWidget {
   const new({
     required this.title,
     required this.leading,
-    required this.details,
+    this.onTap,
+    this.details = const [],
     this.time = '',
     this.timeMark,
     this.now = false,
-    this.figure,
-    this.mark,
     this.flag,
     this.line,
     this.done = false,
@@ -33,20 +33,17 @@ class DayBriefingRow extends StatefulWidget {
   /// Whether it is under way, marked as on the Agenda.
   final bool now;
 
-  /// As [DayRowTrailing.figure].
-  final String? figure;
-
-  /// Before the [figure]: a high priority.
-  final Widget? mark;
-
-  /// What cannot wait for a tap, in its own ink before the [line].
+  /// What cannot wait for a tap, in its own ink.
   final ({String text, Color ink})? flag;
 
-  /// Cut after two lines until the row is unfolded.
+  /// The one sentence about it.
   final String? line;
   final bool done;
 
-  /// What a tap shows, under the name.
+  /// Opens the page of what the row names.
+  final VoidCallback? onTap;
+
+  /// What a tap shows under the name, for a row without [onTap].
   final List<Widget> details;
 
   @override
@@ -61,20 +58,28 @@ class _DayBriefingRowState extends State<DayBriefingRow> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final caption = tokens.typography.styles.others.caption;
-    final flag = widget.flag;
+    final caption = tokens.typography.styles.others.caption.copyWith(
+      color: tokens.colors.text.mediumEmphasis,
+    );
     final line = widget.line;
+    final flag = widget.flag;
+    final below = [
+      if (line != null) Text(line, style: caption),
+      if (flag != null)
+        Text(flag.text, style: caption.copyWith(color: flag.ink)),
+    ];
+    final onTap = widget.onTap;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MergeSemantics(
           child: Semantics(
             button: true,
-            expanded: _open,
+            expanded: onTap == null ? _open : null,
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
-                onTap: _toggle,
+                onTap: onTap ?? _toggle,
                 child: DayRowScaffold(
                   time: widget.time,
                   timeMark: widget.timeMark,
@@ -83,44 +88,25 @@ class _DayBriefingRowState extends State<DayBriefingRow> {
                   timeOverline: widget.now
                       ? context.messages.dailyOsNextAgendaNow
                       : null,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: tokens.spacing.step3,
-                    children: [
-                      ?widget.mark,
-                      DayRowTrailing(
-                        figure: widget.figure,
-                        icon: _open
-                            ? LottiIcons.chevronUp
-                            : LottiIcons.chevronDown,
-                      ),
-                    ],
+                  trailing: DayRowTrailing(
+                    icon: onTap != null
+                        ? LottiIcons.chevronRight
+                        : _open
+                        ? LottiIcons.chevronUp
+                        : LottiIcons.chevronDown,
                   ),
-                  below: flag == null && line == null
+                  below: below.isEmpty
                       ? null
-                      : Text.rich(
-                          TextSpan(
-                            children: [
-                              if (flag != null)
-                                TextSpan(
-                                  text: flag.text,
-                                  style: caption.copyWith(color: flag.ink),
-                                ),
-                              if (flag != null && line != null)
-                                const TextSpan(text: ' · '),
-                              if (line != null) TextSpan(text: line),
-                            ],
-                          ),
-                          maxLines: _open ? null : 2,
-                          overflow: _open ? null : TextOverflow.ellipsis,
-                          style: caption.copyWith(
-                            color: tokens.colors.text.mediumEmphasis,
+                      : Padding(
+                          padding: EdgeInsets.only(top: tokens.spacing.step1),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: tokens.spacing.step1,
+                            children: below,
                           ),
                         ),
                   child: Text(
                     widget.title,
-                    maxLines: _open ? null : 2,
-                    overflow: _open ? null : TextOverflow.ellipsis,
                     style: tokens.typography.styles.body.bodySmall.copyWith(
                       fontWeight: tokens.typography.weight.semiBold,
                       color: widget.done

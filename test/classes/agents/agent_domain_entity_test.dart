@@ -112,7 +112,6 @@ void main() {
         data: const DayBriefingData(
           lead: 'The feeder comes first.',
           mayNamePrivate: true,
-          taskLines: {'task-1': 'One screw is missing.'},
           goalLines: {'goal-1': 'There is room after lunch.'},
           goalsFrom: {'goal-1': 1200},
         ),

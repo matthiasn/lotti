@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T21:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T08:45:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -38,7 +38,7 @@ sources:
     last_modified: 2026-12-30
   - id: day-briefing-task
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_task.dart
-    title: One task in the briefing, with what can be done about it there
+    title: One task in the briefing, a row that opens it
     last_modified: 2026-12-30
   - id: day-agenda-summary
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_agenda_summary.dart
@@ -340,31 +340,26 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   waits for the recorded sessions and the day's goals, and up to ten seconds
   for what each goal asks for today; past that, the goals are told without it.
 - **Sentences from the model, facts from the app.** The model answers a lead,
-  one line per task and per goal and an hour per goal, each held to a sentence
+  one line per goal and an hour per goal, each held to a sentence
   by the tool's descriptions (`agents/service/day_briefing_writer.dart`). What
   stands beside a line is read live (`dayBriefingTaskProvider`).
-- **A few rows, the rest behind a tap.** Tasks and goals are `DayBriefingRow`s
-  (`ui/widgets/day_briefing_row.dart`) on the Agenda's own grid. Folded, a task
-  shows its time (or priority, unplanned), name, a high priority, the time spent
-  on the day, *Due today* or overdue, and the planner's line, cut after two
-  lines; the one under way carries the Agenda's *Now* mark. Unfolded,
-  `DayBriefingTaskItem` (`ui/widgets/day_briefing_task.dart`) adds its status,
-  the time in all, the budget second and in grey, the checklist items open or
-  ticked that day, which can be ticked there, and what it offers. A goal
-  unfolds to what records it and *Open goal*. Finished tasks and goals wait
-  behind one *N items done* row each. Do not add to the folded row: everything
+- **One row each, and a task's tap opens the task.** Tasks and goals are
+  `DayBriefingRow`s (`ui/widgets/day_briefing_row.dart`) on the Agenda's own
+  grid. A task (`DayBriefingTaskItem`, `ui/widgets/day_briefing_task.dart`)
+  shows its time (or priority, unplanned) and name, under it the task's own one-liner
+  (`taskOneLinerProvider`), as at the head of its page, and then *Due today* or
+  overdue. Each has a line to itself and none is cut, so a large text size loses
+  nothing; the one under way carries the Agenda's *Now* mark. Its status, budget
+  and checklist are on its page and are not shown a second time here. Back from
+  there returns to the day
+  ([where a task or event returns to](../../architecture/navigation.md#back-returns-to-where-a-task-or-event-was-opened)).
+  A goal's tap unfolds what records it and *Open goal*. Finished tasks and
+  goals wait behind one *N items done* row each. Do not add to a row: everything
   shown at once was a wall of text nobody read.
 - **The list is today's, not the briefing's.** `dayBriefingEntries`
   (`logic/day_briefing_entries.dart`) takes the plan's tasks and those due, so
   a task added since shows without a line. *What's left* leaves out what is
   done.
-- **What it offers.** *Plan at …* takes the next free time
-  (`nextFreeSlot`, `logic/day_free_slot.dart`): an unplanned task gets a block,
-  one whose time has passed is moved; a slot taken since is refused. *Tomorrow* makes the task due tomorrow
-  and frees its time still ahead; the time it was worked on stays. It takes
-  the row away, so the toast's *Undo* runs without the row. Neither is offered
-  on another day, nor *Plan at …* without a plan or for a task without a
-  category.
 - **A goal waits for its hour.** `goalShownFrom` (`logic/day_goal_hours.dart`)
   is the earliest "show from" of the goal's habits open today, which outweighs
   the hour the model gave. Where one of them has none, the model's hour counts,
@@ -758,7 +753,7 @@ keyed by item id.
   value, which a reload keeps on screen after the scope changed. It is out
   of sight while its task is private and private entries are hidden, or
   while a lockdown does not allow its category. In sight, the plan row and
-  the due row of its task (`watchDayFocusTaskId`) lead their meta line with
+  the due row of its task (`watchDayFocusTaskId`) lead the line of what stands out with
   "Focus" in semibold `interactive.enabled` ink (`dayFocusLabel`), and the
   readout names it; nothing else repeats it. The page's ⋮ menu picks it
   ("Pick the day's focus", the block task picker, today and the days
@@ -773,14 +768,16 @@ keyed by item id.
   ([day_done_fold_row.dart](../../../lib/features/daily_os_next/ui/widgets/day_done_fold_row.dart))
   — the first one's time, the check, "N items done", a fold arrow — that
   unfolds them in place.
-- **The task's own name leads.** A linked row's name is the task's live title;
-  the agenda's wording joins the outcome on one meta line only when it says
-  something the name does not (when every one of its words, short ones and
-  negations included, is already in the name, it is omitted). The agent's reason follows, up to two
-  low-emphasis lines behind the `aiCard.accent` spark. The figure is the
-  item's linked blocks' minutes.
+- **The task's own words.** A linked row's name is the task's live title, and under
+  it stands the task's own one-liner (`taskOneLinerProvider`), never cut, only while
+  private entries show for a private task. Neither the plan's wording for the item nor
+  why the planner placed it is shown
+  ([ADR 0247](../../../docs/adr/0247-the-agenda-shows-a-tasks-own-one-liner.md)). What
+  stands out follows on a line of its own: the minutes of the item's linked blocks,
+  *Focus*, an event's status, *Overdue*. Nothing shares the name's line: at double
+  text size a duration beside it left room for one letter.
 - **States.** In progress: "Now" and the teal edge. Done: low-emphasis words
-  struck through, the check as its mark, no reason.
+  struck through, the check as its mark, no one-liner.
 - **No plan is one row** under the same header: "No plan yet for today." and
   a chevron that opens the day's planning chat.
 - **What the day had due and the plan does not have.** `DayDueTasksSection`

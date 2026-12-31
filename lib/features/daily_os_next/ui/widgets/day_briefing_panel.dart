@@ -13,7 +13,6 @@ import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart'
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing_entries.dart';
-import 'package:lotti/features/daily_os_next/logic/day_category_totals.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goal_hours.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
@@ -35,10 +34,12 @@ import 'package:lotti/features/design_system/components/buttons/design_system_ic
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:lotti/utils/consts.dart';
@@ -86,23 +87,22 @@ class DayBriefingButton extends ConsumerWidget {
 
 /// The day briefing, unfolded on the page: the planner's words on where the
 /// day stands, then every task of the day ([DayBriefingTaskItem]) and the
-/// goals worth thinking of at this hour, each with the planner's line on it.
+/// goals worth thinking of at this hour, each with one line on it: a task's own
+/// one-liner, and the planner's words on a goal.
 ///
-/// Only the planner's words are stored (`DayBriefingEntity`); status, time,
-/// budget and checklist are read live, and [dayAgendaLeftOnlyProvider] leaves
+/// Only the planner's words are stored (`DayBriefingEntity`); the
+/// tasks and what is due are read live, and [dayAgendaLeftOnlyProvider] leaves
 /// out what is done. An hour after it was written it says so and offers
 /// Update first. A goal the hour is too early for is named under
 /// "Later today" only.
 class DayBriefingPanel extends ConsumerStatefulWidget {
   const new({
     required this.draft,
-    required this.hasPlan,
     required this.actualBlocks,
     super.key,
   });
 
   final DraftPlan draft;
-  final bool hasPlan;
 
   /// The day's recorded sessions.
   final List<TimeBlock> actualBlocks;
@@ -193,10 +193,6 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       ))
         if (!(leftOnly && entry.done)) entry,
     ];
-    final minutesToday = {
-      for (final total in recordedTaskTotalsFor(widget.actualBlocks))
-        total.taskId: total.minutes,
-    };
     final goals = _goals(
       context,
       briefing,
@@ -205,7 +201,9 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       showsPrivate: showsPrivate,
     );
 
-    final body = tokens.typography.styles.subtitle.subtitle1.copyWith(
+    // The rows' own lettering, one size up: the one line that leads.
+    final body = tokens.typography.styles.body.bodyMedium.copyWith(
+      fontWeight: tokens.typography.weight.semiBold,
       color: tokens.colors.text.highEmphasis,
     );
     // The words keep the card's inset, the rows bring their own.
@@ -224,8 +222,10 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
         header: true,
         child: Text(
           text,
-          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-            color: tokens.colors.text.highEmphasis,
+          // Quieter than the names under it, which it only sorts.
+          style: captionLabelStyle(
+            tokens,
+            color: tokens.colors.text.mediumEmphasis,
           ),
         ),
       ),
@@ -233,10 +233,6 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     Widget task(DayBriefingEntry entry) => DayBriefingTaskItem(
       key: ValueKey('day_briefing_task_${entry.taskId}'),
       entry: entry,
-      draft: draft,
-      hasPlan: widget.hasPlan,
-      minutesToday: minutesToday[entry.taskId] ?? 0,
-      line: briefing?.data.taskLines[entry.taskId],
     );
     final doneTasks = entries.where((entry) => entry.done).length;
     Widget goalRow(({DayGoal goal, GoalHomeRow home}) goal) => _GoalItem(
@@ -493,7 +489,7 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     );
   }
 
-  /// The planner's words in the order the page shows them, each line after
+  /// The words in the order the page shows them, each line after
   /// the title it stands under.
   String _spoken(
     DayBriefingEntity briefing,
@@ -501,16 +497,17 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     List<({DayGoal goal, GoalHomeRow home})> goals,
   ) => [
     briefing.data.lead,
-    // As the rows: a private task is told only while private entries show.
-    for (final entry in entries)
+    // As the rows: a done task has no line, and a private one is told only
+    // while private entries show.
+    for (final entry in entries.where((entry) => !entry.done))
       if ((
             ref.watch(dayBriefingTaskProvider(entry.taskId)).value,
-            briefing.data.taskLines[entry.taskId],
+            ref.watch(taskOneLinerProvider(entry.taskId)).value,
           )
-          case (final read?, final line?)
-          when read.task.meta.private != true ||
+          case (final task?, final line?)
+          when task.meta.private != true ||
               ref.watch(configFlagProvider(privateFlag)).value == true)
-        '${read.task.data.title}: $line',
+        '${task.data.title}: $line',
     for (final (:goal, home: _) in goals)
       if (briefing.data.goalLines[goal.agentId] case final line?)
         '${goal.title}: $line',
