@@ -78,7 +78,7 @@ class _DayBriefingRowState extends State<DayBriefingRow> {
       if (flag != null)
         TextSpan(
           text: flag.text,
-          style: TextStyle(color: flag.ink),
+          style: caption.copyWith(color: flag.ink),
         ),
     ];
     final below = [

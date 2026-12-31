@@ -55,17 +55,20 @@ class ModernToggleMapItem extends ConsumerWidget {
 ///
 /// The sheet's only [DsActionRowTone.destructive] row, and the only one below
 /// the list's divider. It carries no trailing glyph for the same reason the
-/// copy rows do not: the confirmation is a question, not a destination. The
-/// sheet closes with whether the entry was deleted.
+/// copy rows do not: the confirmation is a question, not a destination.
 class ModernDeleteItem extends ConsumerWidget {
   const new({
     required this.entryId,
     required this.beamBack,
+    this.onDeleted,
     super.key,
   });
 
   final String entryId;
   final bool beamBack;
+
+  /// Runs once the entry is deleted, after the sheet has closed.
+  final VoidCallback? onDeleted;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,8 +112,9 @@ class ModernDeleteItem extends ConsumerWidget {
       onTap: () async {
         final deleted = await onPressed();
         if (context.mounted) {
-          Navigator.of(context).pop(deleted);
+          Navigator.of(context).pop();
         }
+        if (deleted) onDeleted?.call();
       },
     );
   }

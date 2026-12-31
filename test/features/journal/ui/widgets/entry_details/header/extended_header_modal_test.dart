@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
@@ -29,12 +31,16 @@ class _TestEntryController extends EntryController {
   final JournalEntity _entry;
   final bool deleted;
 
+  /// Holds each delete until it completes, when set.
+  Completer<void>? held;
+
   /// What each delete was asked to do about the route.
   final beamedBack = <bool>[];
 
   @override
   Future<bool> delete({required bool beamBack}) async {
     beamedBack.add(beamBack);
+    await held?.future;
     return deleted;
   }
 
@@ -142,10 +148,25 @@ void main() {
       },
     );
 
-    for (final (name, pushed, deleted, beamsBack, staysOpen) in [
-      ('pops a pushed page, back to the one beneath', true, true, false, false),
-      ('that failed keeps the pushed page', true, false, false, true),
-      ('beams back from a page with a route', false, true, true, true),
+    for (final (name, pushed, deleted, beamsBack, staysOpen, dismissed) in [
+      (
+        'pops a pushed page, back to the one beneath',
+        true,
+        true,
+        false,
+        false,
+        false,
+      ),
+      (
+        'pops it too when the sheet was closed first',
+        true,
+        true,
+        false,
+        false,
+        true,
+      ),
+      ('that failed keeps the pushed page', true, false, false, true, false),
+      ('beams back from a page with a route', false, true, true, true, false),
     ]) {
       testWidgets('a delete $name', (tester) async {
         tester.view
@@ -195,8 +216,18 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Delete entry'));
         await tester.pumpAndSettle();
+        if (dismissed) controller.held = Completer<void>();
         await tester.tap(find.text('Yes, delete this entry'));
         await tester.pumpAndSettle();
+        if (dismissed) {
+          Navigator.of(tester.element(find.byType(InitialModalPageContent)))
+              .pop();
+          await tester.pumpAndSettle();
+          expect(find.text('open'), findsOneWidget);
+          controller.held!.complete();
+          await tester.pumpAndSettle();
+          expect(find.text('beneath'), findsOneWidget);
+        }
 
         expect(controller.beamedBack, [beamsBack]);
         expect(find.byType(InitialModalPageContent), findsNothing);

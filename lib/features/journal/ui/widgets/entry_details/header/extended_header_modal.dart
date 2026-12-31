@@ -23,11 +23,17 @@ class ExtendedHeaderModal {
   }) async {
     final pageIndexNotifier = ValueNotifier(0);
     // A pushed page has no route of its own to beam back from: once its entry
-    // is deleted, it is popped.
+    // is deleted it goes, whether this sheet is still open by then or not.
     final navigator = Navigator.of(context);
-    final popsPage = !inLinkedEntries && isPushedPage(context);
+    final page = !inLinkedEntries && isPushedPage(context)
+        ? ModalRoute.of(context)
+        : null;
+    void closePage() {
+      if (page == null || !page.isActive) return;
+      page.isCurrent ? navigator.pop() : navigator.removeRoute(page);
+    }
 
-    final deleted = await ModalUtils.showMultiPageModal<bool>(
+    return ModalUtils.showMultiPageModal<void>(
       context: context,
       pageListBuilder: (modalSheetContext) {
         return [
@@ -38,7 +44,7 @@ class ExtendedHeaderModal {
               entryId: entryId,
               linkedFromId: linkedFromId,
               inLinkedEntries: inLinkedEntries,
-              popsPage: popsPage,
+              closePage: page == null ? null : closePage,
               link: link,
               pageIndexNotifier: pageIndexNotifier,
             ),
@@ -53,6 +59,5 @@ class ExtendedHeaderModal {
       },
       pageIndexNotifier: pageIndexNotifier,
     );
-    if (popsPage && (deleted ?? false) && navigator.mounted) navigator.pop();
   }
 }

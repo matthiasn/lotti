@@ -29,7 +29,7 @@ class InitialModalPageContent extends ConsumerWidget {
     required this.inLinkedEntries,
     required this.link,
     required this.pageIndexNotifier,
-    this.popsPage = false,
+    this.closePage,
     super.key,
   });
 
@@ -37,9 +37,9 @@ class InitialModalPageContent extends ConsumerWidget {
   final String? linkedFromId;
   final bool inLinkedEntries;
 
-  /// Whether deleting the entry pops its pushed page, which whoever opened
-  /// this sheet does, instead of beaming back from its route.
-  final bool popsPage;
+  /// Closes the entry's pushed page once it is deleted, instead of beaming
+  /// back from its route.
+  final VoidCallback? closePage;
   final EntryLink? link;
   final ValueNotifier<int> pageIndexNotifier;
 
@@ -89,7 +89,8 @@ class InitialModalPageContent extends ConsumerWidget {
       // above it exists for.
       destructive: ModernDeleteItem(
         entryId: entryId,
-        beamBack: !inLinkedEntries && !popsPage,
+        beamBack: !inLinkedEntries && closePage == null,
+        onDeleted: closePage,
       ),
       children: [
         // What the entry is ────────────────────────────────────────────────
