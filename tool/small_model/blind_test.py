@@ -54,9 +54,12 @@ class ReadableTest(unittest.TestCase):
 
     def test_what_the_app_could_not_use_is_said_to_be_unusable(self):
         for text in ("", "Buy gravel", reply(""), reply("a", due="Friday"), reply("a", due=5), reply("a", priority="high"),
-                     reply("a", priority=["P1"]), reply("a", minutes="soon"), '{"title": "a", "items": ["b"]}'):
+                     reply("a", priority=["P1"]), reply("a", minutes="soon"), reply("a", minutes=0), reply("a", minutes=1441), '{"title": "a", "items": ["b"]}'):
             with self.subTest(text=text):
                 self.assertEqual(readable(text), UNUSABLE)
+
+    def test_the_shortest_and_longest_estimate_the_app_takes_are_shown(self):
+        self.assertEqual([readable(reply("a", minutes=m)) for m in (1, 1440)], ["a\n  1 minutes", "a\n  1440 minutes"])
 
     def test_a_reply_cannot_steer_the_terminal(self):
         self.assertEqual(readable(reply("Buy\x1b[2J gravel\n--- 2 ---")), "Buy[2J gravel --- 2 ---")
