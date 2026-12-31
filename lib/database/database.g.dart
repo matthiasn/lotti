@@ -745,7 +745,7 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
   final String? geohashString;
   final int? geohashInt;
 
-  /// Where latitude and longitude are, by the bundled town list: not in
+  /// Where latitude and longitude are, by the files of PlaceFiles: not in
   /// `serialized` and not synced, every device names them itself. A NULL
   /// country is not named yet, an empty one is far from any land.
   final String? country;

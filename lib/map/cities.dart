@@ -1,9 +1,6 @@
-import 'dart:convert';
-import 'dart:io' show gzip;
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/map/borders.dart';
@@ -11,7 +8,6 @@ import 'package:lotti/map/borders.dart';
 typedef City = ({
   String name,
   int regionNumber,
-  String region,
   String country,
   double latitude,
   double longitude,
@@ -32,28 +28,27 @@ extension CityReach on City {
       math.max(smallestTown, math.sqrt(thousands * 1e9 / (3000 * math.pi)));
 }
 
-/// The towns of the world with 1,000 people or more, each with its country and
-/// the state, province or region it is in, to name a place without a network.
-/// From GeoNames, CC BY 4.0; built by `tool/cities/`.
+/// Towns of the world, to name a place without a network. From GeoNames,
+/// CC BY 4.0; built by `tool/cities/`.
+///
+/// There are two lists. The one that comes with the app has the towns with
+/// 15,000 people or more. The one of `PlaceFiles` goes down to 1,000 and knows
+/// the regions, which [placeAt] needs.
 class Cities {
   factory parse(String source) {
     final cities = <City>[];
     var country = '';
-    var region = '';
     final regions = <({String region, String country})>[];
     for (final line in source.split('\n')) {
       if (line.startsWith('=')) {
         country = line.substring(1);
-        region = '';
       } else if (line.startsWith('+')) {
-        region = line.substring(1);
-        regions.add((region: region, country: country));
+        regions.add((region: line.substring(1), country: country));
       } else if (line.isNotEmpty) {
         final [name, latitude, longitude, thousands] = line.split('\t');
         cities.add((
           name: name,
           regionNumber: regions.length - 1,
-          region: region,
           country: country,
           latitude: double.parse(latitude),
           longitude: double.parse(longitude),
@@ -136,14 +131,8 @@ class Cities {
 typedef _CityAway = ({City city, double km});
 
 /// The list as text, for whoever parses it on another isolate.
-Future<String> loadCitiesSource() async {
-  final data = await rootBundle.load('assets/map/cities.tsv.gz');
-  return compute(unpackCities, Uint8List.sublistView(data));
-}
-
-String unpackCities(Uint8List file) => utf8.decode(gzip.decode(file));
-
 final citiesSourceProvider = Provider<Future<String> Function()>(
-  (ref) => loadCitiesSource,
+  (ref) =>
+      () => rootBundle.loadString('assets/map/cities.tsv', cache: false),
   name: 'citiesSourceProvider',
 );

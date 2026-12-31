@@ -5,7 +5,7 @@ description: How a new entry gets its geolocation — platform routing, the nati
 resource: ../../lib/utils/location.dart
 tags: [location, geolocation, permissions, android, ios, macos, linux, fdroid, privacy]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-12-31T15:00:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-31T16:00:00Z }
 stale_after: 2027-01-11
 sources:
   - id: device-location
@@ -34,11 +34,15 @@ sources:
     last_modified: 2026-12-31
   - id: cities
     resource: ../../lib/map/cities.dart
-    title: Cities, the bundled town list
+    title: Cities, the towns
     last_modified: 2026-12-31
   - id: borders
     resource: ../../lib/map/borders.dart
-    title: Borders, the bundled land borders
+    title: Borders, the land borders
+    last_modified: 2026-12-31
+  - id: place-files
+    resource: ../../lib/map/place_files.dart
+    title: PlaceFiles, the one download
     last_modified: 2026-12-31
 ---
 
@@ -211,9 +215,10 @@ recording flag is the one switch that stops both.
 # The name of the place
 
 [`PlaceNameService`](../../lib/services/place_name_service.dart) gives every
-journal row with coordinates its `city`, `region` and `country`, from the towns
-in `assets/map/cities.tsv.gz` and the borders in `assets/map/borders.bin.gz`, and
-**without a network**. The map of an open entry shows them in the line under it
+journal row with coordinates its `city`, `region` and `country`. The towns and
+the borders it needs are on the device: [`PlaceFiles`](../../lib/map/place_files.dart)
+downloads them **once**, 6 MB, when there is first something to name, and
+checks them. After that no network is needed. The map of an open entry shows them in the line under it
 (`EntryDetailFooter`), and the entry's menu takes the location off again, names
 included (`confirmRemoveLocation`).
 
@@ -235,11 +240,14 @@ stateDiagram-v2
 
 </details>
 
+- Without the files, entries wait without names. After a failure the next pass
+  asks again when the network is back, or with a write ten minutes later
+  (`PlaceNameService.retryAfter`), not with each write.
 - **The closest town does not decide the country.** `Cities.placeAt` starts at
   the closest one and `Borders.regionAt` follows the borders on the way from
   there: the last one says which region the entry is in. Then the town is
-  chosen among those of that region. `Cities.near`, for imported posts, knows
-  no borders.
+  chosen among those of that region. `Cities.near`, for imported posts, reads
+  the small `assets/map/cities.tsv` of the app and knows no borders.
 - A line of the list without a name is a spot far from any town, so that the
   Sahara and Greenland have a country too. Such an entry has an empty `city`.
 - **The names are columns, not part of the entry**, so they are neither synced
@@ -256,5 +264,6 @@ stateDiagram-v2
 - The pass also fills a missing geohash. `toDbEntity` computes one when the
   entry's is empty; it has twelve characters everywhere.
 - **New data does not reach entries that have names.** Rebuilding it
-  with `tool/cities/build_cities.py` needs a schema step that sets `country` to
-  NULL.
+  with `tool/cities/build_places.py` means a new version on R2, its checksums in
+  `PlaceFiles`, and a schema step that sets `country` to NULL. Old versions
+  stay on R2 for older apps.

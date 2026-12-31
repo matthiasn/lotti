@@ -289,6 +289,7 @@ import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/logic/sleep_asleep_backfill_service.dart';
 import 'package:lotti/logic/video_import.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/providers/audio_player_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -1559,6 +1560,8 @@ class MockOnboardingMetricsRepository extends Mock
 
 class MockOnboardingFirstTaskService extends Mock
     implements OnboardingFirstTaskService;
+
+class MockPlaceFiles extends Mock implements PlaceFiles;
 
 class MockJournalRepository extends Mock implements JournalRepository;
 

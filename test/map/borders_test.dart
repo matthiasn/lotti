@@ -1,6 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/map/borders.dart';
 
@@ -87,12 +87,5 @@ void main() {
     );
     expect(across(179, -178, 3), 4);
     expect(across(179, -179.5, 3), 3);
-  });
-
-  test('the app has the borders with it', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    final source = await loadBordersSource();
-    expect(source, File('assets/map/borders.bin.gz').readAsBytesSync());
-    rootBundle.evict('assets/map/borders.bin.gz');
   });
 }

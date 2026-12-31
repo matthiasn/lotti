@@ -1,23 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
 
 void main() {
-  final cities = Cities.parse(
-    unpackCities(File('assets/map/cities.tsv.gz').readAsBytesSync()),
-  );
-
-  test('the app has the list with it', () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    expect(
-      Cities.parse(await loadCitiesSource()).near(64.175, -51.735)?.name,
-      'Nuuk',
-    );
-    rootBundle.evict('assets/map/cities.tsv.gz');
-  });
+  final cities = Cities.parse(File('assets/map/cities.tsv').readAsStringSync());
 
   String? at(double latitude, double longitude) {
     final city = cities.near(latitude, longitude);
@@ -28,22 +18,6 @@ void main() {
     expect(at(64.175, -51.735), 'Nuuk, Greenland');
     expect(at(29.979, 31.134), 'Giza, Egypt');
     expect(at(-22.949, -43.157), 'Rio de Janeiro, Brazil');
-  });
-
-  test('a town is in its state, province or region', () {
-    String regionAt(double latitude, double longitude) =>
-        cities.near(latitude, longitude)!.region;
-
-    expect(regionAt(48.137, 11.575), 'Bavaria');
-    expect(regionAt(55.953, -3.188), 'Scotland');
-    expect(regionAt(30.267, -97.743), 'Texas');
-    expect(regionAt(12.52, -70.03), isEmpty, reason: 'Aruba has none');
-    final next = Cities.parse(
-      '=Fiji\n+Western\nNadi\t-17.80\t177.41\t42\n'
-      '=Tonga\nPangai\t-19.80\t-174.35\t16\n',
-    );
-    expect(next.near(-17.8, 177.41)!.region, 'Western');
-    expect(next.near(-19.8, -174.35)!.region, isEmpty);
   });
 
   test('a large town wins over the small one beside it, within reason', () {
@@ -67,12 +41,25 @@ void main() {
     expect(at(0, -30), isNull);
   });
 
+  test('at a pole, every direction is near', () {
+    final camp = Cities.parse('=Antarctica\nCamp\t-89.90\t100.00\t1\n');
+    expect(camp.near(-89.9, -80)?.name, 'Camp');
+    expect(camp.near(-89.5, 100)?.name, 'Camp');
+    expect(camp.near(-89, 100), isNull);
+  });
+
   group('placeAt', () {
+    // Cut from the files of PlaceFiles, around the spots below.
+    List<int> read(String name) =>
+        File('test/test_data/places/$name').readAsBytesSync();
+    final all = Cities.parse(
+      utf8.decode(gzip.decode(read('cities.tsv.gz'))),
+    );
     final borders = Borders.decode(
-      File('assets/map/borders.bin.gz').readAsBytesSync(),
+      Uint8List.fromList(read('borders.bin.gz')),
     );
     String? placeAt(double latitude, double longitude) {
-      final place = cities.placeAt(latitude, longitude, borders);
+      final place = all.placeAt(latitude, longitude, borders);
       return place == null
           ? null
           : '${place.town?.name}, ${place.region}, ${place.country}';
@@ -104,15 +91,7 @@ void main() {
 
     test('the open sea is in no country', () {
       expect(placeAt(0, -30), isNull);
-      expect(placeAt(-30, -30), isNull);
     });
-  });
-
-  test('at a pole, every direction is near', () {
-    final camp = Cities.parse('=Antarctica\nCamp\t-89.90\t100.00\t1\n');
-    expect(camp.near(-89.9, -80)?.name, 'Camp');
-    expect(camp.near(-89.5, 100)?.name, 'Camp');
-    expect(camp.near(-89, 100), isNull);
   });
 
   test('a town across the date line is as near as any other', () {

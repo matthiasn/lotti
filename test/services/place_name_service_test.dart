@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:clock/clock.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -8,7 +11,7 @@ import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
-import 'package:lotti/map/cities.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/place_name_service.dart';
 import 'package:mocktail/mocktail.dart';
@@ -35,29 +38,34 @@ Metadata _meta(String id) => Metadata(
 JournalEntity _entry(String id, Geolocation? place) =>
     JournalEntity.journalEntry(meta: _meta(id), geolocation: place);
 
-/// The bundled list, read from the disk: nothing here can use a network.
-Future<String> _bundled() async =>
-    unpackCities(File('assets/map/cities.tsv.gz').readAsBytesSync());
+/// Cut from the files of PlaceFiles, around the spots of these tests.
+Future<PlaceData> _files(Invocation _) async {
+  Uint8List read(String name) =>
+      File('test/test_data/places/$name').readAsBytesSync();
+  return (towns: read('cities.tsv.gz'), borders: read('borders.bin.gz'));
+}
 
 void main() {
   late JournalDb db;
   late StreamController<Set<String>> updates;
   late MockDomainLogger logger;
-  late Future<String> Function() citiesSource;
+  late MockPlaceFiles files;
+  late StreamController<List<ConnectivityResult>> network;
   late PlaceNameService service;
 
   setUp(() {
     db = JournalDb(inMemoryDatabase: true);
     updates = StreamController<Set<String>>.broadcast();
     logger = MockDomainLogger();
-    citiesSource = _bundled;
+    files = MockPlaceFiles();
+    when(files.load).thenAnswer(_files);
+    network = StreamController<List<ConnectivityResult>>.broadcast();
     final notifications = MockUpdateNotifications();
     when(() => notifications.updateStream).thenAnswer((_) => updates.stream);
     service = PlaceNameService(
       journalDb: db,
-      citiesSource: () => citiesSource(),
-      bordersSource: () async =>
-          File('assets/map/borders.bin.gz').readAsBytesSync(),
+      placeFiles: files,
+      connectivityChanges: network.stream,
       updateNotifications: notifications,
       domainLogger: logger,
     );
@@ -66,6 +74,7 @@ void main() {
   tearDown(() async {
     await service.dispose();
     await updates.close();
+    await network.close();
     await db.close();
   });
 
@@ -161,8 +170,9 @@ void main() {
     expect(await stored('ocean'), ['', '', '', '76dtm6dtm6dt']);
     expect((await stored('noFix')).take(3), [null, null, null]);
     expect(await db.watchPlace('ocean').first, isEmpty);
-    citiesSource = () => fail('there was nothing left to name');
+    clearInteractions(files);
     await service.start();
+    verifyNever(files.load);
     verifyNever(
       () => logger.error(
         any(),
@@ -193,23 +203,69 @@ void main() {
     },
   );
 
-  test('a failure is logged, and the next change names what is left', () async {
-    await save(_entry('munich', _at(48.1374, 11.5755)));
-    citiesSource = () async => throw StateError('no list');
+  group('without a network', () {
+    setUp(() async {
+      await save(_entry('munich', _at(48.1374, 11.5755)));
+      when(files.load).thenThrow(const SocketException('offline'));
+      await withClock(Clock.fixed(_day), service.start);
+    });
 
-    await service.start();
+    Future<void> passAt(Duration later) =>
+        withClock(Clock.fixed(_day.add(later)), service.start);
 
-    verify(
-      () => logger.error(
-        LogDomain.location,
-        any(that: isStateError),
-        stackTrace: any(named: 'stackTrace', that: isNotNull),
-        subDomain: 'PlaceNameService',
-      ),
-    ).called(1);
-    citiesSource = _bundled;
-    await service.start();
-    expect((await stored('munich')).first, 'Munich');
+    test('the failure is logged and the entry left for later', () async {
+      verify(
+        () => logger.error(
+          LogDomain.location,
+          any(that: isA<SocketException>()),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'PlaceNameService',
+        ),
+      ).called(1);
+      expect((await stored('munich')).take(3), [null, null, null]);
+      expect(await db.entriesWithoutPlace(), hasLength(1));
+    });
+
+    test('not every write asks again, only one after a while', () async {
+      when(files.load).thenAnswer(_files);
+      clearInteractions(files);
+      await passAt(const Duration(minutes: 9));
+      verifyNever(files.load);
+      expect((await stored('munich')).first, isNull);
+
+      await passAt(PlaceNameService.retryAfter);
+      expect((await stored('munich')).first, 'Munich');
+    });
+
+    test('it is asked again as soon as the network is back', () async {
+      when(files.load).thenAnswer(_files);
+      final named = db
+          .watchPlace('munich')
+          .firstWhere((names) => names.isNotEmpty);
+      network.add([ConnectivityResult.none]);
+      await pumpEventQueue();
+      clearInteractions(files);
+      network.add([ConnectivityResult.wifi]);
+
+      expect(await named, ['Munich', 'Bavaria', 'Germany']);
+      verify(files.load).called(1);
+    });
+
+    test('a network that comes and goes is of no interest once the names are '
+        'there', () async {
+      when(files.load).thenAnswer(_files);
+      await passAt(PlaceNameService.retryAfter);
+      clearInteractions(files);
+      network.add([ConnectivityResult.wifi]);
+      await pumpEventQueue();
+      verifyNever(files.load);
+    });
+
+    test('a system that cannot tell about the network is no failure', () async {
+      network.addError(StateError('no NetworkManager'));
+      await pumpEventQueue();
+      expect(await db.entriesWithoutPlace(), hasLength(1));
+    });
   });
 
   test('nothing is named after it was disposed', () async {

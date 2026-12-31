@@ -13,24 +13,28 @@ recorded over the past years too.
 ## Decision
 
 1. **The country and the region come from real borders, not from the closest town.**
-   `assets/map/borders.bin.gz` holds the land borders of all countries, exact to 20 m, and
+   `borders.bin.gz` holds the land borders of all countries, exact to 20 m, and
    of their first-level regions (a state, a province, whatever the country has), to 200 m,
    from Overture Maps. The way from the closest town to the entry is followed: the last
    border on it says where the entry is. So coastlines are not needed.
-2. **The town comes from the bundled GeoNames list** (`assets/map/cities.tsv.gz`), which
-   already named imported posts and now goes down to 1,000 people. Only a town of the
+2. **The town comes from GeoNames** (`cities.tsv.gz`), down to 1,000 people. Only a town of the
    entry's own region counts, so the three names always fit together.
-3. **The names are columns of the journal row, not fields of the entry.** Every device
+3. **Both files are downloaded once and kept,** from public storage (R2), when a device first
+   has an entry to name. The lookup has to work offline; a device need not have been offline
+   forever. The files are too large for the repository (each new version would stay in its
+   history) and for the app. Every device gets the same ones, so the server learns nothing
+   about where anybody was. Imported posts keep the small list that comes with the app.
+4. **The names are columns of the journal row, not fields of the entry.** Every device
    derives the same ones from the same coordinates. As fields, naming the old entries
    would write each of them with a new vector clock on every device, and those writes
    would be concurrent: a conflict for every entry with a location.
-4. **One pass names new and old entries alike.** `PlaceNameService` asks for rows with
+5. **One pass names new and old entries alike.** `PlaceNameService` asks for rows with
    coordinates and no country at start and after every journal write. There is no button
    and no migration that waits for it.
-5. **Every entry on land has a country**, and a region where the country has them: the list
+6. **Every entry on land has a country**, and a region where the country has them: the list
    holds nameless spots where no town is near. Only the town can be missing then. More
    than 50 km out at sea all names are empty, and the entry is not looked up again.
-6. **The geohash stays at twelve characters,** as it has been. A prefix is the same
+7. **The geohash stays at twelve characters,** as it has been. A prefix is the same
    place more coarsely, so nothing is gained by storing less.
 
 ## Consequences
@@ -43,8 +47,11 @@ recorded over the past years too.
   country for one place in four.
 - **Whose a disputed area is, is Overture's answer**: Crimea is in Ukraine, and Kosovo, the
   West Bank and the Golan have names of their own.
-- The app grows by about 5.5 MB. The borders are under the ODbL, the towns under CC BY 4.0;
-  the credit is on the line that shows the names.
+- An entry made before the first download has coordinates and a geohash, and gets its names
+  once the 6 MB are there.
+- A version of the files is never changed or deleted: an older app still asks for it.
+- The borders are under the ODbL, the towns under CC BY 4.0; the credit is on the line that
+  shows the names.
 - Changing the data needs a schema step that sets `country` to NULL.
 - The names are English where the sources have it and local otherwise, whatever the
   app's language.

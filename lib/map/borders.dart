@@ -2,8 +2,6 @@ import 'dart:io' show gzip;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show rootBundle;
-
 /// The number of a square degree, by its south-west corner.
 int mapSquare(int south, int west) => south * 360 + west % 360;
 
@@ -142,10 +140,4 @@ class _Line {
   double east = -180;
   double south = 90;
   double north = -90;
-}
-
-/// The borders as stored, for whoever decodes them on another isolate.
-Future<Uint8List> loadBordersSource() async {
-  final data = await rootBundle.load('assets/map/borders.bin.gz');
-  return Uint8List.sublistView(data);
 }
