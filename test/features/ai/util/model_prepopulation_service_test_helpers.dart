@@ -64,8 +64,7 @@ class GeneratedPrepopulationScenario {
 
   List<KnownModel> get modelsToCreate => [
     for (var i = 0; i < knownModels.length; i++)
-      if (providerType != InferenceProviderType.sherpa &&
-          !existingKnownModelIndexes.contains(i))
+      if (!providerType.isEmbedded && !existingKnownModelIndexes.contains(i))
         knownModels[i],
   ];
 

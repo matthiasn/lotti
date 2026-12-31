@@ -80,7 +80,7 @@ class MapTiles extends ChangeNotifier {
 
   /// The one used last at the end.
   final Map<MapTile, ReadyMapTile> _ready = {};
-  final Set<MapTile> _asked = {};
+  final Map<MapTile, Future<void>> _asked = {};
 
   /// What each map shows: several can be open at once.
   final Map<Object, Set<MapTile>> _wanted = {};
@@ -94,6 +94,7 @@ class MapTiles extends ChangeNotifier {
 
   /// Loads those of [tiles] that are not here yet, and tells the listeners as
   /// each comes. It never fails: a tile that does is asked for again later.
+  /// It ends once all of them have come or failed, whoever asked first.
   ///
   /// They stay until the same map, [by], wants others or [leave]s.
   Future<void> want(Iterable<MapTile> tiles, {required Object by}) {
@@ -102,7 +103,9 @@ class MapTiles extends ChangeNotifier {
     return Future.wait([
       for (final tile in wanted)
         if (!_ready.containsKey(tile) && !_isRecent(_failed[tile], now))
-          if (_asked.add(tile)) _get(tile),
+          _asked[tile] ??= _get(tile).whenComplete(() {
+            _asked.remove(tile);
+          }),
     ]);
   }
 
@@ -141,8 +144,6 @@ class MapTiles extends ChangeNotifier {
         stackTrace: stackTrace,
         subDomain: 'mapTile',
       );
-    } finally {
-      _asked.remove(tile);
     }
   }
 

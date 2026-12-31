@@ -6,6 +6,7 @@ import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/onboarding/model/onboarding_task_guide_phase.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_speech_model_panel.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
@@ -84,6 +85,15 @@ enum OnboardingCompanionBeat {
         ConnectionCheckFailedHttp() ||
         ConnectionCheckFailedNetwork() => keyRejected,
       };
+
+  /// The beat of the speech model step while its download is in [status].
+  static OnboardingCompanionBeat ofSpeechModel(
+    OnboardingSpeechModelStatus status,
+  ) => switch (status) {
+    OnboardingSpeechModelStatus.waiting => key,
+    OnboardingSpeechModelStatus.working => keyChecking,
+    OnboardingSpeechModelStatus.failed => keyRejected,
+  };
 
   /// The beat of the first task's guide in [phase].
   static OnboardingCompanionBeat of(OnboardingTaskGuidePhase phase) =>

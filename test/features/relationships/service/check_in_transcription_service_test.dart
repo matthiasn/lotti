@@ -930,10 +930,20 @@ void main() {
       );
       final templates = MockAgentTemplateService();
       final profiles = MockProfileResolver();
-      when(() => profiles.resolveByProfileId('mistral-eu')).thenAnswer(
+      when(
+        () => profiles.resolveByProfileId(
+          'mistral-eu',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
+      ).thenAnswer(
         (_) async => named('mistral-eu', 'Voxtral Mini Transcribe', 'Mistral'),
       );
-      when(() => profiles.resolveByProfileId('melious')).thenAnswer(
+      when(
+        () => profiles.resolveByProfileId(
+          'melious',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
+      ).thenAnswer(
         (_) async => named('melious', 'Whisper large v3', 'Melious'),
       );
       final service = CheckInTranscriptionService(
@@ -954,9 +964,23 @@ void main() {
       );
 
       expect(await service.canTranscribe(relationshipId: personId), isTrue);
-      verify(() => profiles.resolveByProfileId('mistral-eu')).called(1);
-      verifyNever(() => profiles.resolveByProfileId('melious'));
-      verifyNever(profiles.resolveDefaultProfile);
+      verify(
+        () => profiles.resolveByProfileId(
+          'mistral-eu',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
+      ).called(1);
+      verifyNever(
+        () => profiles.resolveByProfileId(
+          'melious',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
+      );
+      verifyNever(
+        () => profiles.resolveDefaultProfile(
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
+      );
     });
   });
 

@@ -1,6 +1,9 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-30
+* **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the written
+  briefing covers tasks and goals, unfolds in the Agenda's first card and is stored with
+  the day (ADR 0241).
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md),
   [Capture and planning](features/daily_os_next/capture-and-planning.md) and
   [Events](features/events.md) — a planned block can hold an event, which the planner

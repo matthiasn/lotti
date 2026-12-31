@@ -1,7 +1,7 @@
 name: lotti
 description: Achieve your goals and keep your data private with Lotti.
 publish_to: 'none'
-version: 1.1.159+4550
+version: 1.1.160+4551
 
 msix_config:
   display_name: LottiApp
@@ -135,6 +135,9 @@ dependencies:
   sqflite_common_ffi: ^2.4.7
   sqlite3: ^3.9.2
   timezone: ^0.11.2
+  # On-device speech recognition; see third_party/tinyasr/README.md.
+  tinyasr:
+    path: third_party/tinyasr
   tinycolor2: ^3.0.1
   url_launcher: ^6.3.3
   uuid: ^4.6.0

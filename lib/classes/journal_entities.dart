@@ -491,6 +491,13 @@ extension JournalEntityExtension on JournalEntity {
     final other => other.copyWith(geolocation: null),
   };
 
+  /// Whether this is an event no model may read yet
+  /// ([EventDataHold.isHeldFromModels]).
+  bool get isHeldFromModels => switch (this) {
+    JournalEvent(:final data) => data.isHeldFromModels,
+    _ => false,
+  };
+
   String get id => meta.id;
   String? get categoryId => meta.categoryId;
   bool get isDeleted => meta.deletedAt != null;

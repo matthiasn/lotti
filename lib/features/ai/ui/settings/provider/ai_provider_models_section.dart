@@ -36,10 +36,10 @@ class ModelsSection extends StatelessWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     return Section(
-      title: provider.inferenceProviderType == InferenceProviderType.sherpa
+      title: provider.inferenceProviderType.isEmbedded
           ? messages.sherpaInstalledModelsTitle
           : messages.aiProviderDetailModelsTitle(models.length),
-      trailing: provider.inferenceProviderType == InferenceProviderType.sherpa
+      trailing: provider.inferenceProviderType.isEmbedded
           ? null
           : DesignSystemButton(
               label: messages.aiProviderDetailAddModelButton,
@@ -49,8 +49,7 @@ class ModelsSection extends StatelessWidget {
             ),
       child: models.isEmpty
           ? EmptySectionCard(
-              message:
-                  provider.inferenceProviderType == InferenceProviderType.sherpa
+              message: provider.inferenceProviderType.isEmbedded
                   ? messages.sherpaModelNotInstalled
                   : messages.aiProviderDetailNoModelsMessage,
             )
@@ -62,9 +61,7 @@ class ModelsSection extends StatelessWidget {
                     model: models[i],
                     providerType: provider.inferenceProviderType,
                     onTap: () => onModelTap(models[i]),
-                    onDelete:
-                        provider.inferenceProviderType ==
-                            InferenceProviderType.sherpa
+                    onDelete: provider.inferenceProviderType.isEmbedded
                         ? null
                         : () => onDeleteModel(models[i]),
                   ),

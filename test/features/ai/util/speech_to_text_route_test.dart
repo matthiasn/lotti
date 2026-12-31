@@ -14,6 +14,7 @@ void main() {
     for (final (type, model) in [
       (InferenceProviderType.whisper, 'whisper-large-v3'),
       (InferenceProviderType.sherpa, 'any-sherpa-model'),
+      (InferenceProviderType.tinyAsr, 'tinyasr'),
       (InferenceProviderType.voxtral, 'voxtral-mini'),
       (InferenceProviderType.openAi, 'gpt-4o-transcribe'),
       (InferenceProviderType.mistral, 'voxtral-mini-latest'),

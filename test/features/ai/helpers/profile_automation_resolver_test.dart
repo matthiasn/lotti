@@ -171,7 +171,10 @@ void main() {
         final mistral = makeResolvedProfile();
         stubStandalone(const AgentConfig(profileId: 'mistral-eu'));
         when(
-          () => mockProfileResolver.resolveByProfileId('mistral-eu'),
+          () => mockProfileResolver.resolveByProfileId(
+            'mistral-eu',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).thenAnswer((_) async => mistral);
 
         final result = await resolver.resolveForSubject('goal-1');
@@ -195,7 +198,12 @@ void main() {
         );
 
         expect(await resolver.resolveForSubject('goal-1'), isNull);
-        verifyNever(() => mockProfileResolver.resolveByProfileId(any()));
+        verifyNever(
+          () => mockProfileResolver.resolveByProfileId(
+            any(),
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
+        );
       });
     });
 
@@ -296,7 +304,9 @@ void main() {
       thinkingProvider: testInferenceProvider(),
     );
     when(
-      () => mockProfileResolver.resolveDefaultProfile(),
+      () => mockProfileResolver.resolveDefaultProfile(
+        allowSpeechOnly: any(named: 'allowSpeechOnly'),
+      ),
     ).thenAnswer((_) async => profile);
 
     expect(await resolver.resolveDefaultProfile(), same(profile));
@@ -325,7 +335,10 @@ void main() {
         () => mockTaskAgentService.getTaskAgentForTask('task-with-profile'),
       ).thenAnswer((_) async => null);
       when(
-        () => mockProfileResolver.resolveByProfileId('inherited-profile-1'),
+        () => mockProfileResolver.resolveByProfileId(
+          'inherited-profile-1',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).thenAnswer((_) async => resolvedProfile);
 
       final result = await resolverWithLookup.resolveForSubject(
@@ -334,7 +347,10 @@ void main() {
 
       expect(result, equals(resolvedProfile));
       verify(
-        () => mockProfileResolver.resolveByProfileId('inherited-profile-1'),
+        () => mockProfileResolver.resolveByProfileId(
+          'inherited-profile-1',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).called(1);
     });
 
@@ -370,7 +386,10 @@ void main() {
       expect(result?.agentId, agent.agentId);
       // Agent path was used, not the task fallback.
       verifyNever(
-        () => mockProfileResolver.resolveByProfileId(any()),
+        () => mockProfileResolver.resolveByProfileId(
+          any(),
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       );
     });
 
@@ -385,7 +404,10 @@ void main() {
 
       expect(result, isNull);
       verifyNever(
-        () => mockProfileResolver.resolveByProfileId(any()),
+        () => mockProfileResolver.resolveByProfileId(
+          any(),
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       );
     });
 
@@ -394,7 +416,10 @@ void main() {
         () => mockTaskAgentService.getTaskAgentForTask('task-with-profile'),
       ).thenAnswer((_) async => null);
       when(
-        () => mockProfileResolver.resolveByProfileId('inherited-profile-1'),
+        () => mockProfileResolver.resolveByProfileId(
+          'inherited-profile-1',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).thenAnswer((_) async => null);
 
       final result = await resolverWithLookup.resolveForSubject(
@@ -454,6 +479,7 @@ void main() {
           when(
             () => generatedProfileResolver.resolveByProfileId(
               'generated-agent-profile',
+              allowSpeechOnly: any(named: 'allowSpeechOnly'),
             ),
           ).thenAnswer((_) async => null);
         }
@@ -481,7 +507,10 @@ void main() {
 
         if (scenario.fallsBackToTask && scenario.hasTaskProfileId) {
           when(
-            () => generatedProfileResolver.resolveByProfileId(taskProfileId),
+            () => generatedProfileResolver.resolveByProfileId(
+              taskProfileId,
+              allowSpeechOnly: any(named: 'allowSpeechOnly'),
+            ),
           ).thenAnswer(
             (_) async => scenario.resolvesViaTask ? taskProfile : null,
           );
@@ -530,6 +559,7 @@ void main() {
           verify(
             () => generatedProfileResolver.resolveByProfileId(
               'generated-agent-profile',
+              allowSpeechOnly: any(named: 'allowSpeechOnly'),
             ),
           ).called(1);
         }
@@ -574,11 +604,17 @@ void main() {
 
         if (scenario.fallsBackToTask && scenario.hasTaskProfileId) {
           verify(
-            () => generatedProfileResolver.resolveByProfileId(taskProfileId),
+            () => generatedProfileResolver.resolveByProfileId(
+              taskProfileId,
+              allowSpeechOnly: any(named: 'allowSpeechOnly'),
+            ),
           ).called(1);
         } else {
           verifyNever(
-            () => generatedProfileResolver.resolveByProfileId(any()),
+            () => generatedProfileResolver.resolveByProfileId(
+              any(),
+              allowSpeechOnly: any(named: 'allowSpeechOnly'),
+            ),
           );
         }
       },
@@ -622,10 +658,16 @@ void main() {
               categoryId == 'cat-1' ? 'category-profile' : null,
         );
         when(
-          () => mockProfileResolver.resolveByProfileId('task-profile'),
+          () => mockProfileResolver.resolveByProfileId(
+            'task-profile',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).thenAnswer((_) async => taskProfile);
         when(
-          () => mockProfileResolver.resolveByProfileId('category-profile'),
+          () => mockProfileResolver.resolveByProfileId(
+            'category-profile',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).thenAnswer((_) async => categoryProfile);
 
         final result = await fallbackResolver.resolveAutomationFallbacks(
@@ -647,7 +689,10 @@ void main() {
         categoryProfileLookup: (_) async => 'shared-profile',
       );
       when(
-        () => mockProfileResolver.resolveByProfileId('shared-profile'),
+        () => mockProfileResolver.resolveByProfileId(
+          'shared-profile',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).thenAnswer((_) async => profile);
 
       final result = await fallbackResolver.resolveAutomationFallbacks(
@@ -656,7 +701,10 @@ void main() {
 
       expect(result, [profile]);
       verify(
-        () => mockProfileResolver.resolveByProfileId('shared-profile'),
+        () => mockProfileResolver.resolveByProfileId(
+          'shared-profile',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).called(1);
     });
 
@@ -673,7 +721,10 @@ void main() {
           categoryProfileLookup: (_) async => 'category-profile',
         );
         when(
-          () => mockProfileResolver.resolveByProfileId('category-profile'),
+          () => mockProfileResolver.resolveByProfileId(
+            'category-profile',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).thenAnswer((_) async => categoryProfile);
 
         final result = await fallbackResolver.resolveAutomationFallbacks(
@@ -695,10 +746,16 @@ void main() {
           categoryProfileLookup: (_) async => 'category-profile',
         );
         when(
-          () => mockProfileResolver.resolveByProfileId('deleted-profile'),
+          () => mockProfileResolver.resolveByProfileId(
+            'deleted-profile',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).thenAnswer((_) async => null);
         when(
-          () => mockProfileResolver.resolveByProfileId('category-profile'),
+          () => mockProfileResolver.resolveByProfileId(
+            'category-profile',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).thenAnswer((_) async => categoryProfile);
 
         final result = await fallbackResolver.resolveAutomationFallbacks(
@@ -728,7 +785,12 @@ void main() {
       final result = await resolver.resolveAutomationFallbacks('task-1');
 
       expect(result, isEmpty);
-      verifyNever(() => mockProfileResolver.resolveByProfileId(any()));
+      verifyNever(
+        () => mockProfileResolver.resolveByProfileId(
+          any(),
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
+      );
     });
   });
 
@@ -801,12 +863,67 @@ void main() {
     ).thenAnswer((_) async => null);
 
     void stubDefault(ResolvedProfile? profile) => when(
-      () => mockProfileResolver.resolveDefaultProfile(),
+      () => mockProfileResolver.resolveDefaultProfile(
+        allowSpeechOnly: any(named: 'allowSpeechOnly'),
+      ),
     ).thenAnswer((_) async => profile);
 
     void stubProfile(String id, ResolvedProfile? profile) => when(
-      () => mockProfileResolver.resolveByProfileId(id),
+      () => mockProfileResolver.resolveByProfileId(
+        id,
+        allowSpeechOnly: any(named: 'allowSpeechOnly'),
+      ),
     ).thenAnswer((_) async => profile);
+
+    test('a profile that can only transcribe does, and drives no agent or '
+        'other automation', () async {
+      final configs = MockAiConfigRepository();
+      when(() => configs.getConfigsByType(AiConfigType.model)).thenAnswer(
+        (_) async => [
+          testAiModel(id: 'speech-row', inferenceProviderId: 'speech'),
+        ],
+      );
+      when(() => configs.getConfigById('speech')).thenAnswer(
+        (_) async => testInferenceProvider(
+          id: 'speech',
+          inferenceProviderType: InferenceProviderType.tinyAsr,
+        ),
+      );
+      when(() => configs.getConfigById('speech-only')).thenAnswer(
+        (_) async => testInferenceProfile(
+          id: 'speech-only',
+          thinkingModelId: 'speech-row',
+          transcriptionModelId: 'speech-row',
+        ),
+      );
+      when(
+        configs.getDefaultProfileId,
+      ).thenAnswer((_) async => 'speech-only');
+      stubNoAgent('task-1');
+      final speechResolver = ProfileAutomationResolver(
+        subjectAgentLookup: mockTaskAgentService.getTaskAgentForTask,
+        templateService: mockTemplateService,
+        profileResolver: ProfileResolver(
+          aiConfigRepository: configs,
+          domainLogger: MockDomainLogger(),
+        ),
+        domainLogger: MockDomainLogger(),
+        subjectProfileLookup: (_) async => 'speech-only',
+        categoryProfileLookup: (_) async => 'speech-only',
+      );
+
+      for (final transcribing in [
+        await speechResolver.resolveTranscriptionProfile(categoryId: 'work'),
+        // Through the Settings default.
+        await speechResolver.resolveTranscriptionProfile(),
+        (await speechResolver.resolveAutomationFallbacks('task-1')).single,
+      ]) {
+        expect(transcribing?.profileId, 'speech-only');
+      }
+      expect(await speechResolver.resolveForSubject('task-1'), isNull);
+      expect(await speechResolver.resolveForCategory('work'), isNull);
+      expect(await speechResolver.resolveDefaultProfile(), isNull);
+    });
 
     test(
       "the category's profile wins, and the default is never asked",
@@ -820,7 +937,11 @@ void main() {
         ).resolveTranscriptionProfile(categoryId: 'people');
 
         expect(result, same(category));
-        verifyNever(() => mockProfileResolver.resolveDefaultProfile());
+        verifyNever(
+          () => mockProfileResolver.resolveDefaultProfile(
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
+        );
         // Silent: render-time probes ask this on every rebuild.
         expect(logged, isEmpty);
       },
@@ -856,7 +977,12 @@ void main() {
           same(fallback),
         );
         expect(await resolver.resolveTranscriptionProfile(), same(fallback));
-        verifyNever(() => mockProfileResolver.resolveByProfileId(any()));
+        verifyNever(
+          () => mockProfileResolver.resolveByProfileId(
+            any(),
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
+        );
       },
     );
 
@@ -899,9 +1025,16 @@ void main() {
 
         expect(result, same(agentProfile));
         verifyNever(
-          () => mockProfileResolver.resolveByProfileId('category-profile'),
+          () => mockProfileResolver.resolveByProfileId(
+            'category-profile',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         );
-        verifyNever(() => mockProfileResolver.resolveDefaultProfile());
+        verifyNever(
+          () => mockProfileResolver.resolveDefaultProfile(
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
+        );
         expect(logged, isEmpty);
       },
     );
@@ -932,7 +1065,12 @@ void main() {
         ).resolveTranscriptionProfile(subjectId: 'goal-1', categoryId: 'goals');
 
         expect(result, same(category));
-        verifyNever(() => mockProfileResolver.resolveByProfileId('mistral'));
+        verifyNever(
+          () => mockProfileResolver.resolveByProfileId(
+            'mistral',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
+        );
       },
     );
 
@@ -993,7 +1131,11 @@ void main() {
         ).resolveTranscriptionProfile(subjectId: 'person-1');
 
         expect(result, same(own));
-        verifyNever(() => mockProfileResolver.resolveDefaultProfile());
+        verifyNever(
+          () => mockProfileResolver.resolveDefaultProfile(
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
+        );
       },
     );
 
@@ -1037,7 +1179,10 @@ void main() {
 
         expect(result, same(recording));
         verifyNever(
-          () => mockProfileResolver.resolveByProfileId('goals-profile'),
+          () => mockProfileResolver.resolveByProfileId(
+            'goals-profile',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         );
       },
     );
@@ -1058,7 +1203,10 @@ void main() {
 
         expect(result, same(fallback));
         verify(
-          () => mockProfileResolver.resolveByProfileId('shared'),
+          () => mockProfileResolver.resolveByProfileId(
+            'shared',
+            allowSpeechOnly: any(named: 'allowSpeechOnly'),
+          ),
         ).called(1);
       },
     );

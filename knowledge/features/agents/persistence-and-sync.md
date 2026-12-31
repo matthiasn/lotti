@@ -182,7 +182,7 @@ sync refuses late writes about them (see
   learned" panel in `lib/features/agents/ui/knowledge/`, keyed by agent id.
 - Daily OS capture-pipeline and planning variants: `CaptureEntity`,
   `ParsedItemEntity`, `DayPlanEntity`, `DaySummaryEntity`, `EveningPlanEntity`,
-  `DayTaskNotesEntity` (ADR 0206),
+  `DayTaskNotesEntity` (ADR 0206), `DayBriefingEntity` (ADR 0241),
   `DayDirectiveEntity`, `DayStatusEventEntity`, `WeekRollupEntity`.
 - Goal-agent variants (ADRs 0053–0058): `GoalSpecVersionEntity`,
   `GoalSpecHeadEntity`, `GoalProgressEntity`, `GoalNudgeEntity`. The spec

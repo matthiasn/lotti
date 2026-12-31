@@ -3,30 +3,29 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 
 void main() {
-  test('embedded speech defaults include its name and empty endpoint', () {
-    expect(ProviderConfig.defaultBaseUrls[InferenceProviderType.sherpa], '');
-    expect(
-      ProviderConfig.defaultNames[InferenceProviderType.sherpa],
-      'sherpa-onnx',
-    );
-  });
+  for (final (type, name) in [
+    (InferenceProviderType.sherpa, 'sherpa-onnx'),
+    (InferenceProviderType.tinyAsr, 'TinyASR'),
+  ]) {
+    test('$name defaults to its name and an empty endpoint', () {
+      expect(ProviderConfig.defaultBaseUrls[type], '');
+      expect(ProviderConfig.defaultNames[type], name);
+    });
 
-  test('embedded speech is usable without credentials or an endpoint', () {
-    final provider = AiConfigInferenceProvider(
-      id: 'sherpa',
-      name: 'sherpa',
-      baseUrl: '',
-      apiKey: '',
-      createdAt: DateTime(2024),
-      inferenceProviderType: InferenceProviderType.sherpa,
-    );
-    expect(provider.isUsable, isTrue);
-    expect(ProviderConfig.usesBaseUrl(InferenceProviderType.sherpa), isFalse);
-    expect(
-      ProviderConfig.requiresApiKey(InferenceProviderType.sherpa),
-      isFalse,
-    );
-  });
+    test('$name is usable without credentials or an endpoint', () {
+      final provider = AiConfigInferenceProvider(
+        id: name,
+        name: name,
+        baseUrl: '',
+        apiKey: '',
+        createdAt: DateTime(2024),
+        inferenceProviderType: type,
+      );
+      expect(provider.isUsable, isTrue);
+      expect(ProviderConfig.usesBaseUrl(type), isFalse);
+      expect(ProviderConfig.requiresApiKey(type), isFalse);
+    });
+  }
 
   group('ProviderConfig', () {
     group('defaultBaseUrls', () {
@@ -49,13 +48,14 @@ void main() {
             InferenceProviderType.whisper,
             InferenceProviderType.voxtral,
             InferenceProviderType.sherpa,
+            InferenceProviderType.tinyAsr,
           ]),
         );
       });
 
       test('should have valid URLs', () {
         for (final entry in ProviderConfig.defaultBaseUrls.entries) {
-          if (entry.key == InferenceProviderType.sherpa) {
+          if (entry.key.isEmbedded) {
             expect(entry.value, isEmpty);
             continue;
           }
@@ -130,6 +130,7 @@ void main() {
             InferenceProviderType.whisper,
             InferenceProviderType.voxtral,
             InferenceProviderType.sherpa,
+            InferenceProviderType.tinyAsr,
           ]),
         );
       });
@@ -201,6 +202,7 @@ void main() {
             InferenceProviderType.whisper,
             InferenceProviderType.voxtral,
             InferenceProviderType.sherpa,
+            InferenceProviderType.tinyAsr,
           ]),
         );
       });
@@ -399,6 +401,7 @@ void main() {
         (InferenceProviderType.omlx, 'http://127.0.0.1:8003/v1', true),
         (InferenceProviderType.genericOpenAi, 'http://[::1]:8002/v1', true),
         (InferenceProviderType.sherpa, '', true),
+        (InferenceProviderType.tinyAsr, '', true),
         (InferenceProviderType.ollama, 'http://igloo.lan:11434', false),
         (InferenceProviderType.mistral, 'https://api.mistral.ai/v1', false),
         (InferenceProviderType.ollama, '', false),

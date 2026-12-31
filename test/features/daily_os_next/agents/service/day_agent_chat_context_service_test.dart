@@ -16,6 +16,7 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_diff.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
+import 'package:lotti/features/daily_os_next/logic/day_free_slot.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';
@@ -35,8 +36,14 @@ JournalEvent _event(
   DateTime from,
   DateTime to, {
   EventStatus status = EventStatus.planned,
+  EventModelConsent? consent,
 }) => JournalEvent(
-  data: EventData(title: title, stars: 0, status: status),
+  data: EventData(
+    title: title,
+    stars: 0,
+    status: status,
+    modelConsent: consent,
+  ),
   meta: Metadata(
     id: id,
     createdAt: from,
@@ -823,6 +830,14 @@ void main() {
           DateTime(2026, 6, 8, 11),
           DateTime(2026, 6, 8, 12),
           status: EventStatus.cancelled,
+        ),
+        // Waits for the user's yes.
+        _event(
+          'held',
+          'Picked moment',
+          DateTime(2026, 6, 8, 13),
+          DateTime(2026, 6, 8, 14),
+          consent: EventModelConsent.asked,
         ),
         // A point in time, not an appointment that takes room.
         _event(

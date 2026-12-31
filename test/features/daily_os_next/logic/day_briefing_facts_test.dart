@@ -65,7 +65,14 @@ void main() {
     List<TimeBlock> actual = const [],
     List<AgendaItem> agenda = const [],
     List<GoalHomeEntry> goalsToday = const [],
+    List<TimeBlock> blocks = const [],
+    Map<String, ({int spent, int estimate})> totals = const {},
+    Map<String, String> agentLines = const {},
+    Map<String, int> shownFrom = const {},
   }) => DayBriefingFacts.of(
+    totals: totals,
+    agentLines: agentLines,
+    shownFrom: shownFrom,
     goalsToday: goalsToday,
     day: _day,
     now: DateTime(2026, 6, 8, 12, 5),
@@ -73,7 +80,7 @@ void main() {
     otherTasks: [shed],
     draft: DraftPlan(
       dayDate: _day,
-      blocks: const [],
+      blocks: blocks,
       bands: const [],
       capacityMinutes: 480,
       scheduledMinutes: 0,
@@ -82,7 +89,13 @@ void main() {
     actual: actual,
     goals: (
       open: const [
-        (agentId: 'g1', title: 'Swim daily', measured: null, verdict: null),
+        (
+          agentId: 'g1',
+          title: 'Swim daily',
+          measured: null,
+          verdict: null,
+          progress: null,
+        ),
       ],
       achieved: const [
         (
@@ -90,6 +103,7 @@ void main() {
           title: 'Stretch',
           measured: DayMarkState.full,
           verdict: null,
+          progress: null,
         ),
       ],
     ),
@@ -117,6 +131,12 @@ void main() {
     expect(first.status, 'IN PROGRESS');
     expect(first.dueToday, isTrue);
     expect(first.focus, isTrue);
+    expect(
+      (briefed.toJson()['tasks']! as List<Map<String, Object?>>).map(
+        (task) => task['focus'],
+      ),
+      [true, ...List<Object?>.filled(briefed.tasks.length - 1, null)],
+    );
     expect(first.spentMinutes, 45);
     expect(first.openItems, ['Thaw the fish']);
     expect(first.checkedToday, ['Weigh the chicks']);
@@ -128,17 +148,68 @@ void main() {
     ]);
     // Not today's goals: only their names and whether the day met them.
     expect(briefed.toJson()['goals'], [
-      {'title': 'Swim daily', 'metToday': false},
-      {'title': 'Stretch', 'metToday': true},
+      {'goal': 1, 'title': 'Swim daily', 'metToday': false},
+      {'goal': 2, 'title': 'Stretch', 'metToday': true},
     ]);
     expect(briefed.isEmpty, isFalse);
     expect(briefed.toJson()['minutesRecordedTotal'], 60);
+  });
+
+  test('a task says when it is planned and due, its time in all beside its '
+      "estimate, and its agent's one line; what is not known is left out", () {
+    final briefed = facts(
+      blocks: [
+        for (final hour in [15, 9])
+          TimeBlock(
+            id: 'at-$hour',
+            title: 'Feeding',
+            start: DateTime(2026, 6, 8, hour, 5),
+            end: DateTime(2026, 6, 8, hour, 35),
+            type: TimeBlockType.manual,
+            state: TimeBlockState.committed,
+            category: _ops,
+            taskId: 'feed',
+          ),
+      ],
+      agenda: const [
+        AgendaItem(
+          id: 'plan-1',
+          title: 'Feeding',
+          category: _ops,
+          linkedBlockIds: ['at-15', 'at-9'],
+          taskId: 'feed',
+        ),
+      ],
+      totals: const {
+        'feed': (spent: 90, estimate: 120),
+        'ice': (spent: 0, estimate: 0),
+      },
+      agentLines: const {'feed': 'Waiting for the fish delivery.'},
+    );
+
+    final [first, second, _] =
+        briefed.toJson()['tasks']! as List<Map<String, Object?>>;
+    expect(first['task'], 1);
+    expect(first['plannedAt'], '09:05');
+    expect(first['spentMinutesInAll'], 90);
+    expect(first['estimateMinutes'], 120);
+    expect(first['itsAgentSays'], 'Waiting for the fish delivery.');
+    expect(second['task'], 2);
+    for (final key in [
+      'plannedAt',
+      'spentMinutesInAll',
+      'estimateMinutes',
+      'itsAgentSays',
+    ]) {
+      expect(second, isNot(contains(key)));
+    }
   });
 
   test('today a goal says what it still asks for: the habits open, how far '
       'its week is, whether it is behind, and its next step', () {
     final today = DateTime.utc(2026, 6, 8);
     final briefed = facts(
+      shownFrom: const {'g1': 19 * 60 + 30},
       goalsToday: [
         goalTestHomeEntry(
           goalTestIdentity('g1', 'Swim daily'),
@@ -168,6 +239,7 @@ void main() {
     expect(swim.nextStep, (title: 'Buy goggles', dueToday: true));
     expect(briefed.toJson()['goals'], [
       {
+        'goal': 1,
         'title': 'Swim daily',
         'metToday': false,
         'needsYouToday': true,
@@ -176,8 +248,9 @@ void main() {
         'doneThisPeriod': 1,
         'targetThisPeriod': 3,
         'nextStep': {'title': 'Buy goggles', 'dueToday': true},
+        'worthRaisingFrom': '19:30',
       },
-      {'title': 'Stretch', 'metToday': true},
+      {'goal': 2, 'title': 'Stretch', 'metToday': true},
     ]);
   });
 

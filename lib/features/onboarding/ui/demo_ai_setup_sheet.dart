@@ -297,6 +297,11 @@ class _DemoAiSetupFlowState extends State<DemoAiSetupFlow> {
       case DemoAiSetupStep.connect:
         return OnboardingConnectPanel(
           key: const ValueKey('demo-ai-connect'),
+          // Here to run the demo's agents, which a speech engine cannot.
+          otherProviders: [
+            for (final type in onboardingOtherProviders)
+              if (!type.isEmbedded) type,
+          ],
           onBack: () => setState(() => _step = DemoAiSetupStep.intro),
           onSelect: (type) => setState(() {
             _type = type;

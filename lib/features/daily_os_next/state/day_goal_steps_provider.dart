@@ -7,16 +7,15 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 
-/// The tasks that are the due next step of a goal the briefing of `day`
-/// shows. Each is one item, shown and marked done as that goal's row, so
-/// the day's Due list leaves it out.
+/// The tasks that are the due next step of a goal that needs the user on
+/// `day`. "Go through today" offers each as that goal's step, so they are not
+/// counted again among the due tasks it ends on.
 ///
 /// Empty for any day but today, and until the goals were read whole. The
-/// goals are those under Today in the reading the briefing draws
-/// ([goalHomeSettledEntriesProvider]) that are still active, which is when
-/// their block is drawn; each one's step is read from the row as it stands
-/// now ([goalHomeRowProvider]), which is what the block draws. So a task is
-/// only left out while a row offers it.
+/// goals are those under Today in the settled reading
+/// ([goalHomeSettledEntriesProvider]) that are still active; each one's step
+/// is read from the row as it stands now ([goalHomeRowProvider]). So a task
+/// is only left out while a goal offers it.
 final ProviderFamily<Set<String>, DateTime> dayGoalStepIdsProvider = Provider
     .autoDispose
     .family<Set<String>, DateTime>((ref, day) {
@@ -45,8 +44,8 @@ final ProviderFamily<Set<String>, DateTime> dayGoalStepIdsProvider = Provider
       };
     }, name: 'dayGoalStepIdsProvider');
 
-/// How many tasks are still listed under Due on `day`: those not done, less
-/// the ones a goal's row shows ([dayGoalStepIdsProvider]).
+/// How many tasks due on `day` are not done, less the ones that are a goal's
+/// step ([dayGoalStepIdsProvider]).
 ///
 /// Null while the due tasks are being read, the first time or again. A
 /// task marked done on a goal's row leaves that row before the list of due

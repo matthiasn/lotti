@@ -1021,23 +1021,17 @@ void main() {
       WidgetTester tester, {
       List<GoalHomeEntry>? entries,
       Future<String?> Function()? stored,
-      bool? primary,
+      GoalTodayDoor door = GoalTodayDoor.goals,
     }) async {
       when(
         () => settings.itemByKey(goalTodaySessionDaySettingsKey),
       ).thenAnswer((_) => (stored ?? () async => null)());
       await tester.pumpWidget(
         makeTestableWidgetWithScaffold(
-          primary == null
-              ? GoalTodaySessionButton(
-                  door: GoalTodayDoor.goals,
-                  entries: entries ?? asks,
-                )
-              : GoalTodaySessionButton(
-                  door: GoalTodayDoor.goals,
-                  entries: entries ?? asks,
-                  primary: primary,
-                ),
+          GoalTodaySessionButton(
+            door: door,
+            entries: entries ?? asks,
+          ),
           overrides: overrides(),
         ),
       );
@@ -1066,8 +1060,10 @@ void main() {
       expect(open, findsOneWidget);
     });
 
-    testWidgets('going through it takes the button away', (tester) async {
-      await pumpButton(tester);
+    testWidgets('going through it takes the button off the day page', (
+      tester,
+    ) async {
+      await pumpButton(tester, door: GoalTodayDoor.day);
       await tester.tap(open);
       await tester.pumpAndSettle();
       await tap(tester, 'goal-today-session-later');
@@ -1079,9 +1075,12 @@ void main() {
       expect(open, findsNothing);
     });
 
-    testWidgets('is not offered once gone through today', (tester) async {
+    testWidgets('gone through today, it opens again on Goals for what was '
+        'left for later', (tester) async {
       await pumpButton(tester, stored: () async => '2027-01-07');
-      expect(open, findsNothing);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byType(GoalTodaySessionPage), findsOneWidget);
     });
 
     testWidgets('is offered again the day after', (tester) async {
@@ -1099,20 +1098,20 @@ void main() {
       expect(open, findsNothing);
     });
 
-    testWidgets("is quiet beside a page's own filled button, and filled "
-        'where it is the one thing to do', (tester) async {
-      DesignSystemButtonVariant variant() =>
-          tester.widget<DesignSystemButton>(open).variant;
-
+    testWidgets("is quiet beside a page's own filled button", (tester) async {
       await pumpButton(tester);
-      expect(variant(), DesignSystemButtonVariant.secondary);
-
-      await pumpButton(tester, primary: true);
-      expect(variant(), DesignSystemButtonVariant.primary);
+      expect(
+        tester.widget<DesignSystemButton>(open).variant,
+        DesignSystemButtonVariant.secondary,
+      );
     });
 
     testWidgets('takes no room when it is not offered', (tester) async {
-      await pumpButton(tester, stored: () async => '2027-01-07');
+      await pumpButton(
+        tester,
+        door: GoalTodayDoor.day,
+        stored: () async => '2027-01-07',
+      );
       expect(tester.getSize(find.byType(GoalTodaySessionButton)), Size.zero);
     });
   });

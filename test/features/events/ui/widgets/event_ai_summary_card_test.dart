@@ -116,12 +116,14 @@ void main() {
     required List<Override> overrides,
     String? fallbackSummary,
     String? categoryId,
+    Widget? consent,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         EventAiSummaryCard(
           eventId: eventId,
           categoryId: categoryId,
+          consent: consent,
           fallbackSummary: fallbackSummary,
         ),
         overrides: overrides,
@@ -129,6 +131,29 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('while no model may read it there is the question and the note, '
+      'and nothing of an agent', (tester) async {
+    await pumpCard(
+      tester,
+      overrides: agentOverrides(agent: agentIdentity),
+      categoryId: 'trips',
+      fallbackSummary: 'Place: Ice pad 4',
+      consent: const Text('the question'),
+    );
+    expect(find.text('the question'), findsOneWidget);
+    expect(find.text('Place: Ice pad 4'), findsOneWidget);
+    expect(find.byType(AgentCardShell), findsNothing);
+    expect(find.byType(AssignAgentCta), findsNothing);
+    expect(find.byType(DesignSystemInlineCallout), findsNothing);
+
+    await pumpCard(
+      tester,
+      overrides: agentOverrides(),
+      consent: const Text('the question'),
+    );
+    expect(find.byType(EventPassiveSummaryCard), findsNothing);
+  });
 
   group('no event agent', () {
     testWidgets('the passive summary sits on the plain section card, not the '

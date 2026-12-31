@@ -52,6 +52,9 @@ class RecordingDayAgent implements DayAgentInterface {
   final List<({String action, String blockId, String? taskId})> blockActions =
       [];
 
+  /// The slot of every task put on the plan, in order.
+  final List<({String taskId, DateTime start, DateTime end})> addedTasks = [];
+
   Future<DraftPlan> _blockAction(
     String action,
     DraftPlan plan,
@@ -75,6 +78,17 @@ class RecordingDayAgent implements DayAgentInterface {
     required DraftPlan plan,
     required String blockId,
   }) => _blockAction('restore', plan, blockId);
+
+  @override
+  Future<DraftPlan> addTaskToPlan({
+    required DraftPlan plan,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    addedTasks.add((taskId: taskId, start: start, end: end));
+    return _blockAction('add', plan, '', taskId: taskId);
+  }
 
   @override
   Future<DraftPlan> linkBlockToTask({
@@ -149,6 +163,9 @@ class RecordingDayAgent implements DayAgentInterface {
     })
   >
   editedBlocks = [];
+
+  /// The blocks [editBlock] was to move only into a free slot.
+  final List<String> guardedEdits = [];
 
   /// Number of calls received by [editBlock].
   int get editCalls => editedBlocks.length;
@@ -250,7 +267,9 @@ class RecordingDayAgent implements DayAgentInterface {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
+    bool onlyIfFree = false,
   }) async {
+    if (onlyIfFree) guardedEdits.add(blockId);
     editedBlocks.add((
       blockId: blockId,
       start: start,

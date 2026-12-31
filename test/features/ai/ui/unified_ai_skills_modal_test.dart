@@ -17,7 +17,7 @@ import 'package:lotti/features/ai/helpers/profile_automation_resolver.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart'
     show AiConfigRepository, aiConfigRepositoryProvider;
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
@@ -1443,7 +1443,7 @@ void main() {
               resolver: _NullProfileResolver(),
               configs: [...fx.allModels, provider],
             ),
-            sherpaInstalledModelIdsProvider.overrideWith((ref) async {
+            installedSpeechModelIdsProvider.overrideWith((ref) async {
               probeCount++;
               return {fx.modelB.providerModelId};
             }),
@@ -1494,7 +1494,7 @@ void main() {
                 resolver: _NullProfileResolver(),
                 configs: [...fx.allModels, ...fx.providers, emptySherpa],
               ),
-              sherpaInstalledModelIdsProvider.overrideWith((ref) async {
+              installedSpeechModelIdsProvider.overrideWith((ref) async {
                 probeCount++;
                 return const <String>{};
               }),
@@ -1676,6 +1676,64 @@ void main() {
         expect(capturedParams!.overrideModelId, 'm-a');
       },
     );
+
+    testWidgets('marks the model of a speech-only profile as the default and '
+        'runs exactly the model tapped', (tester) async {
+      final t = DateTime(2024, 3, 15, 10);
+      final entity = _audioEntityFactory(id: 'audio-so', categoryId: 'cat-1');
+      final skill = _buildSkill(_transcriptionOverrideVariant, t);
+      final provider = _buildProvider(id: 'p-a', name: 'Provider A', t: t);
+      AiConfigModel model(String id, String name) => _buildModel(
+        id: id,
+        name: name,
+        providerModelId: 'wire-$id',
+        providerId: 'p-a',
+        modality: Modality.audio,
+        t: t,
+      );
+      final models = [model('m-a', 'Voxtral'), model('m-b', 'Mistral')];
+      final resolver = _SpeechOnlyProfileResolver(
+        _fillTranscriptionSlot(
+          thinkingProvider: provider,
+          slotProvider: provider,
+          slotProviderModelId: 'wire-m-a',
+        ),
+      );
+      TriggerSkillParams? capturedParams;
+      await tester.pumpWidget(
+        buildTestWidget(
+          UnifiedAiPopUpMenu(journalEntity: entity, linkedFromId: null),
+          overrides: [
+            entryControllerProvider(
+              entity.id,
+            ).overrideWith(() => FakeEntryController(entity)),
+            ..._baseOverrides(
+              entity: entity,
+              skill: skill,
+              models: models,
+              resolver: resolver,
+              configs: [...models, provider],
+            ),
+            triggerSkillProvider.overrideWith((ref, params) async {
+              capturedParams = params;
+            }),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byIcon(LottiIcons.assistant));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(_transcriptionOverrideVariant.skillName));
+      await tester.pumpAndSettle();
+
+      expect(resolver.calls, [(null, 'cat-1')]);
+      expect(find.text('Default'), findsOneWidget);
+      await tester.tap(find.text('Voxtral'));
+      await tester.pumpAndSettle();
+      expect(capturedParams!.overrideModelId, 'm-a');
+    });
 
     // When the entity itself is a Task, linkedTaskId is non-null
     // (journalEntity.id) so the override handler resolves the profile via
@@ -2247,7 +2305,30 @@ class _NullProfileResolver implements ProfileAutomationResolver {
   Future<ResolvedProfile?> resolveForCategory(String categoryId) async => null;
 
   @override
+  Future<ResolvedProfile?> resolveTranscriptionProfile({
+    String? subjectId,
+    String? categoryId,
+  }) async => null;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Resolves [_profile] for transcription only, as a speech-only profile does.
+class _SpeechOnlyProfileResolver extends _NullProfileResolver {
+  new(this._profile);
+
+  final ResolvedProfile _profile;
+  final List<(String?, String?)> calls = [];
+
+  @override
+  Future<ResolvedProfile?> resolveTranscriptionProfile({
+    String? subjectId,
+    String? categoryId,
+  }) async {
+    calls.add((subjectId, categoryId));
+    return _profile;
+  }
 }
 
 /// Stub resolver returning a fixed profile for every lookup. Used by

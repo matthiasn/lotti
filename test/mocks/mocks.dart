@@ -111,6 +111,9 @@ import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_transcription_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_worker.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/ui/settings/services/provider_prompt_setup_service.dart';
@@ -147,6 +150,7 @@ import 'package:lotti/features/demo/state/live_world_services.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_summarizer.dart';
 import 'package:lotti/features/events/service/event_report_writer.dart';
+import 'package:lotti/features/events/service/moment_maker.dart';
 import 'package:lotti/features/front_agent/service/front_agent_service.dart';
 import 'package:lotti/features/front_agent/service/front_chat_service.dart';
 import 'package:lotti/features/front_agent/service/front_conversation_service.dart';
@@ -268,6 +272,7 @@ import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/features/whats_new/model/whats_new_release.dart';
 import 'package:lotti/features/whats_new/repository/whats_new_service.dart';
 import 'package:lotti/logic/apple_medications.dart';
+import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
@@ -315,6 +320,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:record/record.dart' as record;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
+import 'package:tinyasr/tinyasr.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
 
@@ -1149,6 +1155,10 @@ class MockGoalRepository extends Mock implements GoalRepository;
 class MockGoalTaskRepository extends Mock implements GoalTaskRepository;
 
 class MockAppleMedications extends Mock implements AppleMedications;
+
+class MockAppleMoments extends Mock implements AppleMoments;
+
+class MockMomentMaker extends Mock implements MomentMaker;
 
 class MockGoalHabitProposalService extends Mock
     implements GoalHabitProposalService;
@@ -2006,6 +2016,14 @@ class FakeFileSelectorPlatform extends Fake
   FileSaveLocation? saveLocationToReturn;
   String? lastSuggestedName;
 
+  /// The folder the user picks; `null` for a dismissed dialog.
+  String? directoryToReturn;
+
+  @override
+  Future<String?> getDirectoryPathWithOptions(
+    FileDialogOptions options,
+  ) async => directoryToReturn;
+
   @override
   Future<List<XFile>> openFiles({
     List<XTypeGroup>? acceptedTypeGroups,
@@ -2060,6 +2078,17 @@ class MockSherpaModelRepository extends Mock implements SherpaModelRepository;
 
 class MockSherpaTranscriptionRepository extends Mock
     implements SherpaTranscriptionRepository;
+
+class MockTinyAsrModelRepository extends Mock implements TinyAsrModelRepository;
+
+class MockTinyAsrTranscriptionRepository extends Mock
+    implements TinyAsrTranscriptionRepository;
+
+class MockTinyAsrModels extends Mock implements TinyAsrModels;
+
+class MockTinyAsrTranscription extends Mock implements TinyAsrTranscription;
+
+class MockTinyAsrRecognition extends Mock implements TinyAsrRecognition;
 
 class MockSherpaRecognizer extends Mock implements sherpa.OfflineRecognizer;
 

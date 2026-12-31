@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
@@ -49,7 +50,7 @@ void main() {
     List<String> available(Set<String> installed) => modelsAvailableOnDevice(
       models: models,
       providers: providers,
-      installedSherpaModelIds: installed,
+      installedSpeechModelIds: installed,
     ).map((model) => model.id).toList();
     expect(available({}), ['cloud']);
     expect(available({'tiny'}), ['local-tiny', 'cloud']);
@@ -61,7 +62,7 @@ void main() {
     );
   });
 
-  group('needsSherpaAvailability', () {
+  group('needsSpeechModelAvailability', () {
     final date = DateTime(2026, 3, 15);
     AiConfigInferenceProvider provider(String id, InferenceProviderType type) =>
         AiConfigInferenceProvider(
@@ -130,7 +131,10 @@ void main() {
     for (final c in cases) {
       test(c.label, () {
         expect(
-          needsSherpaAvailability(models: c.models, providers: c.providers),
+          needsSpeechModelAvailability(
+            models: c.models,
+            providers: c.providers,
+          ),
           c.expected,
         );
       });
@@ -142,27 +146,61 @@ void main() {
     () async {
       final models = MockSherpaModelRepository();
       when(() => models.models).thenReturn(sherpaModels);
-      var installed = {'tiny'};
+      var installed = {'tiny', 'tinyasr'};
       when(() => models.isAvailable(any())).thenAnswer(
         (call) async => installed.contains(call.positionalArguments.single),
       );
+      final tinyAsr = MockTinyAsrModelRepository();
+      when(() => tinyAsr.models).thenReturn(const [tinyAsrModel]);
+      when(
+        () => tinyAsr.isAvailable('tinyasr'),
+      ).thenAnswer((_) async => installed.contains('tinyasr'));
       final container = ProviderContainer(
         overrides: [
           sherpaModelRepositoryProvider.overrideWithValue(models),
+          tinyAsrModelRepositoryProvider.overrideWithValue(tinyAsr),
         ],
       );
       addTearDown(container.dispose);
-      expect(await container.read(sherpaInstalledModelIdsProvider.future), {
+      expect(await container.read(installedSpeechModelIdsProvider.future), {
         'tiny',
+        'tinyasr',
       });
       installed = {};
-      container.invalidate(sherpaInstalledModelIdsProvider);
+      container.invalidate(installedSpeechModelIdsProvider);
       expect(
-        await container.read(sherpaInstalledModelIdsProvider.future),
+        await container.read(installedSpeechModelIdsProvider.future),
         isEmpty,
       );
       verify(() => models.isAvailable('tiny')).called(2);
       verify(() => models.isAvailable('base')).called(2);
+    },
+  );
+
+  test('no two embedded engines share a model id', () {
+    final ids = [for (final model in sherpaModels) model.id, tinyAsrModel.id];
+    expect(ids.toSet(), hasLength(ids.length));
+  });
+
+  test(
+    'a model runs here behind a server, or once its engine has it',
+    () async {
+      final sherpa = MockSherpaModelRepository();
+      final tinyAsr = MockTinyAsrModelRepository();
+      when(() => sherpa.isAvailable(any())).thenAnswer((_) async => false);
+      when(() => tinyAsr.isAvailable(any())).thenAnswer((_) async => true);
+      final container = ProviderContainer(
+        overrides: [
+          sherpaModelRepositoryProvider.overrideWithValue(sherpa),
+          tinyAsrModelRepositoryProvider.overrideWithValue(tinyAsr),
+        ],
+      );
+      addTearDown(container.dispose);
+      final runsHere = container.read(speechModelRunsHereProvider);
+      expect(await runsHere(InferenceProviderType.mistral, 'any'), isTrue);
+      expect(await runsHere(InferenceProviderType.sherpa, 'tiny'), isFalse);
+      expect(await runsHere(InferenceProviderType.tinyAsr, 'tinyasr'), isTrue);
+      verifyNever(() => tinyAsr.isAvailable('any'));
     },
   );
 

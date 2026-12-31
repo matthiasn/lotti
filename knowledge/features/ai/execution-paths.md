@@ -860,12 +860,12 @@ to any modality-capable model without editing the profile.
 
 The candidate list is narrowed to the slot's modality **before** device
 availability is consulted.
-The installed-speech-model probe (`sherpaInstalledModelIdsProvider`) hashes
-every downloaded sherpa model once per process — gigabyte-scale reads with
-Whisper installed — so `needsSherpaAvailability` gates it on a candidate that
-actually routes through a sherpa provider. A text or image skill therefore never
-waits on speech-model verification; only a transcription tap with a sherpa
-candidate pays that first-per-process cost. Merely having a sherpa provider
+The installed-speech-model probe (`installedSpeechModelIdsProvider`) hashes
+every downloaded speech model once per process — gigabyte-scale reads with
+Whisper installed — so `needsSpeechModelAvailability` gates it on a candidate that
+actually routes through an embedded provider. A text or image skill therefore never
+waits on speech-model verification; only a transcription tap with an embedded
+candidate pays that first-per-process cost. Merely having such a provider
 configured used to trigger the probe on every slot, which stalled the
 picker for seconds after each app start.
 

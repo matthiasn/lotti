@@ -4,6 +4,77 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.160]
+
+### Added
+
+- **The Agenda can show only what is left.** A switch at the top goes between
+  everything and what is still to do, over the plan, events, due tasks and
+  goals at once.
+- **Goals on today's Agenda say how far they are.** A goal with one target to
+  reach shows its share, a bar and the count, such as 1 of 3 this week.
+- **Time spent today, against each task's estimate.** The Agenda lists
+  today's time per task, with all the time spent on it and what is left of
+  its estimate underneath. Time recorded without a task has its own row.
+- **Open Lotti from Apple's journaling notifications.** Tap one, and Lotti
+  opens the suggestions at that moment, ready to become an event. Choose
+  Lotti once in the iPhone's Settings, under Notifications, Journaling
+  Suggestions, Customize Notifications, Open Notifications With. Needs iOS
+  26.
+- **Turn a moment your iPhone suggests into an event.** *Pick a moment* in
+  the Add menu opens Apple's journaling suggestions. Choose one, and Lotti
+  fills in its name, date, photos and place. Take out what you do not want,
+  add who was there and a few words, and save it. Pick a question instead,
+  and your answer becomes an entry. Lotti sees only what you pick, and no
+  agent reads the event until you say yes on its page. Update your other
+  devices too: an older version of Lotti does not know that it has to wait.
+  Needs iOS 17.2, or iPadOS 26 on an iPad.
+- **Share an event as a page or as a story.** *Share summary* in the menu of
+  an event makes a PDF of it, with your photos, your words and a map of where
+  it was, or a set of pictures for the story of a social app. You see the
+  pages while you pick what is on them. It opens with one photo from each
+  place; private entries, voice notes and the people who were there stay out
+  unless you tick them. Everything is made on your device, and where a photo
+  was taken is not in the files. Phones open the share sheet, and computers
+  ask where to save.
+- **Turn English speech into text on your device with TinyASR.** Add TinyASR
+  as an AI provider, download its model once (35 MB), and pick it for
+  transcription in an inference profile. Recordings are then written down on
+  the phone or computer itself, without a server or an internet connection,
+  and the text comes with paragraphs. You can also pick it during onboarding,
+  which sets it up for the areas you choose. This first version understands
+  English only.
+
+### Changed
+
+- **The Agenda has one order: plan, events, what is due and not planned,
+  goals, time spent.** A task you planned is no longer listed again under
+  Due, all names start on one line, and due tasks show their priority as an
+  icon.
+- **The top of the Agenda is one slim card.** It says how much of the plan is
+  done and the time spent so far, and it scrolls away with the list on a
+  desktop too. Your coach's card stays on the Goals page; Go through today is
+  still offered on the Agenda.
+- **The day's briefing opens on the Agenda and covers your goals too.** Tap
+  Briefing at the top: one sentence on where the day stands, then a short row
+  for each open task with the time you spent on it today. Tap a task to tick
+  off its checklist, give it the next free time or move it to tomorrow.
+- **Goals come up in the briefing when it is their time.** In the morning,
+  sleep is only named as coming later today. A habit's own "show from" time
+  decides first.
+- **A briefing is kept with its day.** It is still there after a restart and
+  on your other devices, and you can update it at any hour.
+- **Go through today can be opened again on the Goals tab.** Answered Later
+  today? It stays there as long as a goal still needs you.
+
+### Fixed
+
+- **The Agenda no longer jerks on a Mac.** Scrolling up at the top pulled the
+  list away from the header, as if it were being refreshed.
+- **Checklist checkboxes are centred on their text again.** When an item ran
+  over more than one line, its checkbox stayed up at the first line. It now
+  sits in the middle of the text, also when you use a larger text size.
+
 ## [1.1.159]
 
 ### Added

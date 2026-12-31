@@ -5,7 +5,7 @@ description: How devices advertise AI capabilities and how a pinned desktop auto
 resource: ../../../lib/features/sync/services/synced_audio_inference_dispatcher.dart
 tags: [sync, ai, transcription, capabilities, privacy]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-03T08:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T15:00:00Z }
 stale_after: 2027-05-03
 sources:
   - id: node-profile
@@ -41,20 +41,20 @@ otherwise-convenient fallbacks are deliberately absent.
 
 **`SyncNodeProfile`** captures one device's vector-clock `hostId`, display name,
 platform, and advertised capabilities: `omlxLlm`, `ollamaLlm`,
-`voxtral`, `whisper`, `sherpa`.
+`voxtral`, `whisper`, `sherpa`, `tinyAsr`.
 
 Capabilities are auto-detected at startup by `defaultSyncNodeCapabilityProbe`
 — `makeDefaultSyncNodeCapabilityProbe` with the real reachability probes and
-the sherpa check (`probeSherpaAvailability`) wired in; the factory alone checks
-sherpa only when a `sherpaProbe` is passed. The list comes out sherpa first,
-then `omlxLlm`, then `ollamaLlm`:
+the checks of the embedded engines (`probeSpeechModelAvailability`) wired in;
+the factory alone checks those only when a `sherpaProbe` or `tinyAsrProbe` is
+passed. The list comes out `sherpa` first, then `tinyAsr`, `omlxLlm`, then `ollamaLlm`:
 
 | Capability | Detected by |
 |------------|-------------|
 | `omlxLlm` | The local OpenAI-compatible oMLX `/models` endpoint responds at the configured default base URL. **401/403 still counts as reachable**, because inference uses the saved provider key |
 | `ollamaLlm` | A 300 ms request to `127.0.0.1:11434/api/version` succeeds |
 | `voxtral`, `whisper` | Never auto-claimed — they need user-installed binaries the app does not manage |
-| `sherpa` | At least one device-local embedded model passes installation verification; see [embedded speech](../ai/embedded-speech.md) |
+| `sherpa`, `tinyAsr` | At least one device-local model of that engine passes installation verification; see [embedded speech](../ai/embedded-speech.md) |
 
 **`SyncMessage.syncNodeProfile(profile)`** broadcasts the local self profile.
 `SyncNodeProfileWireConverter` keeps the original four capability tokens in

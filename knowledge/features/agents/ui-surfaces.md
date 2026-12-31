@@ -105,8 +105,7 @@ What's New keeps loading images: they are the project's own release art.
 
 `AgentCardShell` (`ui/widgets/agent_card_shell.dart`) draws every card that
 shows what an agent wrote: the task's `AiSummaryCard`, `GoalAgentReadCard`,
-`RelationshipBriefingCard`, `DayBriefingCard`, `ProjectAgentSummaryCard` and
-`EventAiSummaryCard`. **The summary is the card.** There is no title, no agent
+`RelationshipBriefingCard`, `ProjectAgentSummaryCard` and `EventAiSummaryCard`. **The summary is the card.** There is no title, no agent
 name and no footer; the `name` a host passes is read by a screen reader only.
 Everything around the summary stands on the card's top border or waits in the
 menu ([ADR 0216](../../../docs/adr/0216-an-agent-card-names-its-provider-in-agent-details.md)).
@@ -132,8 +131,7 @@ order:
 
 A current summary makes no claim: its age heads the menu (*Summary updated 20
 min ago*). `alwaysOffersUpdate` is for the task card, where the reader may know of
-a change the agent does not, for a card that cannot tell when it falls behind (the
-day briefing) and for one whose last run failed (the person card). While
+a change the agent does not, and for a card whose last run failed (the person card). While
 `onUpdate` is null the action stays, disabled, rather than leaving. The whole
 pill is one button.
 

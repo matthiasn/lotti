@@ -288,6 +288,78 @@ void main() {
       },
     );
 
+    group('a profile whose thinking slot names an on-device speech model', () {
+      setUp(() {
+        when(() => mockAiConfig.getConfigsByType(AiConfigType.model))
+            .thenAnswer(
+              (_) async => [
+                testAiModel(
+                  id: 'speech-row',
+                  providerModelId: 'tinyasr',
+                  inferenceProviderId: 'speech',
+                ),
+                testAiModel(
+                  id: 'built-in',
+                  providerModelId: 'glm-5.2',
+                  inferenceProviderId: 'cloud',
+                ),
+              ],
+            );
+        when(() => mockAiConfig.getConfigById('speech')).thenAnswer(
+          (_) async => testInferenceProvider(
+            id: 'speech',
+            apiKey: '',
+            inferenceProviderType: InferenceProviderType.tinyAsr,
+          ),
+        );
+        when(
+          () => mockAiConfig.getConfigById('cloud'),
+        ).thenAnswer((_) async => testInferenceProvider(id: 'cloud'));
+        stubProfile(
+          testInferenceProfile(
+            id: 'speech-only',
+            thinkingModelId: 'speech-row',
+            transcriptionModelId: 'speech-row',
+          ),
+        );
+        when(
+          mockAiConfig.getDefaultProfileId,
+        ).thenAnswer((_) async => 'speech-only');
+      });
+
+      test(
+        'resolves for a caller that transcribes, and for no other',
+        () async {
+          for (final resolve in [
+            ({bool allow = false}) => resolver.resolveByProfileId(
+              'speech-only',
+              allowSpeechOnly: allow,
+            ),
+            ({bool allow = false}) =>
+                resolver.resolveDefaultProfile(allowSpeechOnly: allow),
+          ]) {
+            expect(await resolve(), isNull);
+            final speech = await resolve(allow: true);
+            expect(speech?.transcriptionModelId, 'tinyasr');
+            expect(speech?.canThink, isFalse);
+            // Nothing summarizes or corrects on it either.
+            expect(speech?.transcriptCorrectionRoute, isNull);
+          }
+        },
+      );
+
+      test('as the Settings default leaves a standalone agent its built-in '
+          'model', () async {
+        final result = await resolver.resolveStandalone(
+          agentConfig: const AgentConfig(),
+          legacyModelId: 'glm-5.2',
+        );
+        expect(result.status, AgentSetupResolutionStatus.resolved);
+        expect(result.profile?.thinkingModelId, 'glm-5.2');
+        expect(result.profile?.canThink, isTrue);
+      });
+    });
+
     test(
       'missing selected Settings default never switches to the built-in model',
       () async {

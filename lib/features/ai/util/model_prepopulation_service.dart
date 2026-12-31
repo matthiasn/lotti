@@ -38,7 +38,7 @@ class ModelPrepopulationService {
     AiConfigInferenceProvider provider,
   ) async {
     // Embedded models are configured only after an explicit, verified download.
-    if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
+    if (provider.inferenceProviderType.isEmbedded) {
       return 0;
     }
 

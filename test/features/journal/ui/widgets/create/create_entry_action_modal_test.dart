@@ -22,6 +22,7 @@ import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_mod
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_items.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -159,6 +160,27 @@ void main() {
       ]) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
+    });
+
+    testWidgets('a moment can be picked where the device suggests some, and '
+        'nothing is linked', (tester) async {
+      final pick = find.text('Pick a moment');
+      Future<void> open({required bool isSupported, String? linkedFromId}) =>
+          pumpAndOpenModal(
+            tester,
+            linkedFromId: linkedFromId,
+            extraOverrides: [
+              momentsSupportedProvider.overrideWith((ref) => isSupported),
+            ],
+          );
+      await open(isSupported: true);
+      expect(pick, findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open(isSupported: true, linkedFromId: 'test-linked-id');
+      expect(pick, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await open(isSupported: false);
+      expect(pick, findsNothing);
     });
 
     testWidgets(

@@ -38,7 +38,7 @@ class PromptCapabilityFilter {
     }
 
     // Check if this is a local-only provider type
-    return provider.inferenceProviderType == InferenceProviderType.sherpa ||
+    return provider.inferenceProviderType.isEmbedded ||
         !_isLocalOnlyProvider(provider.inferenceProviderType);
   }
 
@@ -58,7 +58,7 @@ class PromptCapabilityFilter {
   ///
   /// New local providers must be added here so both call sites stay in sync.
   static bool isLocalOnlyProviderType(InferenceProviderType providerType) {
-    return providerType == InferenceProviderType.sherpa ||
+    return providerType.isEmbedded ||
         providerType == InferenceProviderType.whisper ||
         providerType == InferenceProviderType.ollama ||
         providerType == InferenceProviderType.omlx ||

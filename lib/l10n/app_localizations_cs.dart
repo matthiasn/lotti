@@ -2641,6 +2641,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'Rodina GPT · vize + uvažování';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (v zařízení)';
+
+  @override
   String get aiProviderUnknownName => 'AI poskytovatel';
 
   @override
@@ -5246,28 +5249,78 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Cíle pro tuto chvíli';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Jak si den stojí a co zbývá, napsané, když o to požádáš.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Později dnes: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Přesunuto na zítřek';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Nastav model pro Daily OS, aby mohl přehled napsat.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Zatím hotovo';
+  String get dailyOsBriefingNoTimeToday => 'dnes žádný strávený čas';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Stále otevřené';
+  String get dailyOsBriefingNotPlanned => 'Nenaplánováno';
+
+  @override
+  String get dailyOsBriefingOpen => 'Přehled';
+
+  @override
+  String get dailyOsBriefingOpenGoal => 'Otevřít cíl';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Napsáno: $time. Den mezitím pokročil.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Naplánovat na $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Naplánováno na $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Přečíst přehled nahlas';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return 'ten den $duration';
+  }
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return 'dnes $duration';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Čas';
 
   @override
-  String get dailyOsBriefingTitle => 'Denní přehled';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'Odpověď modelu neobsahovala žádný přehled. Zkus to znovu.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Bylo naplánováno na $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Píšu přehled';
 
   @override
   String get dailyOsDayPlan => 'Plán dne';
@@ -5314,9 +5367,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsEveningPlanTitle => 'Večerní plán';
-
-  @override
-  String get dailyOsGoalsToday => 'Tvoje cíle dnes';
 
   @override
   String get dailyOsNextActivityActionFailed =>
@@ -5429,6 +5479,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Čekám na připojení';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return 'z rozpočtu zbývá $duration';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration nad rozpočet';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'rozpočet vyčerpán';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'z $capacity';
   }
@@ -5454,6 +5517,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Splatné';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Splatné a nenaplánované';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Priorita';
 
   @override
@@ -5466,18 +5532,51 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Vyber prioritu dne';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'posledních $days dní',
+      few: 'poslední $days dny',
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': 'dnes ještě $amount',
+        'week': 'tento týden ještě $amount',
+        'month': 'tento měsíc ještě $amount',
+        'other': 'ještě $amount · $_temp0',
+      },
+    );
+    return '$_temp1';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dní',
+      few: '$days dny',
+    );
+    String _temp1 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading dnes',
+        'week': '$reading tento týden',
+        'month': '$reading tento měsíc',
+        'other': '$reading za $_temp0',
+      },
+    );
+    return '$_temp1';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Skrýt hotové položky';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Zbývá $count · $duration',
-      few: 'Zbývají $count · $duration',
-      one: 'Zbývá $count · $duration',
-    );
-    return '$_temp0';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return 'ještě $left z $total';
   }
 
   @override
@@ -5487,7 +5586,26 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Teď';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plán hotový';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Vše';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Zobrazit hotové položky';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'Co zbývá';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return 'zatím $duration';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return 'stráveno $duration';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Hotovo';
@@ -5505,7 +5623,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Žádný zaznamenaný čas';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Čas podle úkolů';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return 'celkem $duration';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Mimo úkoly';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Strávený čas';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Čas strávený dnes';
 
   @override
   String get dailyOsNextBlockCreateEvent => 'Vytvořit událost';
@@ -7956,6 +8085,38 @@ class AppLocalizationsCs extends AppLocalizations {
       'Sepíše shrnutí z fotek a poznámek události pomocí vestavěné AI.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dostane název, tvoje poznámky, místo, kdo tam byl, a $count fotek.',
+      few: 'Dostane název, tvoje poznámky, místo, kdo tam byl, a $count fotky.',
+      one: 'Dostane název, tvoje poznámky, místo, kdo tam byl, a 1 fotku.',
+      zero: 'Dostane název, tvoje poznámky, místo a kdo tam byl.',
+    );
+    return '$_temp0 Patří k tomu i hlasové poznámky, úkoly a všechno další, co přidáš později, a přečíst si to můžou i tvoji ostatní agenti. U cloudového modelu jde vše k poskytovateli.';
+  }
+
+  @override
+  String get eventConsentLater => 'Nechat ji přečíst agentem';
+
+  @override
+  String get eventConsentNoBody => 'Nic odsud nejde samo do žádného modelu.';
+
+  @override
+  String get eventConsentNoTitle => 'Tato událost nemá agenta';
+
+  @override
+  String get eventConsentNotNow => 'Teď ne';
+
+  @override
+  String get eventConsentTitle => 'Smí si agent tuto událost přečíst?';
+
+  @override
+  String get eventConsentYes => 'Ano, smí číst';
+
+  @override
   String get eventNameLabel => 'Událost:';
 
   @override
@@ -8239,6 +8400,101 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsFromPostWeek => '± 1 týden';
+
+  @override
+  String get eventShareAfterEvent => 'Zaznamenáno po události';
+
+  @override
+  String get eventShareAll => 'Vše';
+
+  @override
+  String get eventShareCredit => 'Vytvořeno v Lotti';
+
+  @override
+  String eventShareFewerPhotos(int count) {
+    return 'jedna strana bez $count fotek';
+  }
+
+  @override
+  String get eventShareNameStop => 'Pojmenuj tuto zastávku';
+
+  @override
+  String eventShareNameStopAt(String time) {
+    return 'Název zastávky v $time';
+  }
+
+  @override
+  String get eventShareNoConnection => 'Vyžaduje připojení';
+
+  @override
+  String get eventShareNone => 'Nic';
+
+  @override
+  String eventSharePageNumber(int page, int pages) {
+    return 'Strana $page z $pages';
+  }
+
+  @override
+  String eventSharePageOf(int page, int pages) {
+    return '$page z $pages';
+  }
+
+  @override
+  String eventSharePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stran',
+      few: '$count strany',
+      one: '1 strana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventShareReport => 'Tvá zpráva';
+
+  @override
+  String get eventShareSave => 'Uložit…';
+
+  @override
+  String eventShareSaved(String name) {
+    return 'Uloženo: $name';
+  }
+
+  @override
+  String get eventShareShare => 'Sdílet…';
+
+  @override
+  String eventShareSlideNumber(int page, int pages) {
+    return 'Snímek $page z $pages';
+  }
+
+  @override
+  String eventShareSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count snímků',
+      few: '$count snímky',
+      one: '1 snímek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareStory => 'Příběh';
+
+  @override
+  String get eventShareTitle => 'Sdílet shrnutí';
+
+  @override
+  String eventShareWith(String people) {
+    return 'lidé: $people';
+  }
 
   @override
   String get eventsIntensityClear => 'Zřetelně';
@@ -13857,6 +14113,137 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get momentAnswerHint => 'Nespěchej';
+
+  @override
+  String get momentAnswerLabel => 'Tvoje odpověď';
+
+  @override
+  String get momentAnswerNotSaved => 'Tvoje odpověď není uložená.';
+
+  @override
+  String get momentAnswerSave => 'Uložit záznam';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count osob se nepodařilo přidat',
+      few: '$count osoby se nepodařilo přidat',
+      one: '1 osobu se nepodařilo přidat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotek nebo videí se nepodařilo přidat',
+      few: '$count fotky nebo videa se nepodařilo přidat',
+      one: '1 fotku nebo video se nepodařilo přidat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'velmi nepříjemná',
+        'unpleasant': 'nepříjemná',
+        'slightlyUnpleasant': 'mírně nepříjemná',
+        'slightlyPleasant': 'mírně příjemná',
+        'pleasant': 'příjemná',
+        'veryPleasant': 'velmi příjemná',
+        'other': 'neutrální',
+      },
+    );
+    return 'Nálada: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Místo: $places';
+  }
+
+  @override
+  String get momentNotesLabel => 'Chceš něco dodat?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString kroků',
+      few: '$countString kroky',
+      one: '1 krok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'S kým: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Cvičení';
+
+  @override
+  String get momentNotSaved => 'Koncept není uložený.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Vynechat fotku $number';
+  }
+
+  @override
+  String get momentPick => 'Vybrat okamžik';
+
+  @override
+  String get momentPickFailed => 'Návrhy se nepodařilo otevřít';
+
+  @override
+  String get momentPickHint =>
+      'Z návrhů deníku od Applu. Lotti vidí jen to, co vybereš.';
+
+  @override
+  String get momentPicturesTitle => 'Fotky a videa';
+
+  @override
+  String get momentPlaceOnMap => 'Místo na mapě';
+
+  @override
+  String get momentPlaceRemove => 'Vynechat místo';
+
+  @override
+  String get momentQuestionTitle => 'Otázka pro tebe';
+
+  @override
+  String get momentReopen => 'Znovu otevřít';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'Přidávání $number z $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Vynechat video $number';
+  }
+
+  @override
+  String get momentWhoIsComing => 'Kdo přijde?';
+
+  @override
   String get multiSelectAddButton => 'Přidat';
 
   @override
@@ -14200,6 +14587,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onboardingConnectRecommended => 'Doporučeno';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'V tomto zařízení · řeč na text, angličtina';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Tvůj první úkol je připraven';
 
   @override
@@ -14234,6 +14625,14 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'ano';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'S TinyASR přepisuji mluvenou angličtinu přímo v tomto zařízení. Na všechno ostatní, co dělám s AI, přidej později v Nastavení dalšího poskytovatele.';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Klíč není potřeba, stačí jedno stažení.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -21960,6 +22359,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get timeTunnelYourDay => 'Tvůj den';
+
+  @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Angličtina';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Přepisuj mluvenou angličtinu na tomto zařízení bez serveru. Stáhni model a pak ho vyber ve svém inferenčním profilu.';
 
   @override
   String get transcriptCorrectionNotSaved =>

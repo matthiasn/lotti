@@ -112,6 +112,7 @@ void main() {
               NodeCapability.whisper,
               NodeCapability.ollamaLlm,
               NodeCapability.sherpa,
+              NodeCapability.tinyAsr,
             ],
           ),
         ),
@@ -119,10 +120,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.byType(DesignSystemBadge), findsNWidgets(3));
+      expect(find.byType(DesignSystemBadge), findsNWidgets(4));
       expect(find.text('Whisper (local)'), findsOneWidget);
       expect(find.text('Ollama LLM'), findsOneWidget);
       expect(find.text('sherpa-onnx (on device)'), findsOneWidget);
+      expect(find.text('TinyASR (on device)'), findsOneWidget);
     },
   );
 

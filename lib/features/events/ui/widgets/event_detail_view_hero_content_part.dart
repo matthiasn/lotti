@@ -64,6 +64,7 @@ class _HeroBar extends StatelessWidget {
     this.onDelete,
     this.onChangeCover,
     this.onShowInTunnel,
+    this.onShare,
   });
 
   final String title;
@@ -84,6 +85,7 @@ class _HeroBar extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
   final VoidCallback? onShowInTunnel;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -153,12 +155,14 @@ class _HeroBar extends StatelessWidget {
           actions: [
             if (onDelete != null ||
                 onChangeCover != null ||
-                onShowInTunnel != null)
+                onShowInTunnel != null ||
+                onShare != null)
               _HeroMenuButton(
                 onPhoto: onPhoto,
                 onDelete: onDelete,
                 onChangeCover: onChangeCover,
                 onShowInTunnel: onShowInTunnel,
+                onShare: onShare,
               ),
             SizedBox(width: edge),
           ],
@@ -738,6 +742,7 @@ class _HeroMenuButton extends StatelessWidget {
     this.onDelete,
     this.onChangeCover,
     this.onShowInTunnel,
+    this.onShare,
   });
 
   final bool onPhoto;
@@ -745,6 +750,7 @@ class _HeroMenuButton extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
   final VoidCallback? onShowInTunnel;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -761,6 +767,12 @@ class _HeroMenuButton extends StatelessWidget {
             icon: LottiIcons.route,
             label: context.messages.timeTunnelShowIn,
             onTap: onShowInTunnel,
+          ),
+        if (onShare != null)
+          DesignSystemContextMenuItem(
+            icon: LottiIcons.share,
+            label: context.messages.eventShareTitle,
+            onTap: onShare,
           ),
         if (onDelete != null)
           DesignSystemContextMenuItem(

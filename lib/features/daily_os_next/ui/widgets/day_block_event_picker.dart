@@ -79,12 +79,17 @@ final dayBlockEventPickerProvider =
     >(
       (ref) => (context, block) async {
         final day = block.start.dayAtMidnight;
-        final events = await ref
-            .read(journalDbProvider)
-            .getEventsBetween(
-              day.addCalendarDays(-dayBlockEventReach),
-              day.addCalendarDays(dayBlockEventReach + 1),
-            );
+        final events = [
+          for (final event
+              in await ref
+                  .read(journalDbProvider)
+                  .getEventsBetween(
+                    day.addCalendarDays(-dayBlockEventReach),
+                    day.addCalendarDays(dayBlockEventReach + 1),
+                  ))
+            // The block takes over the title, and the planner reads that.
+            if (!event.isHeldFromModels) event,
+        ];
         if (!context.mounted) return null;
         return showDayBlockEventPicker(context, block: block, events: events);
       },

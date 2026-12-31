@@ -21,6 +21,10 @@ void main() {
         NodeCapability.sherpa,
       );
       expect(
+        nodeCapabilityFromProviderType(InferenceProviderType.tinyAsr),
+        NodeCapability.tinyAsr,
+      );
+      expect(
         nodeCapabilityFromProviderType(InferenceProviderType.omlx),
         NodeCapability.omlxLlm,
       );
@@ -84,6 +88,7 @@ void main() {
           InferenceProviderType.voxtral: NodeCapability.voxtral,
           InferenceProviderType.whisper: NodeCapability.whisper,
           InferenceProviderType.sherpa: NodeCapability.sherpa,
+          InferenceProviderType.tinyAsr: NodeCapability.tinyAsr,
         };
         expect(capability, expected[providerType]);
       },

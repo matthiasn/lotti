@@ -29,7 +29,9 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -37,6 +39,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/classes/task_progress_state.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
@@ -45,8 +48,7 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
-import 'package:lotti/features/companion/ui/companion_speaker.dart';
-import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
+import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
@@ -56,6 +58,7 @@ import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controll
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
+import 'package:lotti/features/daily_os_next/state/day_briefing_task_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
@@ -66,10 +69,8 @@ import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
@@ -86,6 +87,7 @@ import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
@@ -93,6 +95,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/task_progress_controller.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -112,6 +115,7 @@ import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
+import '../../../habits/test_utils.dart';
 import '../../../tts/test_utils.dart';
 import '../../screenshot_harness.dart';
 import '../../test_doubles/mock_day_agent.dart';
@@ -1047,55 +1051,68 @@ final _plannerSetup = ResolvedAgentSetup(
   ),
 );
 
-/// A day briefing the planner wrote at noon: where the day stands, where
-/// its time went, what got done and what is still open.
-DayBriefingReport get _writtenBriefing => (
-  headline: _t(
-    'Two of the three due tasks are still open, and asking Legal whether a '
-        'penguin is a passenger is your focus at 4:15 PM.',
-    'Zwei der drei fälligen Aufgaben sind noch offen, und die Frage an die '
-        'Rechtsabteilung, ob ein Pinguin ein Passagier ist, ist um 16:15 '
-        'Uhr dein Fokus.',
+/// The day briefing the planner wrote at [writtenAt], as the day stores it.
+DayBriefingEntity _writtenBriefing(DateTime writtenAt) =>
+    AgentDomainEntity.dayBriefing(
+      id: dayBriefingEntityId(dayAgentIdForDate(_day)),
+      agentId: dailyOsPlannerAgentId,
+      dayId: dayAgentIdForDate(_day),
+      data: DayBriefingData(
+        lead: _t(
+          'Record the feeder demo now, and Legal still fits at 4:15 PM.',
+          'Nimm jetzt die Futterautomaten-Demo auf, dann passt die '
+              'Rechtsabteilung noch um 16:15 Uhr.',
+        ),
+        mayNamePrivate: false,
+        taskLines: {
+          manualSardineCargoTaskId: _t(
+            'Only the reply to the harbour is missing.',
+            'Nur die Antwort an den Hafen fehlt.',
+          ),
+          manualFishFeederTaskId: _t(
+            'Record the demo while the penguins are in.',
+            'Nimm die Demo auf, solange die Pinguine da sind.',
+          ),
+          manualPenguinPassengerTaskId: _t(
+            'One question to Legal settles it.',
+            'Eine Frage an die Rechtsabteilung klärt es.',
+          ),
+        },
+        goalLines: {
+          'goal-stretch': _t(
+            'There is a gap right after the demo.',
+            'Gleich nach der Demo ist eine Lücke.',
+          ),
+        },
+        // The walk waits for the evening.
+        goalsFrom: const {'goal-stretch': 0, 'goal-walk': 18 * 60},
+      ),
+      createdAt: writtenAt,
+      updatedAt: writtenAt,
+      vectorClock: null,
+    ) as DayBriefingEntity;
+
+/// The tasks due on the day, as the due lists have them.
+final Set<String> _dueIds = {
+  manualPenguinPassengerTaskId,
+  manualSardineCargoTaskId,
+  manualLaunchReviewTaskId,
+};
+
+ChecklistItem _checklistItem(String title) => ChecklistItem(
+  meta: Metadata(
+    id: 'item-$title',
+    createdAt: _day,
+    updatedAt: _day,
+    dateFrom: _day,
+    dateTo: _day,
   ),
-  time: _t(
-    'The morning went to Penguin Operations and the fish feeder, as '
-        'planned; nothing has gone to the sardine cargo pods yet.',
-    'Der Vormittag ging an Penguin Operations und den Fischfutterautomaten, '
-        'wie geplant; in die Sardinen-Frachtkapseln ist noch nichts geflossen.',
+  data: ChecklistItemData(
+    title: title,
+    isChecked: false,
+    linkedChecklists: const [],
   ),
-  progress: [
-    _t('The launch review is done.', 'Das Launch-Review ist erledigt.'),
-    _t(
-      'Checked off: the feeder calibration notes.',
-      'Abgehakt: die Kalibriernotizen des Futterautomaten.',
-    ),
-  ],
-  remaining: [
-    _t(
-      'Ask Legal about the penguin passenger; the manifest item is still '
-          'open.',
-      'Die Rechtsabteilung zum Pinguin-Passagier fragen; der Punkt zum '
-          'Manifest ist noch offen.',
-    ),
-    _t(
-      'Confirm the interplanetary sardine cargo pods before the day ends.',
-      'Die interplanetaren Sardinen-Frachtkapseln vor Tagesende bestätigen.',
-    ),
-  ],
-  writtenAt: _at(12),
 );
-
-class _WrittenBriefing extends DayBriefingController {
-  new() : super(_day);
-
-  @override
-  DayBriefingState build() => (
-    report: _writtenBriefing,
-    writing: false,
-    error: null,
-    mayNamePrivate: false,
-  );
-}
 
 class _OpenPlannerChat extends DayPlannerChatOpen {
   @override
@@ -1278,7 +1295,7 @@ Future<void> _pumpDayPage(
   List<DayActivityEntry> activityEntries = const [],
   List<TimeBlock>? actualBlocks,
   bool companion = false,
-  bool briefing = false,
+  DateTime? briefingWrittenAt,
   bool hasPlan = true,
   List<AgentChatMessage>? chat,
   DraftPlan? plan,
@@ -1372,6 +1389,9 @@ Future<void> _pumpDayPage(
           // What the goals ask for today, as the briefing leads with it: a
           // stretch is still open, the journal entry is written.
           habitsNowProvider.overrideWithValue(() => _now),
+          habitsControllerProvider.overrideWith(
+            () => FakeHabitsController(HabitsState.initial()),
+          ),
           activeGoalAgentsProvider.overrideWith((ref) async => [_stretchGoal]),
           goalAgentHealthProvider(_stretchGoal.agentId).overrideWith(
             (ref) async => (
@@ -1412,12 +1432,39 @@ Future<void> _pumpDayPage(
           // Two goals, one met on the day.
           dayGoalsProvider.overrideWith(
             (ref, date) async => (
-              open: const [
+              open: [
                 (
                   agentId: 'goal-stretch',
                   title: 'Stretch three times a week',
                   measured: DayMarkState.none,
                   verdict: null,
+                  progress: (
+                    done: 1,
+                    target: 3,
+                    window: const GoalWindow.calendarWeek(),
+                    owed: 2,
+                    owedWindow: const GoalWindow.calendarWeek(),
+                    metric: null,
+                  ),
+                ),
+                (
+                  agentId: 'goal-walk',
+                  title: 'Walk 8,000 steps a day',
+                  measured: DayMarkState.none,
+                  verdict: null,
+                  progress: (
+                    done: 3100,
+                    target: 8000,
+                    window: const GoalWindow.day(),
+                    owed: 4900,
+                    owedWindow: const GoalWindow.day(),
+                    metric: const GoalMetricProgressView(
+                      name: 'Steps',
+                      target: 8000,
+                      days: [],
+                      unitName: 'steps',
+                    ),
+                  ),
                 ),
               ],
               achieved: const [
@@ -1426,10 +1473,14 @@ Future<void> _pumpDayPage(
                   title: 'Journal about the colony move',
                   measured: DayMarkState.partial,
                   verdict: null,
+                  progress: null,
                 ),
               ],
             ),
           ),
+          // All the time ever spent on the day's tasks, against what each
+          // was estimated at: one within, one past it, the rest without one.
+          taskProgressControllerProvider.overrideWith2(_TaskProgress.new),
           if (!companion && chat == null)
             configFlagProvider(
               enableEventsFlag,
@@ -1482,9 +1533,31 @@ Future<void> _pumpDayPage(
           agentResolvedSetupProvider(
             dailyOsPlannerAgentId,
           ).overrideWith((ref) async => _plannerSetup),
-          if (briefing)
-            dayBriefingControllerProvider(_day)
-                .overrideWith(_WrittenBriefing.new),
+          if (briefingWrittenAt != null)
+            dayBriefingProvider.overrideWith(
+              (ref, day) async => _writtenBriefing(briefingWrittenAt),
+            ),
+          dayBriefingTaskProvider.overrideWith(
+            (ref, id) async => switch (_manualWorld.entityById(id)) {
+              final Task task => (
+                task: _dueIds.contains(id)
+                    ? task.copyWith(data: task.data.copyWith(due: _day))
+                    : task,
+                items: [
+                  if (id == manualFishFeederTaskId)
+                    for (final title in [
+                      _t('Record the demo', 'Demo aufnehmen'),
+                      _t(
+                        'Send it to the habitat crew',
+                        'An die Habitat-Crew schicken',
+                      ),
+                    ])
+                      _checklistItem(title),
+                ],
+              ),
+              _ => null,
+            },
+          ),
           // The companion in the header, with her flag and read-aloud on
           // and a device voice; idle, so the capture shows her at rest. The
           // planning chat's captures have read-aloud on for its replies.
@@ -1613,6 +1686,21 @@ Future<void> _openBlockEditor(
     find.text(_messages(tester).dailyOsNextBlockEditTitle),
     findsOneWidget,
   );
+}
+
+/// The time spent on a task in all, and its estimate.
+class _TaskProgress extends TaskProgressController {
+  new(super.id);
+
+  @override
+  Future<TaskProgressState?> build() async {
+    final (spent, estimate) = id == manualOrbitalHabitatTaskId
+        ? (const Duration(hours: 5, minutes: 40), const Duration(hours: 8))
+        : id == manualSardineFuturesTaskId
+        ? (const Duration(hours: 3, minutes: 30), const Duration(hours: 3))
+        : (const Duration(hours: 2, minutes: 15), Duration.zero);
+    return TaskProgressState(progress: spent, estimate: estimate);
+  }
 }
 
 /// A task-linked block's title as the page shows it: the task's live title
@@ -1827,63 +1915,75 @@ void main() {
     await captureScreenshot(tester, 'day_mini_02b_timeline_top_dark');
   });
 
-  // The companion who briefs the day, in the header's actions.
-  // The day briefing the planner wrote on request, the companion beside it.
+  // The day briefing on the page: as it was just written, two hours later,
+  // with only what is left, and with one task and one goal unfolded.
   for (final (device, brightness) in [
     (desktopDevice, Brightness.dark),
     (desktopDevice, Brightness.light),
     (proDevice, Brightness.dark),
+    (proDevice, Brightness.light),
   ]) {
-    testWidgets('${device.name} day briefing — ${brightness.name}', (
-      tester,
-    ) async {
-      await _pumpDayPage(
+    for (final state in ['written', 'outdated', 'left', 'unfolded']) {
+      testWidgets('${device.name} day briefing $state — ${brightness.name}', (
         tester,
-        device: device,
-        brightness: brightness,
-        companion: true,
-        briefing: true,
-      );
-      await _switchToAgendaView(tester);
-      // What today opens on: the coach's card, her figure on it.
-      expect(
-        find.descendant(
-          of: find.byType(DayCoachSection),
-          matching: find.byType(CompanionSpeaker),
-        ),
-        findsOneWidget,
-      );
-      await captureScreenshot(
-        tester,
-        'day_${device.name}_briefing_${brightness.name}',
-      );
-
-      // The written briefing at the foot of the Agenda, opened.
-      final disclosure = find.byKey(
-        const ValueKey('day_briefing_disclosure'),
-      );
-      await tester.ensureVisible(disclosure);
-      await tester.pump();
-      await tester.tap(disclosure);
-      await tester.pump();
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('day_briefing_remaining')),
-      );
-      await tester.pump();
-      // The written briefing, not the hint an unwritten card shows.
-      expect(
-        find.descendant(
-          of: find.byType(DayBriefingCard),
-          matching: find.textContaining(_writtenBriefing.headline),
-        ),
-        findsOneWidget,
-      );
-      expect(find.byKey(const ValueKey('day_briefing_hint')), findsNothing);
-      await captureScreenshot(
-        tester,
-        'day_${device.name}_briefing_written_${brightness.name}',
-      );
-    });
+      ) async {
+        await _pumpDayPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          companion: true,
+          briefingWrittenAt: state == 'outdated' ? _at(12) : _now,
+        );
+        await _switchToAgendaView(tester);
+        await withClock(Clock.fixed(_now), () async {
+          if (state == 'left') {
+            await tester.tap(
+              find.text(_messages(tester).dailyOsNextAgendaShowLeft).first,
+            );
+          }
+          await tester.tap(find.byKey(const ValueKey('day_briefing_button')));
+          await settleFrames(tester);
+          expect(find.byKey(const ValueKey('day_briefing_lead')), findsOne);
+          expect(
+            find.byKey(const ValueKey('day_briefing_outdated')),
+            state == 'outdated' ? findsOne : findsNothing,
+          );
+          if (state == 'unfolded') {
+            for (final row in [
+              ValueKey('day_briefing_task_$manualFishFeederTaskId'),
+              const ValueKey('day_briefing_goal_goal-stretch'),
+            ]) {
+              final chevron = find.descendant(
+                of: find.byKey(row),
+                matching: find.byIcon(LottiIcons.chevronDown),
+              );
+              await tester.ensureVisible(chevron);
+              await tester.tap(chevron);
+              await settleFrames(tester);
+            }
+            await Scrollable.ensureVisible(
+              tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
+              alignment: 0.5,
+            );
+            await settleFrames(tester);
+          }
+          final name = '${device.name}_briefing_${state}_${brightness.name}';
+          await captureScreenshot(tester, 'day_$name');
+          for (final part in [
+            'later',
+            // Above the words then, so out of the way of the goals.
+            if (state != 'outdated') 'update',
+          ]) {
+            await Scrollable.ensureVisible(
+              tester.element(find.byKey(ValueKey('day_briefing_$part'))),
+              alignment: 0.8,
+            );
+          }
+          await settleFrames(tester);
+          await captureScreenshot(tester, 'day_${name}_goals');
+        });
+      });
+    }
   }
 
   for (final (device, brightness) in [
@@ -2065,12 +2165,14 @@ void main() {
           showPlannerReview: false,
         );
         await _switchToAgendaView(tester);
-        // Down to what follows the plan, with the goals at the bottom.
-        await Scrollable.ensureVisible(
-          tester.element(find.byKey(const ValueKey('daily_os_agenda_goals'))),
-          alignment: 0.8,
-        );
-        await settleFrames(tester);
+        await withClock(Clock.fixed(_now), () async {
+          // Down to what follows the plan, with the goals at the bottom.
+          await Scrollable.ensureVisible(
+            tester.element(find.byKey(const ValueKey('daily_os_agenda_goals'))),
+            alignment: 0.8,
+          );
+          await settleFrames(tester);
+        });
         expect(
           find.byKey(const ValueKey('daily_os_agenda_events')),
           findsOneWidget,
@@ -2079,6 +2181,40 @@ void main() {
           tester,
           'day_${device.name}_09_agenda_events_${brightness.name}',
         );
+      });
+    }
+  }
+
+  // Only what is left, and the time spent at the foot of the Agenda.
+  for (final device in [proDevice, desktopDevice]) {
+    for (final brightness in Brightness.values) {
+      final name = '${device.name}_${brightness.name}';
+      testWidgets('agenda left — $name', (tester) async {
+        await _pumpDayPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          showPlannerReview: false,
+        );
+        await _switchToAgendaView(tester);
+        await withClock(Clock.fixed(_now), () async {
+          await tester.tap(
+            find.text(_messages(tester).dailyOsNextAgendaShowLeft).first,
+          );
+          await settleFrames(tester);
+          expect(
+            find.byKey(const ValueKey('daily_os_agenda_done_run')),
+            findsNothing,
+          );
+          await captureScreenshot(tester, 'day_13_agenda_left_$name');
+
+          await Scrollable.ensureVisible(
+            tester.element(find.byKey(const Key('daily_os_task_totals_card'))),
+            alignment: 0.7,
+          );
+          await settleFrames(tester);
+          await captureScreenshot(tester, 'day_14_agenda_time_$name');
+        });
       });
     }
   }

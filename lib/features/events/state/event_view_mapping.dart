@@ -152,7 +152,7 @@ String eventDaysLabel(DateTime start, DateTime end, {String? locale}) {
 
 /// The time of an entry [at], after its day where that is not the first one of
 /// the event: a voice note can be years later.
-String _timeLabel(
+String eventTimeLabel(
   DateTime at, {
   required DateTime eventStart,
   required String locale,
@@ -241,7 +241,7 @@ EventDetailData eventDetailDataFromEntities({
   for (final entity in sorted) {
     final timelineEntry = eventTimelineEntryFor(
       entity,
-      timeLabel: _timeLabel(
+      timeLabel: eventTimeLabel(
         entity.meta.dateFrom.toLocal(),
         eventStart: event.meta.dateFrom.toLocal(),
         locale: locale,

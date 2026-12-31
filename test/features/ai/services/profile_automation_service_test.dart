@@ -851,6 +851,41 @@ void main() {
     });
 
     group('trySummarizeAudio', () {
+      test('is not run by a speech-only profile, but is once that profile '
+          'names an audio post-processing model', () async {
+        when(
+          () => mockAiConfig.getConfigById('skill-summary'),
+        ).thenAnswer(
+          (_) async => makeSkill(
+            id: 'skill-summary',
+            skillType: SkillType.audioSummary,
+          ),
+        );
+        final speech = testInferenceProvider(
+          inferenceProviderType: InferenceProviderType.tinyAsr,
+        );
+        for (final postProcessor in [
+          null,
+          testInferenceProvider(id: 'cloud'),
+        ]) {
+          when(
+            () => mockResolver.resolveForSubject('task-1'),
+          ).thenAnswer(
+            (_) async => ResolvedProfile(
+              thinkingModelId: 'tinyasr',
+              thinkingProvider: speech,
+              audioPostProcessingModelId: postProcessor?.id,
+              audioPostProcessingProvider: postProcessor,
+              skillAssignments: const [
+                SkillAssignment(skillId: 'skill-summary', automate: true),
+              ],
+            ),
+          );
+          final result = await service.trySummarizeAudio(subjectId: 'task-1');
+          expect(result.handled, postProcessor != null);
+        }
+      });
+
       test(
         'returns handled when the profile automates the summary skill',
         () async {

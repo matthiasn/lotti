@@ -13,6 +13,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_draft
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_leftovers.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
+import 'package:lotti/features/daily_os_next/logic/day_free_slot.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_missed_blocks.dart';
 import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
@@ -31,10 +32,6 @@ typedef _PlannedSpan = ({
 /// How much of a day's planning chat a wake replays besides the turn it
 /// answers.
 const dayChatDialogueLimit = 20;
-
-/// How long a due task with no estimate is planned for: due work goes in
-/// the plan sized or not, and half an hour is a block the user can stretch.
-const dueTaskDefaultMinutes = 30;
 
 /// What a planner wake answering the day's planning chat sees beyond the
 /// usual day context: the user's words, the conversation so far, the name
@@ -669,6 +666,7 @@ class DayAgentChatContextService {
       for (final entry in entries)
         if (entry is JournalEvent &&
             entry.meta.deletedAt == null &&
+            !entry.isHeldFromModels &&
             entry.meta.dateTo.isAfter(entry.meta.dateFrom) &&
             entry.data.status != EventStatus.cancelled &&
             entry.data.status != EventStatus.postponed &&

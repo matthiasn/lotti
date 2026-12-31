@@ -59,6 +59,13 @@ class LiveTaskMetadata {
   /// Where the event stands; null for a task.
   final EventStatus? eventStatus;
 
+  /// Whether nothing is left to do about it: the task is closed, or the event
+  /// was completed or did not take place.
+  bool get isOver => switch (eventStatus) {
+    null => closed,
+    final status => status == EventStatus.completed || !status.tookPlace,
+  };
+
   /// Whether this is an event marked as private.
   final bool isPrivateEvent;
 
@@ -185,6 +192,21 @@ LiveTaskMetadata watchLiveTaskMetadata(
     hidden: true,
   );
 }
+
+/// The items of [draft]'s agenda, those whose linked task or event is over by
+/// now marked done. The plan knows only its blocks, and a task finished on its
+/// own page leaves them as they were.
+List<AgendaItem> watchLiveAgendaItems(WidgetRef ref, DraftPlan draft) => [
+  for (final item in draft.agendaItems)
+    if (watchLiveTaskMetadata(
+      ref,
+      item.linkedId,
+      isEvent: item.eventId != null,
+    ).isOver)
+      item.copyWith(state: AgendaItemState.done)
+    else
+      item,
+];
 
 /// The live title of [rawTaskId], read once for a moment no build watches —
 /// a tap that acts on whatever is current then. Null when the id is blank,

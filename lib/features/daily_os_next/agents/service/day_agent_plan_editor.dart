@@ -453,6 +453,7 @@ class DayAgentPlanEditor {
     required DateTime end,
     String? title,
     String? categoryId,
+    bool onlyIfFree = false,
   }) async {
     final identity = await reads.requireIdentity(agentId);
     final plan = await reads.draftPlanForDay(agentId: agentId, dayId: dayId);
@@ -532,6 +533,7 @@ class DayAgentPlanEditor {
       }
     }
 
+    if (onlyIfFree) requireFreeSlot(plan, start, end, moving: blockId);
     final timeChanged = start != block.startTime || end != block.endTime;
     if (!timeChanged && !titleChanged && !categoryChanged) return plan;
 
@@ -569,6 +571,25 @@ class DayAgentPlanEditor {
       ..call(dayId)
       ..call(editedPlan.id);
     return editedPlan;
+  }
+}
+
+/// Throws unless no block of [plan] but the one [moving] holds time between
+/// [start] and [end]: free when it was offered, it can be taken since.
+void requireFreeSlot(
+  DayPlanEntity plan,
+  DateTime start,
+  DateTime end, {
+  String? moving,
+}) {
+  if (plan.data.plannedBlocks.any(
+    (block) =>
+        block.id != moving &&
+        block.state != PlannedBlockState.dropped &&
+        block.startTime.isBefore(end) &&
+        block.endTime.isAfter(start),
+  )) {
+    throw DayAgentCaptureException('$start to $end is no longer free');
   }
 }
 

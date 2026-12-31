@@ -44,4 +44,5 @@ const _$NodeCapabilityEnumMap = {
   NodeCapability.voxtral: 'voxtral',
   NodeCapability.whisper: 'whisper',
   NodeCapability.sherpa: 'sherpa',
+  NodeCapability.tinyAsr: 'tinyAsr',
 };

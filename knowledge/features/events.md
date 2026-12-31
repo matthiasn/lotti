@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:08:05Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T17:30:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -16,6 +16,14 @@ sources:
     resource: ../../lib/features/events/service/post_event_maker.dart
     title: PostEventMaker — an event of an imported post, its photos and notes
     last_modified: 2026-12-29
+  - id: from-a-moment
+    resource: ../../lib/features/events/service/moment_maker.dart
+    title: MomentMaker — an event of a moment picked from Apple's suggestions
+    last_modified: 2026-12-30
+  - id: apple-moments
+    resource: ../../lib/logic/apple_moments.dart
+    title: AppleMoments — the picker of Apple's Journaling Suggestions
+    last_modified: 2026-12-30
   - id: photo-library
     resource: ../../lib/logic/photo_library.dart
     title: PhotoLibrary — the photos of the device, asked by date
@@ -48,6 +56,14 @@ sources:
     resource: ../../lib/features/events/ui/pages/event_report_page.dart
     title: EventReportPage — reading, checking, closing and editing the report
     last_modified: 2026-12-24
+  - id: share-pages
+    resource: ../../lib/features/events/logic/event_share_pages.dart
+    title: EventSummaryPaper — a shared event on as few A4 pages as it takes
+    last_modified: 2026-12-30
+  - id: share-files
+    resource: ../../lib/features/events/service/event_share_exporter.dart
+    title: What is ticked of an event as files, and how they are handed over
+    last_modified: 2026-12-30
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
     title: Event agent record plan — image analysis, on-device search, person links
@@ -289,6 +305,91 @@ stateDiagram-v2
   taken out again; what the event had already stays.
 
 An event of several days shows its first and last day in the header and no time.
+
+# From a moment
+
+On an iPhone (iOS 17.2) or iPad (iPadOS 26) the Add menu has *Pick a moment*
+([ADR 0240](../../docs/adr/0240-an-event-of-a-picked-moment-waits-for-a-yes.md)). It opens the picker
+of Apple's Journaling Suggestions (`ios/Runner/AppleMoments.swift`), and what is picked
+there becomes the draft of an event, or for one of Apple's questions the draft of an entry.
+
+![From a moment](diagrams/events-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Picking: Pick a moment
+  Picking --> [*]: closed without a choice, which Apple does not report
+  Picking --> Draft: picked
+  Draft --> Draft: name, category, photos, videos, place, people, note
+  Draft --> Closed: sheet closed, Reopen offered
+  Closed --> Draft: Reopen
+  Closed --> [*]: another moment picked, copies deleted
+  Draft --> Saving: Save
+  Saving --> Draft: not stored, says so
+  Saving --> [*]: stored and opened, copies deleted
+```
+
+</details>
+
+- **`AppleMoments` answers with what is picked.** The native `pick` only says whether the picker opened; the
+  moment comes later as `picked`, with the number of its `pick`, so a slow answer is not taken for a later one's. A picker that was closed ends the wait with the next `pick`.
+- **One draft at a time** (`momentControllerProvider`), kept until it is saved or replaced. Its photos and videos are copies
+  among the temporary files, so whoever ends the draft deletes them, with the preview pictures of the videos.
+- **A video is a `MomentPhoto` with `isVideo`** ([ADR 0244](../../docs/adr/0244-a-video-of-a-picked-moment-comes-along.md)),
+  imported by [`VideoImporter`](journal/videos.md) under the path of its copy, so a deleted one can be picked again.
+- **What an event has no field for becomes its note** (`momentNotes`): steps, workouts, what was heard, the
+  mood, contacts who are not people in Lotti, and at saving the name of the place.
+- **`MomentMaker` logs what fails after the event is stored** and goes on: missing photos, videos and people are counted and said.
+- **The parts of the sheet are shared** with that of a post (`event_draft_parts.dart`).
+
+## From a notification
+
+From iOS 26 on a tap on Apple's own journaling notification opens Lotti
+([ADR 0242](../../docs/adr/0242-apples-journaling-notification-opens-lotti.md)), if the user chose it under
+*Settings › Notifications › Journaling Suggestions › Customize Notifications › Open Notifications With*.
+
+- **The link is a universal link** (`JSNotificationURLFormat` in `Info.plist`). Its host, path and parameter are
+  in the entitlements and in `AppleMoments.swift` as well; `ios_moment_link_test.dart` compares them.
+- **The native side keeps the tap** until `takeTapped` asks for it, once. `MomentNotificationHost` asks after the
+  first frame, on each return to the app and when told `tapped`, and only with the app in front.
+- **It opens the picker, not a draft.** The id of the moment goes along with `pick`; without one the picker opens
+  as from the Add menu. While a draft is open (`MomentController.isShown`), or without the events flag, nothing opens.
+
+## Held back from models
+
+`EventData.modelConsent` says whether a model may read the event. Without it the event is like any other.
+
+![Held back from models](diagrams/events-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> asked: made of a picked moment
+  asked --> declined: Not now
+  asked --> free: Yes, or an agent assigned
+  declined --> free: Let an agent read it
+  free --> [*]
+```
+
+</details>
+
+`isHeldFromModels` is true for `asked` and `declined`, and for a value this version does not
+know. **Whatever hands events to a model on its own has to ask it.** These do:
+
+- `categoryAutomationLookupProvider` and `autoAssignCategoryEventAgentWith`, so nothing starts on its own;
+- `EventAgentWorkflow`, whose wake ends at once, for an agent an older version made on another device;
+- `QueryAccessSnapshot` for the front chat and the biographer;
+- `DayAgentChatContextService` for the planner, and the picker of a block's event, as the block takes its title;
+- the episode facts of the project agent, whose log renders no events, and the relationship agent.
+
+`EventConsentCard` asks on the page and stands in place of the recap card. A yes gives the event the agent of its
+category and lets the photos catch up; without such an agent the picker opens, and the event
+is free only once one is chosen. An agent the event has already is kept, and wakes on the change.
 
 # Back returns to where the event was opened
 
@@ -580,7 +681,7 @@ merge without a user-facing conflict. An event has one. The section
 (`EventReportSection`) shows above the agent's recap;
 `eventReportProvider` is the document.
 
-![The report](diagrams/events-4.svg)
+![The report](diagrams/events-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -670,7 +771,7 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
-![What a photo shows](diagrams/events-5.svg)
+![What a photo shows](diagrams/events-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -775,7 +876,7 @@ one fact. Once the event has begun and took place it is contact with each of
 them: their check-in cadence counts from it as from a check-in
 ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
-![Who it was with](diagrams/events-6.svg)
+![Who it was with](diagrams/events-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -830,7 +931,7 @@ An event belongs to at most one project, and needs no task in between
 link is the `BasicLink` from the project to the event which the plus button on a
 project page writes, so an event created there belongs to the project already.
 
-![What it was part of](diagrams/events-7.svg)
+![What it was part of](diagrams/events-9.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -910,6 +1011,57 @@ window's bottom edge under it. And the mobile shell **unmounts the launcher on
 alike — so the bar docks flush with the home indicator
 ([navigation](../architecture/navigation.md#chrome-rules-are-pure-functions-of-router-state)).
 Go back to reach the overview and its launcher, as on a task or an entry.
+
+# Shown to somebody else
+
+*Share summary* in the header's menu makes a PDF of the event, or 9:16 pictures for a
+story ([ADR 0243](../../docs/adr/0243-only-what-was-ticked-leaves-an-event.md)). It is
+there once the event holds something. `showEventShareSheet` is the one sheet for both.
+
+![Shown to somebody else](diagrams/events-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Choosing: Share summary
+  Choosing --> Choosing: tick, name a stop, PDF or story
+  Choosing --> Making: Share or Save
+  Making --> [*]: closed, nothing handed over
+  Making --> HandingOver: files made
+  Making --> Choosing: failed, and says so
+  HandingOver --> Choosing: dialog dismissed
+  HandingOver --> [*]: shared or saved
+```
+
+</details>
+
+- **`eventShareStops` puts the linked entries into stops**: a new one begins more than
+  100 m on, on another day, or once the event is over; where a place is missing, after
+  an hour without an entry. A stop goes by the id of its first entry, and has no
+  name unless the user gives it one: Lotti does not know what places are called.
+- **`EventShareChoice` is what the user ticked, `EventSummary` what comes of it.** Both
+  formats are laid out from the summary, which holds nothing that was not ticked. The
+  choice is kept until the app ends (`eventShareChoiceProvider`, one per event).
+- **What starts unticked is a rule, not a taste**: private entries, words that were said
+  or imported, people, a report that is not closed, and what was recorded after the
+  event. *All* leaves private photos out.
+- **A dot needs something ticked that was recorded there**, by the rule of
+  [the places](#where-it-was) and without its fallback. A place with a `reach` gets none.
+- **A page is a list of marks** (`EventSummaryPage`), painted by `EventSummaryPainter` on the
+  screen and into the file. The page is 1.4 units to a point, so the app's own text styles
+  print at 8 to 25 pt.
+- **`EventSummaryPaper` tries one page first**, with ever smaller photos, and goes on to
+  more only when the smallest do not fit. `photosTooMany` says how many fewer would.
+- **The preview keeps its pages** while the photos of the next are read, four at a time.
+  Tiles that do not come within 15 seconds, or not at all, mean a page without a map, and
+  the *Map* switch says why.
+- **`drawEventPage` reads each photo again**, as large as its box needs at 300 dpi, and
+  only pixels go on: the camera's metadata does not. `picturesToPdf` wraps a JPEG per page.
+- **Phones share from a folder that is emptied before the next time**, not after: the
+  app that gets the files may still be reading. Computers save through a dialog, several
+  pictures into a folder in which nothing is replaced.
 
 # Related
 

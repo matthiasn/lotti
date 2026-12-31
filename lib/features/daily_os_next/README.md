@@ -44,19 +44,19 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   did not get to: the goal's count, and where its habit or next step would fit.
   Yes puts it on the plan card; "Not today" holds for the day
   ([ADR 0233](../../../docs/adr/0233-the-planner-offers-a-goal-that-is-behind.md)).
-- **Starts today with your coach.** Today's Agenda opens with the coach's
-  card: one line on the goals that need you and the tasks that wait, *Play
-  aloud*, and *Go through today*, the page's one filled button. Under it,
-  *Your goals today* lists each goal that asks for something today, with
-  *Mark done*. This needs no model. A goal shown there is not repeated under
-  Goals further down
-  ([ADR 0196](../../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md)).
-- **Briefs the day when asked.** A folded card at the foot of the Agenda
-  holds the written briefing: where the day stands and what remains. Unfold
-  it and *Update now* writes it with the planner profile's model, from
-  titles, statuses, minutes, checklist items and goals only; no recording,
-  transcript or note is sent
-  ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
+- **Opens on how the day stands.** The Agenda's first card says how much of
+  the plan is done and the time spent so far. Its switch shows everything or
+  only what is left, over the plan, events, due tasks and goals alike, and
+  *Go through today* is there today while a goal still needs you, until you
+  have gone through it once; the Goals tab opens it again.
+- **Briefs the day when asked.** *Briefing* in the Agenda's first card
+  unfolds where the day stands, then each task with its status, the time spent
+  today and in all and its open checklist items, and the goals worth raising
+  at this hour. The first opening writes it, *Update* writes it again at any
+  hour, with the planner profile's model. It is kept with the day, on every
+  device. No recording, transcript or note is sent
+  ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md),
+  [ADR 0241](../../../docs/adr/0241-the-day-briefing-is-kept-with-the-day.md)).
 - **Remembers what you did on each task.** Once a day is over, each task you
   tracked time on gets one line on what you did, from that day's notes,
   recordings and checked-off items, wherever its category allows automatic AI.
@@ -74,22 +74,20 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   with a start and end sit on its recorded lane, and an event opens from its block. Agenda, Activity and
   Map are a tap away. The date is the page's title — *Today · Sunday* over *November 9* —
   and a strip of the week's seven days under it picks another day; a swipe
-  pages a week. Under them, on every tab, one sentence says what the day holds
+  pages a week. Under them, but on the Agenda, one sentence says what the day holds
   and what is next, over a thin line showing how full it is by category.
 - **Marks the day's focus.** The one task that must happen that day,
   picked or cleared from the page's ⋮ menu and stored as the must-do of the
   day's `evening_plan:<dayId>` register, says "Focus" on its plan and due
   rows; the readout names it.
-- **Shows what each day had due, and its goals.** The Agenda lists every task
-  due on the shown day, from every category, by priority — the done ones
-  folded into one row. A task that is the due next step of a goal in today's
-  briefing is shown once, as that goal's row. On a day gone by the ones still open say they are
-  overdue; a day ahead shows what falls due on it. The day's events follow the plan,
-  each with its status, and today also those of the two days before that are
-  not completed yet; one the plan holds time for is listed under the plan only. Then come the active goals as
-  they stand on that day, those whose part is done folded the same way. Then
-  the day's recorded time adds up per task, each row opening its task;
-  Activity keeps the session-by-session list.
+- **Lists the day in one order.** Plan, events, what is due and not planned,
+  goals, time spent. A task or an event the plan has is under Plan only. Due
+  tasks come from every category, by priority; on a day gone by the ones still
+  open say they are overdue. Events show their status, today also those of the
+  two days before that are not completed yet. A goal says how far it is, those
+  whose part is done folded away. The time spent adds up per task, with all
+  the task's time and what is left of its estimate under it; Activity keeps
+  the session-by-session list.
 - **Goes through the day on a map.** The Map tab lists the recordings, tracked time,
   photos and notes of the day in order. One map has the photos, the stays and the work at
   their places and flies from entry to entry; on a wide window it shows each one there with
@@ -98,7 +96,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   turned off in the settings. The map can be hidden, moved
   and zoomed. A click on a dot, the hours of the day and the steps between entries lead to
   an entry in the list, which opens in the logbook. A wrong location can be removed.
-- **Reads the day out.** The sentence over every tab, and the briefing the
+- **Reads the day out.** The sentence over the tabs, and the briefing the
   companion speaks, name the focus and count the due tasks done and the
   goals met, for any day.
 - **Briefs the day aloud.** With the companion on, she sits in the Day header;

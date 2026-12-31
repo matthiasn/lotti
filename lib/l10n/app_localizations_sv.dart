@@ -2613,6 +2613,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT-familjen · Vision + resonemang';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (på enheten)';
+
+  @override
   String get aiProviderUnknownName => 'AI-leverantör';
 
   @override
@@ -5201,28 +5204,78 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Mål just nu';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Var dagen står och vad som återstår, skrivet när du ber om det.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Senare i dag: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Flyttat till i morgon';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Ställ in en modell för Daily OS så att den kan skriva genomgången.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Klart hittills';
+  String get dailyOsBriefingNoTimeToday => 'ingen tid använd i dag';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Fortfarande öppet';
+  String get dailyOsBriefingNotPlanned => 'Inte planerat';
+
+  @override
+  String get dailyOsBriefingOpen => 'Genomgång';
+
+  @override
+  String get dailyOsBriefingOpenGoal => 'Öppna målet';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Skrivet: $time. Dagen har gått vidare.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Planera kl. $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Planerat kl. $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Läs upp genomgången';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration den dagen';
+  }
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration i dag';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tid';
 
   @override
-  String get dailyOsBriefingTitle => 'Dagsgenomgång';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'Modellens svar innehöll ingen genomgång. Försök igen.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Var planerat till kl. $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Skriver genomgången';
 
   @override
   String get dailyOsDayPlan => 'Dagsplan';
@@ -5269,9 +5322,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsEveningPlanTitle => 'Kvällsplan';
-
-  @override
-  String get dailyOsGoalsToday => 'Dina mål idag';
 
   @override
   String get dailyOsNextActivityActionFailed =>
@@ -5377,6 +5427,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Väntar på anslutning';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration kvar av budgeten';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration över budget';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'budgeten slut';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'av $capacity';
   }
@@ -5401,6 +5464,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Förfaller';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Förfaller och inte planerat';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Fokus';
 
   @override
@@ -5413,11 +5479,39 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Välj dagens fokus';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$amount kvar i dag',
+        'week': '$amount kvar den här veckan',
+        'month': '$amount kvar den här månaden',
+        'other': '$amount kvar · senaste $days dagarna',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading i dag',
+        'week': '$reading den här veckan',
+        'month': '$reading den här månaden',
+        'other': '$reading på $days dagar',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Dölj klara punkter';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    return '$count kvar · $duration';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left av $total kvar';
   }
 
   @override
@@ -5427,7 +5521,26 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Nu';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Planen klar';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Allt';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Visa klara punkter';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'Kvar att göra';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration hittills';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration använt';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Klart';
@@ -5445,7 +5558,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Ingen tid registrerad';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Tid per uppgift';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration totalt';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Utan uppgift';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Använd tid';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Använd tid i dag';
 
   @override
   String get dailyOsNextBlockCreateEvent => 'Skapa ett evenemang';
@@ -7863,6 +7987,38 @@ class AppLocalizationsSv extends AppLocalizations {
       'Skriver en sammanfattning utifrån evenemangets foton och notiser med inbyggd AI.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Den får namnet, dina anteckningar, platsen, vilka som var där och $count foton.',
+      one: 'Den får namnet, dina anteckningar, platsen, vilka som var där och 1 foto.',
+      zero: 'Den får namnet, dina anteckningar, platsen och vilka som var där.',
+    );
+    return '$_temp0 Det gäller även röstanteckningar, uppgifter och allt annat du lägger till senare, och dina andra agenter kan också läsa det. Med en molnmodell går allt till leverantören.';
+  }
+
+  @override
+  String get eventConsentLater => 'Låt en agent läsa det';
+
+  @override
+  String get eventConsentNoBody =>
+      'Inget härifrån går till en modell av sig självt.';
+
+  @override
+  String get eventConsentNoTitle => 'Ingen agent för det här evenemanget';
+
+  @override
+  String get eventConsentNotNow => 'Inte nu';
+
+  @override
+  String get eventConsentTitle => 'Får en agent läsa det här evenemanget?';
+
+  @override
+  String get eventConsentYes => 'Ja, den får läsa';
+
+  @override
   String get eventNameLabel => 'Evenemang:';
 
   @override
@@ -8148,6 +8304,99 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get eventsFromPostWeek => '± 1 vecka';
+
+  @override
+  String get eventShareAfterEvent => 'Inspelat efter händelsen';
+
+  @override
+  String get eventShareAll => 'Alla';
+
+  @override
+  String get eventShareCredit => 'Skapad med Lotti';
+
+  @override
+  String eventShareFewerPhotos(int count) {
+    return 'en sida med $count färre';
+  }
+
+  @override
+  String get eventShareNameStop => 'Ge det här stoppet ett namn';
+
+  @override
+  String eventShareNameStopAt(String time) {
+    return 'Namn på stoppet kl. $time';
+  }
+
+  @override
+  String get eventShareNoConnection => 'Kräver anslutning';
+
+  @override
+  String get eventShareNone => 'Inga';
+
+  @override
+  String eventSharePageNumber(int page, int pages) {
+    return 'Sida $page av $pages';
+  }
+
+  @override
+  String eventSharePageOf(int page, int pages) {
+    return '$page av $pages';
+  }
+
+  @override
+  String eventSharePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sidor',
+      one: '1 sida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventShareReport => 'Din rapport';
+
+  @override
+  String get eventShareSave => 'Spara…';
+
+  @override
+  String eventShareSaved(String name) {
+    return 'Sparat: $name';
+  }
+
+  @override
+  String get eventShareShare => 'Dela…';
+
+  @override
+  String eventShareSlideNumber(int page, int pages) {
+    return 'Bild $page av $pages';
+  }
+
+  @override
+  String eventShareSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bilder',
+      one: '1 bild',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareStory => 'Story';
+
+  @override
+  String get eventShareTitle => 'Dela sammanfattning';
+
+  @override
+  String eventShareWith(String people) {
+    return 'med $people';
+  }
 
   @override
   String get eventsIntensityClear => 'Tydligt';
@@ -13699,6 +13948,134 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get momentAnswerHint => 'Ta den tid du behöver';
+
+  @override
+  String get momentAnswerLabel => 'Ditt svar';
+
+  @override
+  String get momentAnswerNotSaved => 'Ditt svar är inte sparat.';
+
+  @override
+  String get momentAnswerSave => 'Spara inlägg';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer kunde inte läggas till',
+      one: '1 person kunde inte läggas till',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foton eller videor kunde inte läggas till',
+      one: '1 foto eller video kunde inte läggas till',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'mycket obehagligt',
+        'unpleasant': 'obehagligt',
+        'slightlyUnpleasant': 'lite obehagligt',
+        'slightlyPleasant': 'lite behagligt',
+        'pleasant': 'behagligt',
+        'veryPleasant': 'mycket behagligt',
+        'other': 'neutralt',
+      },
+    );
+    return 'Humör: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Plats: $places';
+  }
+
+  @override
+  String get momentNotesLabel => 'Vill du lägga till något?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString steg',
+      one: '1 steg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'Med: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Träning';
+
+  @override
+  String get momentNotSaved => 'Utkastet är inte sparat.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Ta bort foto $number';
+  }
+
+  @override
+  String get momentPick => 'Välj ett ögonblick';
+
+  @override
+  String get momentPickFailed => 'Förslagen kunde inte öppnas';
+
+  @override
+  String get momentPickHint =>
+      'Från Apples dagboksförslag. Lotti ser bara det du väljer.';
+
+  @override
+  String get momentPicturesTitle => 'Foton och videor';
+
+  @override
+  String get momentPlaceOnMap => 'En plats på kartan';
+
+  @override
+  String get momentPlaceRemove => 'Ta bort platsen';
+
+  @override
+  String get momentQuestionTitle => 'En fråga till dig';
+
+  @override
+  String get momentReopen => 'Öppna igen';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'Lägger till $number av $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Ta bort video $number';
+  }
+
+  @override
+  String get momentWhoIsComing => 'Vilka kommer?';
+
+  @override
   String get multiSelectAddButton => 'Lägg till';
 
   @override
@@ -14043,6 +14420,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get onboardingConnectRecommended => 'Rekommenderas';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'På den här enheten · tal till text, engelska';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Din första uppgift är klar';
 
   @override
@@ -14077,6 +14458,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'ja';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Med TinyASR skriver jag ner talad engelska på den här enheten. För allt annat jag gör med AI kan du lägga till en annan leverantör senare i Inställningar.';
+
+  @override
+  String get onboardingSpeechModelTitle =>
+      'Ingen nyckel behövs, bara en nedladdning.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -21692,6 +22081,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get timeTunnelYourDay => 'Din dag';
+
+  @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Engelska';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transkribera talad engelska på den här enheten utan server. Ladda ner modellen och välj den sedan i din inferensprofil.';
 
   @override
   String get transcriptCorrectionNotSaved =>

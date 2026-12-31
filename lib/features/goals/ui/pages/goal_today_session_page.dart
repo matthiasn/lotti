@@ -49,23 +49,19 @@ Future<void> openGoalTodaySession(
   ),
 );
 
-/// "Go through today", offered while a goal still needs the user today and
-/// the session was not gone through ([goalTodaySessionOffered]); nothing
-/// otherwise. The same button on Goals and on the day page.
+/// "Go through today", offered while a goal still needs the user today, on
+/// the day page only until it was gone through ([goalTodaySessionOffered]);
+/// nothing otherwise. The same button on Goals and on the day page.
 class GoalTodaySessionButton extends ConsumerWidget {
   const new({
     required this.door,
     required this.entries,
     this.dueTasks,
-    this.primary = false,
     super.key,
   });
 
   final GoalTodayDoor door;
   final List<GoalHomeEntry> entries;
-
-  /// Whether this is the one filled button of its page.
-  final bool primary;
 
   /// How many tasks are still due today, which her last line names on the
   /// day page. Read when the last screen is shown, so tasks done during the
@@ -76,6 +72,7 @@ class GoalTodaySessionButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final gone = ref.watch(goalTodaySessionDayProvider);
     if (!goalTodaySessionOffered(
+      door: door,
       entries: entries,
       today: ref.watch(habitsNowProvider)(),
       goneThrough: gone.value,
@@ -85,12 +82,11 @@ class GoalTodaySessionButton extends ConsumerWidget {
     }
     return Align(
       alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
       child: DesignSystemButton(
         key: const ValueKey('goal-today-session-open'),
         label: context.messages.goalTodaySessionOpen,
-        variant: primary
-            ? DesignSystemButtonVariant.primary
-            : DesignSystemButtonVariant.secondary,
+        variant: DesignSystemButtonVariant.secondary,
         onPressed: () => openGoalTodaySession(
           context,
           door: door,

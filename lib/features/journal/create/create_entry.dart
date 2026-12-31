@@ -491,12 +491,13 @@ Future<void> autoAssignCategoryEventAgent(WidgetRef ref, JournalEvent event) =>
 /// Accepts an [EventAgentService] and [domainLogger] directly so callers can
 /// capture both before an async gap (avoiding post-await [WidgetRef] usage)
 /// and tests can call it without needing a [WidgetRef]. A failure is reported
-/// to [domainLogger].
+/// to [domainLogger]. An event no model may read yet gets no agent.
 Future<void> autoAssignCategoryEventAgentWith(
   EventAgentService service,
   JournalEvent event, {
   required DomainLogger domainLogger,
 }) async {
+  if (event.isHeldFromModels) return;
   try {
     final categoryId = event.meta.categoryId;
     if (categoryId == null) return;

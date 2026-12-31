@@ -262,6 +262,7 @@ class RealDayAgent implements DayAgentInterface {
     required DateTime end,
     String? title,
     DayAgentCategory? category,
+    bool onlyIfFree = false,
   }) async {
     final identity = await dayAgentService.getDayAgentForDate(plan.dayDate);
     if (identity is! AgentIdentityEntity) {
@@ -277,6 +278,7 @@ class RealDayAgent implements DayAgentInterface {
       end: end,
       title: title,
       categoryId: category?.id,
+      onlyIfFree: onlyIfFree,
     );
     return _projectDayPlan(edited, plan.dayDate);
   }
@@ -327,6 +329,23 @@ class RealDayAgent implements DayAgentInterface {
     );
     _removedBlocks.remove(blockId);
     return _projectDayPlan(restored, plan.dayDate);
+  }
+
+  @override
+  Future<DraftPlan> addTaskToPlan({
+    required DraftPlan plan,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) async {
+    final added = await planService.addTaskToPlan(
+      agentId: await _agentIdFor(plan.dayDate),
+      dayId: dayAgentIdForDate(plan.dayDate),
+      taskId: taskId,
+      start: start,
+      end: end,
+    );
+    return _projectDayPlan(added, plan.dayDate);
   }
 
   @override

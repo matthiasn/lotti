@@ -2632,6 +2632,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'Família GPT · visão + raciocínio';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (no dispositivo)';
+
+  @override
   String get aiProviderUnknownName => 'Provedor de IA';
 
   @override
@@ -5253,28 +5256,78 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get dailyOsBriefingGoalsNow => 'Objetivos para agora';
+
+  @override
   String get dailyOsBriefingIntro =>
       'Como está o dia e o que falta, escrito quando pedes.';
+
+  @override
+  String dailyOsBriefingLaterToday(String goals) {
+    return 'Mais tarde hoje: $goals';
+  }
+
+  @override
+  String get dailyOsBriefingMovedToTomorrow => 'Movido para amanhã';
 
   @override
   String get dailyOsBriefingNoModel =>
       'Configura um modelo para o Daily OS escrever o resumo.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Feito até agora';
+  String get dailyOsBriefingNoTimeToday => 'sem tempo gasto hoje';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Ainda em aberto';
+  String get dailyOsBriefingNotPlanned => 'Não planeado';
+
+  @override
+  String get dailyOsBriefingOpen => 'Resumo';
+
+  @override
+  String get dailyOsBriefingOpenGoal => 'Abrir objetivo';
+
+  @override
+  String dailyOsBriefingOutdated(String time) {
+    return 'Escrito: $time. O dia avançou.';
+  }
+
+  @override
+  String dailyOsBriefingPlanAt(String time) {
+    return 'Planear: $time';
+  }
+
+  @override
+  String dailyOsBriefingPlannedAt(String time) {
+    return 'Planeado: $time';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Ler o resumo em voz alta';
+
+  @override
+  String dailyOsBriefingSpentThatDay(String duration) {
+    return '$duration nesse dia';
+  }
+
+  @override
+  String dailyOsBriefingSpentToday(String duration) {
+    return '$duration hoje';
+  }
 
   @override
   String get dailyOsBriefingTimeLabel => 'Tempo';
 
   @override
-  String get dailyOsBriefingTitle => 'Resumo do dia';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'A resposta do modelo não trazia nenhum resumo. Tenta de novo.';
+
+  @override
+  String dailyOsBriefingWasPlannedAt(String time) {
+    return 'Estava planeado: $time';
+  }
+
+  @override
+  String get dailyOsBriefingWriting => 'Escrevendo o resumo';
 
   @override
   String get dailyOsDayPlan => 'Plano do dia';
@@ -5321,9 +5374,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dailyOsEveningPlanTitle => 'Plano da noite';
-
-  @override
-  String get dailyOsGoalsToday => 'Os teus objetivos de hoje';
 
   @override
   String get dailyOsNextActivityActionFailed =>
@@ -5436,6 +5486,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'A aguardar ligação';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration disponível no orçamento';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration acima do orçamento';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'orçamento esgotado';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'de $capacity';
   }
@@ -5460,6 +5523,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Vence';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Vence e não planeado';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Prioridade';
 
   @override
@@ -5472,18 +5538,39 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Escolhe a prioridade do dia';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$amount por fazer hoje',
+        'week': '$amount por fazer esta semana',
+        'month': '$amount por fazer este mês',
+        'other': '$amount por fazer · últimos $days dias',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading hoje',
+        'week': '$reading esta semana',
+        'month': '$reading este mês',
+        'other': '$reading em $days dias',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Ocultar itens concluídos';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Faltam $count · $duration',
-      one: 'Falta $count · $duration',
-      zero: 'Faltam $count · $duration',
-    );
-    return '$_temp0';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left de $total por fazer';
   }
 
   @override
@@ -5494,7 +5581,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Agora';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plano concluído';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'Tudo';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Mostrar itens concluídos';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'O que falta';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration até agora';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration gasto';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Concluído';
@@ -5512,7 +5618,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'Nenhum tempo registado';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Tempo por tarefa';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration no total';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Sem tarefa';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Tempo gasto';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Tempo gasto hoje';
 
   @override
   String get dailyOsNextBlockCreateEvent => 'Criar um evento';
@@ -7947,6 +8064,37 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escreve uma recapitulação a partir das fotos e notas do evento com IA integrada.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Recebe o nome, as tuas notas, o lugar, quem estava lá e $count fotos.',
+      one: 'Recebe o nome, as tuas notas, o lugar, quem estava lá e 1 foto.',
+      zero: 'Recebe o nome, as tuas notas, o lugar e quem estava lá.',
+    );
+    return '$_temp0 Isso inclui notas de voz, tarefas e tudo o que acrescentares depois, e os teus outros agentes também podem ler. Com um modelo na nuvem, tudo vai para o fornecedor.';
+  }
+
+  @override
+  String get eventConsentLater => 'Deixar um agente ler';
+
+  @override
+  String get eventConsentNoBody => 'Nada daqui vai sozinho para um modelo.';
+
+  @override
+  String get eventConsentNoTitle => 'Este evento não tem agente';
+
+  @override
+  String get eventConsentNotNow => 'Agora não';
+
+  @override
+  String get eventConsentTitle => 'Um agente pode ler este evento?';
+
+  @override
+  String get eventConsentYes => 'Sim, pode ler';
+
+  @override
   String get eventNameLabel => 'Evento:';
 
   @override
@@ -8233,6 +8381,99 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventsFromPostWeek => '± 1 semana';
+
+  @override
+  String get eventShareAfterEvent => 'Registado depois do evento';
+
+  @override
+  String get eventShareAll => 'Todas';
+
+  @override
+  String get eventShareCredit => 'Criado com o Lotti';
+
+  @override
+  String eventShareFewerPhotos(int count) {
+    return 'uma página com menos $count';
+  }
+
+  @override
+  String get eventShareNameStop => 'Dá um nome a esta paragem';
+
+  @override
+  String eventShareNameStopAt(String time) {
+    return 'Nome da paragem das $time';
+  }
+
+  @override
+  String get eventShareNoConnection => 'Precisa de ligação';
+
+  @override
+  String get eventShareNone => 'Nenhuma';
+
+  @override
+  String eventSharePageNumber(int page, int pages) {
+    return 'Página $page de $pages';
+  }
+
+  @override
+  String eventSharePageOf(int page, int pages) {
+    return '$page de $pages';
+  }
+
+  @override
+  String eventSharePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventShareReport => 'O teu relatório';
+
+  @override
+  String get eventShareSave => 'Guardar…';
+
+  @override
+  String eventShareSaved(String name) {
+    return 'Guardado: $name';
+  }
+
+  @override
+  String get eventShareShare => 'Partilhar…';
+
+  @override
+  String eventShareSlideNumber(int page, int pages) {
+    return 'Imagem $page de $pages';
+  }
+
+  @override
+  String eventShareSlides(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imagens',
+      one: '1 imagem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareStory => 'História';
+
+  @override
+  String get eventShareTitle => 'Partilhar resumo';
+
+  @override
+  String eventShareWith(String people) {
+    return 'com $people';
+  }
 
   @override
   String get eventsIntensityClear => 'Claramente';
@@ -13816,6 +14057,134 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get momentAnswerHint => 'Leva o tempo que precisares';
+
+  @override
+  String get momentAnswerLabel => 'A tua resposta';
+
+  @override
+  String get momentAnswerNotSaved => 'A tua resposta não está guardada.';
+
+  @override
+  String get momentAnswerSave => 'Guardar entrada';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Não foi possível adicionar $count pessoas',
+      one: 'Não foi possível adicionar 1 pessoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Não foi possível adicionar $count fotos ou vídeos',
+      one: 'Não foi possível adicionar 1 foto ou vídeo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'muito desagradável',
+        'unpleasant': 'desagradável',
+        'slightlyUnpleasant': 'um pouco desagradável',
+        'slightlyPleasant': 'um pouco agradável',
+        'pleasant': 'agradável',
+        'veryPleasant': 'muito agradável',
+        'other': 'neutro',
+      },
+    );
+    return 'Humor: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Lugar: $places';
+  }
+
+  @override
+  String get momentNotesLabel => 'Queres acrescentar algo?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString passos',
+      one: '1 passo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'Com: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Treino';
+
+  @override
+  String get momentNotSaved => 'O rascunho não está guardado.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Retirar a foto $number';
+  }
+
+  @override
+  String get momentPick => 'Escolher um momento';
+
+  @override
+  String get momentPickFailed => 'Não foi possível abrir as sugestões';
+
+  @override
+  String get momentPickHint =>
+      'Das sugestões de diário da Apple. O Lotti só vê o que escolheres.';
+
+  @override
+  String get momentPicturesTitle => 'Fotos e vídeos';
+
+  @override
+  String get momentPlaceOnMap => 'Um lugar no mapa';
+
+  @override
+  String get momentPlaceRemove => 'Retirar o lugar';
+
+  @override
+  String get momentQuestionTitle => 'Uma pergunta para ti';
+
+  @override
+  String get momentReopen => 'Reabrir';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'A adicionar $number de $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Retirar o vídeo $number';
+  }
+
+  @override
+  String get momentWhoIsComing => 'Quem vem?';
+
+  @override
   String get multiSelectAddButton => 'Adicionar';
 
   @override
@@ -14162,6 +14531,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recomendado';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'Neste dispositivo · voz para texto, inglês';
+
+  @override
   String get onboardingFirstTaskCreatedTitle =>
       'A tua primeira tarefa está pronta';
 
@@ -14199,6 +14572,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'sim';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'Com o TinyASR escrevo o inglês falado neste dispositivo. Para tudo o resto que faço com IA, adiciona mais tarde outro fornecedor nas Definições.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'Sem chave, só um download.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -21866,6 +22246,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get timeTunnelYourDay => 'O teu dia';
+
+  @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB · Inglês';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transcreva inglês falado neste dispositivo sem servidor. Baixe o modelo e selecione-o no seu perfil de inferência.';
 
   @override
   String get transcriptCorrectionNotSaved =>

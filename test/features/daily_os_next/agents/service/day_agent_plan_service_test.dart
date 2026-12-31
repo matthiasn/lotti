@@ -3595,6 +3595,17 @@ void main() {
         );
         expect(unlinked.data.plannedBlocks.single.taskId, isNull);
 
+        await expectLater(
+          service.addTaskToPlan(
+            agentId: _agentId,
+            dayId: _dayId,
+            taskId: 'task-1',
+            start: DateTime(2026, 6, 8, 9),
+            end: DateTime(2026, 6, 8, 9),
+          ),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+
         when(
           () => journalDb.journalEntityById(testRehearsalEvent.meta.id),
         ).thenAnswer((_) async => testRehearsalEvent);
@@ -3691,6 +3702,29 @@ void main() {
           expect(notifications, containsAll([_agentId, _dayId, updated.id]));
         },
       );
+
+      test('moves only into a free slot when asked to, its own time '
+          'aside', () async {
+        seedEditablePlan();
+        Future<DayPlanEntity> move(int hour, {bool onlyIfFree = true}) =>
+            createService().editBlock(
+              agentId: _agentId,
+              dayId: _dayId,
+              blockId: 'block-focus',
+              start: DateTime(2026, 5, 25, hour, 15),
+              end: DateTime(2026, 5, 25, hour + 1, 15),
+              onlyIfFree: onlyIfFree,
+            );
+
+        await expectLater(
+          () => move(14),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+        expect(upsertedEntities, isEmpty);
+        await move(15);
+        await move(14, onlyIfFree: false);
+        expect(upsertedEntities, hasLength(2));
+      });
 
       test('resizing a partial block restates what is left of it', () async {
         // allocated + remainingMinutes is the task's estimate, so the

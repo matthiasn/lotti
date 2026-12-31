@@ -532,7 +532,7 @@ void main() {
   group("a past linked event and its event agent's recap", () {
     final dinnerAt = now.subtract(const Duration(days: 2));
 
-    void stubDinnerWithAgent() {
+    void stubDinnerWithAgent({EventModelConsent? consent}) {
       when(
         () => relationshipRepository.getAllTimelineEntries(any()),
       ).thenAnswer(
@@ -545,10 +545,11 @@ void main() {
               dateFrom: dinnerAt,
               dateTo: dinnerAt.add(const Duration(hours: 2)),
             ),
-            data: const EventData(
+            data: EventData(
               title: 'Dinner',
               stars: 0,
               status: EventStatus.completed,
+              modelConsent: consent,
             ),
           ),
         ],
@@ -625,6 +626,15 @@ void main() {
         contains('  recap: Really nice event going out for dinner.'),
       );
       expect(facts, contains('RELATIONSHIP GOAL'));
+    });
+
+    test('one that waits for a yes is not among the facts', () async {
+      stubDinnerWithAgent(consent: EventModelConsent.asked);
+
+      final (_, facts) = await askAboutAnna();
+
+      expect(facts, contains('RELATIONSHIP GOAL'));
+      expect(facts, isNot(contains('Dinner')));
     });
 
     test('a blank TLDR falls back to the report body', () async {

@@ -4356,6 +4356,12 @@ abstract class AppLocalizations {
   /// **'GPT family · vision + reasoning'**
   String get aiProviderTaglineOpenAi;
 
+  /// No description provided for @aiProviderTinyAsrName.
+  ///
+  /// In en, this message translates to:
+  /// **'TinyASR (on device)'**
+  String get aiProviderTinyAsrName;
+
   /// No description provided for @aiProviderUnknownName.
   ///
   /// In en, this message translates to:
@@ -8574,11 +8580,29 @@ abstract class AppLocalizations {
   /// **'The briefing couldn\'t be written: {reason}'**
   String dailyOsBriefingFailed(String reason);
 
+  /// Heading in the day briefing over the goals worth thinking of at this hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals for now'**
+  String get dailyOsBriefingGoalsNow;
+
   /// Day briefing card before any briefing was written: what the card does when asked.
   ///
   /// In en, this message translates to:
   /// **'Where the day stands and what remains, written when you ask.'**
   String get dailyOsBriefingIntro;
+
+  /// Under the goals of the day briefing: those it raises later in the day, by name, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today: {goals}'**
+  String dailyOsBriefingLaterToday(String goals);
+
+  /// Message after a task was moved from today to tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to tomorrow'**
+  String get dailyOsBriefingMovedToTomorrow;
 
   /// Day briefing card when no model is set up for Daily OS to write with.
   ///
@@ -8586,17 +8610,65 @@ abstract class AppLocalizations {
   /// **'Set up a model for Daily OS to write the briefing.'**
   String get dailyOsBriefingNoModel;
 
-  /// Day briefing section label: what got done or moved this day.
+  /// No time was recorded on a task today; follows its status after a dot.
   ///
   /// In en, this message translates to:
-  /// **'Done so far'**
-  String get dailyOsBriefingProgressLabel;
+  /// **'no time today'**
+  String get dailyOsBriefingNoTimeToday;
 
-  /// Day briefing section label: what is still open for the day.
+  /// A task of the day that has no time on its plan.
   ///
   /// In en, this message translates to:
-  /// **'Still open'**
-  String get dailyOsBriefingRemainingLabel;
+  /// **'Not planned'**
+  String get dailyOsBriefingNotPlanned;
+
+  /// Button on the Agenda's top card that unfolds the day briefing.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefing'**
+  String get dailyOsBriefingOpen;
+
+  /// Button under a goal of the day briefing that opens the goal's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open goal'**
+  String get dailyOsBriefingOpenGoal;
+
+  /// Above a day briefing written a while ago; {time} is a clock time, or a date and a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Written: {time}. The day has moved on.'**
+  String dailyOsBriefingOutdated(String time);
+
+  /// Button that puts a task on today's plan at the next free time.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan at {time}'**
+  String dailyOsBriefingPlanAt(String time);
+
+  /// When a task is on the day's plan; also the message after it was put there.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned at {time}'**
+  String dailyOsBriefingPlannedAt(String time);
+
+  /// Tooltip of the button that reads the day briefing aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read briefing aloud'**
+  String get dailyOsBriefingReadAloud;
+
+  /// Time spent on a task on the shown day, when that is not today
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} that day'**
+  String dailyOsBriefingSpentThatDay(String duration);
+
+  /// Time recorded on a task today, such as 1h 25m today.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} today'**
+  String dailyOsBriefingSpentToday(String duration);
 
   /// Day briefing section label: where the day's recorded time went.
   ///
@@ -8604,17 +8676,23 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get dailyOsBriefingTimeLabel;
 
-  /// Title of the Daily OS day briefing card, written by the planner's model on request.
-  ///
-  /// In en, this message translates to:
-  /// **'Day briefing'**
-  String get dailyOsBriefingTitle;
-
   /// No description provided for @dailyOsBriefingUnreadable.
   ///
   /// In en, this message translates to:
   /// **'The model\'s answer held no briefing. Try again.'**
   String get dailyOsBriefingUnreadable;
+
+  /// When a task that is still open was on the day's plan; that time has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Was planned for {time}'**
+  String dailyOsBriefingWasPlannedAt(String time);
+
+  /// Read to assistive technology while the day briefing is written.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the briefing'**
+  String get dailyOsBriefingWriting;
 
   /// No description provided for @dailyOsDayPlan.
   ///
@@ -8699,12 +8777,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Evening plan'**
   String get dailyOsEveningPlanTitle;
-
-  /// No description provided for @dailyOsGoalsToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Your goals today'**
-  String get dailyOsGoalsToday;
 
   /// No description provided for @dailyOsNextActivityActionFailed.
   ///
@@ -8874,6 +8946,24 @@ abstract class AppLocalizations {
   /// **'Waiting for connection'**
   String get dailyOsNextActivityWaitingForNetwork;
 
+  /// Under a task in the agenda's time list, after its total time: what is left of the task's estimate. Follows a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} of budget left'**
+  String dailyOsNextAgendaBudgetLeft(String duration);
+
+  /// Under a task in the agenda's time list, after its total time: how far its time is past its estimate. Follows a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} over budget'**
+  String dailyOsNextAgendaBudgetOver(String duration);
+
+  /// Under a task in the agenda's time list, after its total time: its time is exactly its estimate. Follows a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'budget used up'**
+  String get dailyOsNextAgendaBudgetUsed;
+
   /// No description provided for @dailyOsNextAgendaCapacityOf.
   ///
   /// In en, this message translates to:
@@ -8897,6 +8987,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Due'**
   String get dailyOsNextAgendaDue;
+
+  /// Agenda section header over the tasks due that day which the day's plan does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'Due and not planned'**
+  String get dailyOsNextAgendaDueNotPlanned;
 
   /// Agenda section header over the day's focus: the one task that must happen that day.
   ///
@@ -8922,17 +9018,29 @@ abstract class AppLocalizations {
   /// **'Pick the day\'s focus'**
   String get dailyOsNextAgendaFocusPick;
 
+  /// Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps. A rolling period is the days up to today, never days to come.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left · last {days} days}}'**
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period);
+
+  /// Under a goal on the agenda: how much of a measured target is reached in its period. reading is like 3,100 of 8,000 steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{{reading} today} week{{reading} this week} month{{reading} this month} other{{reading} in {days} days}}'**
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading);
+
   /// No description provided for @dailyOsNextAgendaHideDone.
   ///
   /// In en, this message translates to:
   /// **'Hide finished items'**
   String get dailyOsNextAgendaHideDone;
 
-  /// Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.
+  /// Summary beside an agenda section header, and of the whole plan, while only what is left is shown: how many of all items are still to do.
   ///
   /// In en, this message translates to:
-  /// **'{count} left · {duration}'**
-  String dailyOsNextAgendaLeft(int count, String duration);
+  /// **'{left} of {total} left'**
+  String dailyOsNextAgendaLeftOf(int left, int total);
 
   /// No description provided for @dailyOsNextAgendaNoPlanTitle.
   ///
@@ -8946,11 +9054,41 @@ abstract class AppLocalizations {
   /// **'Now'**
   String get dailyOsNextAgendaNow;
 
+  /// Agenda summary line under the What's left filter when every planned item is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan done'**
+  String get dailyOsNextAgendaPlanDone;
+
+  /// Agenda switch: show everything, done or not.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get dailyOsNextAgendaShowAll;
+
   /// No description provided for @dailyOsNextAgendaShowDone.
   ///
   /// In en, this message translates to:
   /// **'Show finished items'**
   String get dailyOsNextAgendaShowDone;
+
+  /// Agenda switch: show only what is still to do. Keep it short, it shares a small segmented control.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s left'**
+  String get dailyOsNextAgendaShowLeft;
+
+  /// Beside the header of the time spent today: the day's total up to now.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} so far'**
+  String dailyOsNextAgendaSoFar(String duration);
+
+  /// Agenda summary line: the time recorded on the day so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} spent'**
+  String dailyOsNextAgendaSpent(String duration);
 
   /// No description provided for @dailyOsNextAgendaStateDone.
   ///
@@ -8982,11 +9120,29 @@ abstract class AppLocalizations {
   /// **'No time recorded'**
   String get dailyOsNextAgendaStateUntouched;
 
-  /// Daily OS agenda: heading over the day's recorded time summed per task.
+  /// Under a task in the agenda's time list: all time ever recorded on the task.
   ///
   /// In en, this message translates to:
-  /// **'Time per task'**
-  String get dailyOsNextAgendaTaskTotals;
+  /// **'{duration} in all'**
+  String dailyOsNextAgendaTimeInAll(String duration);
+
+  /// Last row of the agenda's time list: time recorded on an event, a workout or an entry without a task.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on a task'**
+  String get dailyOsNextAgendaTimeNoTask;
+
+  /// Agenda section header over the time recorded per task on a day other than today.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent'**
+  String get dailyOsNextAgendaTimeSpent;
+
+  /// Agenda section header over the time recorded per task today.
+  ///
+  /// In en, this message translates to:
+  /// **'Time spent today'**
+  String get dailyOsNextAgendaTimeSpentToday;
 
   /// No description provided for @dailyOsNextBlockCreateEvent.
   ///
@@ -12912,6 +13068,48 @@ abstract class AppLocalizations {
   /// **'Writes a recap from the event\'s photos and notes with built-in AI.'**
   String get eventAgentAssignHint;
 
+  /// What the agent would get to read.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} That includes voice notes, tasks and whatever else you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.'**
+  String eventConsentBody(int count);
+
+  /// No description provided for @eventConsentLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Let an agent read it'**
+  String get eventConsentLater;
+
+  /// No description provided for @eventConsentNoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here goes to a model on its own.'**
+  String get eventConsentNoBody;
+
+  /// Heading once the user said not now.
+  ///
+  /// In en, this message translates to:
+  /// **'No agent on this event'**
+  String get eventConsentNoTitle;
+
+  /// No description provided for @eventConsentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get eventConsentNotNow;
+
+  /// Asked on an event made of a picked moment, before any model reads it.
+  ///
+  /// In en, this message translates to:
+  /// **'Let an agent read this event?'**
+  String get eventConsentTitle;
+
+  /// No description provided for @eventConsentYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, let it read'**
+  String get eventConsentYes;
+
   /// No description provided for @eventNameLabel.
   ///
   /// In en, this message translates to:
@@ -13325,6 +13523,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'± 1 week'**
   String get eventsFromPostWeek;
+
+  /// Heading over entries recorded once the event was over
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded after the event'**
+  String get eventShareAfterEvent;
+
+  /// Ticks all photos of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get eventShareAll;
+
+  /// Small line at the foot of what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Generated with Lotti'**
+  String get eventShareCredit;
+
+  /// Follows the number of photos: it would fit on one page with so many fewer
+  ///
+  /// In en, this message translates to:
+  /// **'one page with {count} fewer'**
+  String eventShareFewerPhotos(int count);
+
+  /// Hint in the empty name field of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'Name this stop'**
+  String get eventShareNameStop;
+
+  /// What a screen reader says of that field
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the stop at {time}'**
+  String eventShareNameStopAt(String time);
+
+  /// Under the map switch, when the map cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a connection'**
+  String get eventShareNoConnection;
+
+  /// Unticks all photos of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get eventShareNone;
+
+  /// No description provided for @eventSharePageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {pages}'**
+  String eventSharePageNumber(int page, int pages);
+
+  /// Printed at the foot of a page
+  ///
+  /// In en, this message translates to:
+  /// **'{page} of {pages}'**
+  String eventSharePageOf(int page, int pages);
+
+  /// No description provided for @eventSharePages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String eventSharePages(int count);
+
+  /// Format of a shared event: a PDF
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get eventSharePdf;
+
+  /// Switch that puts the report on the event into what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Your report'**
+  String get eventShareReport;
+
+  /// Button that opens a save dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save…'**
+  String get eventShareSave;
+
+  /// The name of the file or folder it was saved to
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {name}'**
+  String eventShareSaved(String name);
+
+  /// Button that opens the share sheet of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get eventShareShare;
+
+  /// No description provided for @eventShareSlideNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {page} of {pages}'**
+  String eventShareSlideNumber(int page, int pages);
+
+  /// How many story images it will be
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 slide} other{{count} slides}}'**
+  String eventShareSlides(int count);
+
+  /// Format of a shared event: images of 9 by 16 for the story of a social app
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get eventShareStory;
+
+  /// Menu item and title of the sheet that makes a PDF or story images from an event
+  ///
+  /// In en, this message translates to:
+  /// **'Share summary'**
+  String get eventShareTitle;
+
+  /// Follows the date of the event in what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'with {people}'**
+  String eventShareWith(String people);
 
   /// Answer to how strongly an event was felt: the middle one.
   ///
@@ -22364,6 +22688,156 @@ abstract class AppLocalizations {
   /// **'{count} model{count, plural, =1{} other{s}} selected'**
   String modelManagementSelectedCount(int count);
 
+  /// No description provided for @momentAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time'**
+  String get momentAnswerHint;
+
+  /// No description provided for @momentAnswerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get momentAnswerLabel;
+
+  /// No description provided for @momentAnswerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer is not saved.'**
+  String get momentAnswerNotSaved;
+
+  /// No description provided for @momentAnswerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save entry'**
+  String get momentAnswerSave;
+
+  /// Warning after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person could not be added} other{{count} people could not be added}}'**
+  String momentMissingPeople(int count);
+
+  /// Warning in the draft and after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video could not be added} other{{count} photos or videos could not be added}}'**
+  String momentMissingPictures(int count);
+
+  /// Line in the note of an event: the state of mind logged in Apple Health.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood: {mood, select, veryUnpleasant{very unpleasant} unpleasant{unpleasant} slightlyUnpleasant{slightly unpleasant} slightlyPleasant{slightly pleasant} pleasant{pleasant} veryPleasant{very pleasant} other{neutral}}'**
+  String momentNoteMood(String mood);
+
+  /// Line in the note of an event: what the places are called.
+  ///
+  /// In en, this message translates to:
+  /// **'Place: {places}'**
+  String momentNotePlace(String places);
+
+  /// No description provided for @momentNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add?'**
+  String get momentNotesLabel;
+
+  /// Line in the note of an event: steps walked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String momentNoteSteps(int count);
+
+  /// Line in the note of an event: contacts who were there and are not among the people in Lotti.
+  ///
+  /// In en, this message translates to:
+  /// **'With: {names}'**
+  String momentNoteWith(String names);
+
+  /// Line in the note of an event: a workout whose kind is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get momentNoteWorkout;
+
+  /// No description provided for @momentNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft is not saved.'**
+  String get momentNotSaved;
+
+  /// Screen reader label of the button on a photo in a draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out photo {number}'**
+  String momentPhotoRemove(int number);
+
+  /// Row of the Add menu that opens Apple's Journaling Suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a moment'**
+  String get momentPick;
+
+  /// No description provided for @momentPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The suggestions could not be opened'**
+  String get momentPickFailed;
+
+  /// No description provided for @momentPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Apple’s journaling suggestions. Lotti sees only what you pick.'**
+  String get momentPickHint;
+
+  /// No description provided for @momentPicturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos'**
+  String get momentPicturesTitle;
+
+  /// A place in a draft that has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'A place on the map'**
+  String get momentPlaceOnMap;
+
+  /// No description provided for @momentPlaceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out the place'**
+  String get momentPlaceRemove;
+
+  /// Title of the sheet with a question Apple suggested to think about.
+  ///
+  /// In en, this message translates to:
+  /// **'A question for you'**
+  String get momentQuestionTitle;
+
+  /// No description provided for @momentReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get momentReopen;
+
+  /// On the save button while photos and videos are added.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding {number} of {total}'**
+  String momentSaving(int number, int total);
+
+  /// Spoken by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out video {number}'**
+  String momentVideoRemove(int number);
+
+  /// No description provided for @momentWhoIsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is coming?'**
+  String get momentWhoIsComing;
+
   /// No description provided for @multiSelectAddButton.
   ///
   /// In en, this message translates to:
@@ -22958,6 +23432,12 @@ abstract class AppLocalizations {
   /// **'Recommended'**
   String get onboardingConnectRecommended;
 
+  /// No description provided for @onboardingConnectTinyAsrTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device · speech to text, English'**
+  String get onboardingConnectTinyAsrTagline;
+
   /// No description provided for @onboardingFirstTaskCreatedTitle.
   ///
   /// In en, this message translates to:
@@ -23023,6 +23503,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'yes'**
   String get onboardingMetricsYes;
+
+  /// No description provided for @onboardingSpeechModelText.
+  ///
+  /// In en, this message translates to:
+  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
+  String get onboardingSpeechModelText;
+
+  /// No description provided for @onboardingSpeechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed, just one download.'**
+  String get onboardingSpeechModelTitle;
 
   /// No description provided for @onboardingStageProgress.
   ///
@@ -34852,6 +35344,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your day'**
   String get timeTunnelYourDay;
+
+  /// No description provided for @tinyAsrModelSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB · English'**
+  String tinyAsrModelSize(String size);
+
+  /// No description provided for @tinyAsrProviderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.'**
+  String get tinyAsrProviderDescription;
 
   /// Error toast when accepting or rejecting a transcript correction could not be stored.
   ///

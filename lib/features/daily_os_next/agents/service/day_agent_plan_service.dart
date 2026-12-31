@@ -241,15 +241,21 @@ class DayAgentPlanService {
     required DateTime end,
     String? title,
     String? categoryId,
-  }) => _editor.editBlock(
-    agentId: agentId,
-    dayId: dayId,
-    blockId: blockId,
-    start: start,
-    end: end,
-    title: title,
-    categoryId: categoryId,
-  );
+    bool onlyIfFree = false,
+  }) {
+    Future<DayPlanEntity> edit() => _editor.editBlock(
+      agentId: agentId,
+      dayId: dayId,
+      blockId: blockId,
+      start: start,
+      end: end,
+      title: title,
+      categoryId: categoryId,
+      onlyIfFree: onlyIfFree,
+    );
+    // The slot is checked and taken in one step.
+    return onlyIfFree ? syncService.runInTransaction(edit) : edit();
+  }
 
   /// Takes a planned block off the plan; see [DayAgentBlockActions].
   Future<({DayPlanEntity plan, PlannedBlock removed})> removeBlock({
@@ -271,6 +277,21 @@ class DayAgentPlanService {
     agentId: agentId,
     dayId: dayId,
     block: block,
+  );
+
+  /// Puts a task on the plan; see [DayAgentBlockActions.addTask].
+  Future<DayPlanEntity> addTaskToPlan({
+    required String agentId,
+    required String dayId,
+    required String taskId,
+    required DateTime start,
+    required DateTime end,
+  }) => _blockActions.addTask(
+    agentId: agentId,
+    dayId: dayId,
+    taskId: taskId,
+    start: start,
+    end: end,
   );
 
   /// Ties a planned block to an existing task.

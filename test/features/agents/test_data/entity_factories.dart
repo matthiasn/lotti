@@ -4,6 +4,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/agents/attention_negotiation.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
+import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/day_directive_models.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/evening_plan.dart';
@@ -394,6 +395,28 @@ DayTaskNotesEntity makeTestDayTaskNotes({
     vectorClock: null,
     deletedAt: deletedAt,
   ) as DayTaskNotesEntity;
+}
+
+DayBriefingEntity makeTestDayBriefing({
+  String dayId = 'dayplan-2026-05-25',
+  DayBriefingData data = const DayBriefingData(
+    lead: 'The feeder comes first.',
+    mayNamePrivate: false,
+  ),
+  DateTime? createdAt,
+  DateTime? updatedAt,
+  DateTime? deletedAt,
+}) {
+  return AgentDomainEntity.dayBriefing(
+    id: 'day_briefing:$dayId',
+    agentId: 'daily_os_planner',
+    dayId: dayId,
+    data: data,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: null,
+    deletedAt: deletedAt,
+  ) as DayBriefingEntity;
 }
 
 DayDirectiveEntity makeTestDayDirective({

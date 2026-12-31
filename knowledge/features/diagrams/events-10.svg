@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 396" width="756" height="396" role="img" aria-labelledby="events-10-title events-10-desc" data-source-hash="35f0a15ecddbf2d7">
+<title id="events-10-title">Shown to somebody else</title>
+<desc id="events-10-desc">State machine covering Choosing, Making, HandingOver.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="756" height="396" rx="10"/>
+<path class="edge" d="M454,222 L454,234 Q454,242 462,242 L559,242 Q567,242 567,250 L567,304 Q567,306 565,306 L565,306 Q563,306 563,308 L563,330" marker-end="url(#ah)"/>
+<path class="edge" d="M523,343.3 L511.7,343.3 Q505,343.3 505,350 L505,350 Q505,356.7 511.7,356.7 L523,356.7" marker-end="url(#ah)"/>
+<path class="edge" d="M583,330 L583,308.5 Q583,306 585.5,306 L585.5,306 Q588,306 588,303.5 L588,85.5 Q588,84 586.5,84 L586.5,84 Q585,84 585,82.5 L585,64" marker-end="url(#ah)"/>
+<path class="edge" d="M550,64 L550,76 Q550,84 542,84 L186,84 Q178,84 178,92 L178,298 Q178,306 186,306 L295,306 Q303,306 303,314 L303,330" marker-end="url(#ah)"/>
+<path class="edge" d="M567,64 L567,90 Q567,98 559,98 L366,98 Q358,98 358,106 L358,182" marker-end="url(#ah)"/>
+<path class="edge" d="M602,64 L602,83.5 Q602,84 602.5,84 L602.5,84 Q603,84 603,84.5 L603,330" marker-end="url(#ah)"/>
+<path class="edge" d="M379,222 L379,234 Q379,242 387,242 L434,242 Q442,242 442,250 L442,298 Q442,306 450,306 L535,306 Q543,306 543,314 L543,330" marker-end="url(#ah)"/>
+<path class="edge" d="M337,222 L337,234 Q337,242 329,242 L317,242 Q309,242 309,250 L309,330" marker-end="url(#ah)"/>
+<rect class="mask" x="457" y="266" width="104" height="20" rx="3"/><text class="label" x="509" y="279.2" text-anchor="middle">Share summary</text>
+<rect class="mask" x="355" y="332" width="144" height="36" rx="3"/><text class="label" x="427" y="345.2" text-anchor="middle">tick, name a stop, PDF</text><text class="label" x="427" y="361.2" text-anchor="middle">or story</text>
+<rect class="mask" x="486" y="192" width="96" height="20" rx="3"/><text class="label" x="534" y="205.2" text-anchor="middle">Share or Save</text>
+<rect class="mask" x="24" y="184" width="148" height="36" rx="3"/><text class="label" x="98" y="197.2" text-anchor="middle">closed, nothing handed</text><text class="label" x="98" y="213.2" text-anchor="middle">over</text>
+<rect class="mask" x="280" y="118" width="72" height="20" rx="3"/><text class="label" x="316" y="131.2" text-anchor="middle">files made</text>
+<rect class="mask" x="610" y="192" width="120" height="20" rx="3"/><text class="label" x="670" y="205.2" text-anchor="middle">failed, and says so</text>
+<rect class="mask" x="324" y="266" width="112" height="20" rx="3"/><text class="label" x="380" y="279.2" text-anchor="middle">dialog dismissed</text>
+<rect class="mask" x="199" y="266" width="104" height="20" rx="3"/><text class="label" x="251" y="279.2" text-anchor="middle">shared or saved</text>
+<circle class="dot" cx="454" cy="214" r="7"/>
+<rect class="node" x="523" y="330" width="100" height="40" rx="6"/><text class="name" x="573" y="353.8" text-anchor="middle">Choosing</text>
+<rect class="node" x="532" y="24" width="88" height="40" rx="6"/><text class="name" x="576" y="47.8" text-anchor="middle">Making</text>
+<circle class="ring" cx="306" cy="340" r="9"/><circle class="dot" cx="306" cy="340" r="5"/>
+<rect class="node" x="294" y="182" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="358" y="205.8" text-anchor="middle">HandingOver</text>
+</svg>

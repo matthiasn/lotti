@@ -25,6 +25,11 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   event: with the photos on the device from those days, found by date and chosen by the user,
   and what they say about it now. The post stays as it was imported and is a row
   on the timeline.
+- **Begins with a moment the iPhone suggests.** *Pick a moment* in the **Add** menu opens
+  Apple's Journaling Suggestions. The one picked there becomes a draft with its photos and videos,
+  place, people and date, and an event once it is saved; a question of Apple's
+  becomes an entry. No agent reads such an event until the user says yes on its page.
+  From iOS 26 on Apple's own journaling notification can open Lotti at its moment.
 - **Finds a moment fast.** The overview's search field matches event titles and
   notes as you type, and the filter narrows by status and by category, and to
   events with no final report, in any combination — the same header, filter
@@ -112,6 +117,11 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   **Set cover** on the photo in view, or from the **Change cover** picker in
   the header's menu. The gallery badges the chosen cover, and the header says
   **Set cover** while the cover is only the default.
+- **Can be shown to somebody without Lotti.** *Share summary* in the header's
+  menu makes an A4 page of the event, or 9:16 pictures for a story. The user
+  ticks what is on them and sees them change; private entries, words that were
+  said, people, and what was recorded afterwards start unticked. Phones open the
+  share sheet, computers ask where to save.
 - **Reads in the user's language.** Statuses and relative dates are rendered in
   the active language, so switching language changes the wording immediately.
 
@@ -128,8 +138,8 @@ infrastructure without inheriting task behaviour.
 
 ```text
 lib/features/events/
-├── logic/      a report's draft: numbered sources in, sentences with sources out; the days around a post
-├── service/    writes the report, makes an event of a post
+├── logic/      a report's draft: numbered sources in, sentences with sources out; the days around a post, the note of a picked moment; what of an event is shared, and its pages and slides
+├── service/    writes the report, makes an event of a post or of a picked moment, draws what is shared and hands it over
 ├── state/
 └── ui/{model,pages,widgets}
 ```

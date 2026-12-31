@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/services/share_service.dart';
 import 'package:mocktail/mocktail.dart';
@@ -52,5 +54,31 @@ void main() {
             as ShareParams;
     expect(params.text, 'just text');
     expect(params.subject, isNull);
+  });
+
+  test('shareFiles hands the paths over, from where the button is', () async {
+    const origin = Rect.fromLTWH(10, 20, 100, 48);
+
+    final isShared = await service.shareFiles(
+      ['/tmp/a.jpg', '/tmp/b.jpg'],
+      origin: origin,
+    );
+
+    expect(isShared, isTrue);
+    final params =
+        verify(() => platform.share(captureAny())).captured.single
+            as ShareParams;
+    expect(params.files!.map((file) => file.path), [
+      '/tmp/a.jpg',
+      '/tmp/b.jpg',
+    ]);
+    expect(params.sharePositionOrigin, origin);
+  });
+
+  test('shareFiles says when the user backed out', () async {
+    when(() => platform.share(any())).thenAnswer(
+      (_) async => const ShareResult('', ShareResultStatus.dismissed),
+    );
+    expect(await service.shareFiles(['/tmp/a.jpg']), isFalse);
   });
 }

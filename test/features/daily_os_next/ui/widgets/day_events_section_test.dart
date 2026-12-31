@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_events_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
@@ -39,6 +40,7 @@ Future<void> _pump(
   _Load load, {
   Stream<bool>? showsPrivate,
   Set<String> plannedEventIds = const {},
+  bool leftOnly = false,
 }) async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
@@ -47,6 +49,7 @@ Future<void> _pump(
       ),
       overrides: [
         dayEventsProvider.overrideWith((ref, date) => load()),
+        dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => leftOnly),
         configFlagProvider(
           privateFlag,
         ).overrideWith((ref) => showsPrivate ?? Stream.value(true)),
@@ -108,6 +111,28 @@ void main() {
     );
     expect(find.text('Ice walk'), findsOneWidget);
     expect(find.textContaining('done'), findsNothing);
+  });
+
+  testWidgets("under What's left only the events still to be completed are "
+      'listed', (tester) async {
+    final done = [
+      _event('Fish market', DateTime(2026, 6, 8, 9), EventStatus.completed),
+      _event('Ice walk', DateTime(2026, 6, 8, 14), EventStatus.cancelled),
+    ];
+    await _pump(
+      tester,
+      () async => [
+        ...done,
+        _event('Rehearsal', DateTime(2026, 6, 8, 18), EventStatus.planned),
+      ],
+      leftOnly: true,
+    );
+    expect(_rows(tester).map((row) => row[1]), ['Rehearsal']);
+    expect(find.text('1 of 2 left'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(tester, () async => done, leftOnly: true);
+    expect(find.text('Events'), findsNothing);
   });
 
   testWidgets('leaves out the events the plan holds time for', (tester) async {

@@ -30,6 +30,7 @@ class QueryAccessSnapshot {
 
   bool allowsEntry(JournalEntity entry, {bool allowDeleted = false}) =>
       (allowDeleted || entry.meta.deletedAt == null) &&
+      !entry.isHeldFromModels &&
       (showPrivate || entry.meta.private != true) &&
       allowsCategory(entry.meta.categoryId);
 
