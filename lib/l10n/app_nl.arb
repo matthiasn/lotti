@@ -4188,7 +4188,7 @@
   "goalPanelPausedFor": "{day, select, today{Gepauzeerd voor vandaag} yesterday{Gepauzeerd voor gisteren} other{Gepauzeerd voor {weekday}}}",
   "goalPanelRecordFor": "{day, select, today{Opnemen voor vandaag} yesterday{Opnemen voor gisteren} other{Opnemen voor {weekday}}}",
   "goalPanelRecordingFor": "{day, select, today{Bezig met opnemen voor vandaag} yesterday{Bezig met opnemen voor gisteren} other{Bezig met opnemen voor {weekday}}}",
-  "goalPanelRecordingWaiting": "{day, select, today{Bekijk de opname van vandaag} yesterday{Bekijk de opname van gisteren} other{Bekijk de opname van {weekday}}}",
+  "goalPanelRecordingWaiting": "{day, select, today{Bekijk de opname voor vandaag} yesterday{Bekijk de opname voor gisteren} other{Bekijk de opname voor {weekday}}}",
   "goalPanelSavedAdd": "Bewaard, maar nog niet toegevoegd.",
   "goalPanelSavedConfirm": "Bewaard. Bevestig om mee te tellen.",
   "goalPanelSavedConfirmFirst": "Bewaard. 1 van {count} te bevestigen.",

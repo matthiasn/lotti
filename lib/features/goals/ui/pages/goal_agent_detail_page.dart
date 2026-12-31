@@ -304,10 +304,18 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     if (choice == null || !mounted) return;
     switch (choice) {
       case GoalCreateChoice.recordAnother:
-        ref
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        final failed = context.messages.goalPageLoadFailed;
+        final ready = await ref
             .read(goalCheckInPanelControllerProvider(agentId).notifier)
-            .record(panel!.selected.day);
-        _scrollToPanel();
+            .recordWhenReady(panel!.selected.day);
+        if (!mounted) return;
+        if (ready) return _scrollToPanel();
+        messenger?.showDesignSystemToast(
+          tone: DesignSystemToastTone.error,
+          title: failed,
+          replaceCurrent: true,
+        );
       case GoalCreateChoice.logToday:
         _logToday(progress!);
       case GoalCreateChoice.reflectToday:

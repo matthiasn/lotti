@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/goals/logic/goal_checkin_panel.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
@@ -111,7 +112,17 @@ class GoalCheckInPanelController extends Notifier<GoalCheckInPanelChoice> {
 
   @override
   GoalCheckInPanelChoice build() {
-    ref.listen(goalCheckInTakeProvider(_agentId), (_, _) => _settle());
+    ref
+      ..listen(goalCheckInTakeProvider(_agentId), (_, _) => _settle())
+      ..listen(goalCheckInEntriesProvider(_agentId), (was, now) {
+        // Deleted elsewhere: it is not one still being saved.
+        bool holds(List<JournalEntity>? entries) =>
+            entries?.any(
+              (it) => it.meta.id == state.saved && !it.isDeleted,
+            ) ??
+            false;
+        if (holds(was) && !holds(now)) ended();
+      });
     return _none;
   }
 
@@ -144,6 +155,20 @@ class GoalCheckInPanelController extends Notifier<GoalCheckInPanelChoice> {
   /// Starts a take for [day]: the panel's recorder starts it when it shows.
   void record(DateTime day) =>
       state = (day: day, recording: true, saved: null, confirmed: null);
+
+  /// [record] once the goal has the row a take is linked to; false when it
+  /// has none, and the take would be lost to the goal.
+  Future<bool> recordWhenReady(DateTime day) async {
+    String? goalId;
+    try {
+      goalId = await ref.read(goalCaptureTargetProvider(_agentId).future);
+    } on Object {
+      goalId = null;
+    }
+    // Asked for on a page that is gone by now, nothing starts.
+    if (ref.mounted && _cards > 0 && goalId != null) record(day);
+    return goalId != null;
+  }
 
   /// The take for the day ended as [entryId], or as nothing.
   void ended([String? entryId]) => state = (

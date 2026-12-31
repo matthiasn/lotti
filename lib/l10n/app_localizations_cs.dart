@@ -11184,8 +11184,8 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Zkontrolovat dnešní nahrávku',
-        'yesterday': 'Zkontrolovat včerejší nahrávku',
+        'today': 'Zkontrolovat nahrávku za dnešek',
+        'yesterday': 'Zkontrolovat nahrávku za včerejšek',
         'other': 'Zkontrolovat nahrávku: $weekday',
       },
     );

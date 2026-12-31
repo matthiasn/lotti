@@ -3903,7 +3903,7 @@
   "goalPanelPausedFor": "{day, select, today{En pausa para hoy} yesterday{En pausa para ayer} other{En pausa para el {weekday}}}",
   "goalPanelRecordFor": "{day, select, today{Grabar para hoy} yesterday{Grabar para ayer} other{Grabar para el {weekday}}}",
   "goalPanelRecordingFor": "{day, select, today{Grabando para hoy} yesterday{Grabando para ayer} other{Grabando para el {weekday}}}",
-  "goalPanelRecordingWaiting": "{day, select, today{Revisa la grabación de hoy} yesterday{Revisa la grabación de ayer} other{Revisa la grabación del {weekday}}}",
+  "goalPanelRecordingWaiting": "{day, select, today{Revisa la grabación para hoy} yesterday{Revisa la grabación para ayer} other{Revisa la grabación para el {weekday}}}",
   "goalPanelSavedAdd": "Guardada, pero aún sin añadir.",
   "goalPanelSavedConfirm": "Guardada. Confirma para que cuente.",
   "goalPanelSavedConfirmFirst": "Guardada. 1 de {count} por confirmar.",

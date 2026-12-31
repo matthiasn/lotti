@@ -350,6 +350,14 @@ void main() {
         goalRecording('a1', DateTime(2026, 8, 13, 19), words: 'The ridge.'),
       ]);
       habits = GoalHabitDays({13});
+      final orchestrator = MockWakeOrchestrator();
+      when(
+        () => orchestrator.requestContentWake(
+          agentId: any(named: 'agentId'),
+          reason: any(named: 'reason'),
+          triggerTokens: any(named: 'triggerTokens'),
+        ),
+      ).thenReturn(true);
       await tester.pumpWidget(
         makeTestableWidgetWithScaffold(
           GoalCheckInDayAction(
@@ -359,7 +367,7 @@ void main() {
           overrides: [
             journalRepositoryProvider.overrideWithValue(store),
             goalHabitCompletionServiceProvider.overrideWithValue(habits),
-            wakeOrchestratorProvider.overrideWithValue(MockWakeOrchestrator()),
+            wakeOrchestratorProvider.overrideWithValue(orchestrator),
             goalCheckInEntriesProvider(
               kJournalAgentId,
             ).overrideWithValue(store.entries.value),
@@ -390,11 +398,37 @@ void main() {
       expect(habits.done, {11});
     });
 
-    testWidgets('its own day changes nothing', (tester) async {
+    testWidgets('its own day keeps the count where it is', (tester) async {
       await openPicker(tester);
       await tester.tap(pick(13));
       await tester.pumpAndSettle();
-      expect(store.recording('a1').data.referencedDay, isNull);
+      expect(
+        GoalAudioCheckIn(store.recording('a1')).day,
+        DateTime(2026, 8, 13),
+      );
+      expect(habits.done, {13});
+    });
+
+    testWidgets('the day still shown is picked again after another synced '
+        'in', (tester) async {
+      await openPicker(tester);
+      store.put(
+        goalRecording(
+          'a1',
+          DateTime(2026, 8, 13, 19),
+          day: DateTime(2026, 8, 11),
+          words: 'The ridge.',
+        ),
+      );
+      habits.done
+        ..clear()
+        ..add(11);
+      await tester.tap(pick(13));
+      await tester.pumpAndSettle();
+      expect(
+        GoalAudioCheckIn(store.recording('a1')).day,
+        DateTime(2026, 8, 13),
+      );
       expect(habits.done, {13});
     });
 

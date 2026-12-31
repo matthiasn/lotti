@@ -3910,7 +3910,7 @@
   "goalPanelPausedFor": "{day, select, today{Pozastaveno za dnešek} yesterday{Pozastaveno za včerejšek} other{Pozastaveno: {weekday}}}",
   "goalPanelRecordFor": "{day, select, today{Nahrát za dnešek} yesterday{Nahrát za včerejšek} other{Nahrát: {weekday}}}",
   "goalPanelRecordingFor": "{day, select, today{Nahrává se za dnešek} yesterday{Nahrává se za včerejšek} other{Nahrává se: {weekday}}}",
-  "goalPanelRecordingWaiting": "{day, select, today{Zkontrolovat dnešní nahrávku} yesterday{Zkontrolovat včerejší nahrávku} other{Zkontrolovat nahrávku: {weekday}}}",
+  "goalPanelRecordingWaiting": "{day, select, today{Zkontrolovat nahrávku za dnešek} yesterday{Zkontrolovat nahrávku za včerejšek} other{Zkontrolovat nahrávku: {weekday}}}",
   "goalPanelSavedAdd": "Uloženo, ale zatím nepřidáno.",
   "goalPanelSavedConfirm": "Uloženo. Potvrď, aby se počítala.",
   "goalPanelSavedConfirmFirst": "Uloženo. K potvrzení: 1 z {count}.",

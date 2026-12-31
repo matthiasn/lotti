@@ -5,7 +5,7 @@ description: "The one recorder every surface wears — a level line over a timed
 resource: ../../../lib/features/speech/ui/widgets/recording
 tags: [speech, ui, recorder, recording-strip, visualization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-26T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T14:45:00Z }
 stale_after: 2027-04-02
 sources:
   - id: src

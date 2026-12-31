@@ -102,7 +102,8 @@ class _GoalReflectionVoiceNotesState
           AudioPlayerWidget(audio),
           SizedBox(height: tokens.spacing.step2),
         ],
-        if (canRecord && _recording)
+        // A take runs on past midnight: only starting one is for today.
+        if (_recording && goalEntryId != null)
           InlineRecorder(
             linkedId: goalEntryId,
             // The goal's category, like the composer's check-ins.

@@ -252,4 +252,22 @@ void main() {
     await gesture.moveTo(Offset.zero);
     await tester.pump();
   });
+
+  testWidgets('a take that runs past midnight keeps its controls', (
+    tester,
+  ) async {
+    await pump(tester, day: today);
+    await tester.tap(
+      find.byKey(const ValueKey('goal-reflection-add-voice-note')),
+    );
+    await tester.pump();
+    expect(find.byType(InlineRecorder), findsOneWidget);
+
+    await withClock(Clock.fixed(today.add(const Duration(days: 1))), () async {
+      tester.element(find.byType(GoalReflectionVoiceNotes)).markNeedsBuild();
+      await tester.pump();
+    });
+    expect(find.byType(InlineRecorder), findsOneWidget);
+    expect(recorder.stopCalls, 0);
+  });
 }

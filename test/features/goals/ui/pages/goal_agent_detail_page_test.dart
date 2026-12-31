@@ -6014,6 +6014,8 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // The goal's journal row could not be written yet.
+    String? goalEntry;
     final store = GoalRecordingStore([
       goalRecording('said', DateTime(2026, 8, 16, 9), words: 'A calm day.'),
     ]);
@@ -6052,7 +6054,7 @@ void main() {
             ).overrideWithValue(kJournalGoalId),
             goalCaptureTargetProvider(
               kJournalAgentId,
-            ).overrideWith((ref) async => kJournalGoalId),
+            ).overrideWith((ref) async => goalEntry),
             goalCategoryIdProvider(
               kJournalAgentId,
             ).overrideWith((ref) async => null),
@@ -6084,6 +6086,21 @@ void main() {
         find.byKey(const ValueKey('goal-create-reflectToday')),
         findsNothing,
       );
+      await tester.tap(find.byKey(const ValueKey('goal-create-recordAnother')));
+      await pumpFrames(tester);
+      await pumpFrames(tester);
+      expect(recorder.recordDays, isEmpty);
+      expect(find.byType(GoalActionBar), findsOneWidget);
+      expect(find.byType(DesignSystemToast), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+
+      goalEntry = kJournalGoalId;
+      ProviderScope.containerOf(
+        tester.element(find.byType(GoalCheckInPanelCard)),
+      ).invalidate(goalCaptureTargetProvider(kJournalAgentId));
+      await tester.tap(find.byKey(GoalActionBar.addKey));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('goal-create-recordAnother')));
       await pumpFrames(tester);
       await pumpFrames(tester);

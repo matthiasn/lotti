@@ -366,6 +366,22 @@ void main() {
     });
   });
 
+  testWidgets('a recording just moved, then deleted elsewhere, leaves no '
+      'review behind', (tester) async {
+    await onSunday(() async {
+      store.put(taken('take', 15, words: 'The ridge.'));
+      await pump(tester);
+      await tap(tester, key('goal-panel-move-take'));
+      await tap(tester, pick(14));
+      expect(find.text('Confirm for Friday'), findsOneWidget);
+
+      await store.deleteJournalEntity('take');
+      await settle(tester);
+      expect(key('goal-panel-confirm'), findsNothing);
+      expect(key('goal-panel-record'), findsOneWidget);
+    });
+  });
+
   testWidgets('a day that could not be marked done says so', (tester) async {
     await onSunday(() async {
       store.put(goalRecording('said-12', DateTime(2026, 8, 12, 19)));
@@ -519,7 +535,7 @@ void main() {
       expect(find.textContaining('north ridge'), findsOneWidget);
       // A day that counts already is one to read, not to move it to.
       expect(key('goal-panel-move-here'), findsNothing);
-      await tap(tester, find.text('Review yesterday’s recording'));
+      await tap(tester, find.text('Review recording for yesterday'));
       expect(find.text('Confirm for yesterday'), findsOneWidget);
       expect(key('goal-panel-waiting'), findsNothing);
 
@@ -546,7 +562,7 @@ void main() {
       expect(find.text('Monday, August 3'), findsOneWidget);
       await tap(tester, dayTile(16));
       expect(
-        find.text('Review August 3’s recording'),
+        find.text('Review recording for August 3'),
         findsOneWidget,
       );
     });

@@ -11105,9 +11105,9 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Aufnahme von heute prüfen',
-        'yesterday': 'Aufnahme von gestern prüfen',
-        'other': 'Aufnahme von $weekday prüfen',
+        'today': 'Aufnahme für heute prüfen',
+        'yesterday': 'Aufnahme für gestern prüfen',
+        'other': 'Aufnahme für $weekday prüfen',
       },
     );
     return '$_temp0';

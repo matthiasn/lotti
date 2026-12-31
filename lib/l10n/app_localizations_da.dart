@@ -11031,9 +11031,9 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Gennemgå optagelsen fra i dag',
-        'yesterday': 'Gennemgå optagelsen fra i går',
-        'other': 'Gennemgå optagelsen fra $weekday',
+        'today': 'Gennemgå optagelsen for i dag',
+        'yesterday': 'Gennemgå optagelsen for i går',
+        'other': 'Gennemgå optagelsen for $weekday',
       },
     );
     return '$_temp0';

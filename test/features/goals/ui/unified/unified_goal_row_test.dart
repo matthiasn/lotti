@@ -833,7 +833,7 @@ void main() {
         'screen reader', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpPanel(tester, waits: 15);
-      const words = 'Review yesterday’s recording';
+      const words = 'Review recording for yesterday';
       expect(find.text(words), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(words)), findsOneWidget);
       semantics.dispose();

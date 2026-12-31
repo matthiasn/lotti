@@ -11045,7 +11045,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get goalPanelCountedWithout => 'Marcado como feito sem check-in.';
+  String get goalPanelCountedWithout => 'Marcado como feito sem registo.';
 
   @override
   String goalPanelDiscardBody(String length) {
@@ -11148,9 +11148,9 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Rever a gravação de hoje',
-        'yesterday': 'Rever a gravação de ontem',
-        'other': 'Rever a gravação de $weekday',
+        'today': 'Rever a gravação para hoje',
+        'yesterday': 'Rever a gravação para ontem',
+        'other': 'Rever a gravação para $weekday',
       },
     );
     return '$_temp0';

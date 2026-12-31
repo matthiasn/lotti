@@ -694,4 +694,43 @@ void main() {
     expect(recorder.inlineHostVisibleLog, [true, false, true]);
     expect(recorder.stopCalls, 0);
   });
+
+  testWidgets('a take that starts once the page went behind another tab is the '
+      "strip's until the page is back", (tester) async {
+    final onScreen = ValueNotifier(true);
+    addTearDown(onScreen.dispose);
+    recorder = FakeAudioRecorderController()..recordGate = Completer<void>();
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        ValueListenableBuilder(
+          valueListenable: onScreen,
+          builder: (context, enabled, child) =>
+              TickerMode(enabled: enabled, child: child!),
+          child: InlineRecorder(
+            linkedId: 'person-1',
+            categoryId: 'category-7',
+            checkInDay: DateTime(2026, 8, 15),
+            onRecorded: (_, _) {},
+            onDiscarded: () {},
+            onFailed: failed.add,
+          ),
+        ),
+        overrides: [
+          audioRecorderControllerProvider.overrideWith(() => recorder),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(recorder.recordDays, [DateTime(2026, 8, 15)]);
+
+    onScreen.value = false;
+    await tester.pump();
+    recorder.recordGate!.complete();
+    await tester.pump();
+    expect(recorder.inlineHostVisibleLog, [true, false]);
+    onScreen.value = true;
+    await tester.pump();
+    expect(recorder.inlineHostVisibleLog, [true, false, true]);
+    expect(recorder.stopCalls, 0);
+  });
 }

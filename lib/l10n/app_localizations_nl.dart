@@ -11057,9 +11057,9 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Bekijk de opname van vandaag',
-        'yesterday': 'Bekijk de opname van gisteren',
-        'other': 'Bekijk de opname van $weekday',
+        'today': 'Bekijk de opname voor vandaag',
+        'yesterday': 'Bekijk de opname voor gisteren',
+        'other': 'Bekijk de opname voor $weekday',
       },
     );
     return '$_temp0';

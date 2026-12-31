@@ -10904,9 +10904,9 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Lägg till på i dag',
-        'yesterday': 'Lägg till på i går',
-        'other': 'Lägg till på $weekday',
+        'today': 'Lägg till för idag',
+        'yesterday': 'Lägg till för igår',
+        'other': 'Lägg till för $weekday',
       },
     );
     return '$_temp0';
@@ -10920,8 +10920,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'En inspelning till för i dag',
-        'yesterday': 'En inspelning till för i går',
+        'today': 'En inspelning till för idag',
+        'yesterday': 'En inspelning till för igår',
         'other': 'En inspelning till för $weekday',
       },
     );
@@ -10933,8 +10933,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Bekräfta för i dag',
-        'yesterday': 'Bekräfta för i går',
+        'today': 'Bekräfta för idag',
+        'yesterday': 'Bekräfta för igår',
         'other': 'Bekräfta för $weekday',
       },
     );
@@ -10949,8 +10949,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Räknas för i dag',
-        'yesterday': 'Räknas för i går',
+        'today': 'Räknas för idag',
+        'yesterday': 'Räknas för igår',
         'other': 'Räknas för $weekday',
       },
     );
@@ -10958,7 +10958,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get goalPanelCountedWithout => 'Markerad som klar utan incheckning.';
+  String get goalPanelCountedWithout => 'Markerad som klar utan avstämning.';
 
   @override
   String goalPanelDiscardBody(String length) {
@@ -10997,8 +10997,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Flytta till i dag',
-        'yesterday': 'Flytta till i går',
+        'today': 'Flytta till idag',
+        'yesterday': 'Flytta till igår',
         'other': 'Flytta till $weekday',
       },
     );
@@ -11022,8 +11022,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Pausad för i dag',
-        'yesterday': 'Pausad för i går',
+        'today': 'Pausad för idag',
+        'yesterday': 'Pausad för igår',
         'other': 'Pausad för $weekday',
       },
     );
@@ -11035,8 +11035,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Spela in för i dag',
-        'yesterday': 'Spela in för i går',
+        'today': 'Spela in för idag',
+        'yesterday': 'Spela in för igår',
         'other': 'Spela in för $weekday',
       },
     );
@@ -11048,8 +11048,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Spelar in för i dag',
-        'yesterday': 'Spelar in för i går',
+        'today': 'Spelar in för idag',
+        'yesterday': 'Spelar in för igår',
         'other': 'Spelar in för $weekday',
       },
     );
@@ -11061,9 +11061,9 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Granska inspelningen från i dag',
-        'yesterday': 'Granska inspelningen från i går',
-        'other': 'Granska inspelningen från $weekday',
+        'today': 'Granska inspelningen för idag',
+        'yesterday': 'Granska inspelningen för igår',
+        'other': 'Granska inspelningen för $weekday',
       },
     );
     return '$_temp0';

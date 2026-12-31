@@ -90,6 +90,24 @@ void main() {
     ),
   ).called(1);
 
+  /// The habit's days can be marked, but not opened again.
+  void clearingFails() => when(
+    () => habits.record(
+      agentId: any(named: 'agentId'),
+      habitId: any(named: 'habitId'),
+      day: any(named: 'day'),
+      outcome: any(named: 'outcome'),
+    ),
+  ).thenAnswer((_) async => false);
+
+  void verifyNoWake() => verifyNever(
+    () => orchestrator.requestContentWake(
+      agentId: any(named: 'agentId'),
+      reason: any(named: 'reason'),
+      triggerTokens: any(named: 'triggerTokens'),
+    ),
+  );
+
   group('confirm', () {
     test('makes the recording count and marks the habit on the day it is '
         'about, not the day it was made', () async {
@@ -124,6 +142,29 @@ void main() {
           triggerTokens: any(named: 'triggerTokens'),
         ),
       );
+    });
+
+    test('a recording moved elsewhere meanwhile is not confirmed for the day '
+        'the user saw', () async {
+      final store = GoalRecordingStore.of(recording());
+      final seen = GoalAudioCheckIn(store.recording('a'));
+      store.put(
+        goalRecording(
+          'a',
+          kJournalNow,
+          day: DateTime(2026, 8, 14),
+          unconfirmed: true,
+        ),
+      );
+      final result = await service(store).confirm(
+        agentId: kJournalAgentId,
+        goalId: kJournalGoalId,
+        journal: journal,
+        checkIn: seen,
+      );
+      expect(result, (saved: false, habit: null));
+      expect(isUnconfirmedCheckIn(store.recording('a')), isTrue);
+      verifyZeroInteractions(habits);
     });
 
     test('a write that failed counts nothing', () async {
@@ -171,14 +212,20 @@ void main() {
   });
 
   group('undo', () {
-    Future<GoalRecordingStore> undo({required bool marked}) async {
+    Future<GoalRecordingStore> undo({
+      required bool marked,
+      bool dayKeeps = false,
+      bool works = true,
+    }) async {
       final store = GoalRecordingStore.of(recording(unconfirmed: null));
-      await service(store).undo(
+      final done = await service(store).undo(
         agentId: kJournalAgentId,
         journal: journal,
         checkIn: GoalAudioCheckIn(store.recording('a')),
         marked: marked,
+        dayKeeps: (day) => dayKeeps && day == yesterday,
       );
+      expect(done, works);
       return store;
     }
 
@@ -209,6 +256,20 @@ void main() {
         ),
       );
     });
+
+    test('leaves the day done when another check-in counts for it', () async {
+      final store = await undo(marked: true, dayKeeps: true);
+      expect(isUnconfirmedCheckIn(store.recording('a')), isTrue);
+      verifyZeroInteractions(habits);
+    });
+
+    test('a day that could not be opened again leaves the recording '
+        'counted, to be tried again', () async {
+      clearingFails();
+      final store = await undo(marked: true, works: false);
+      expect(isUnconfirmedCheckIn(store.recording('a')), isFalse);
+      verifyNoWake();
+    });
   });
 
   group('move', () {
@@ -216,12 +277,13 @@ void main() {
       GoalRecordingStore store,
       DateTime day, {
       bool oldDayKeeps = false,
+      GoalAudioCheckIn? seen,
     }) => service(store).move(
       agentId: kJournalAgentId,
       journal: journal,
-      checkIn: GoalAudioCheckIn(store.recording('a')),
+      checkIn: seen ?? GoalAudioCheckIn(store.recording('a')),
       day: day,
-      oldDayKeeps: oldDayKeeps,
+      dayKeeps: (day) => oldDayKeeps && day == yesterday,
     );
 
     test('a waiting recording only changes its day', () async {
@@ -237,6 +299,60 @@ void main() {
       expect(await move(store, DateTime(2026, 8, 14)), isTrue);
       verifyMarked(DateTime.utc(2026, 8, 14));
       verifyCleared(DateTime.utc(2026, 8, 15));
+      verify(
+        () => orchestrator.requestContentWake(
+          agentId: kJournalAgentId,
+          reason: any(named: 'reason'),
+          triggerTokens: {'a'},
+        ),
+      ).called(1);
+    });
+
+    test('a new day that could not be marked leaves everything where it '
+        'was', () async {
+      when(
+        () => habits.markDoneIfOpen(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.failed);
+      final store = GoalRecordingStore.of(recording(unconfirmed: null));
+      expect(await move(store, DateTime(2026, 8, 14)), isFalse);
+      expect(GoalAudioCheckIn(store.recording('a')).day, yesterday);
+      verifyNever(
+        () => habits.record(
+          agentId: any(named: 'agentId'),
+          habitId: any(named: 'habitId'),
+          day: any(named: 'day'),
+          outcome: any(named: 'outcome'),
+        ),
+      );
+      verifyNoWake();
+    });
+
+    test('an old day that could not be opened again takes the move '
+        'back', () async {
+      clearingFails();
+      final store = GoalRecordingStore.of(recording(unconfirmed: null));
+      expect(await move(store, DateTime(2026, 8, 14)), isFalse);
+      expect(GoalAudioCheckIn(store.recording('a')).day, yesterday);
+      // The mark just made is taken back as well.
+      verifyCleared(DateTime.utc(2026, 8, 15));
+      verifyCleared(DateTime.utc(2026, 8, 14));
+      verifyNoWake();
+    });
+
+    test('goes by the day stored, which may have synced in since the '
+        'recording was shown', () async {
+      final store = GoalRecordingStore.of(recording(unconfirmed: null));
+      final seen = GoalAudioCheckIn(store.recording('a'));
+      store.put(goalRecording('a', kJournalNow, day: DateTime(2026, 8, 13)));
+      // Back to the day the user still sees.
+      expect(await move(store, yesterday, seen: seen), isTrue);
+      expect(GoalAudioCheckIn(store.recording('a')).day, yesterday);
+      verifyMarked(DateTime.utc(2026, 8, 15));
+      verifyCleared(DateTime.utc(2026, 8, 13));
     });
 
     test('the old day keeps counting when something else is said about '

@@ -4189,7 +4189,7 @@
   "goalPanelPausedFor": "{day, select, today{Pause i optagelsen for i dag} yesterday{Pause i optagelsen for i går} other{Pause i optagelsen for {weekday}}}",
   "goalPanelRecordFor": "{day, select, today{Optag for i dag} yesterday{Optag for i går} other{Optag for {weekday}}}",
   "goalPanelRecordingFor": "{day, select, today{Optager for i dag} yesterday{Optager for i går} other{Optager for {weekday}}}",
-  "goalPanelRecordingWaiting": "{day, select, today{Gennemgå optagelsen fra i dag} yesterday{Gennemgå optagelsen fra i går} other{Gennemgå optagelsen fra {weekday}}}",
+  "goalPanelRecordingWaiting": "{day, select, today{Gennemgå optagelsen for i dag} yesterday{Gennemgå optagelsen for i går} other{Gennemgå optagelsen for {weekday}}}",
   "goalPanelSavedAdd": "Gemt, men ikke tilføjet endnu.",
   "goalPanelSavedConfirm": "Gemt. Bekræft, så den tæller.",
   "goalPanelSavedConfirmFirst": "Gemt. 1 af {count} skal bekræftes.",

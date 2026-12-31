@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-31T20:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T14:45:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -2938,14 +2938,18 @@ stateDiagram-v2
   itself, and one that opens on a running take sees it through to its review.
 - **Confirming** (`GoalCheckInConfirmationService`) clears the flag, marks the
   habit through `markDoneIfOpen` and requests a content wake. It reports whether
-  it marked the habit, and *Don't count* takes the habit back only then
-  and wakes the coach itself.
+  it marked the habit, and *Don't count* takes the habit back only then,
+  not while another check-in counts for the day, and wakes the coach itself.
 - **Confirm waits a moment after Stop.** It appears where Stop was, so the
   second tap of a double tap must not confirm what nobody has looked at.
 - **Moving** a recording (`moveGoalCheckIn`) reaches the days the panel shows,
   and the moved one stays in front where another waits on the new day.
-  A counted one takes its habit day along. The day it leaves keeps its mark
-  while any other check-in of the goal is filed there.
+  A counted one takes its habit day along, whoever marked that day. The day it
+  leaves keeps its mark while any other check-in of the goal counts there.
+- **Undoing and moving are all or nothing.** The entry is written first; when
+  the habit's day then cannot be written, the entry is put back and the panel
+  says that nothing was saved. Both go by the day as stored, since another may
+  have synced in, and confirming refuses a day other than the one shown.
 - **What waits is always reachable.** The panel opens on the day of a waiting
   recording, every other day leads back to it, and the goal's row on the Goals
   page names it. An empty day also offers to take the recording.

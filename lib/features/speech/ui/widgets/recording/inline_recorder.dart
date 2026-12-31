@@ -181,7 +181,8 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
       widget.onFailed(InlineRecordingFailure.recorderBusy);
       return;
     }
-    _controller.setInlineHostVisible(visible: _hosted = true);
+    _hosted = true;
+    _controller.setInlineHostVisible(visible: _onScreen ?? true);
     if (decision == RecordingStartDecision.attach) return;
     _controller.setCategoryId(widget.categoryId);
     final failure = await _controller.record(
@@ -197,8 +198,8 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
     // has no take drawn in place: give the flag back, or the recording
     // strip would stay hidden for the next take wherever it starts. A host
     // that left after its take did start hands that take to the strip the
-    // same way.
-    if (failure != null || leaving()) {
+    // same way, and so does one that went behind another tab meanwhile.
+    if (failure != null || leaving() || !(_onScreen ?? true)) {
       _controller.setInlineHostVisible(visible: false);
     }
     if (!mounted || failure == null) return;

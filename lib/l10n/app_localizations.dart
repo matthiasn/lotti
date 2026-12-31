@@ -17698,7 +17698,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalPanelRecordingWaiting.
   ///
   /// In en, this message translates to:
-  /// **'{day, select, today{Review today’s recording} yesterday{Review yesterday’s recording} other{Review {weekday}’s recording}}'**
+  /// **'{day, select, today{Review recording for today} yesterday{Review recording for yesterday} other{Review recording for {weekday}}}'**
   String goalPanelRecordingWaiting(String day, String weekday);
 
   /// No description provided for @goalPanelSavedAdd.

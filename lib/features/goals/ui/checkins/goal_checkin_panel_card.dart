@@ -141,16 +141,10 @@ class _GoalCheckInPanelCardState extends ConsumerState<GoalCheckInPanelCard>
 
   Future<void> _record(DateTime day) async {
     final failed = context.messages.goalPageLoadFailed;
-    String? goalId;
-    try {
-      goalId = await ref.read(goalCaptureTargetProvider(_agentId).future);
-    } on Object {
-      goalId = null;
-    }
+    final ready = await _panel.recordWhenReady(day);
     if (!mounted) return;
-    if (goalId == null) return _toast(failed);
+    if (!ready) return _toast(failed);
     setState(() => _askedForOtherDay = false);
-    _panel.record(day);
   }
 
   Future<void> _recordingFailed(InlineRecordingFailure failure) async {
@@ -216,6 +210,7 @@ class _GoalCheckInPanelCardState extends ConsumerState<GoalCheckInPanelCard>
           journal: panel.journal,
           checkIn: checkIn,
           marked: marked,
+          dayKeeps: goalDayKeeps(ref, agentId: _agentId, without: checkIn),
         );
     if (!mounted) return;
     if (!saved) return _saveFailed();
@@ -242,7 +237,7 @@ class _GoalCheckInPanelCardState extends ConsumerState<GoalCheckInPanelCard>
       week: ref.read(goalCheckInDaysProvider(_agentId))?.week ?? const [],
       checkIn: checkIn,
     );
-    if (day == null || day == checkIn.day || !mounted) return;
+    if (day == null || !mounted) return;
     await _move(checkIn, day);
   }
 

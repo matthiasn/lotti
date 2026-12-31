@@ -149,7 +149,16 @@ void main() {
 
         expect(result?.data.referencedDay, DateTime.utc(2022, 12, 31));
         expect(result?.data.unconfirmed, isTrue);
-        expect(result?.meta.dateFrom, testAudioNote.createdAt);
+        // Made when it was made, whatever day it is about.
+        verify(
+          () => mockPersistenceLogic.createMetadata(
+            dateFrom: testAudioNote.createdAt,
+            dateTo: any(named: 'dateTo'),
+            uuidV5Input: any(named: 'uuidV5Input'),
+            flag: any(named: 'flag'),
+            categoryId: any(named: 'categoryId'),
+          ),
+        ).called(1);
       });
 
       test(

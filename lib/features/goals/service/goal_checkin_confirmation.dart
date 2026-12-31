@@ -17,7 +17,9 @@ typedef GoalCheckInConfirmation = ({bool saved, GoalHabitWriteResult? habit});
 /// Makes a recording count for a day, takes that back, and moves it to
 /// another day (ADR 0251). The entry's own flag is written first and is what
 /// decides: a habit that could not be marked leaves a confirmed check-in on a
-/// day that still offers Mark done.
+/// day that still offers Mark done. Undoing and moving are all or nothing: when
+/// the habit's day cannot be written, the recording is put back too, so what
+/// the user sees is what counts and the same tap tries again.
 class GoalCheckInConfirmationService {
   const new({
     required this._journal,
@@ -39,7 +41,10 @@ class GoalCheckInConfirmationService {
   }) async {
     var hasWords = false;
     final saved = await _journal.updateAudioData(checkIn.id, (stored) {
-      hasWords = GoalAudioCheckIn(stored).transcript != null;
+      final latest = GoalAudioCheckIn(stored);
+      // Moved elsewhere since it was read: the user confirmed another day.
+      if (goalDayKey(latest.day) != goalDayKey(checkIn.day)) return null;
+      hasWords = latest.transcript != null;
       return stored.data.copyWith(unconfirmed: null);
     }, subDomain: 'confirmGoalCheckIn');
     if (!saved) return (saved: false, habit: null);
@@ -55,12 +60,14 @@ class GoalCheckInConfirmationService {
   }
 
   /// Puts [checkIn] back to waiting. [marked] says confirming it had marked
-  /// the habit done, which then goes with it.
+  /// the habit done, which then goes with it unless [dayKeeps] says something
+  /// else is said about the day.
   Future<bool> undo({
     required String agentId,
     required GoalJournal journal,
     required GoalAudioCheckIn checkIn,
     required bool marked,
+    required bool Function(DateTime day) dayKeeps,
   }) async {
     final saved = await _journal.updateAudioData(
       checkIn.id,
@@ -68,46 +75,68 @@ class GoalCheckInConfirmationService {
       subDomain: 'undoGoalCheckIn',
     );
     if (!saved) return false;
-    if (marked) await _clear(agentId, journal, checkIn.day);
+    if (marked &&
+        !dayKeeps(checkIn.day) &&
+        !await _clear(agentId, journal, checkIn.day)) {
+      await _journal.updateAudioData(
+        checkIn.id,
+        (stored) => stored.data.copyWith(unconfirmed: null),
+        subDomain: 'undoGoalCheckIn',
+      );
+      return false;
+    }
     // A waiting recording is no news to the goal, but its minutes are gone.
-    _orchestrator.requestContentWake(
-      agentId: agentId,
-      reason: WakeReason.subscription.name,
-      triggerTokens: {checkIn.id},
-    );
+    _wake(agentId, checkIn);
     return true;
   }
 
+  void _wake(String agentId, GoalAudioCheckIn checkIn) =>
+      _orchestrator.requestContentWake(
+        agentId: agentId,
+        reason: WakeReason.subscription.name,
+        triggerTokens: {checkIn.id},
+      );
+
   /// Files [checkIn] under [day]. A confirmed one takes its count along: the
-  /// new day counts, and the old one no longer does unless [oldDayKeeps]
+  /// new day counts, and the old one no longer does unless [dayKeeps]
   /// says something else is said about it.
   Future<bool> move({
     required String agentId,
     required GoalJournal journal,
     required GoalAudioCheckIn checkIn,
     required DateTime day,
-    required bool oldDayKeeps,
+    required bool Function(DateTime day) dayKeeps,
   }) async {
     var filedThere = false;
     var waits = false;
+    // As stored, not as shown: a day may have synced in since.
+    var from = checkIn.day;
     final saved = await _journal.setAudioReferencedDay(
       checkIn.id,
       day,
       onlyIf: (stored) {
         waits = isUnconfirmedCheckIn(stored);
+        from = GoalAudioCheckIn(stored).day;
         final filed = stored.data.referencedDay;
         filedThere = filed != null && goalDayKey(filed) == goalDayKey(day);
         return !filedThere;
       },
     );
     if (filedThere) return true;
-    if (saved && !waits) {
-      await _mark(agentId, journal, day);
-      if (!oldDayKeeps && goalDayKey(checkIn.day) != goalDayKey(day)) {
-        await _clear(agentId, journal, checkIn.day);
+    if (!saved || waits || goalDayKey(from) == goalDayKey(day)) return saved;
+    final mark = await _mark(agentId, journal, day);
+    if (mark == GoalHabitWriteResult.failed ||
+        !(dayKeeps(from) || await _clear(agentId, journal, from))) {
+      if (mark == GoalHabitWriteResult.saved) {
+        await _clear(agentId, journal, day);
       }
+      await _journal.setAudioReferencedDay(checkIn.id, from);
+      return false;
     }
-    return saved;
+    // Asked for, as another recording's write in the same moment may say that
+    // nothing here counts.
+    _wake(agentId, checkIn);
+    return true;
   }
 
   Future<GoalHabitWriteResult?> _mark(
@@ -128,19 +157,19 @@ class GoalCheckInConfirmationService {
     }
   }
 
-  Future<void> _clear(String agentId, GoalJournal journal, DateTime day) async {
+  /// Whether the habit's [day] is open again.
+  Future<bool> _clear(String agentId, GoalJournal journal, DateTime day) async {
     final habitId = journal.habitId;
-    if (habitId == null) return;
+    if (habitId == null) return true;
     try {
-      await _habits.record(
+      return await _habits.record(
         agentId: agentId,
         habitId: habitId,
         day: GoalWindow.dayUtc(day),
         outcome: HabitCompletionType.open,
       );
     } on Object {
-      // The check-in is where the user put it; the tick stays to be cleared
-      // by hand.
+      return false;
     }
   }
 }

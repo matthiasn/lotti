@@ -192,6 +192,21 @@ class _DayChoice extends StatelessWidget {
   }
 }
 
+/// Whether a day keeps its count [without] that check-in, because another one
+/// counts for it. Over everything said, not the panel's week: a check-in from
+/// before it can be moved too.
+bool Function(DateTime day) goalDayKeeps(
+  WidgetRef ref, {
+  required String agentId,
+  required GoalAudioCheckIn without,
+}) {
+  final others = [
+    for (final entry in ref.read(goalCheckInEntriesProvider(agentId)))
+      if (entry.meta.id != without.id) ?goalCheckInFrom(entry),
+  ];
+  return (day) => others.any((it) => goalDayKey(it.day) == goalDayKey(day));
+}
+
 /// Files [checkIn], a recording for a goal with the check-in panel, under
 /// [day], and takes what the goal counts along when it was confirmed.
 /// Answers whether it is there now.
@@ -213,17 +228,7 @@ Future<bool> moveGoalCheckIn(
         journal: journal,
         checkIn: checkIn,
         day: day,
-        // Over everything said, not the panel's week: a check-in from before
-        // it can be moved too.
-        oldDayKeeps: ref
-            .read(goalCheckInEntriesProvider(agentId))
-            .map(goalCheckInFrom)
-            .any(
-              (other) =>
-                  other != null &&
-                  other.id != checkIn.id &&
-                  other.day == checkIn.day,
-            ),
+        dayKeeps: goalDayKeeps(ref, agentId: agentId, without: checkIn),
       );
   container
     ..invalidate(goalAgentProgressViewProvider(agentId))
@@ -323,7 +328,8 @@ class GoalCheckInDayAction extends ConsumerWidget {
       week: week,
       checkIn: checkIn,
     );
-    if (day == null || day == checkIn.day || !context.mounted) return;
+    // Its own day included: another may have synced in while it was open.
+    if (day == null || !context.mounted) return;
     var saved = false;
     try {
       saved = await moveGoalCheckIn(

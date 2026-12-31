@@ -11148,7 +11148,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get goalPanelCountedWithout => 'Marcat ca făcut fără check-in.';
+  String get goalPanelCountedWithout => 'Marcat ca făcut fără raportare.';
 
   @override
   String goalPanelDiscardBody(String length) {
@@ -11252,9 +11252,9 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Verificați înregistrarea de azi',
-        'yesterday': 'Verificați înregistrarea de ieri',
-        'other': 'Verificați înregistrarea de $weekday',
+        'today': 'Verificați înregistrarea pentru azi',
+        'yesterday': 'Verificați înregistrarea pentru ieri',
+        'other': 'Verificați înregistrarea pentru $weekday',
       },
     );
     return '$_temp0';

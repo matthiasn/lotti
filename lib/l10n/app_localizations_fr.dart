@@ -11046,9 +11046,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Un autre enregistrement pour aujourd’hui',
-        'yesterday': 'Un autre enregistrement pour hier',
-        'other': 'Un autre enregistrement pour $weekday',
+        'today': 'Enregistrer un autre point pour aujourd’hui',
+        'yesterday': 'Enregistrer un autre point pour hier',
+        'other': 'Enregistrer un autre point pour $weekday',
       },
     );
     return '$_temp0';
@@ -11188,9 +11188,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(
       day,
       {
-        'today': 'Vérifier l’enregistrement d’aujourd’hui',
-        'yesterday': 'Vérifier l’enregistrement d’hier',
-        'other': 'Vérifier l’enregistrement de $weekday',
+        'today': 'Vérifier l’enregistrement pour aujourd’hui',
+        'yesterday': 'Vérifier l’enregistrement pour hier',
+        'other': 'Vérifier l’enregistrement pour $weekday',
       },
     );
     return '$_temp0';
