@@ -68,15 +68,11 @@ class QueryChatHistory {
   ];
 
   /// The document this chat belongs to: the one it was opened on, else the
-  /// first written from it, of those in [existing]. It stays that one whatever
-  /// else is written here, so a document's chat is there to come back to; null
-  /// for a chat about the whole task.
+  /// first of [existing], oldest first, written from it. It stays that one
+  /// whatever else is written here, so a document's chat is there to come back
+  /// to; null for a chat about the whole task.
   String? aboutDocumentId(Iterable<String> existing) =>
-      [
-        ?documentId,
-        ...createdDocumentIds,
-      ].where(existing.contains).firstOrNull ??
-      documentId;
+      documentId ?? existing.where(createdDocumentIds.contains).firstOrNull;
 
   List<AgentQueryChatEventEntity> get questions => events
       .where((event) => event.data is QueryChatQuestion)

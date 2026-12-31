@@ -103,4 +103,16 @@ void main() {
     expect(marked.base, base);
     expect(marked.proposed, proposed);
   });
+
+  test('words lost inside inline code or a link cannot be marked there', () {
+    expect(mergeRewrittenWords('`make old build`', '`make build`'), isNull);
+    expect(
+      mergeRewrittenWords('[the old plan](a.md)', '[the plan](a.md)'),
+      isNull,
+    );
+    expect(
+      mergeRewrittenWords('Now run `make build`', 'Run `make build`'),
+      contains(droppedWordMarkOpen),
+    );
+  });
 }

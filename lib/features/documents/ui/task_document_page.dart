@@ -191,6 +191,14 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     );
   }
 
+  /// Puts [words] that led to nothing back in the field of [documentId], before
+  /// whatever was typed since.
+  void _giveBack(String documentId, String words) {
+    if (!mounted || widget.documentId != documentId) return;
+    final now = _words.text;
+    _words.text = now.isEmpty ? words : '$words\n$now';
+  }
+
   /// Opens the document's chat, saying [message] there if there is one.
   Future<void> _openChat(
     QueryChatKey chatKey,
@@ -315,6 +323,17 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     // Beside the page the chat is where one asks; over it, nobody sees this.
     final isChatBeside =
         ref.watch(queryPaneOpenProvider(chat)) && isDesktopLayout(context);
+    // A chat takes one thing at a time, and which one is this document's is not
+    // known before it is opened.
+    final isAnswering =
+        chatKey != null &&
+        ref.watch(
+          queryChatControllerProvider(chatKey).select(
+            (session) => session.chats.values.any(
+              (chat) => chat.status == QueryTurnStatus.running,
+            ),
+          ),
+        );
     final shown = ref.watch(documentChangeShownProvider);
     final versions = ref.watch(taskDocumentVersionsProvider(key)).value;
     final change =
@@ -524,6 +543,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                                     () =>
                                         _picked = line == picked ? null : line,
                                   ),
+                            canDecide: !isAnswering,
                             onDecide: chatKey == null
                                 ? null
                                 : (line) => _openChat(
@@ -658,6 +678,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                     _shownChange.clear();
                     setState(() => _picked = null);
                   },
+                  onNotAsked: (words) => _giveBack(document.id, words),
                 ),
             ],
           ),
@@ -677,6 +698,7 @@ class _DocumentBody extends StatelessWidget {
     required this.changedKey,
     required this.onPick,
     required this.onDecide,
+    required this.canDecide,
   });
 
   final TaskDocumentKey documentKey;
@@ -689,6 +711,7 @@ class _DocumentBody extends StatelessWidget {
   final Key changedKey;
   final ValueChanged<DocumentLine>? onPick;
   final ValueChanged<DocumentLine>? onDecide;
+  final bool canDecide;
 
   @override
   Widget build(BuildContext context) {
@@ -753,6 +776,7 @@ class _DocumentBody extends StatelessWidget {
                     changedKey: changedKey,
                     onPick: onPick,
                     onDecide: onDecide,
+                    canDecide: canDecide,
                   ),
               ],
             ),

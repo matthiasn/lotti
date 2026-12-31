@@ -141,14 +141,20 @@ class _About extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    // The next one only once the one before is known to be gone, not while it
-    // loads: the request goes to that one all the same.
-    final about = documentIds
+    // None is named while one of them loads: the request may go to that one.
+    final isLoading = documentIds
         .map((id) => (taskId: taskId, documentId: id))
-        .where((key) => !ref.watch(taskDocumentGoneProvider(key)))
+        .any(
+          (key) =>
+              ref.watch(taskDocumentProvider(key)) == null &&
+              !ref.watch(taskDocumentGoneProvider(key)),
+        );
+    final entry = ref
+        .watch(taskDocumentsProvider(taskId))
+        .where((document) => documentIds.contains(document.id))
         .firstOrNull;
-    final entry = about == null ? null : ref.watch(taskDocumentProvider(about));
-    if (about == null || entry == null) return const SizedBox.shrink();
+    if (isLoading || entry == null) return const SizedBox.shrink();
+    final about = (taskId: taskId, documentId: entry.id);
     return Row(
       children: [
         Flexible(

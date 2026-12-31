@@ -38,6 +38,7 @@ class DocumentAskBar extends ConsumerStatefulWidget {
     required this.onLetGo,
     required this.onEditLine,
     required this.onAsked,
+    required this.onNotAsked,
     super.key,
   });
 
@@ -53,6 +54,10 @@ class DocumentAskBar extends ConsumerStatefulWidget {
 
   /// A request is on its way.
   final VoidCallback onAsked;
+
+  /// Nothing came of a request: its words are the user's to send again. Called
+  /// also when the bar has gone meanwhile.
+  final ValueChanged<String> onNotAsked;
 
   @override
   ConsumerState<DocumentAskBar> createState() => _DocumentAskBarState();
@@ -87,6 +92,7 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
     final repository = ref.read(taskDocumentRepositoryProvider);
     final documentId = widget.document.documentId;
     final line = widget.picked?.words ?? '';
+    final onNotAsked = widget.onNotAsked;
     setState(() {
       _sending = true;
       _error = null;
@@ -94,6 +100,7 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
     // What it stays at when nothing is sent, which is no failure.
     var status = QueryTurnStatus.cancelled;
     var isChanged = false;
+    var isTaken = false;
     try {
       final before = (await repository.document(documentId))?.data.current?.id;
       final chat = container.read(provider.notifier);
@@ -113,21 +120,27 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
             ? now.substring(words.length).trimLeft()
             : now;
         widget.onAsked();
+        isTaken = true;
       }
       status = QueryTurnStatus.failed;
       await chat.send(
         id,
         text: line.isEmpty ? words.trim() : '“$line”\n${words.trim()}',
       );
-      status = container.read(provider).local(id).status;
+      final turn = container.read(provider).local(id);
+      status = turn.status;
       final document = await repository.document(documentId);
       final version = document == null
           ? null
           : await repository.currentVersion(document);
-      // Another device may have written one of its own meanwhile.
+      // Another device, or another request, may have written one meanwhile.
       isChanged =
           version?.meta.id != before &&
-          (version?.data.changeEffectKey?.startsWith('query-chat:') ?? false);
+          turn.requestQuestionId != null &&
+          (version?.data.changeEffectKey?.startsWith(
+                'query-chat:${turn.requestQuestionId}:',
+              ) ??
+              false);
     } on Object {
       status = QueryTurnStatus.failed;
       rethrow;
@@ -140,13 +153,8 @@ class _DocumentAskBarState extends ConsumerState<DocumentAskBar> {
             _error = messages.documentAskFailed;
           }
         });
-        // Nothing came of it: the words are the user's to send again, before
-        // whatever was typed since.
-        final now = widget.words.text;
-        if (status != QueryTurnStatus.idle && !now.startsWith(words)) {
-          widget.words.text = now.isEmpty ? words : '$words\n$now';
-        }
       }
+      if (isTaken && status != QueryTurnStatus.idle) onNotAsked(words);
     }
     // It asked back, or could not say it in the text: that is in the chat.
     if (mounted && status == QueryTurnStatus.idle && !isChanged) {

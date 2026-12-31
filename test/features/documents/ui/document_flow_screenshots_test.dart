@@ -79,7 +79,18 @@ void main() {
       });
 
       // Never a picture of something else.
-      Future<void> capture(WidgetTester tester, String name, Object of) {
+      Future<void> capture(
+        WidgetTester tester,
+        String name,
+        Object of, {
+        String? says,
+      }) {
+        if (says != null) {
+          expect(
+            find.textContaining(says, findRichText: true),
+            findsWidgets,
+          );
+        }
         expect(
           of is Key ? find.byKey(of) : find.byType(of as Type),
           findsWidgets,
@@ -94,13 +105,22 @@ void main() {
       scene(
         'section',
         () => DocumentFlowBench(showsSection: true, suggests: true),
-        (tester, _) => capture(tester, '01_section', DocumentProposalCard),
+        (tester, _) => capture(
+          tester,
+          '01_section',
+          DocumentProposalCard,
+          says: 'Letter to the keeper',
+        ),
       );
       scene(
         'empty section',
         () => DocumentFlowBench(showsSection: true, hasDocuments: false),
-        (tester, _) =>
-            capture(tester, '02_section_empty', TaskDocumentsSection),
+        (tester, _) => capture(
+          tester,
+          '02_section_empty',
+          TaskDocumentsSection,
+          says: 'New document',
+        ),
       );
       scene(
         'chat',
@@ -161,7 +181,12 @@ void main() {
         },
       );
       scene('page', DocumentFlowBench.new, (tester, _) async {
-        await capture(tester, '08_page', DocumentLinesView);
+        await capture(
+          tester,
+          '08_page',
+          DocumentLinesView,
+          says: 'Letter to the keeper',
+        );
         await tester.tap(find.byKey(DocumentLinesKeys.line(1)));
         await settleFrames(tester, 12);
         await capture(tester, '09_line', DocumentAskBarKeys.quote);
@@ -172,7 +197,12 @@ void main() {
       ) async {
         bench.showChange(tester);
         await settleFrames(tester, 30);
-        await capture(tester, '10_changed', TaskDocumentPageKeys.change);
+        await capture(
+          tester,
+          '10_changed',
+          TaskDocumentPageKeys.change,
+          says: 'two spare heaters',
+        );
         await tester.tap(find.byKey(TaskDocumentPageKeys.byline));
         await settleFrames(tester, 30);
         await capture(tester, '12_versions', TaskDocumentHistoryKeys.current);
@@ -183,7 +213,12 @@ void main() {
       scene('editing', DocumentFlowBench.new, (tester, _) async {
         await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
         await settleFrames(tester, 30);
-        await capture(tester, '11_editing', DocumentEditView);
+        await capture(
+          tester,
+          '11_editing',
+          DocumentEditView,
+          says: 'Letter to the keeper',
+        );
       });
       scene(
         'chat of a document',

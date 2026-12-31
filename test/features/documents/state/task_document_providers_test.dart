@@ -88,8 +88,14 @@ void main() {
             key,
           ).overrideWith((ref) async => versions.reversed.toList()),
           taskDocumentModelProvider.overrideWith(
-            (ref, version) async =>
-                (name: version.modelId!, runsOnThisDevice: null),
+            (ref, version) async => (
+              name: version.modelId!,
+              runsOnThisDevice: switch (version.modelId) {
+                'Alder' => true,
+                'Birch' => false,
+                _ => null,
+              },
+            ),
           ),
         ],
       );
@@ -103,6 +109,16 @@ void main() {
     expect(both.changer!.name, 'Birch');
     final one = await authorsAfter(['Alder', 'Alder']);
     expect(one!.isChangedByModel, isFalse);
+    expect(one.stayedOnThisDevice, isTrue);
+    expect(
+      (await authorsAfter(['Alder', 'Birch', 'Alder']))!.stayedOnThisDevice,
+      isFalse,
+      reason: 'what the one in between wrote is still in there',
+    );
+    expect(
+      (await authorsAfter(['Alder', 'Cedar']))!.stayedOnThisDevice,
+      isNull,
+    );
   });
 
   test(
@@ -141,6 +157,7 @@ void main() {
       String? stored,
       String? recorded,
       bool? isLocal,
+      bool isElsewhereToo = false,
     }) async {
       final configs = MockAiConfigRepository();
       when(() => configs.watchConfigsByType(AiConfigType.model)).thenAnswer(
@@ -150,12 +167,24 @@ void main() {
             providerModelId: 'mistral-large-4',
             inferenceProviderId: 'p-1',
           ),
+          if (isElsewhereToo)
+            AiTestDataFactory.createTestModel(
+              id: 'model-2',
+              name: 'Mistral Large 4',
+              providerModelId: 'mistral-large-4',
+              inferenceProviderId: 'p-2',
+            ),
         ]),
       );
       when(
         () => configs.watchConfigsByType(AiConfigType.inferenceProvider),
       ).thenAnswer(
         (_) => Stream.value([
+          if (isElsewhereToo)
+            AiTestDataFactory.createTestProvider(
+              id: 'p-2',
+              type: InferenceProviderType.mistral,
+            ),
           if (isLocal != null)
             AiTestDataFactory.createTestProvider(
               id: 'p-1',
@@ -212,6 +241,15 @@ void main() {
           isLocal,
         );
       }
+      expect(
+        (await modelOf(
+          stored: 'mistral-large-4',
+          isLocal: true,
+          isElsewhereToo: true,
+        ))?.runsOnThisDevice,
+        isNull,
+        reason: 'the record does not say which of the two it was',
+      );
     });
   });
 

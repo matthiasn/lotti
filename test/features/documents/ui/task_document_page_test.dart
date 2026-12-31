@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,12 +9,14 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/query/query_chat_controller.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/ai/ui/widgets/model_choice.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -179,6 +183,7 @@ void main() {
                   isChangedByModel: false,
                   changer: null,
                   isEditedByUser: false,
+                  stayedOnThisDevice: false,
                 ),
               ),
               queryChatEnabledProvider.overrideWithValue(chat),
@@ -1049,6 +1054,59 @@ void main() {
               queryPaneOpenProvider(DocumentFlowBench.scope),
             ),
         isTrue,
+      );
+    });
+
+    testWidgets('Decide waits while a chat is answering', (
+      tester,
+    ) async {
+      await show(tester, DocumentFlowBench());
+      final answer = Completer<QueryTurnStatus>();
+      bench.answer = () => answer.future;
+      final provider = queryChatControllerProvider(
+        DocumentFlowBench.chatKey,
+      );
+      final container = bench.container(tester);
+      unawaited(container.read(provider.notifier).send('chat', text: 'First'));
+      await tester.pump();
+
+      DesignSystemButton decide() => tester.widget(
+        find.widgetWithText(DesignSystemButton, 'Decide'),
+      );
+      expect(decide().onPressed, isNull);
+      expect(bench.calls, ['send First']);
+      answer.complete(QueryTurnStatus.idle);
+      await tester.pumpAndSettle();
+      expect(decide().onPressed, isNotNull);
+    });
+
+    testWidgets('words that led to nothing are in the field again after '
+        'editing', (tester) async {
+      await show(tester, DocumentFlowBench());
+      final answer = Completer<QueryTurnStatus>();
+      bench.answer = () => answer.future;
+      Finder field() => find.descendant(
+        of: find.byKey(DocumentAskBarKeys.field),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(field(), 'Make it shorter');
+      await tester.pump();
+      tester
+          .widget<DesignSystemChatInput>(find.byType(DesignSystemChatInput))
+          .onSend!();
+      await tester.pump();
+      await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(DocumentAskBarKeys.field), findsNothing);
+
+      answer.complete(QueryTurnStatus.failed);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(DocumentEditViewKeys.cancel));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<EditableText>(field()).controller.text,
+        'Make it shorter',
       );
     });
 

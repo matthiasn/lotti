@@ -16,11 +16,14 @@ void main() {
       document: document,
       isNew: false,
       line: const DocumentLine('A line'),
+      session: 1,
     ));
     expect(editing.isOn(first), isTrue);
 
     editing.open((taskId: 'task-1', documentId: 'note'), isNew: true);
     expect(editing.isOn(first), isFalse);
+    editing.open(document, line: const DocumentLine('A line'));
+    expect(editing.isOn(first), isFalse, reason: 'opened again since');
     editing.close();
     expect(container.read(documentEditingProvider), isNull);
   });

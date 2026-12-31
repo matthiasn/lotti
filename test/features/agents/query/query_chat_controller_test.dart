@@ -326,6 +326,20 @@ void main() {
     expect((await bench.store.load('agent')).chats, hasLength(1));
   });
 
+  test(
+    'a document asked about twice at once has one chat, another its own',
+    () async {
+      final ids = await Future.wait([
+        controller.aboutDocument('letter', title: 'Letter'),
+        controller.aboutDocument('letter', title: 'Letter'),
+        controller.aboutDocument('note', title: 'Note'),
+      ]);
+      expect(ids[1], ids[0]);
+      expect(ids[2], isNot(ids[0]));
+      expect((await bench.store.load('agent')).chats, hasLength(2));
+    },
+  );
+
   group('the chat about a document', () {
     const written = ChangeItem(
       toolName: 'write_document_version',

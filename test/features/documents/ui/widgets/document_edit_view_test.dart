@@ -250,20 +250,45 @@ void main() {
       expect(bench.versions.containsKey('letter'), isFalse);
     });
 
-    testWidgets('left empty and not taken away, stays open and says so', (
+    testWidgets('nothing can be typed while an empty one is taken away', (
       tester,
     ) async {
       await edit(tester, isNew: true);
-      when(
-        () => bench.repository.delete(any()),
-      ).thenAnswer((_) async => false);
-      await tap(tester, DocumentEditViewKeys.cancel);
-      expect(find.byType(DocumentEditView), findsOneWidget);
-      expect(
-        find.text("Couldn't delete the entry — try again"),
-        findsOneWidget,
-      );
+      final gone = Completer<bool>();
+      when(() => bench.repository.delete(any())).thenAnswer((_) => gone.future);
+      await tester.tap(find.byKey(DocumentEditViewKeys.done));
+      await tester.pump();
+      PageTextField text() =>
+          tester.widget(find.byKey(DocumentEditViewKeys.text));
+      expect(text().enabled, isFalse);
+      gone.complete(false);
+      await tester.pumpAndSettle();
+      expect(text().enabled, isTrue);
     });
+
+    for (final isThrown in [false, true]) {
+      testWidgets('left empty and not taken away, stays open and says so, '
+          '${isThrown ? 'thrown' : 'refused'}', (
+        tester,
+      ) async {
+        await edit(tester, isNew: true);
+        when(
+          () => bench.repository.delete(any()),
+        ).thenAnswer(
+          (_) async => isThrown ? throw StateError('disk full') : false,
+        );
+        await tap(tester, DocumentEditViewKeys.cancel);
+        expect(find.byType(DocumentEditView), findsOneWidget);
+        expect(
+          find.text("Couldn't delete the entry — try again"),
+          findsOneWidget,
+        );
+        final done = tester.widget<PageTextField>(
+          find.byKey(DocumentEditViewKeys.text),
+        );
+        expect(done.enabled, isTrue);
+      });
+    }
 
     testWidgets('without a title is called after its first line', (
       tester,
