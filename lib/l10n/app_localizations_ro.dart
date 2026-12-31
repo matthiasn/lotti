@@ -8297,6 +8297,18 @@ class AppLocalizationsRo extends AppLocalizations {
       'Inferența automată este dezactivată pentru categoria acestui eveniment, așa că fotografiile sale nu vor fi analizate, iar notele vocale nu vor fi transcrise automat.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anulate',
+      few: '$count anulate',
+      one: '1 anulat',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Schimbați coperta';
 
   @override
@@ -8307,6 +8319,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsEmptyTitle => 'Încă niciun eveniment';
+
+  @override
+  String get eventsFilterAllExceptCancelled =>
+      'Toate, cu excepția celor anulate';
 
   @override
   String get eventsFilterToComplete => 'Încă de finalizat';
@@ -8662,6 +8678,19 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Peste $days de zile',
+      few: 'Peste $days zile',
+      one: 'Mâine',
+      zero: 'Astăzi',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Clar';
 
   @override
@@ -8753,6 +8782,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventsPhotosSection => 'Fotografii';
+
+  @override
+  String get eventsPhotoTilesTooltip => 'Dale cu fotografii';
 
   @override
   String get eventsPlacesNoneDuringEvent =>

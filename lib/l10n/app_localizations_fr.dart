@@ -8265,6 +8265,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'inférence automatique est désactivée pour la catégorie de cet événement : ses photos ne seront pas analysées et ses mémos vocaux ne seront pas transcrits d\'eux-mêmes.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count annulés',
+      one: '1 annulé',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Changer la couverture';
 
   @override
@@ -8275,6 +8286,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get eventsEmptyTitle => 'Aucun événement pour l’instant';
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Tous sauf les annulés';
 
   @override
   String get eventsFilterToComplete => 'Encore à terminer';
@@ -8623,6 +8637,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dans $days jours',
+      one: 'Demain',
+      zero: 'Aujourd’hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Nettement';
 
   @override
@@ -8712,6 +8738,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get eventsPhotosSection => 'Photos';
+
+  @override
+  String get eventsPhotoTilesTooltip => 'Vignettes avec photo';
 
   @override
   String get eventsPlacesNoneDuringEvent =>

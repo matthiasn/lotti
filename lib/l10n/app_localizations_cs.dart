@@ -8263,6 +8263,18 @@ class AppLocalizationsCs extends AppLocalizations {
       'Automatická inference je pro kategorii této události vypnutá, takže její fotky se samy neanalyzují a hlasové poznámky se samy nepřepíšou.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zrušených',
+      few: '$count zrušené',
+      one: '1 zrušená',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Změnit obálku';
 
   @override
@@ -8273,6 +8285,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsEmptyTitle => 'Zatím žádné události';
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Vše kromě zrušených';
 
   @override
   String get eventsFilterToComplete => 'Ještě k dokončení';
@@ -8620,6 +8635,19 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Za $days dní',
+      few: 'Za $days dny',
+      one: 'Zítra',
+      zero: 'Dnes',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Zřetelně';
 
   @override
@@ -8710,6 +8738,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventsPhotosSection => 'Fotky';
+
+  @override
+  String get eventsPhotoTilesTooltip => 'Dlaždice s fotkami';
 
   @override
   String get eventsPlacesNoneDuringEvent =>

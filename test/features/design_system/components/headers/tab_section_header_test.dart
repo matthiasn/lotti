@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/search/design_system_search.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -97,7 +97,7 @@ void main() {
     });
 
     testWidgets('the trailing slot reaches into the gutter by the header '
-        'bleed and the search field, alone on its row, ends on that edge', (
+        'bleed, and the search field, alone on its row, ends on the gutter', (
       tester,
     ) async {
       const trailingKey = Key('trailing');
@@ -122,7 +122,10 @@ void main() {
 
       expect(tester.getTopRight(bellSlot.first).dx, edge);
       // Nothing in or beside the field takes its width.
-      expect(tester.getTopRight(find.byType(DesignSystemSearch)).dx, edge);
+      expect(
+        tester.getTopRight(find.byType(DesignSystemSearch)).dx,
+        width - tokens.spacing.step5,
+      );
     });
 
     testWidgets('a page action stands before the trailing slot, in a column '
@@ -288,10 +291,10 @@ void main() {
     });
 
     testWidgets(
-      'the Filters chip leads the lane under the search field and is '
+      'the Filters pill leads the lane under the search field and is '
       'selected exactly while filters narrow the list',
       (tester) async {
-        DesignSystemChip chip() => tester.widget<DesignSystemChip>(
+        DsPill chip() => tester.widget<DsPill>(
           find.byKey(tabSectionHeaderFiltersKey),
         );
 
@@ -308,6 +311,23 @@ void main() {
         expect(chip().selected, isTrue);
       },
     );
+
+    testWidgets('the Filters pill grows with enlarged text', (tester) async {
+      Future<double> height(double scale) async {
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            TabFiltersPill(active: false, semanticsLabel: '', onTap: () {}),
+            mediaQueryData: MediaQueryData(
+              textScaler: TextScaler.linear(scale),
+            ),
+          ),
+        );
+        return tester.getSize(find.byKey(tabSectionHeaderFiltersKey)).height;
+      }
+
+      expect(await height(1), DsPill.height);
+      expect(await height(2), greaterThan(DsPill.height * 1.5));
+    });
   });
 
   testWidgets('the title row seats an action just before its trailing slot', (

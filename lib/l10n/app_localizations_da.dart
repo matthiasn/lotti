@@ -8143,6 +8143,17 @@ class AppLocalizationsDa extends AppLocalizations {
       'Automatisk inferens er slået fra for denne begivenheds kategori, så dens billeder bliver ikke analyseret og dens stemmenoter ikke transskriberet af sig selv.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aflyste',
+      one: '1 aflyst',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Skift omslag';
 
   @override
@@ -8155,13 +8166,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsEmptyTitle => 'Ingen begivenheder endnu';
 
   @override
+  String get eventsFilterAllExceptCancelled => 'Alle undtagen aflyste';
+
+  @override
   String get eventsFilterToComplete => 'Mangler at blive færdiggjort';
 
   @override
   String get eventsFilterTooltip => 'Filtrer begivenheder';
 
   @override
-  String get eventsFilterWithoutFinalReport => 'Ingen færdig rapport';
+  String get eventsFilterWithoutFinalReport => 'Uden færdig rapport';
 
   @override
   String eventsFromPostAdded(String title) {
@@ -8493,6 +8507,18 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Om $days dage',
+      one: 'I morgen',
+      zero: 'I dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Tydeligt';
 
   @override
@@ -8581,6 +8607,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsPhotosSection => 'Fotos';
+
+  @override
+  String get eventsPhotoTilesTooltip => 'Fotofliser';
 
   @override
   String get eventsPlacesNoneDuringEvent =>

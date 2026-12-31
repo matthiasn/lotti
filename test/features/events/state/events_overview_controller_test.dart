@@ -128,7 +128,7 @@ void main() {
       ),
     ).thenAnswer((invocation) async {
       final limit = invocation.namedArguments[#limit] as int;
-      final offset = invocation.namedArguments[#offset] as int;
+      final offset = invocation.namedArguments[#offset] as int? ?? 0;
       final categoryIds =
           invocation.namedArguments[#categoryIds] as Set<String>?;
       final filtered = categoryIds == null
@@ -267,7 +267,7 @@ void main() {
       _event('gar', title: 'Garden'),
     ];
     final slowFirst = Completer<void>();
-    var searchCalls = 0;
+    var calls = 0;
     when(
       () => db.getJournalEntities(
         types: any(named: 'types'),
@@ -279,11 +279,10 @@ void main() {
         limit: any(named: 'limit'),
         offset: any(named: 'offset'),
       ),
-    ).thenAnswer((invocation) async {
-      // The first search call ("ga") is held until the second ("gar") has
-      // already landed, as a slow keystroke would be.
-      if (invocation.namedArguments[#limit] != eventsPageSize &&
-          searchCalls++ == 0) {
+    ).thenAnswer((_) async {
+      // After the first load, the first search ("ga") is held until the second
+      // ("gar") has already landed, as a slow keystroke would be.
+      if (calls++ == 1) {
         await slowFirst.future;
       }
       return events;
@@ -307,11 +306,13 @@ void main() {
 
   group('overlapping filter changes', () {
     /// Pages over [all] like [stubPaged], but holds every call for which
-    /// [hold] returns a future until that future completes.
+    /// [hold] returns a future until that future completes. It is given how
+    /// many calls came before: 0 is the first load.
     void stubHeld(
       List<JournalEvent> all, {
-      required Future<void>? Function(Invocation) hold,
+      required Future<void>? Function(int call) hold,
     }) {
+      var calls = 0;
       when(
         () => db.getJournalEntities(
           types: any(named: 'types'),
@@ -324,10 +325,10 @@ void main() {
           offset: any(named: 'offset'),
         ),
       ).thenAnswer((invocation) async {
-        final gate = hold(invocation);
+        final gate = hold(calls++);
         if (gate != null) await gate;
         final limit = invocation.namedArguments[#limit] as int;
-        final offset = invocation.namedArguments[#offset] as int;
+        final offset = invocation.namedArguments[#offset] as int? ?? 0;
         final categoryIds =
             invocation.namedArguments[#categoryIds] as Set<String>?;
         final filtered = categoryIds == null
@@ -341,22 +342,14 @@ void main() {
       });
     }
 
-    bool isSearch(Invocation invocation) =>
-        invocation.namedArguments[#limit] != eventsPageSize;
-
     test('clearing before the typed query lands restores everything', () async {
       final typed = Completer<void>();
-      var held = false;
       stubHeld(
         [
           _event('gala', title: 'Gala'),
           _event('summit', title: 'Summit'),
         ],
-        hold: (invocation) {
-          if (!isSearch(invocation) || held) return null;
-          held = true;
-          return typed.future;
-        },
+        hold: (call) => call == 1 ? typed.future : null,
       );
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -379,18 +372,13 @@ void main() {
 
     test('a category picked while a query loads keeps the query', () async {
       final typed = Completer<void>();
-      var held = false;
       stubHeld(
         [
           _event('a-gala', categoryId: 'cat-a', title: 'Gala A'),
           _event('b-gala', categoryId: 'cat-b', title: 'Gala B'),
           _event('a-other', categoryId: 'cat-a', title: 'Other'),
         ],
-        hold: (invocation) {
-          if (!isSearch(invocation) || held) return null;
-          held = true;
-          return typed.future;
-        },
+        hold: (call) => call == 1 ? typed.future : null,
       );
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -420,8 +408,7 @@ void main() {
       ];
       stubHeld(
         all,
-        hold: (invocation) =>
-            invocation.namedArguments[#offset] != 0 ? nextPage.future : null,
+        hold: (call) => call == 2 ? nextPage.future : null,
       );
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -450,18 +437,13 @@ void main() {
       'a sync refresh during a filter change carries the new filter',
       () async {
         final typed = Completer<void>();
-        var held = false;
         final master = [
           _event('gala', title: 'Gala'),
           _event('summit', title: 'Summit'),
         ];
         stubHeld(
           master,
-          hold: (invocation) {
-            if (!isSearch(invocation) || held) return null;
-            held = true;
-            return typed.future;
-          },
+          hold: (call) => call == 1 ? typed.future : null,
         );
         final container = ProviderContainer();
         addTearDown(container.dispose);
@@ -504,7 +486,7 @@ void main() {
     );
 
     for (final (statusIds, withoutFinalReport, expected) in [
-      (<String>{}, true, ['done-untold', 'planned-untold', 'cancelled-untold']),
+      (<String>{}, true, ['done-untold', 'planned-untold']),
       ({'completed'}, true, ['done-untold']),
       ({EventsFilter.toCompleteId}, true, ['planned-untold']),
       (
@@ -538,7 +520,8 @@ void main() {
     await controller.clearFilters();
     final state = container.read(eventsOverviewControllerProvider).value!;
     expect(state.filter, const EventsFilter());
-    expect(state.events, hasLength(all.length));
+    // All but the cancelled one.
+    expect(state.events, hasLength(all.length - 1));
   });
 
   test('closing a report takes its event off the ones without, and '

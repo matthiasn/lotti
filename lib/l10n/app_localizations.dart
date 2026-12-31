@@ -13320,6 +13320,12 @@ abstract class AppLocalizations {
   /// **'Automatic inference is off for this event\'s category, so its photos won\'t be analyzed and its voice memos won\'t be transcribed on their own.'**
   String get eventsAutomaticInferenceOff;
 
+  /// At the end of a section heading in the events list: how many cancelled events it leaves out. A tap lists them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} cancelled}}'**
+  String eventsCancelledCount(int count);
+
   /// No description provided for @eventsChangeCover.
   ///
   /// In en, this message translates to:
@@ -13344,6 +13350,12 @@ abstract class AppLocalizations {
   /// **'No events yet'**
   String get eventsEmptyTitle;
 
+  /// What the Status row of the events filter says while no status is picked: cancelled events are left out then.
+  ///
+  /// In en, this message translates to:
+  /// **'All except cancelled'**
+  String get eventsFilterAllExceptCancelled;
+
   /// A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed.
   ///
   /// In en, this message translates to:
@@ -13359,7 +13371,7 @@ abstract class AppLocalizations {
   /// A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final.
   ///
   /// In en, this message translates to:
-  /// **'No final report'**
+  /// **'Without a final report'**
   String get eventsFilterWithoutFinalReport;
 
   /// Confirmation after a post went into an event.
@@ -13818,6 +13830,12 @@ abstract class AppLocalizations {
   /// **'Zoom in: {spot}'**
   String eventShareZoomInOn(String spot);
 
+  /// How soon an event in the list is, by calendar days
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}'**
+  String eventsInDays(int days);
+
   /// Answer to how strongly an event was felt: the middle one.
   ///
   /// In en, this message translates to:
@@ -13961,6 +13979,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos'**
   String get eventsPhotosSection;
+
+  /// No description provided for @eventsPhotoTilesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo tiles'**
+  String get eventsPhotoTilesTooltip;
 
   /// No description provided for @eventsPlacesNoneDuringEvent.
   ///

@@ -78,10 +78,10 @@ class _DesignSystemFilterToggleRowState
                     Expanded(
                       child: Text(
                         widget.label,
-                        style: tokens.typography.styles.subtitle.subtitle2
-                            .copyWith(
-                              color: tokens.colors.text.highEmphasis,
-                            ),
+                        // As the field rows above it are written.
+                        style: tokens.typography.styles.body.bodySmall.copyWith(
+                          color: tokens.colors.text.highEmphasis,
+                        ),
                       ),
                     ),
                     SizedBox(width: tokens.spacing.step3),

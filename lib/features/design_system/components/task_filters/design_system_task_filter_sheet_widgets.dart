@@ -16,7 +16,7 @@ class _TaskFilterNavigationField extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = field.selectedOptions;
     final summary = switch (selected) {
-      [] => context.messages.tasksPriorityFilterAll,
+      [] => field.noneSelectedLabel ?? context.messages.tasksPriorityFilterAll,
       [final only] => only.label,
       [final first, final second] => '${first.label}, ${second.label}',
       [final first, final second, ...final rest] =>

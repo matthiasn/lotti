@@ -113,7 +113,7 @@ flowchart TD
     subgraph Overview
       ESP[eventsOverviewControllerProvider<br/>EventsFilter<br/>EVENT + LINK_CHANGED + pending cover refresh<br/>loadResolvedEventsPage paged] -->|ResolvedEvent page| OP[EventsOverviewPage]
       OP -->|eventCardDataFromEvent<br/>+ groupEventsIntoSections| OV[EventsOverviewView]
-      OV --> CARD[EventCard / EventFeatureCard]
+      OV --> CARD[EventCard]
     end
 
     subgraph Detail
@@ -145,8 +145,9 @@ language updates both surfaces immediately without migrating an event.
 # Finding an event
 
 The overview header is the shared `TabSectionHeader` the Projects and
-Logbook tabs use — title and bell, a full-width search field, and a *Filters*
-chip leading the lane beneath it — and the page, header and card grid share one content column
+Logbook tabs use — title and bell, a full-width search field, and the *Filters*
+pill (`TabFiltersPill`, the one Tasks shows too) leading the lane beneath it, with the
+chips of what narrows the list after it — and the page, header and card grid share one content column
 (`detailContentInsets` at `kEventsContentMaxWidth`, wider than the reading
 column because the page is pictures), so the title, the field and the first card start on
 the same edge. There is no events-only chip row: the filters work the
@@ -158,24 +159,36 @@ pane beside the sidebar keeps the floating button, and a compact window hands th
 action to the menu button's row (`mobileNavigationLauncherOwnsPageActions`). With no
 events and no filter the page says so and offers the first one.
 
-**An upcoming event shows weekday, date, year and hour** (`eventWhenLabel`, the
+**An upcoming event shows weekday, date and hour** (`eventWhenLabel`, the
 label of its own page). A past one shows the day alone (`eventDateLabel`).
 Its card names every status but *Completed*, so a past event still *Planned* says
 so. Under *Upcoming*, *Planned* and *Tentative* go without saying (`EventCard.upcoming`).
 
-**A card is only as tall as what it has to show.** An event with a cover gets
-the photo: a 21:9 banner of the column's width in the featured *Upcoming* section
-(`EventFeatureCard`), a 3:2 cover above the content block in the grid
-(`EventCard`). An event without one gets no cover area: the wide banner
-shrinks to its words over the category tint (`EventCoverImage` with a null
-`icon`, so no glyph sits behind the title), and `EventCard` is its content
-block alone, the category moving from the pill over the cover to
-`EventCardCategoryLine` above the title. The test is `EventCardData.coverImage`:
-a cover whose file has not synced yet still counts, so the card holds its size
-while the photo arrives, but one whose image *entry* has not synced is no cover
-yet, and the card grows when it lands. Reserving the room for it would bring
-the empty box back for every event whose chosen cover was deleted.
-Grid rows align their cards to the top, so a row can mix both heights.
+**Every event is the same card**, whatever its section and the window's width
+(`EventCard`): title, date with the rating, and one quiet line of how soon it is, status
+and category, each only when there is something to say. The titles share one edge, so the
+list can be scanned down. A date is prominent only while it is ahead. A cover is a small
+photo at the card's end, sized to the three lines beside it, so a card is as tall with one as without; an event without a cover gets no
+stand-in. The status is an icon and a word, never a colour alone. A note shows only while
+a search is on, which may have matched it. A row seats up to three cards, as many as
+keep a phone's width each, and they share a height.
+
+**Two looks, one list.** The switch at the end of the first section heading
+(where the Tasks tab has its own) shows every event of every section as a photo tile
+(`EventTile`) instead: the cover at 16:9 with the category on it, then title, date, note,
+rating and status. `eventsListDensityControllerProvider` keeps the choice on the device
+(`EVENTS_LIST_COMPACT`), apart from the filter, as it is how events are shown and not
+which. Compact is the default.
+
+**A date leaves the year to its heading.** Section headings (`PinnedHeaderSliver`) stay at
+the top while their events scroll under them, so a past event says `16 Jul`, and an
+upcoming one names the year only when it is not the current one. Within a week an upcoming
+event also says how soon it is (`eventsInDays`, by calendar days;
+`taskDueDayProvider` rebuilds the page at midnight), unless it is not
+taking place.
+
+**Search and filters are never an archive away.** The header is a `SliverFloatingHeader`,
+as on the Tasks tab: it leaves with a scroll down and returns with the first scroll up.
 
 ![Finding an event](diagrams/events-2.svg)
 
@@ -186,7 +199,7 @@ Grid rows align their cards to the top, so a row can mix both heights.
 flowchart LR
   %% draw: {"focal":["AF"]}
     Field[Search field] -->|every edit| SQ[setQuery]
-    Funnel[Filter funnel] --> Modal[showEventsFilterModal<br/>status, category,<br/>no final report]
+    Funnel[Filters pill] --> Modal[showEventsFilterModal<br/>status, category,<br/>without a final report]
     Modal -->|Apply| SC[changeFilter]
     Chip[ActiveFilterChip] -->|remove one| SC
     ClearAll["Clear all"] --> CF[clearFilters]
@@ -202,9 +215,9 @@ flowchart LR
 **Search is a substring match over the title and the note text, run in Dart.**
 The full-text index does not carry event titles (`Fts5Db.insertText` indexes a
 title only for tasks), so matching there would miss the one field a user
-searches by. With a query, a status or *No final report*,
-`loadResolvedEventsPage` reads the whole category scope, keeps the hits and pages
-*those*; without any of them it pages in the database. Covers resolve only for the returned page either way.
+searches by. `loadResolvedEventsPage` always reads the whole category scope, keeps the
+hits and pages *those*: even the unfiltered list leaves cancelled events out, so a page
+of the database would not be a page of the list. Covers resolve only for the returned page.
 
 **Every keystroke reloads, and only the newest one lands.** Like the Tasks
 search there is no debounce; `_applyFilters` bumps the generation that already
@@ -227,8 +240,16 @@ a switch:
   first stands for what took place or is to (`EventStatus.tookPlace`) and is not
   completed, the same events the Day page asks about; a cancelled, missed or postponed
   one is found by its own status. Several add up.
+  **With none picked the list holds every status but *Cancelled***, and the sheet's row
+  says so (*All except cancelled*, `DesignSystemTaskFilterFieldState.noneSelectedLabel`).
+  The status page has the same default as its first row, checked while nothing else is.
+  Picking *Cancelled* lists them, and so does a tap on the *N cancelled* pill beside
+  *Filters*: `loadResolvedEventsPage` returns how many match in all but being cancelled,
+  so an archive of cancelled events never reads as empty. A search with no status picked finds
+  them too, named as cancelled on the card, so that one looked for by name does not seem
+  to be gone (`EventsFilter.matchesStatus`).
 - **Category**, multi-select: Unassigned (`''`) first, then each with its icon and colour.
-- ***No final report***, whatever the status. A report is final while the version on
+- ***Without a final report***, whatever the status. A report is final while the version on
   show is the one the user closed (`TaskDocumentData.isClosed`), so a draft and a report
   changed since count as none. Of two on one event the newer decides, as on its page. `JournalDb.getHolderIdsOfClosedDocuments` reads this
   through the same links the event's page does, and does not leave out private reports:
@@ -236,7 +257,7 @@ a switch:
   need not write the event, and one unlinked belongs to an event that is not on the list,
   so while this is on the list also reloads on `TASK_DOCUMENT` and on any link change.
 
-What is applied shows as `ActiveFilterChip`s in the order of the sheet, the Filters chip
+What is applied shows as `ActiveFilterChip`s in the order of the sheet, the Filters pill
 is selected, and from two narrowings up — the query counts as one — a **Clear all** chip
 ends the session. *Clear* in the sheet takes back the switch too, as its toggle
 `narrows`.

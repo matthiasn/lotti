@@ -35,15 +35,15 @@ void main() {
     });
   });
 
-  test('EventSection defaults featured to false', () {
+  test('EventSection defaults upcoming to false', () {
     const section = EventSection(title: '2026', events: []);
-    expect(section.featured, isFalse);
+    expect(section.upcoming, isFalse);
     expect(
       const EventSection(
         title: 'Upcoming',
         events: [],
-        featured: true,
-      ).featured,
+        upcoming: true,
+      ).upcoming,
       isTrue,
     );
   });

@@ -145,14 +145,26 @@ class _DesignSystemFilterSelectionPageState
                   ),
                 ),
               )
-            else if (groups == null)
+            else if (groups == null) ...[
+              // What nothing selected stands for is a choice of its own when
+              // it is not simply everything.
+              if (field.noneSelectedLabel case final label? when query.isEmpty)
+                _FilterSelectionRow(
+                  option: DesignSystemTaskFilterOption(
+                    id: 'none-selected',
+                    label: label,
+                    icon: LottiIcons.list,
+                  ),
+                  selected: field.selectedIds.isEmpty,
+                  onTap: () => _select(const {}),
+                ),
               _OptionList(
                 options: filtered,
                 selectedIds: field.selectedIds,
                 appearanceResolver: widget.config.appearanceResolver,
                 onToggle: _toggle,
-              )
-            else
+              ),
+            ] else
               _GroupedOptionList(
                 groups: groups,
                 options: filtered,
@@ -173,7 +185,14 @@ class _DesignSystemFilterSelectionPageState
     if (selectedIds == null) return;
     final nextIds = {...selectedIds};
     if (!nextIds.add(optionId)) nextIds.remove(optionId);
-    final nextState = state.replaceFieldSelection(widget.section, nextIds);
+    _select(nextIds);
+  }
+
+  void _select(Set<String> ids) {
+    final nextState = widget.stateNotifier.value.replaceFieldSelection(
+      widget.section,
+      ids,
+    );
     widget.stateNotifier.value =
         widget.config.normalizeState?.call(nextState) ?? nextState;
   }

@@ -32,12 +32,20 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   From iOS 26 on Apple's own journaling notification can open Lotti at its moment.
 - **Finds a moment fast.** The overview's search field matches event titles and
   notes as you type, and the filter narrows by status and by category, and to
-  events with no final report, in any combination — the same header, filter
-  sheet and removable chips as the Tasks tab. **Still to complete** stands for
-  tentative, planned, ongoing and rescheduled.
-- **Keeps the list tight.** A card on the overview shows its cover photo when
-  the event has one. Without one the card is only as tall as its text, so a
-  run of plans without photos does not fill the screen with empty colour.
+  events without a final report, in any combination — the same header, filter
+  sheet and removable chips as the Tasks tab. Both return as soon as the list
+  is scrolled up a little. **Still to complete** stands for tentative,
+  planned, ongoing and rescheduled.
+- **Leaves out what was called off, and says so.** Cancelled events are not
+  listed. A pill beside **Filters** counts them (**3 cancelled**), and a tap on
+  it or the status **Cancelled** in the filter lists them; a search finds one by name.
+  Missed, postponed and rescheduled ones stay in the list and say so.
+- **Keeps the list calm.** Every event is the same compact card: title, date
+  and rating, and one quiet line of how soon it is, status and category, with a
+  small photo when it has one. The year stays pinned above its events.
+- **Shows them as photo tiles instead, if asked to.** The switch at the end of the
+  first heading turns every card into a large tile led by its photo, and is
+  remembered on the device.
 - **Shows up on the day.** An event with a start and end sits on the Daily OS
   Day timeline at that time, beside recorded work, and opens from there. A
   cancelled, missed or postponed one stays off it.

@@ -14,7 +14,6 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
-import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_palette.dart';
@@ -421,8 +420,9 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
           // brings its own spacing.step2 (4 px) above and below; the title
           // row already carries ~10 px of slack under its glyphs.
           TaskDueViewsStrip(
-            leading: _TasksFiltersPill(
+            leading: TabFiltersPill(
               active: filtersActive,
+              semanticsLabel: context.messages.tasksFilterTitle,
               onTap: () => showTaskFilterModal(context, showTasks: true),
             ),
           ),

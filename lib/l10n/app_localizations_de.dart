@@ -8193,6 +8193,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die automatische Inferenz ist für die Kategorie dieses Events aus, daher werden seine Fotos nicht von selbst analysiert und seine Sprachnotizen nicht von selbst transkribiert.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abgesagt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Titelbild ändern';
 
   @override
@@ -8205,13 +8215,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventsEmptyTitle => 'Noch keine Ereignisse';
 
   @override
+  String get eventsFilterAllExceptCancelled => 'Alle außer abgesagten';
+
+  @override
   String get eventsFilterToComplete => 'Noch abzuschließen';
 
   @override
   String get eventsFilterTooltip => 'Ereignisse filtern';
 
   @override
-  String get eventsFilterWithoutFinalReport => 'Kein fertiger Bericht';
+  String get eventsFilterWithoutFinalReport => 'Ohne fertigen Bericht';
 
   @override
   String eventsFromPostAdded(String title) {
@@ -8545,6 +8558,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'In $days Tagen',
+      one: 'Morgen',
+      zero: 'Heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Deutlich';
 
   @override
@@ -8633,6 +8658,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventsPhotosSection => 'Fotos';
+
+  @override
+  String get eventsPhotoTilesTooltip => 'Fotokacheln';
 
   @override
   String get eventsPlacesNoneDuringEvent =>

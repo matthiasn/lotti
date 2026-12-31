@@ -8232,6 +8232,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'inferenza automatica è disattivata per la categoria di questo evento, quindi le sue foto non verranno analizzate e i suoi memo vocali non verranno trascritti da soli.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count annullati',
+      one: '1 annullato',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Cambia la copertina';
 
   @override
@@ -8242,6 +8253,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get eventsEmptyTitle => 'Ancora nessun evento';
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Tutti tranne gli annullati';
 
   @override
   String get eventsFilterToComplete => 'Ancora da completare';
@@ -8589,6 +8603,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tra $days giorni',
+      one: 'Domani',
+      zero: 'Oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Chiaramente';
 
   @override
@@ -8679,6 +8705,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsPhotosSection => 'Fotografie';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Riquadri con foto';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Nessun luogo registrato tra l\'inizio e la fine dell\'evento.';
 
@@ -8717,7 +8746,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsSectionUpcoming => 'Prossimo';
 
   @override
-  String get eventsStatusCancelled => 'Annullamento';
+  String get eventsStatusCancelled => 'Annullato';
 
   @override
   String get eventsStatusCompleted => 'Completo';

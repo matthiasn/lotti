@@ -62,11 +62,15 @@ class DesignSystemTaskFilterFieldState {
     required this.label,
     required this.options,
     this.selectedIds = const <String>{},
+    this.noneSelectedLabel,
   });
 
   final String label;
   final List<DesignSystemTaskFilterOption> options;
   final Set<String> selectedIds;
+
+  /// What the field says while nothing is selected, when that is not "All".
+  final String? noneSelectedLabel;
 
   List<DesignSystemTaskFilterOption> get selectedOptions => options
       .where((option) => selectedIds.contains(option.id))
@@ -81,6 +85,7 @@ class DesignSystemTaskFilterFieldState {
       label: label ?? this.label,
       options: options ?? this.options,
       selectedIds: selectedIds ?? this.selectedIds,
+      noneSelectedLabel: noneSelectedLabel,
     );
   }
 

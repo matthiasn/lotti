@@ -5,6 +5,7 @@ import 'package:lotti/features/design_system/components/task_filters/design_syst
 import 'package:lotti/features/design_system/components/task_filters/design_system_filter_shared.dart';
 import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
 import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet_state.dart';
+import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/event_status_colors.dart';
@@ -85,6 +86,7 @@ DesignSystemTaskFilterState buildEventsFilterSheetState(
         DesignSystemTaskFilterOption(
           id: EventsFilter.toCompleteId,
           label: messages.eventsFilterToComplete,
+          icon: LottiIcons.radioUnselected,
         ),
         for (final status in EventStatus.values)
           DesignSystemTaskFilterOption(
@@ -95,6 +97,10 @@ DesignSystemTaskFilterState buildEventsFilterSheetState(
           ),
       ],
       selectedIds: filter.statusIds,
+      // A search finds cancelled events too.
+      noneSelectedLabel: filter.query.trim().isEmpty
+          ? messages.eventsFilterAllExceptCancelled
+          : null,
     ),
     categoryField: DesignSystemTaskFilterFieldState(
       label: stripTrailingColon(messages.taskCategoryLabel),

@@ -93,11 +93,26 @@ void main() {
       ]);
       expect(field.options.last.icon, EventStatus.missed.icon);
       expect(field.selectedIds, {'missed'});
-      expect(state.toggles.single.label, 'No final report');
+      expect(state.toggles.single.label, 'Without a final report');
       expect(state.toggles.single.value, isTrue);
       // Both count, so Clear is offered, and takes both back.
       expect(state.appliedCount, 2);
       expect(state.clearAll().appliedCount, 0);
+    });
+
+    testWidgets('names the default only while cancelled events are left out', (
+      tester,
+    ) async {
+      final context = await pumpHost(tester);
+      String? label(String query) => buildEventsFilterSheetState(
+        context,
+        filter: EventsFilter(query: query),
+        categories: const [],
+      ).statusField?.noneSelectedLabel;
+
+      expect(label(''), 'All except cancelled');
+      // A search finds them too.
+      expect(label('gala'), isNull);
     });
 
     testWidgets('drops a selection whose category no longer exists', (
@@ -133,6 +148,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(DesignSystemTaskFilterSheet), findsOneWidget);
+    // With no status picked, the sheet says what the list leaves out.
+    expect(find.text('All except cancelled'), findsOneWidget);
 
     for (final (page, option) in [
       ('category', 'fish'),
@@ -153,7 +170,7 @@ void main() {
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.text('No final report'));
+    await tester.tap(find.text('Without a final report'));
     await tester.pump();
     tester
         .widget<DesignSystemButton>(
