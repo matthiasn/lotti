@@ -311,8 +311,8 @@ class QueryChatController extends Notifier<QueryChatSession> {
   /// one opened on it since — or starts one called after its [title]. Returns
   /// the chat's id; null when the user has left meanwhile.
   ///
-  /// One that went on to write another document changes that one by now, so it
-  /// is not opened for this.
+  /// A chat belongs to one document: a second one written in it gets a chat of
+  /// its own here.
   Future<String?> aboutDocument(
     String documentId, {
     required String title,

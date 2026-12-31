@@ -646,8 +646,9 @@ the answer that proposed it (`ChangeEffect.entityId`), so
 `QueryChatHistory.createdDocumentIds` works out which documents a chat created
 and nothing stores the link. `aboutDocument` opens the chat whose
 `aboutDocumentId` is that document, or starts one on it
-(`QueryChatCreated.documentId`). A chat that has since written another document is
-about that one, so it is not opened for the first. In the chat the planner
+(`QueryChatCreated.documentId`). A chat belongs to the document it was opened on, else
+the first one written in it, and keeps it: a second document written there gets a
+chat of its own when it is first asked about. In the chat the planner
 is given `aboutDocumentId` and that document's text before the others', a request
 means that document, and a message about neither comes back as `subjectChanged`.
 A line over the field names the document; letting it go opens the last chat

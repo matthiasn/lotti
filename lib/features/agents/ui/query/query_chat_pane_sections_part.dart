@@ -69,8 +69,8 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
   ) {
     if (widget.scope.kind != QueryScopeKind.task || chat == null) return null;
     final documentIds = [
-      ...chat.createdDocumentIds.reversed,
       ?chat.documentId,
+      ...chat.createdDocumentIds,
     ];
     if (documentIds.isEmpty) return null;
     return ref

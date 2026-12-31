@@ -728,8 +728,8 @@ A device on an older build skips both variants as undeserializable.
   offered on every task while task documents are switched on; it closes the
   sheet and starts a new document.
 - **Starting one.**
-  [`startNewDocument`](../../lib/features/documents/ui/new_document.dart) opens the
-  task's chat on a new document
+  [`startNewDocument`](../../lib/features/documents/ui/new_document.dart) opens a
+  chat of its own for the new document, in the task's chat pane
   ([Talking a document through](agents/query-chat.md#talking-a-document-through)).
   Nothing is stored until the proposal made there is written. *Write it yourself*
   in that empty chat, a task with no agent, and the chat switched off all make an

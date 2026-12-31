@@ -1,7 +1,7 @@
 # Documents
 
 Lets a task hold Markdown documents, such as a client one-pager, a meeting
-summary or a spec. A document is started in the task's chat: the user says what
+summary or a spec. A document is started in a chat of its own on the task: the user says what
 they need, the agent asks back where the answer matters, and proposes the text.
 The user picks which model writes it. The same chat is there for every change
 after that, whether it is asked for there or on the document's page. A change is
@@ -24,7 +24,7 @@ documents already written stay stored and keep syncing.
   documents the agent proposes, then the task's own, oldest first, each with its
   title, what it holds in a line, which model wrote it and when it last changed.
   "New document", on the section's top border and as "Write a document" in the Add
-  sheet, opens the task's chat on a new document. Without an agent on the task, or
+  sheet, opens a chat of its own for the new document. Without an agent on the task, or
   with the chat off, it opens an empty one to write in.
 - **Shows a document on its own page**: title, who it is from, and the text. A tap
   on a line picks it; the field at the bottom asks for a change to that line or to

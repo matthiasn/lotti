@@ -24,13 +24,14 @@ same chat is there for every change after it.
 
 ## Decision
 
-1. **A new document starts in the task's chat.** It asks one thing: what do you need? The
+1. **A new document starts in a chat of its own on the task.** It asks one thing: what do you need? The
    agent asks back only when an answer would visibly change the text. A task without an
    agent, or with the chat off, opens an empty document to write in.
-2. **The chat a document came from stays its chat.** A document's id follows from the
-   answer that proposed it, so both sides find each other with nothing stored. A document
-   from elsewhere gets a chat of its own when it is first asked about, and so does one
-   whose chat has since written another document. In that chat a request means this
+2. **Every document has one chat, to come back to for changes.** It is the chat the
+   document came from. A document's id follows from the answer that proposed it, so both
+   sides find each other with nothing stored. A chat belongs to the first document written
+   in it and keeps it: a second one written there, like a document from elsewhere, gets a
+   chat of its own when it is first asked about. In that chat a request means this
    document.
 3. **A change is made at once and shown where it happened.** The page marks the words that
    went and the words that came, says in a sentence what is different, and offers *Undo*.

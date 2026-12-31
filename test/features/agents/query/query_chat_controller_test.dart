@@ -374,8 +374,8 @@ void main() {
       expect((await bench.store.load('agent')).chats, hasLength(1));
     });
 
-    test('is another one once its chat went on to write a second document, '
-        'which a request there would change', () async {
+    test('stays its own when a second document is written there, and that one '
+        'gets its own', () async {
       await controller.startDocument(title: 'New document');
       final id = container.read(provider).selectedId!;
       for (final text in ['A letter', 'And a note']) {
@@ -398,22 +398,19 @@ void main() {
         'agent',
       )).chats.single.createdDocumentIds;
 
-      // The note is only proposed: the chat is still about the letter.
-      documents.documents = [TaskDocumentSummary(id: letter, title: 'Letter')];
-      expect(await controller.aboutDocument(letter, title: 'Letter'), id);
-
       documents.documents = [
         TaskDocumentSummary(id: letter, title: 'Letter'),
         TaskDocumentSummary(id: note, title: 'Note'),
       ];
-      expect(await controller.aboutDocument(note, title: 'Note'), id);
-      final own = await controller.aboutDocument(letter, title: 'Letter');
+      expect(await controller.aboutDocument(letter, title: 'Letter'), id);
+      final own = await controller.aboutDocument(note, title: 'Note');
       expect(own, isNot(id));
+      expect(await controller.aboutDocument(note, title: 'Note'), own);
       expect(
         (await bench.store.load('agent')).chats
             .singleWhere((chat) => chat.id == own)
             .documentId,
-        letter,
+        note,
       );
     });
 

@@ -67,10 +67,16 @@ class QueryChatHistory {
             ).entityId(taskDocumentEffectRole),
   ];
 
-  /// The document this chat is about: the last of [existing] written from it,
-  /// else the one it was opened on. Null for one about the whole task.
+  /// The document this chat belongs to: the one it was opened on, else the
+  /// first written from it, of those in [existing]. It stays that one whatever
+  /// else is written here, so a document's chat is there to come back to; null
+  /// for a chat about the whole task.
   String? aboutDocumentId(Iterable<String> existing) =>
-      createdDocumentIds.where(existing.contains).lastOrNull ?? documentId;
+      [
+        ?documentId,
+        ...createdDocumentIds,
+      ].where(existing.contains).firstOrNull ??
+      documentId;
 
   List<AgentQueryChatEventEntity> get questions => events
       .where((event) => event.data is QueryChatQuestion)

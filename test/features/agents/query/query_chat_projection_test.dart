@@ -107,13 +107,14 @@ void main() {
       expect(ids, hasLength(2));
       expect(ids.toSet(), hasLength(2));
       expect(chat(events).createdDocumentIds, ids);
-      // The last one there is; one nobody confirmed was never written.
-      expect(chat(events).aboutDocumentId(ids), ids.last);
-      expect(chat(events).aboutDocumentId([ids.first]), ids.first);
+      // The first one there is, whatever came after; one nobody confirmed was
+      // never written.
+      expect(chat(events).aboutDocumentId(ids), ids.first);
+      expect(chat(events).aboutDocumentId([ids.last]), ids.last);
       expect(chat(events).aboutDocumentId(const []), isNull);
       expect(
-        chat(events, documentId: 'note').aboutDocumentId(ids),
-        ids.last,
+        chat(events, documentId: 'note').aboutDocumentId(['note', ...ids]),
+        'note',
       );
       expect(
         chat(events, documentId: 'note').aboutDocumentId(const []),

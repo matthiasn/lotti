@@ -223,7 +223,8 @@ class QueryTaskActionPlanner {
   /// Added in a chat about one document.
   static const _aboutDocument =
       ' aboutDocumentId is the document this conversation is about. A request '
-      'changes that one with write_document_version, unless it names another. '
+      'changes that one with write_document_version, unless it names another '
+      'or plainly means one just written here. '
       'A message that opens with a quoted line is about that line: change it, '
       'and elsewhere only what it makes wrong. Asked something about the '
       'document, answer from its text and return no action. When the message '
