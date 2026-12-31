@@ -951,7 +951,7 @@ void main() {
       documentsDirectory: documentsDirectory,
       world: world,
       // The detail page's cover, and the overview's small one.
-      extents: [360, (88 * device.devicePixelRatio).round()],
+      extents: [360, (64 * 4 / 3 * device.devicePixelRatio).round()],
       includeRawFileImage: true,
     );
     await _primeTimelineThumbnails(

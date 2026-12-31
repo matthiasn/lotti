@@ -35,9 +35,8 @@ class EventCard extends StatelessWidget {
   static String _starsLabel(double stars) =>
       stars == stars.roundToDouble() ? '${stars.round()}' : '$stars';
 
-  /// The photo's box, at the 4:3 most cameras take and no taller than the three
-  /// lines beside it, so a card is as tall with a photo as without.
-  static const Size _coverSize = Size(88, 66);
+  /// The 4:3 most cameras take.
+  static const double _coverAspectRatio = 4 / 3;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +46,10 @@ class EventCard extends StatelessWidget {
       color: tokens.colors.text.mediumEmphasis,
     );
     final textScaler = MediaQuery.textScalerOf(context);
+    // No taller than the three lines beside it, so a card is as tall with a
+    // photo as without.
+    final coverHeight = tokens.spacing.step10;
+    final coverWidth = coverHeight * _coverAspectRatio;
     final note = showNote ? data.summary : null;
 
     return Material(
@@ -119,14 +122,15 @@ class EventCard extends StatelessWidget {
                 SizedBox(width: tokens.spacing.step4),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(tokens.radii.s),
-                  child: SizedBox.fromSize(
-                    size: _coverSize,
+                  child: SizedBox(
+                    width: coverWidth,
+                    height: coverHeight,
                     child: EventCoverImage(
                       image: data.coverImage,
                       fallbackColor: data.categoryColor,
                       cropX: data.coverCropX,
                       scrim: EventCoverScrim.none,
-                      decodeWidth: _coverSize.width,
+                      decodeWidth: coverWidth,
                     ),
                   ),
                 ),
