@@ -2634,7 +2634,9 @@ void main() {
         );
       }
       await _switchToActivityView(tester);
-      final words = find.textContaining('Protect the habitat inspection');
+      final words = find.text(
+        _activityEntries().first.processingJob!.resultTranscript!,
+      );
       await tester.scrollUntilVisible(
         words,
         200,
