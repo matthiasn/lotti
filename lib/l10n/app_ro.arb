@@ -3208,6 +3208,7 @@
   "eventsPhotoAnalysisTitle": "Ce arată fotografia",
   "eventsPhotoPosition": "Fotografia {index} din {count}",
   "eventsPhotosSection": "Fotografii",
+  "eventsPhotoTilesTooltip": "Dale cu fotografii",
   "eventsPlacesNoneDuringEvent": "Nu a fost înregistrat niciun loc între începutul și sfârșitul evenimentului.",
   "eventsPlacesSection": "Locuri",
   "eventsPlacesShowAll": "Afișați toate intrările asociate",

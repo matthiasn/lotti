@@ -8784,6 +8784,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsPhotosSection => 'Fotografii';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Dale cu fotografii';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Nu a fost înregistrat niciun loc între începutul și sfârșitul evenimentului.';
 

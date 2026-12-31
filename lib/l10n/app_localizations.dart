@@ -13980,6 +13980,12 @@ abstract class AppLocalizations {
   /// **'Photos'**
   String get eventsPhotosSection;
 
+  /// No description provided for @eventsPhotoTilesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo tiles'**
+  String get eventsPhotoTilesTooltip;
+
   /// No description provided for @eventsPlacesNoneDuringEvent.
   ///
   /// In en, this message translates to:

@@ -5,6 +5,10 @@
   one. Upcoming events within a week also say how soon they are. The year stays
   at the top while you scroll, and the search field and filters come back as
   soon as you scroll up a little.
+- **Photo tiles, if you prefer them.** The button at the end of the first heading
+  switches between the compact list and large photo tiles, and Lotti
+  remembers it. Upcoming events now have the same tile as past ones,
+  instead of a banner.
 - **Cancelled events no longer stand among the others.** *3 cancelled* beside
   *Filters* says how many are left out, and a tap lists them. You can also pick
   *Cancelled* under *Status* in the filter, or search for one by name. Missed,

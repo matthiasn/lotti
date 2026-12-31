@@ -8705,6 +8705,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsPhotosSection => 'Fotografie';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Riquadri con foto';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Nessun luogo registrato tra l\'inizio e la fine dell\'evento.';
 

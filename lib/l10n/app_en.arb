@@ -6580,6 +6580,7 @@
     }
   },
   "eventsPhotosSection": "Photos",
+  "eventsPhotoTilesTooltip": "Photo tiles",
   "eventsPlacesNoneDuringEvent": "No place was recorded between the event's start and end.",
   "eventsPlacesSection": "Places",
   "eventsPlacesShowAll": "Show all linked entries",

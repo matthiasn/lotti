@@ -3494,6 +3494,7 @@
   "eventsPhotoAnalysisTitle": "Hvad fotoet viser",
   "eventsPhotoPosition": "Foto {index} af {count}",
   "eventsPhotosSection": "Fotos",
+  "eventsPhotoTilesTooltip": "Fotofliser",
   "eventsPlacesNoneDuringEvent": "Der blev ikke registreret noget sted mellem begivenhedens start og slutning.",
   "eventsPlacesSection": "Steder",
   "eventsPlacesShowAll": "Vis alle tilknyttede poster",

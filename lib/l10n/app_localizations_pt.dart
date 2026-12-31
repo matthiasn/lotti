@@ -8712,6 +8712,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventsPhotosSection => 'Fotos';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Mosaicos com fotos';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Nenhum local foi registrado entre o início e o fim do evento.';
 

@@ -8609,6 +8609,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsPhotosSection => 'Fotos';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Fotofliser';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Der blev ikke registreret noget sted mellem begivenhedens start og slutning.';
 

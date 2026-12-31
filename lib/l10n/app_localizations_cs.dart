@@ -8740,6 +8740,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsPhotosSection => 'Fotky';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Dlaždice s fotkami';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Mezi začátkem a koncem události nebylo zaznamenáno žádné místo.';
 

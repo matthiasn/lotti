@@ -3493,6 +3493,7 @@
   "eventsPhotoAnalysisTitle": "O que a foto mostra",
   "eventsPhotoPosition": "Foto {index} de {count}",
   "eventsPhotosSection": "Fotos",
+  "eventsPhotoTilesTooltip": "Mosaicos com fotos",
   "eventsPlacesNoneDuringEvent": "Nenhum local foi registrado entre o início e o fim do evento.",
   "eventsPlacesSection": "Locais",
   "eventsPlacesShowAll": "Mostrar todas as entradas vinculadas",

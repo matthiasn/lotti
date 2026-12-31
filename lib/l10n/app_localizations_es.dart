@@ -8698,6 +8698,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventsPhotosSection => 'Fotos';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Mosaicos con foto';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'No se registró ningún lugar entre el inicio y el final del evento.';
 

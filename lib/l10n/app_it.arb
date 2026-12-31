@@ -3494,6 +3494,7 @@
   "eventsPhotoAnalysisTitle": "Cosa mostra la foto",
   "eventsPhotoPosition": "Foto {index} di {count}",
   "eventsPhotosSection": "Fotografie",
+  "eventsPhotoTilesTooltip": "Riquadri con foto",
   "eventsPlacesNoneDuringEvent": "Nessun luogo registrato tra l'inizio e la fine dell'evento.",
   "eventsPlacesSection": "Luoghi",
   "eventsPlacesShowAll": "Mostra tutte le voci collegate",

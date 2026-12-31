@@ -43,6 +43,9 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
 - **Keeps the list calm.** Every event is the same compact card: title, date
   and rating, and one quiet line of how soon it is, status and category, with a
   small photo when it has one. The year stays pinned above its events.
+- **Shows them as photo tiles instead, if asked to.** The switch at the end of the
+  first heading turns every card into a large tile led by its photo, and is
+  remembered on the device.
 - **Shows up on the day.** An event with a start and end sits on the Daily OS
   Day timeline at that time, beside recorded work, and opens from there. A
   cancelled, missed or postponed one stays off it.

@@ -161,39 +161,14 @@ class _Facts extends StatelessWidget {
       color: tokens.colors.text.mediumEmphasis,
     );
     final prominent = caption.copyWith(color: tokens.colors.text.highEmphasis);
-    final textScaler = MediaQuery.textScalerOf(context);
     final showStatus =
         data.status != EventStatus.completed && !(upcoming && data.isUpcoming);
-    final statusColor = data.status.colorForBrightness(
-      Theme.of(context).brightness,
-    );
 
     final facts = <Widget>[
       if (data.soonLabel case final soon?) Text(soon, style: prominent),
-      if (showStatus)
-        _Fact(
-          leading: Icon(
-            data.status.icon,
-            size: textScaler.scale(IconSizes.xs),
-            color: statusColor,
-          ),
-          label: eventStatusLabel(context, data.status),
-          style: prominent,
-        ),
+      if (showStatus) EventStatusLabel(status: data.status),
       if (data.categoryName case final name?)
-        _Fact(
-          leading: DecoratedBox(
-            decoration: BoxDecoration(
-              color: data.categoryColor,
-              shape: BoxShape.circle,
-            ),
-            child: SizedBox.square(
-              dimension: textScaler.scale(tokens.spacing.step3),
-            ),
-          ),
-          label: name,
-          style: caption,
-        ),
+        EventCategoryLabel(name: name, color: data.categoryColor),
     ];
     if (facts.isEmpty) return const SizedBox.shrink();
 
@@ -203,6 +178,56 @@ class _Facts extends StatelessWidget {
         spacing: tokens.spacing.step4,
         runSpacing: tokens.spacing.step1,
         children: facts,
+      ),
+    );
+  }
+}
+
+/// An event's status as its icon and its name, never a colour alone.
+class EventStatusLabel extends StatelessWidget {
+  const new({required this.status, super.key});
+
+  final EventStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return _Fact(
+      leading: Icon(
+        status.icon,
+        size: MediaQuery.textScalerOf(context).scale(IconSizes.xs),
+        color: status.colorForBrightness(Theme.of(context).brightness),
+      ),
+      label: eventStatusLabel(context, status),
+      style: tokens.typography.styles.others.caption.copyWith(
+        color: tokens.colors.text.highEmphasis,
+      ),
+    );
+  }
+}
+
+/// An event's category as its coloured dot and its name.
+class EventCategoryLabel extends StatelessWidget {
+  const new({required this.name, required this.color, super.key});
+
+  final String name;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return _Fact(
+      leading: DecoratedBox(
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        child: SizedBox.square(
+          dimension: MediaQuery.textScalerOf(
+            context,
+          ).scale(tokens.spacing.step3),
+        ),
+      ),
+      label: name,
+      style: tokens.typography.styles.others.caption.copyWith(
+        color: tokens.colors.text.mediumEmphasis,
       ),
     );
   }

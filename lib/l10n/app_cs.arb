@@ -3215,6 +3215,7 @@
   "eventsPhotoAnalysisTitle": "Co fotka ukazuje",
   "eventsPhotoPosition": "Fotka {index} z {count}",
   "eventsPhotosSection": "Fotky",
+  "eventsPhotoTilesTooltip": "Dlaždice s fotkami",
   "eventsPlacesNoneDuringEvent": "Mezi začátkem a koncem události nebylo zaznamenáno žádné místo.",
   "eventsPlacesSection": "Místa",
   "eventsPlacesShowAll": "Zobrazit všechny propojené záznamy",

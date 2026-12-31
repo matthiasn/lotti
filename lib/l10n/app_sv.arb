@@ -3494,6 +3494,7 @@
   "eventsPhotoAnalysisTitle": "Vad fotot visar",
   "eventsPhotoPosition": "Foto {index} av {count}",
   "eventsPhotosSection": "Foton",
+  "eventsPhotoTilesTooltip": "Fotorutor",
   "eventsPlacesNoneDuringEvent": "Ingen plats registrerades mellan händelsens start och slut.",
   "eventsPlacesSection": "Platser",
   "eventsPlacesShowAll": "Visa alla länkade poster",

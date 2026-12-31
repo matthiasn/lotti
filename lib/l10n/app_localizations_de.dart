@@ -8660,6 +8660,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventsPhotosSection => 'Fotos';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Fotokacheln';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Zwischen Beginn und Ende des Ereignisses wurde kein Ort aufgezeichnet.';
 

@@ -8740,6 +8740,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventsPhotosSection => 'Photos';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Vignettes avec photo';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Aucun lieu n\'a été enregistré entre le début et la fin de l\'événement.';
 

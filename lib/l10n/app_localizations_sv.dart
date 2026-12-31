@@ -8635,6 +8635,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsPhotosSection => 'Foton';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Fotorutor';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Ingen plats registrerades mellan händelsens start och slut.';
 

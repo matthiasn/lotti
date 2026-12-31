@@ -11,6 +11,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_tile.dart';
 import 'package:lotti/features/notifications/ui/widgets/notification_bell.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/event_status_colors.dart';
@@ -31,6 +32,8 @@ class EventsOverviewView extends StatelessWidget {
   const new({
     required this.sections,
     this.cancelled = 0,
+    this.compact = true,
+    this.onToggleCompact,
     this.query = '',
     this.activeFilters = const [],
     this.onQueryChanged,
@@ -48,6 +51,10 @@ class EventsOverviewView extends StatelessWidget {
 
   /// How many cancelled events the list leaves out.
   final int cancelled;
+
+  /// Whether events are compact cards, rather than photo tiles.
+  final bool compact;
+  final VoidCallback? onToggleCompact;
 
   /// The search text, seeded into the header's field.
   final String query;
@@ -231,6 +238,13 @@ class EventsOverviewView extends StatelessWidget {
                           child: _SectionHeading(
                             section: section,
                             insets: insets,
+                            // Switches the whole list, so it stands once.
+                            trailing: index == 0 && onToggleCompact != null
+                                ? _LayoutSwitch(
+                                    compact: compact,
+                                    onToggle: onToggleCompact!,
+                                  )
+                                : null,
                           ),
                         ),
                         SliverPadding(
@@ -238,6 +252,7 @@ class EventsOverviewView extends StatelessWidget {
                           sliver: _cardsSliver(
                             section,
                             columns: columns,
+                            width: contentWidth / columns,
                             gap: gap,
                           ),
                         ),
@@ -300,14 +315,32 @@ class EventsOverviewView extends StatelessWidget {
   /// The section's cards as a lazy [SliverList] of rows: only rows near the
   /// viewport are built, so hundreds of events never instantiate hundreds of
   /// cards (and decode hundreds of cover photos) at once — the cause of the
-  /// mobile OOM crash. The cards of a row share its height.
+  /// mobile OOM crash. The events of a row share its height.
   Widget _cardsSliver(
     EventSection section, {
     required int columns,
+    required double width,
     required double gap,
   }) {
     final events = section.events;
     final open = onOpenEvent;
+    Widget card(EventCardData event) {
+      final onTap = open == null ? null : () => open(event);
+      return compact
+          ? EventCard(
+              data: event,
+              upcoming: section.upcoming,
+              showNote: query.trim().isNotEmpty,
+              onTap: onTap,
+            )
+          : EventTile(
+              data: event,
+              width: width,
+              upcoming: section.upcoming,
+              onTap: onTap,
+            );
+    }
+
     return SliverList.builder(
       itemCount: (events.length / columns).ceil(),
       itemBuilder: (context, row) => Padding(
@@ -320,12 +353,7 @@ class EventsOverviewView extends StatelessWidget {
                 if (i > row * columns) SizedBox(width: gap),
                 Expanded(
                   child: i < events.length
-                      ? EventCard(
-                          data: events[i],
-                          upcoming: section.upcoming,
-                          showNote: query.trim().isNotEmpty,
-                          onTap: open == null ? null : () => open(events[i]),
-                        )
+                      ? card(events[i])
                       : const SizedBox.shrink(),
                 ),
               ],
@@ -337,13 +365,43 @@ class EventsOverviewView extends StatelessWidget {
   }
 }
 
+/// Switches the list between compact cards and photo tiles. Its glyph and its
+/// name are the look a tap brings.
+class _LayoutSwitch extends StatelessWidget {
+  const new({required this.compact, required this.onToggle});
+
+  final bool compact;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: compact
+        ? context.messages.eventsPhotoTilesTooltip
+        : context.messages.tasksListCompactModeTooltip,
+    onPressed: onToggle,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints(
+      minWidth: TapTargets.minimum,
+      minHeight: TapTargets.minimum,
+    ),
+    icon: Icon(
+      compact ? LottiIcons.photoLibrary : LottiIcons.viewRows,
+      size: MediaQuery.textScalerOf(context).scale(IconSizes.m),
+      color: context.designTokens.colors.text.mediumEmphasis,
+    ),
+  );
+}
+
 /// A section's title on the page's own surface, fading out below, so that cards
 /// do not end in a hard cut under it while it is pinned.
 class _SectionHeading extends StatelessWidget {
-  const new({required this.section, required this.insets});
+  const new({required this.section, required this.insets, this.trailing});
 
   final EventSection section;
   final EdgeInsets insets;
+
+  /// A glyph-only control at the line's end, under the header's bell.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -355,17 +413,26 @@ class _SectionHeading extends StatelessWidget {
         ColoredBox(
           color: surface,
           child: Padding(
-            padding: insets.copyWith(top: 0, bottom: 0),
+            padding: insets.copyWith(
+              top: 0,
+              bottom: 0,
+              right: trailing == null
+                  ? null
+                  : insets.right - tabHeaderTrailingBleed(tokens),
+            ),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: tokens.spacing.step8),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  section.title,
-                  style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-                    color: tokens.colors.text.highEmphasis,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      section.title,
+                      style: tokens.typography.styles.subtitle.subtitle1
+                          .copyWith(color: tokens.colors.text.highEmphasis),
+                    ),
                   ),
-                ),
+                  ?trailing,
+                ],
               ),
             ),
           ),

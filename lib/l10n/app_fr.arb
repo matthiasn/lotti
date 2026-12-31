@@ -3208,6 +3208,7 @@
   "eventsPhotoAnalysisTitle": "Ce que montre la photo",
   "eventsPhotoPosition": "Photo {index} sur {count}",
   "eventsPhotosSection": "Photos",
+  "eventsPhotoTilesTooltip": "Vignettes avec photo",
   "eventsPlacesNoneDuringEvent": "Aucun lieu n'a été enregistré entre le début et la fin de l'événement.",
   "eventsPlacesSection": "Lieux",
   "eventsPlacesShowAll": "Afficher toutes les entrées liées",

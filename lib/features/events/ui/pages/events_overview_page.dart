@@ -7,11 +7,13 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
+import 'package:lotti/features/events/state/events_list_density_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/events_filter_modal.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
+import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -59,7 +61,7 @@ class EventsOverviewPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The labels are worded for the day the list is looked at.
-    ref.watch(eventsTodayProvider);
+    ref.watch(taskDueDayProvider);
     final asyncEvents = ref.watch(eventsOverviewControllerProvider);
     return asyncEvents.when(
       skipLoadingOnReload: true,
@@ -186,6 +188,10 @@ class EventsOverviewPage extends ConsumerWidget {
     return EventsOverviewView(
       sections: sections,
       cancelled: data.cancelled,
+      compact: ref.watch(eventsListDensityControllerProvider),
+      onToggleCompact: () => unawaited(
+        ref.read(eventsListDensityControllerProvider.notifier).toggle(),
+      ),
       query: filter.query,
       activeFilters: activeFilters,
       onQueryChanged: (query) => unawaited(controller.setQuery(query)),

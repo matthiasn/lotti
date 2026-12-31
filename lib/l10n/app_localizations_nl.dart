@@ -8632,6 +8632,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsPhotosSection => 'Foto\'s';
 
   @override
+  String get eventsPhotoTilesTooltip => 'Fototegels';
+
+  @override
   String get eventsPlacesNoneDuringEvent =>
       'Er is geen plaats vastgelegd tussen het begin en einde van de gebeurtenis.';
 

@@ -11,6 +11,7 @@ import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_tile.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -426,6 +427,40 @@ void main() {
         tester.getSize(find.widgetWithText(DsPill, '3 cancelled')).height,
         tester.getSize(find.byKey(tabSectionHeaderFiltersKey)).height,
       );
+    });
+
+    testWidgets('as tiles, every section has the same ones, and the switch '
+        'stands once', (tester) async {
+      var compact = true;
+      await pumpEventScreen(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => EventsOverviewView(
+            sections: _sections(),
+            compact: compact,
+            onToggleCompact: () => setState(() => compact = !compact),
+          ),
+        ),
+        size: const Size(1600, 1400),
+      );
+      expect(find.byType(EventTile), findsNothing);
+      await tester.tap(find.byTooltip('Photo tiles'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EventCard), findsNothing);
+      final tiles = find.byType(EventTile);
+      expect(tiles, findsNWidgets(3));
+      expect(
+        {for (final it in tiles.evaluate()) it.size!.width},
+        hasLength(1),
+      );
+
+      final heading = tester.getRect(find.text('Upcoming'));
+      final toggle = find.byTooltip('Compact list');
+      expect(tester.getRect(toggle).center.dy, heading.center.dy);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.byType(EventCard), findsNWidgets(3));
     });
 
     testWidgets('a search shows the note it may have matched', (tester) async {

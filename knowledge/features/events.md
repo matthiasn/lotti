@@ -173,11 +173,18 @@ stand-in. The status is an icon and a word, never a colour alone. A note shows o
 a search is on, which may have matched it. A row seats up to three cards, as many as
 keep a phone's width each, and they share a height.
 
+**Two looks, one list.** The switch at the end of the first section heading
+(where the Tasks tab has its own) shows every event of every section as a photo tile
+(`EventTile`) instead: the cover at 16:9 with the category on it, then title, date, note,
+rating and status. `eventsListDensityControllerProvider` keeps the choice on the device
+(`EVENTS_LIST_COMPACT`), apart from the filter, as it is how events are shown and not
+which. Compact is the default.
+
 **A date leaves the year to its heading.** Section headings (`PinnedHeaderSliver`) stay at
 the top while their events scroll under them, so a past event says `16 Jul`, and an
 upcoming one names the year only when it is not the current one. Within a week an upcoming
 event also says how soon it is (`eventsInDays`, by calendar days;
-`eventsTodayProvider` rebuilds the page at midnight and on resume), unless it is not
+`taskDueDayProvider` rebuilds the page at midnight), unless it is not
 taking place.
 
 **Search and filters are never an archive away.** The header is a `SliverFloatingHeader`,

@@ -3493,6 +3493,7 @@
   "eventsPhotoAnalysisTitle": "Wat de foto laat zien",
   "eventsPhotoPosition": "Foto {index} van {count}",
   "eventsPhotosSection": "Foto's",
+  "eventsPhotoTilesTooltip": "Fototegels",
   "eventsPlacesNoneDuringEvent": "Er is geen plaats vastgelegd tussen het begin en einde van de gebeurtenis.",
   "eventsPlacesSection": "Plaatsen",
   "eventsPlacesShowAll": "Alle gekoppelde items tonen",
