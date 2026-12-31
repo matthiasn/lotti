@@ -424,10 +424,10 @@ tab: back from it returns to where the bell was tapped. A Tasks tab that was
 parked on `/tasks/A` stands on A again after the arrow, which walks the history,
 and on its list after the system's back button, which pops the page. That is
 deliberate — a notification tap must not discard the tab's history — and
-`beamBack` always has a step to take. To show one task **by id** as the only task in view — the task list,
-the history page and the palette do — `NavService.openTask` resets the desktop detail stack to that id and
-then beams, so a linked task pushed above an earlier visit does not survive
-the unchanged-base guard. `openLinkedTaskDetail` remains what its name says: a linked task layered
+`beamBack` always has a step to take. On desktop `beamToNamed` also makes the
+detail stack the one task it was asked for, so a linked task pushed above an
+earlier visit does not survive the unchanged-base guard; `NavService.openTask`
+is that beam **by id**. `openLinkedTaskDetail` remains what its name says: a linked task layered
 on top of an *open* task detail, where the base task's own history still gives
 `beamBack` something to pop.
 
