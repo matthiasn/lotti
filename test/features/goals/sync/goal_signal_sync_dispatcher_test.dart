@@ -260,7 +260,7 @@ void main() {
       phaseA: phaseA,
       onAgentEvaluated: evaluated.add,
       goalEntryIdFor: (agentId) => 'goal-row-${agentId.split('-').last}',
-      onlyUncountedWritten: (goalId, _) async => photosOnly.contains(goalId),
+      onlyUncounted: (goalId, _) async => photosOnly.contains(goalId),
     );
 
     setUp(() {

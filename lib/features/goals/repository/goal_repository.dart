@@ -127,7 +127,7 @@ class GoalRepository {
   /// batch names is a photo or a recording the user has not confirmed yet.
   /// False when it names none, as when a link was removed, so that anything
   /// unclear still counts as news.
-  Future<bool> onlyUncountedWritten(String goalId, Set<String> tokens) async {
+  Future<bool> onlyUncounted(String goalId, Set<String> tokens) async {
     final links = await _journalDb.linksFromIds([goalId]).get();
     final written = {
       for (final link in links)

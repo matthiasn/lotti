@@ -479,9 +479,7 @@ final goalSignalSyncDispatcherProvider = Provider<GoalSignalSyncDispatcher>(
     phaseA: ref.watch(goalAgentPhaseAProvider),
     domainLogger: ref.watch(domainLoggerProvider),
     goalEntryIdFor: ref.watch(goalRepositoryProvider)?.goalIdForAgent,
-    onlyUncountedWritten: ref
-        .watch(goalRepositoryProvider)
-        ?.onlyUncountedWritten,
+    onlyUncounted: ref.watch(goalRepositoryProvider)?.onlyUncounted,
     // A synced-batch Phase A run persists new attainment without any UI
     // notification — surface it to the health projections.
     onAgentEvaluated: (agentId) =>

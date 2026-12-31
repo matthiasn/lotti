@@ -267,7 +267,7 @@ void main() {
       ],
     );
     Future<bool> only(Set<String> batch) =>
-        repository.onlyUncountedWritten('goal-1', {'goal-1', ...batch});
+        repository.onlyUncounted('goal-1', {'goal-1', ...batch});
 
     expect(await only({'photo'}), isTrue);
     expect(await only({'unconfirmed'}), isTrue);

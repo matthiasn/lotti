@@ -2194,7 +2194,7 @@ row like a check-in, and a day's photos stand on the timeline as one
   coach's FACTS nor check-in minutes nor the time tunnel, and it does not
   answer the coach's open question.
 - Linking one notifies the goal's row as a check-in does.
-  `GoalRepository.onlyUncountedWritten` tells the two apart by reading what the
+  `GoalRepository.onlyUncounted` tells the two apart by reading what the
   batch names among the goal's links, so a photo neither marks the report out
   of date (`GoalCheckInNotifier`) nor, once synced, runs Phase A
   (`GoalSignalSyncDispatcher`). The local wake decides without a read, in the
@@ -2929,7 +2929,7 @@ stateDiagram-v2
 - **An unconfirmed recording counts for nothing.** `goalCheckInFrom` returns
   null for it, so the timeline, the criterion, compaction and the wake facts do
   not see it. `AutomaticPromptTrigger` transcribes it without waking the coach,
-  and `GoalRepository.onlyUncountedWritten` keeps its write from marking the
+  and `GoalRepository.onlyUncounted` keeps its write from marking the
   report stale.
 - **Confirming** (`GoalCheckInConfirmationService`) clears the flag, marks the
   habit through `markDoneIfOpen` and requests a content wake. It reports whether

@@ -732,7 +732,7 @@ bool goalCriteriaMeasureCheckInTime(GoalCriterion criteria) =>
 ///
 /// A photo is not a check-in, yet it notifies the goal like one. A check-in
 /// made in the same moment names its kind, and then the batch is not the
-/// photo's alone. Where a read is possible, `GoalRepository.onlyUncountedWritten`
+/// photo's alone. Where a read is possible, `GoalRepository.onlyUncounted`
 /// answers this from the journal, synced writes included.
 bool goalRowWrittenByPhoto(Set<String> tokens, String goalEntryId) =>
     tokens.contains(linkedPhotoNotification(goalEntryId)) &&

@@ -32,7 +32,7 @@ class GoalSignalSyncDispatcher {
     this._domainLogger,
     this._onAgentEvaluated,
     this._goalEntryIdFor,
-    this._onlyUncountedWritten,
+    this._onlyUncounted,
   });
 
   final AgentService _agentService;
@@ -52,7 +52,7 @@ class GoalSignalSyncDispatcher {
   /// Whether a batch wrote only photos to a goal: they are no check-in, so
   /// they evaluate nothing.
   final Future<bool> Function(String goalId, Set<String> tokens)?
-  _onlyUncountedWritten;
+  _onlyUncounted;
 
   /// Per-agent single flight: a burst of synced batches must not stack
   /// concurrent evaluations of the same goal.
@@ -154,8 +154,7 @@ class GoalSignalSyncDispatcher {
       if (goalCriteriaMeasureCheckInTime(version.criteria))
         if (_goalEntryIdFor?.call(agentId) case final goalEntryId?
             when tokens.contains(goalEntryId) &&
-                !(await _onlyUncountedWritten?.call(goalEntryId, tokens) ??
-                    false))
+                !(await _onlyUncounted?.call(goalEntryId, tokens) ?? false))
           goalEntryId,
     };
     final stale = goalStaleSignalTriggerTokens(
