@@ -222,6 +222,19 @@ void main() {
     for (var i = 0; i < stops.length; i++) {
       expect(words.where((it) => it.startsWith('Note $i.')), hasLength(1));
     }
+    expect(
+      words.where((it) => it.endsWith('in the snow.')),
+      hasLength(
+        stops
+            .expand((stop) => stop.photos)
+            .where((it) => it.caption != null)
+            .length,
+      ),
+    );
+    expect(
+      'cake'.allMatches(words.join()),
+      hasLength(sentences),
+    );
     for (final page in pages) {
       final whole = (Offset.zero & page.size).inflate(0.01);
       final boxes = [for (final box in boxesOn(page)) box.deflate(0.01)];
@@ -238,6 +251,8 @@ void main() {
   test('three stops whose words need more than their share of a page', () {
     checkLayout([3, 1, 3], 33, 1);
   });
+
+  test('a long report alone', () => checkLayout([], 150, 1));
 
   Glados3(
     glados.any.listWithLengthInRange(0, 7, glados.any.intInRange(0, 16)),

@@ -121,7 +121,7 @@ class _Slides {
   );
 
   /// Texts one under the other, that end at [_bottom].
-  List<EventSummaryMark> _stack(List<(String, TextStyle, double gap)> texts) {
+  List<WordsMark> _stack(List<(String, TextStyle, double gap)> texts) {
     final laid = [
       for (final (text, style, gap) in texts)
         (_words(text, style, width: _width), gap),
@@ -143,7 +143,13 @@ class _Slides {
     final style = _white(_tokens.typography.styles.heading.heading1);
     final title = _words(summary.title, style, width: _width, maxLines: 6);
     final when = _words(summary.when, _small, width: _width, maxLines: 4);
-    final whenTop = _bottom - when.height;
+    final said = _stack([
+      if (summary.cover?.caption case final caption?)
+        (caption, _small, _spacing.step3),
+    ]);
+    final whenTop =
+        (said.isEmpty ? _bottom : said.single.box.top - _spacing.step3) -
+        when.height;
     return _slide(
       [
         if (summary.cover case final cover?) _full(cover),
@@ -153,8 +159,10 @@ class _Slides {
           Offset(_spacing.step6, whenTop - _spacing.step3 - title.height),
         ),
         WordsMark(when, Offset(_spacing.step6, whenTop)),
+        ...said,
       ],
       photo: summary.cover,
+      toRead: summary.cover?.caption ?? '',
       least: 3.4,
     );
   }

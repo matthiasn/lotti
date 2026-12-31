@@ -100,6 +100,28 @@ void main() {
     );
   });
 
+  test('what is on the cover stands on its slide, over nothing', () {
+    const caption = 'Crates of fish on a snowy quay.';
+    const cover = EventSummaryPhoto('a', aspect: 1.5, caption: caption);
+    final slide = _slides(
+      _one(
+        const EventSummaryStop(time: '16:05', photos: [cover]),
+        cover: cover,
+      ),
+    ).first;
+
+    expect(wordsOn([slide]), contains(caption));
+    final boxes = [
+      for (final mark in slide.marks)
+        if (mark is WordsMark) mark.box,
+    ];
+    for (final (index, box) in boxes.indexed) {
+      for (final other in boxes.skip(index + 1)) {
+        expect(box.overlaps(other), isFalse);
+      }
+    }
+  });
+
   test('long words go on over more slides', () {
     final text = [for (var i = 0; i < 90; i++) 'Sentence number $i.'];
     final slides = _slides(

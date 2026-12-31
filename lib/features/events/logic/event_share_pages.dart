@@ -210,15 +210,25 @@ class EventSummaryPaper {
       if (_teasers.isNotEmpty) _teaserHeight + _spacing.step9 + _spacing.step6,
       if (stops.isNotEmpty) half * lineHeight + _spacing.step6,
     ].sum;
+    final said = switch (summary.cover?.caption) {
+      final caption? => _words(
+        caption,
+        _ink(_styles.body.bodySmall, _quietInk),
+        width: _measure,
+      ),
+      null => null,
+    };
+    final saidHeight = said == null ? 0.0 : said.height + _spacing.step2;
     final cover =
         size.height -
         _top -
         low -
+        saidHeight -
         lines.map((it) => it.$1.height + it.$2).sum -
         _spacing.step6;
     var top = summary.cover == null
         ? size.height * 0.3
-        : cover + _spacing.step6;
+        : cover + saidHeight + _spacing.step6;
     final marks = <EventSummaryMark>[
       if (summary.cover case final photo?)
         PhotoMark(
@@ -226,6 +236,8 @@ class EventSummaryPaper {
           Rect.fromLTWH(0, 0, size.width, cover),
           alignment: Alignment(summary.coverCropX * 2 - 1, -0.6),
         ),
+      if (said != null)
+        WordsMark(said, Offset(_margin, cover + _spacing.step2)),
     ];
     for (final (line, gap) in lines) {
       top += gap;
@@ -389,7 +401,7 @@ class EventSummaryPaper {
       final cost =
           best.last.$2 / best.last.$1.length * 3 +
           best.last.$1.length * 0.3 +
-          pity / summary.stops.length * 2 +
+          pity / math.max(1, summary.stops.length) * 2 +
           off * off;
       if (cost < least) {
         least = cost;
