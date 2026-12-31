@@ -16,7 +16,9 @@ import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/ai/skills/transcript_correction_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_name_correction_tool.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
+import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
@@ -175,6 +177,7 @@ void main() {
     required AiConfigRepository repo,
     MockCloudInferenceRepository? cloud,
     MockSherpaModelRepository? embedded,
+    MockTinyAsrModelRepository? tinyAsr,
     MockJournalDb? journalDb,
     MockSpeechDictionaryRepository? dictionary,
   }) {
@@ -186,6 +189,8 @@ void main() {
           speechDictionaryRepositoryProvider.overrideWithValue(dictionary),
         if (embedded != null)
           sherpaModelRepositoryProvider.overrideWithValue(embedded),
+        if (tinyAsr != null)
+          tinyAsrModelRepositoryProvider.overrideWithValue(tinyAsr),
         if (cloud != null)
           cloudInferenceRepositoryProvider.overrideWith((_) => cloud),
       ],
@@ -252,6 +257,92 @@ void main() {
       );
     });
   }
+
+  for (final (:withCloud, :installed, :expected) in [
+    (withCloud: true, installed: true, expected: 'gemini-2.5-flash'),
+    (withCloud: false, installed: true, expected: 'tinyasr'),
+    (withCloud: false, installed: false, expected: null),
+  ]) {
+    test('discovery takes single-language TinyASR as a last resort '
+        '(cloud=$withCloud, installed=$installed)', () async {
+      final repo = isolatedRepo();
+      await repo.saveConfig(
+        _provider(
+          id: 'tiny',
+          type: InferenceProviderType.tinyAsr,
+          apiKey: '',
+          baseUrl: '',
+        ),
+        fromSync: true,
+      );
+      await repo.saveConfig(
+        _audioModel(
+          id: 'tiny-model',
+          providerId: 'tiny',
+          providerModelId: 'tinyasr',
+        ),
+        fromSync: true,
+      );
+      if (withCloud) {
+        await repo.saveConfig(_provider(id: 'cloud'), fromSync: true);
+        await repo.saveConfig(
+          _audioModel(id: 'cloud-model', providerId: 'cloud'),
+          fromSync: true,
+        );
+      }
+      final tinyAsr = MockTinyAsrModelRepository();
+      when(
+        () => tinyAsr.isAvailable('tinyasr'),
+      ).thenAnswer((_) async => installed);
+      final service = buildService(repo: repo, tinyAsr: tinyAsr);
+      if (expected == null) {
+        await expectLater(service.discoverTarget(), throwsException);
+      } else {
+        final target = await service.discoverTarget();
+        expect(target.model.providerModelId, expected);
+      }
+    });
+  }
+
+  test('among TinyASR languages discovery takes the one its profile has, '
+      'or else the first', () async {
+    final repo = isolatedRepo();
+    await repo.saveConfig(
+      _provider(
+        id: 'tiny',
+        type: InferenceProviderType.tinyAsr,
+        apiKey: '',
+        baseUrl: '',
+      ),
+      fromSync: true,
+    );
+    for (final (id, modelId) in [('a', 'tinyasr'), ('b', 'tinyasr-de')]) {
+      await repo.saveConfig(
+        _audioModel(id: id, providerId: 'tiny', providerModelId: modelId),
+        fromSync: true,
+      );
+    }
+    final tinyAsr = MockTinyAsrModelRepository();
+    when(() => tinyAsr.isAvailable(any())).thenAnswer((_) async => true);
+    final service = buildService(repo: repo, tinyAsr: tinyAsr);
+    final first = (await service.discoverTarget()).model.id;
+    final other = first == 'a' ? 'b' : 'a';
+
+    final otherModelId = other == 'a' ? 'tinyasr' : 'tinyasr-de';
+    for (final slot in [other, otherModelId]) {
+      await repo.saveConfig(
+        AiConfigInferenceProfile(
+          id: profileTinyAsrId,
+          name: 'TinyASR',
+          thinkingModelId: first,
+          transcriptionModelId: slot,
+          createdAt: DateTime(2024, 3, 15),
+        ),
+        fromSync: true,
+      );
+      expect((await service.discoverTarget()).model.id, other, reason: slot);
+    }
+  });
 
   setUpAll(() async {
     registerAllFallbackValues();

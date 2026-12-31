@@ -156,7 +156,7 @@ void main() {
               aiResponse: response,
               framed: false,
               body: const Text('Body'),
-              collapsed: true,
+              collapsed: false,
               onToggleCollapsed: () {},
             ),
           ),
@@ -174,7 +174,7 @@ void main() {
           tester.getTopLeft(find.byType(AiResponseCard)),
           reason: 'No inset: the entry card around it already pads it.',
         );
-        final label = tester.widget<Text>(find.text('Show more'));
+        final label = tester.widget<Text>(find.text('Show less'));
         expect(label.style?.color, tokens.colors.aiCard.accent);
         expect(find.byType(AiAttributionSummary), findsOneWidget);
       },

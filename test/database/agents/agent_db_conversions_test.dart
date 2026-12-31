@@ -11,6 +11,7 @@ import 'package:lotti/classes/agents/agent_link.dart' as model;
 import 'package:lotti/classes/agents/attention_negotiation.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
+import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/g_counter.dart';
 import 'package:lotti/classes/goal_criterion.dart';
@@ -804,6 +805,41 @@ void main() {
           id: entity.id,
           agentId: 'daily_os_planner',
           type: 'day_task_notes',
+          subtype: 'dayplan-2026-06-08',
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          serialized: companion.serialized.value,
+          schemaVersion: 1,
+        ),
+      );
+      expect(result, entity);
+    });
+
+    test('the briefing of a day comes back from its row, by day', () {
+      final entity = AgentDomainEntity.dayBriefing(
+        id: 'day_briefing:dayplan-2026-06-08',
+        agentId: 'daily_os_planner',
+        dayId: 'dayplan-2026-06-08',
+        data: const DayBriefingData(
+          lead: 'The feeder comes first.',
+          mayNamePrivate: false,
+        ),
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        vectorClock: const VectorClock({'node-a': 5}),
+      );
+
+      final companion = AgentDbConversions.toEntityCompanion(entity);
+      expect(companion.type, const Value('day_briefing'));
+      expect(companion.subtype, const Value('dayplan-2026-06-08'));
+      expect(companion.createdAt, Value(createdAt));
+      expect(companion.updatedAt, Value(updatedAt));
+
+      final result = AgentDbConversions.fromEntityRow(
+        AgentEntity(
+          id: entity.id,
+          agentId: 'daily_os_planner',
+          type: 'day_briefing',
           subtype: 'dayplan-2026-06-08',
           createdAt: createdAt,
           updatedAt: updatedAt,

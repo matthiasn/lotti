@@ -168,7 +168,7 @@ stateDiagram-v2
 </details>
 
 Each wake snapshots the user-content sources it read — one per linked journal
-entry, **rendered text only**. An audio entry contributes its transcript, an
+entry and one per line of the task's chats, **rendered text only**. An audio entry contributes its transcript, an
 image its AI analyses, never the raw artifact.
 
 - `renderTaskSources` turns linked entries into `RenderedSource`s, keeping each
@@ -178,6 +178,8 @@ image its AI analyses, never the raw artifact.
   fields the compacted line renderer surfaces as `model:` / `for:` tags. Analysis
   text is immutable, so each analysis is captured exactly once and never re-mints
   the image's own line.
+- The lines of a task's chats follow as sources of their own, `chat_user` and
+  `chat_agent` ([Scoped query conversations](query-chat.md#part-of-the-task)).
 - `reconcileCapture` diffs against the agent's active **input frontier** and
   appends only the delta.
 - Each new or changed source becomes a content-addressed

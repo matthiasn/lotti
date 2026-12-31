@@ -47,11 +47,18 @@ class MapGround {
   static Offset toScreen(Offset at, Size size, MapView view) =>
       size.center(Offset.zero) + (at - view.centre) * _scale(size, view);
 
-  void paint(Canvas canvas, Size size, MapView view) {
+  /// With [isSmooth] the tiles of the next level come in little by little, see
+  /// [mapLevelBlend].
+  void paint(
+    Canvas canvas,
+    Size size,
+    MapView view, {
+    bool isSmooth = false,
+  }) {
     final scale = _scale(size, view);
     canvas.drawRect(Offset.zero & size, Paint()..color = colors.land);
     _paintWorld(canvas, size, view, scale);
-    _paintTiles(canvas, size, view, scale);
+    _paintTiles(canvas, size, view, scale, isSmooth: isSmooth);
   }
 
   void _paintWorld(Canvas canvas, Size size, MapView view, double scale) {
@@ -102,11 +109,19 @@ class MapGround {
 
   /// The tiles in view. Where one is missing, the ones further out and closer up
   /// that are still here from the way.
-  void _paintTiles(Canvas canvas, Size size, MapView view, double scale) {
+  void _paintTiles(
+    Canvas canvas,
+    Size size,
+    MapView view,
+    double scale, {
+    required bool isSmooth,
+  }) {
     final level = mapLevel(view, size);
     if (level == null) return;
-    final paint = Paint()..filterQuality = FilterQuality.medium;
-    void draw(int level) {
+    void draw(int level, [double strength = 1]) {
+      final paint = Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = colors.land.withValues(alpha: strength);
       final side = scale / (1 << level);
       for (final (:tile, :turn) in mapTilesIn(view, size, level)) {
         final ready = tiles[tile];
@@ -152,11 +167,16 @@ class MapGround {
       }
     }
     draw(level);
+    if (isSmooth) {
+      final blend = mapLevelBlend(view, size);
+      if (blend > 0) draw(level + 1, blend);
+    }
   }
 
   /// Everywhere something was, in order: a dot on each place and a line from each to
   /// the next. [trail] is in the pixels of the map. [shown] is how much it shows, 0 to
-  /// 1, and [dot] the size of the dots by that of others. Of its legs the [strong] stand
+  /// 1, and [dot] the size of the dots by that of others. It ends where one is who has
+  /// [reached] so many places of it, or part of the way to the next. Of its legs the [strong] stand
   /// out from the streets, and the rest stay back. Returns the room it takes, for
   /// [paintNames].
   List<Rect> paintTrail(
@@ -164,6 +184,7 @@ class MapGround {
     List<Offset> trail, {
     double shown = 1,
     double dot = 1,
+    double reached = double.infinity,
     bool Function(int leg)? strong,
   }) {
     final spacing = colors.tokens.spacing;
@@ -172,11 +193,14 @@ class MapGround {
     final line = Path();
     final strongLine = Path();
     for (final (before, at) in trail.skip(1).indexed) {
+      if (before >= reached) break;
       final from = trail[before];
-      final top = topOfWay(from, at);
+      final done = math.min(1, reached - before).toDouble();
+      final top = Offset.lerp(from, topOfWay(from, at), done)!;
+      final end = onWayOf(from, at, done);
       (strong?.call(before) ?? false ? strongLine : line)
         ..moveTo(from.dx, from.dy)
-        ..quadraticBezierTo(top.dx, top.dy, at.dx, at.dy);
+        ..quadraticBezierTo(top.dx, top.dy, end.dx, end.dy);
     }
     void draw(Path path, Color color, double width) => canvas.drawPath(
       path,
@@ -199,7 +223,10 @@ class MapGround {
       );
       draw(strongLine, color.withValues(alpha: shown), spacing.step1);
     }
-    final places = trail.toSet();
+    final places = {
+      for (final (index, at) in trail.indexed)
+        if (index <= reached) at,
+    };
     for (final at in places) {
       canvas
         ..drawCircle(

@@ -19,15 +19,18 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/events/state/event_page_ready_provider.dart';
 import 'package:lotti/features/events/state/event_project_providers.dart';
 import 'package:lotti/features/events/state/event_report.dart';
+import 'package:lotti/features/events/state/event_share_source.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/ui/pages/event_report_page.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_running.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_consent_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_project_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_section.dart';
+import 'package:lotti/features/events/ui/widgets/event_share_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/entry_summary_providers.dart';
@@ -469,6 +472,43 @@ class EventDetailPage extends ConsumerWidget {
       );
     }
 
+    Future<void> share() async {
+      final reportText = report == null
+          ? null
+          : ref
+                .read(
+                  taskDocumentCurrentVersionProvider((
+                    taskId: eventId,
+                    documentId: report.id,
+                  )),
+                )
+                .value
+                ?.data
+                .markdown;
+      await showEventShareSheet(
+        context: context,
+        eventId: eventId,
+        source: eventShareSourceOf(
+          event: entry,
+          linked: linked,
+          linkedAt: linkedAt,
+          people: people,
+          report: report,
+          reportText: reportText,
+          fallbackTitle: context.messages.entryTypeLabelJournalEvent,
+          locale: Localizations.localeOf(context).toString(),
+          formatTime: (moment) =>
+              TimeOfDay.fromDateTime(moment).format(context),
+          photoPath: (photo) =>
+              getFullImagePath(photo, documentsDirectory: documentsDirectory),
+          said: (recording) =>
+              audioSummaries[recording.meta.id] ??
+              recording.entryText?.plainText,
+          captionOf: (photo) => imageSummaries[photo.meta.id],
+        ),
+      );
+    }
+
     final showInTunnel = watchTunnelWayIn(
       ref,
       tunnelFilterPath(TunnelFilter(TunnelFilterKind.event, eventId)),
@@ -508,6 +548,9 @@ class EventDetailPage extends ConsumerWidget {
         eventId: eventId,
         categoryId: entry.meta.categoryId,
         fallbackSummary: data.summary,
+        consent: entry.isHeldFromModels
+            ? EventConsentCard(event: entry, photoCount: linkedImages.length)
+            : null,
       ),
       // Once it has started: a report tells what happened.
       report:
@@ -533,6 +576,7 @@ class EventDetailPage extends ConsumerWidget {
       onSetCover: controller.updateEventCover,
       onDelete: confirmDelete,
       onShowInTunnel: isInTunnel ? showInTunnel : null,
+      onShare: data.timeline.isEmpty && report == null ? null : share,
       onOpenTimelineEntry: openTimelineEntry,
       onOpenPhoto: openPhoto,
       onUnlinkTimelineEntry: confirmUnlink,

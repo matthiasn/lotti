@@ -5,7 +5,7 @@ description: The browse page's shared query stack, the adaptive filter modal, th
 resource: ../../../lib/features/tasks/state/saved_filters
 tags: [tasks, filters, saved-filters, due-dates, keyboard]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: codex/gpt-6, at: 2026-12-31T12:00:00Z }
 stale_after: 2027-03-02
 sources:
   - id: density
@@ -75,7 +75,7 @@ buckets; creation-date sort produces creation-day buckets.
 **Search keeps its row to itself.** Nothing sits in or beside a search field;
 the filter entry is a *Filters* control leading the chip lane, selected while
 any clause narrows the list. `TabSectionHeader` stacks the title row, the
-field and a *Filters* `DesignSystemChip` for Projects, Logbook and Events;
+field and a *Filters* pill (`TabFiltersPill`, shared with Tasks) for Projects, Logbook and Events;
 Tasks composes the same title row itself, because its search field floats at
 the foot of the pane (behind a glyph on a phone, always there on desktop), and its *Filters* entry shares a lane
 with the due views (below).

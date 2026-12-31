@@ -1,4 +1,5 @@
 import 'package:beamer/beamer.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/locations/tasks_location.dart';
 import 'package:lotti/features/demo/seed/demo_world.dart';
@@ -6,12 +7,30 @@ import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_root_page.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../mocks/mocks.dart';
+
+/// The location's pages under their keys, with their names for children, so
+/// back is the real one without the pages' own needs.
+class _NamedPagesLocation extends TasksLocation {
+  new(super.routeInformation);
+
+  @override
+  List<BeamPage> buildPages(BuildContext context, BeamState state) => [
+    for (final page in super.buildPages(context, state))
+      BeamPage(
+        key: page.key,
+        popToNamed: page.popToNamed,
+        onPopPage: page.onPopPage,
+        child: Text('${page.child.runtimeType}'),
+      ),
+  ];
+}
 
 void main() {
   group('TasksLocation', () {
@@ -100,6 +119,40 @@ void main() {
       expect(pages[1].child, isA<TaskDetailsPage>());
       final taskDetailsPage = pages[1].child as TaskDetailsPage;
       expect(taskDetailsPage.taskId, taskId);
+    });
+
+    testWidgets('leaving a task with the system’s back button tells where to '
+        'return; leaving its document does not', (tester) async {
+      const taskId = '11111111-1111-4111-8111-111111111111';
+      const documentId = '22222222-2222-4222-8222-222222222222';
+      final delegate = BeamerDelegate(
+        initialPath: '/tasks/$taskId/documents/$documentId',
+        locationBuilder: (info, _) => _NamedPagesLocation(info),
+      );
+      addTearDown(delegate.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [navServiceProvider.overrideWithValue(mockNavService)],
+          child: MaterialApp.router(
+            routerDelegate: delegate,
+            routeInformationParser: BeamerParser(),
+            backButtonDispatcher: BeamerBackButtonDispatcher(
+              delegate: delegate,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('TaskDetailsPage'), findsOneWidget);
+      verifyNever(() => mockNavService.returnFrom(any()));
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('TasksRootPage'), findsOneWidget);
+      verify(() => mockNavService.returnFrom('/tasks/$taskId')).called(1);
     });
 
     group('a document of a task -', () {

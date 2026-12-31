@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
@@ -403,11 +404,13 @@ class PersistenceCreateOps extends PersistenceCollaboratorBase {
     DateTime? dateFrom,
     DateTime? dateTo,
     bool? private,
+    Geolocation? geolocation,
   }) async {
     try {
       final journalEvent = JournalEvent(
         data: data,
         entryText: entryText,
+        geolocation: geolocation,
         meta: await logic.createMetadata(
           starred: true,
           categoryId: categoryId,

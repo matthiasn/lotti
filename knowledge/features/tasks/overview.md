@@ -5,7 +5,7 @@ description: The task-specific layer on the shared journal substrate — what it
 resource: ../../../lib/features/tasks
 tags: [tasks, journal, detail, browse]
 status: stable
-generated: { by: claude-code/fable-5, at: 2026-09-02T12:00:00Z }
+generated: { by: claude-code/fable-5, at: 2026-12-31T08:25:00Z }
 stale_after: 2027-03-02
 sources:
   - id: src
@@ -116,9 +116,11 @@ stateDiagram-v2
 - The back arrow renders on desktop only when the stack is deeper than one — the
   base task hides it, since the list pane already returns to a sibling.
 - A list-row tap calls `NavService.openTask`, which replaces the stack with
-  that one task. A plain beam would not: the URL still names the base task a
-  linked task was opened from, and `resetDesktopTaskDetail` keeps the pushes
-  above an unchanged base — so tapping that base in the list did nothing.
+  that one task, as every `NavService.beamToNamed` to a task does. The route alone
+  would not: it still names the base task a linked task was opened from, and
+  `resetDesktopTaskDetail` keeps the pushes above an unchanged base.
+- Deleting a linked task pops it off the stack (`NavService.beamBack`), or pops
+  its pushed page on a phone, back to the task beneath.
 - `desktopSelectedTaskId` stays in sync with `stack.last`, so existing
   list-pane highlight listeners keep working unchanged.
 - A **task document** opens in the same pane, not on the stack:

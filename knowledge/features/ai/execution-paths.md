@@ -5,7 +5,7 @@ description: The legacy prompt path, the skill/profile path, the category consen
 resource: ../../../lib/features/ai/services/skill_inference_runner.dart
 tags: [ai, skills, automation, consent, overrides, diagnostics]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T21:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T08:48:26Z }
 stale_after: 2027-01-31
 sources:
   - id: runner
@@ -641,22 +641,13 @@ transcript is what the user wanted out of the way. The label prefers
 both where the legacy analysis path appends and where a user's caption lives.
 With neither, the thumbnail stands alone.
 
-Which of those two wrote the line decides nothing about attribution, because
-the row does not decide it: the collapsed preview carries the same
-`AiAttributionSummary` pill (`asPill: true`) the expanded image entry already
-carries, reading `JournalImage.data.aiAttribution` and falling back to
-`aiAttributionForArtifactProvider`. It names the model from the **consumption
-record** — `providerModelId`, the wire id the request actually went out with —
-alongside the cost, energy and carbon of the work, and taps through to every
-interaction behind it. A photo with no AI work behind it renders nothing,
-because the widget hides itself.
-
-That is deliberately not a second, cheaper attribution line. `AiResponseData.model`
-stores the wire id rather than the config row's id, so a lookup by row id
-resolves nothing for a generated or user-created model, and a second
-`providerModelId` served by another provider cannot be told apart at all — the
-consumption record already holds both, which is why the pill is the one that
-knows.
+The collapsed preview names no model. The opened entry does, through
+`AiAttributionSummary`: under the photo for a generated image, on the response
+card for an analysis. It names the model from the **consumption record** —
+`providerModelId`, the wire id the request actually went out with — alongside
+the cost, energy and carbon of the work, and taps through to every interaction
+behind it. `AiResponseData.model` is only the fallback for a response older than
+attribution.
 
 Images still default to **expanded**; only audio reads a null `collapsed` as
 collapsed. The row renders whenever a user collapses an image themselves.
@@ -670,7 +661,7 @@ the same card with their title, copy and expand actions as its header in the
 output. Expanded, the full prompt's Copy button has the read-aloud control
 beside it — a `readAloud` slot the journal hosts fill, since the voice ranks
 above `ai` (see [which voice speaks](../tts.md#which-voice-speaks)); the card owns the tint, the Show more/Show less toggle and the
-attribution caption. A response shown as its own entry — the faded
+attribution caption, which it leaves out while the response is collapsed. A response shown as its own entry — the faded
 `fadeOut` preview, e.g. a coding prompt linked to a task — renders with
 `framed: false`: the same accent and body colours, no tint, border or inset,
 because the entry card already frames it. In the full card layout, a
@@ -681,8 +672,8 @@ A prompt's copy and expand controls sit in the framed card's top trailing
 corner (`AiResponseCard.headerActions`), over the inset rather than in the
 title row, so its title starts level with a summary's above or below it;
 unframed, where there is no inset, they ride in the row.
-Long analyses (full OCR) without a short version start with a Show more
-toggle and the attribution caption. Running text is capped at the
+Long analyses (full OCR) without a short version start as their job row and a
+Show more toggle. Running text is capped at the
 reading measure (`kProseMeasureWidth`) inside the full-width card.
 
 The body goes through `AgentMarkdownView`, so an analysis nested in an image or
@@ -860,12 +851,12 @@ to any modality-capable model without editing the profile.
 
 The candidate list is narrowed to the slot's modality **before** device
 availability is consulted.
-The installed-speech-model probe (`sherpaInstalledModelIdsProvider`) hashes
-every downloaded sherpa model once per process — gigabyte-scale reads with
-Whisper installed — so `needsSherpaAvailability` gates it on a candidate that
-actually routes through a sherpa provider. A text or image skill therefore never
-waits on speech-model verification; only a transcription tap with a sherpa
-candidate pays that first-per-process cost. Merely having a sherpa provider
+The installed-speech-model probe (`installedSpeechModelIdsProvider`) hashes
+every downloaded speech model once per process — gigabyte-scale reads with
+Whisper installed — so `needsSpeechModelAvailability` gates it on a candidate that
+actually routes through an embedded provider. A text or image skill therefore never
+waits on speech-model verification; only a transcription tap with an embedded
+candidate pays that first-per-process cost. Merely having such a provider
 configured used to trigger the probe on every slot, which stalled the
 picker for seconds after each app start.
 

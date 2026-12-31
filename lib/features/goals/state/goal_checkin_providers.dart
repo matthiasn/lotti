@@ -63,8 +63,8 @@ final ProviderFamily<List<JournalEntity>, String> goalCheckInEntriesProvider =
       return ref.watch(resolvedOutgoingLinkedEntriesProvider(goalId));
     }, name: 'goalCheckInEntriesProvider');
 
-/// Everything the user has said about a goal, newest first: free-form
-/// check-ins merged with the standing daily reflections.
+/// Everything on a goal's timeline, newest first: free-form check-ins merged
+/// with the standing daily reflections and the photos of each day.
 final ProviderFamily<List<GoalTimelineItem>, String> goalTimelineItemsProvider =
     Provider.autoDispose.family<List<GoalTimelineItem>, String>((ref, agentId) {
       final health = ref.watch(goalAgentHealthProvider(agentId)).value;
@@ -187,7 +187,11 @@ final ProviderFamily<AgentChatMessage?, String> goalOpenQuestionProvider =
       );
       final checkedInSince = ref
           .watch(goalCheckInEntriesProvider(agentId))
-          .any((entry) => entry.meta.createdAt.isAfter(asked));
+          .any(
+            (entry) =>
+                goalCheckInFrom(entry) != null &&
+                entry.meta.createdAt.isAfter(asked),
+          );
       return repliedInChat || checkedInSince ? null : question;
     }, name: 'goalOpenQuestionProvider');
 

@@ -1,5 +1,6 @@
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_catalog.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 
 /// Curated Melious.ai defaults.
@@ -852,5 +853,19 @@ final List<KnownModel> sherpaSpeechModels = [
       isReasoningModel: false,
       publisher: model.publisher,
       description: '${model.publisher} ${model.name} · ONNX INT8',
+    ),
+];
+
+/// The embedded TinyASR engine, one model per language.
+final List<KnownModel> tinyAsrSpeechModels = [
+  for (final model in tinyAsrModels)
+    KnownModel(
+      providerModelId: model.id,
+      name: model.name,
+      inputModalities: const [Modality.audio],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      publisher: model.publisher,
+      description: '${model.publisher} ${model.name} · INT4',
     ),
 ];

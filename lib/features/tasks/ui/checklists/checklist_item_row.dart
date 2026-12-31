@@ -86,8 +86,6 @@ class ChecklistRowFrame extends StatelessWidget {
           end: tokens.spacing.step5,
         ),
         child: Row(
-          // A title that wraps keeps its checkbox at the first line.
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox.square(
               dimension: TapTargets.compact,

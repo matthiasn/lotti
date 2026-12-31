@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/ui/inference_profile_form.dart';
 import 'package:lotti/features/ai/ui/widgets/inference_provider_model_picker_modal.dart';
@@ -64,12 +64,11 @@ class ModelSlotField extends ConsumerWidget {
     final availableModels = modelsAvailableOnDevice(
       models: allModels,
       providers: providers,
-      installedSherpaModelIds:
+      installedSpeechModelIds:
           providers.any(
-            (provider) =>
-                provider.inferenceProviderType == InferenceProviderType.sherpa,
+            (provider) => provider.inferenceProviderType.isEmbedded,
           )
-          ? ref.watch(sherpaInstalledModelIdsProvider).value ?? const {}
+          ? ref.watch(installedSpeechModelIdsProvider).value ?? const {}
           : const {},
     );
     final filteredModels = availableModels.where(filter).toList();

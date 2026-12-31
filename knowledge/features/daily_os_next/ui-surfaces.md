@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T17:30:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -26,28 +26,32 @@ sources:
     last_modified: 2026-12-13
   - id: day-goal-steps
     resource: ../../../lib/features/daily_os_next/state/day_goal_steps_provider.dart
-    title: The due tasks a goal's row shows instead of the Due list
-    last_modified: 2026-12-17
+    title: The due tasks that are a goal's step, not counted twice by Go through today
+    last_modified: 2026-12-30
   - id: day-focus
     resource: ../../../lib/features/daily_os_next/state/day_focus_provider.dart
     title: The day's focus, the must-do of its evening-plan register
     last_modified: 2026-12-13
-  - id: day-briefing-card
-    resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_card.dart
-    title: The written day briefing, folded at the foot of the Agenda
-    last_modified: 2026-12-18
-  - id: day-coach-section
-    resource: ../../../lib/features/daily_os_next/ui/widgets/day_coach_section.dart
-    title: What today's Agenda opens on — the coach's card and the goals that need the user
-    last_modified: 2026-12-18
+  - id: day-briefing-panel
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_panel.dart
+    title: The written day briefing, unfolded at the top of the Agenda
+    last_modified: 2026-12-31
+  - id: day-agenda-summary
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_agenda_summary.dart
+    title: What the Agenda opens on — the briefing's button and its card
+    last_modified: 2026-12-31
+  - id: day-agenda-progress
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_agenda_progress.dart
+    title: The head of the Agenda's lists — the plan's count, the time spent and the switch
+    last_modified: 2026-12-31
   - id: day-briefing-goals
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_goals.dart
-    title: What today's goals put at the head of the briefing, drawn and spoken
-    last_modified: 2026-12-17
+    title: What today's goals put at the head of the spoken briefing
+    last_modified: 2026-12-30
   - id: day-briefing-facts
     resource: ../../../lib/features/daily_os_next/logic/day_briefing_facts.dart
     title: What the day briefing's model may know — the privacy boundary
-    last_modified: 2026-12-17
+    last_modified: 2026-12-30
   - id: day-goals
     resource: ../../../lib/features/daily_os_next/state/day_goals_provider.dart
     title: The active goals as they stand on one day
@@ -149,24 +153,35 @@ navigation control.
   day in `heading2`. The relation is counted with `daysBetween`, on dates
   alone, so a DST change between the two days cannot shift it. Both lines use
   tabular figures, so stepping days does not reflow them. A tap opens
-  `showDailyOsDayPicker`; a long press returns to today.
+  `showDailyOsDayPicker`, which a small chevron beside the date announces; a long
+  press returns to today, as *Today* beside the menu does on any other day.
 - **The week strip** (`DayWeekStrip`,
   [day_week_strip.dart](../../../lib/features/daily_os_next/ui/widgets/day_week_strip.dart))
   is the primary day control: the selected day's week, starting on the
   device region's first day (`firstDayOfWeekIndexProvider`, as the sidebar
   calendar does; the locale's `firstDayOfWeekIndex` until it resolves), each
-  cell the narrow weekday over the day
-  number. The selected day is a `surface.selected` pill with
-  `interactive.enabled` text; today, when not selected, carries a teal dot in
-  a slot every cell reserves, so no cell is taller than another. A tap selects
-  a day; a fling pages a week, keeping the weekday — a fling, not any drag, so
-  a slow pan that ends on a cell still reads as a tap. On a desktop-width
-  window a chevron at each end pages a week too, since flinging is awkward
-  with a mouse. Cells share a phone's width and stop growing at
-  `TapTargets.minimum + step3` on a wide pane. Each cell is one semantics
-  node, *Select Tuesday, May 26*, flagged selected, with the tap restated on
-  it because excluding the cell's two texts drops the ink's own. Days with a
-  plan show nothing extra: the strip is navigation, not a heat-map.
+  cell the weekday's short name over the day number. The names fall back to
+  initials together, measured against the cell, where large text leaves no room.
+  The selected day is a `surface.selected` rounded rectangle (`radii.s`, a `step2`
+  narrower than its cell on each side, so the first and the last one stand on the
+  page's edges); today, when not selected, has a number as strong as the selected
+  one's over a small teal dot, and says *Today* to a screen reader. A tap
+  selects a day.
+- **A swipe pulls the week.** The strip is a `PageView` of weeks counted from the
+  selected day: the next one follows the finger with the weekday it will land on
+  highlighted, and `onSelect` runs once a page is at rest. A finger that stops a
+  moving week selects nothing, so quick swipes add up. On a phone the days leave
+  at the edge of the screen (`Clip.none`). A new selection, from here or from
+  anywhere else, starts the pages anew. On a desktop-width window two chevrons
+  after the last day step a week, since swiping is awkward with a mouse. Cells
+  share a phone's width and stop growing at `TapTargets.minimum + step3` on a wide
+  pane. Each cell is one semantics node, *Select Tuesday, May 26*, flagged
+  selected, with the tap restated on it because excluding the cell's two texts
+  drops the ink's own. Days with a plan show nothing extra: the strip is
+  navigation, not a heat-map.
+- **The tabs.** `PlanViewToggle` fills a phone's row with its four words in equal
+  parts. They grow to `maxTextScale` (1.5), as far as they fit side by side; glyphs
+  stand in only in a narrow pane of a wide window.
 
 Without a `DayNavigation` (a `DayPage` pushed on its own) the header leads with
 a back chevron instead, keeps the masthead as plain text, and has no strip.
@@ -246,8 +261,7 @@ header lays out exactly as before.
   check-in. There is no model call.
 - **Today the goals come first.** `DayBriefingVoice.watch` reads
   `watchDayBriefingGoals` and passes its words to `composeDayBriefing`, so
-  on today she begins with what the goals ask for, as the coach's card does,
-  with or without a plan.
+  on today she begins with what the goals ask for, with or without a plan.
 - **What counts.** Buffers and dropped blocks are not planned work. Spoken
   free time is `capacityMinutes − scheduledMinutes`, the plan's *stored*
   total — not the block-derived minutes the briefing strip's captions show
@@ -272,42 +286,35 @@ header lays out exactly as before.
   is shown where either voice exists. The words leave the device only on the
   tap, as every read-aloud does ([which voice speaks](../tts.md#which-voice-speaks)).
 
-## The coach's card on today
+## What the Agenda opens on
 
-`DayCoachSection` (`ui/widgets/day_coach_section.dart`) is what today's
-Agenda opens on, ahead of the page's summary strip where that scrolls with
-the Agenda (a phone) and right under it where it is pinned (a wide pane).
-It needs no model.
+`DayAgendaSummary` (`ui/widgets/day_agenda_summary.dart`) heads the Agenda in place of
+the briefing strip: one quiet *Briefing* button (`DayBriefingButton`), on any day, whose
+card unfolds under it. Nothing else stands between the tabs and the lists
+([ADR 0248](../../../docs/adr/0248-the-briefing-says-only-what-the-lists-cannot.md)).
+What the planner wants confirmed (`KnowledgeNudge`) stands after the last list, and
+*Go through today* under the goals.
 
-- **One card, shared with Goals.** It draws `CoachCard`
-  (`goals/ui/unified/goal_coach_card.dart`), the card the Goals list opens
-  with: the companion's bust (dressed as the header's is), "Your coach", her
-  line, *Play aloud*, and one action.
-- **Her line counts both.** `watchDayBriefingGoals`
-  (`ui/widgets/day_briefing_goals.dart`) reads the Goals page's own entries
-  (`goalHomeEntriesProvider`) and gives the goals' sentence
-  (`goalCoachLine`); the tasks' sentence counts what is still listed under
-  Due (`dayOpenDueCountProvider`), so a goal's due next step is counted
-  once, with its goal. The last count is kept while the due tasks are read
-  again.
-- **Go through today is the page's one filled button**
-  (`GoalTodaySessionButton(primary: true)`,
-  [the session](../goals.md#go-through-today)), offered while a goal still
-  needs the user and it was not gone through today; opened from here, its
-  last line counts the tasks still under Due as they stand when she says it.
-- **"Your goals today" follows.** One goal block per goal under Today
-  ([goal blocks](../goals.md#goal-blocks),
-  [ADR 0196](../../../docs/adr/0196-goal-blocks-are-one-catalog-seen-and-heard.md)):
-  the goal's row as the Goals page draws it, *Mark done* included. Nothing
-  is shown until every goal was read once; after that the last whole reading
-  is kept while a goal is read again (`goalHomeSettledEntriesProvider`), so
-  the rows stay mounted, and the card, the Goals section further down and
-  the header's voice show and say the same goals.
-- **Absent** on any other day, and on a today with no active goal and
-  nothing due. With goals but none under Today she says so and no row is
-  drawn.
-- **Read aloud** (`day-coach:<yyyy-MM-dd>`, the planner's voice) says her
-  line, each goal that waits, then the tasks.
+`DayAgendaProgress` (`ui/widgets/day_agenda_progress.dart`) is the head of the lists. It
+needs no model.
+
+- **One line, over one bar.** "5 of 8 done · 6h 10m spent" counts the plan's
+  items and sums the day's recorded sessions, in the size of the headings of the lists
+  after it; a `DayProgressBar` draws the done share. It is the plan's heading, so the
+  plan has none of its own. Without a plan it says the time only, without either nothing.
+- **All / What's left.** The switch stands beside it, with what it filters under it, and
+  marks its side in neutral (`DsSegmentedToggle.quiet`), so it does not read as a second
+  row of tabs. Read large on a phone, it goes under the words and their bar. It
+  writes `dayAgendaLeftOnlyProvider`
+  (`state/day_agenda_filter_provider.dart`), in memory only, so it survives a
+  change of day and starts on All. Under *What's left* no group shows what is
+  done: not the plan's done rows or their fold, done due tasks, completed or
+  called-off events, or achieved goals. A plan item counts as done when its
+  blocks are, or when its task or event is over by now
+  (`watchLiveAgendaItems`): one finished on its own page leaves its block as
+  it was. The sums turn from "N of M done" to
+  "N of M left" and a group with nothing left is gone. Time spent is not
+  something left, so it is the same in both.
 
 ## The written day briefing
 
@@ -319,64 +326,67 @@ It needs no model.
 ```mermaid
 stateDiagram-v2
   %% draw: {"focal":["Written"]}
-    [*] --> Unwritten: first look at the day
-    [*] --> Empty: nothing due, planned, recorded or aimed at
-    Unwritten --> Writing: Update now
+    [*] --> Unwritten: nothing stored for the day
+    [*] --> Written: stored, here or on another device
+    Unwritten --> Writing: first opening
+    Unwritten --> Empty: nothing due, planned or aimed at
+    Empty --> Writing: Update, once there is something
     Writing --> Written: the model answered
     Writing --> Failed: no model, or the call failed
-    Written --> Writing: Update now
-    Failed --> Writing: Update now
+    Written --> Outdated: an hour has passed
+    Written --> Writing: Update
+    Outdated --> Writing: Update
+    Failed --> Writing: Update
 ```
 
 </details>
 
-`DayBriefingCard` (`ui/widgets/day_briefing_card.dart`) is the last thing on
-the Agenda: the planner's model says where the day stands and what remains,
-on request only — a morning briefing before any time is recorded, an update
-report after. It is [`AgentCardShell`](../agents/ui-surfaces.md#the-shared-card)
-and opens on the headline; the time, what got done and what remains are behind
-*more*. The opened state is the card's own: it stays as the user left it
-through reloads and is folded again on the next visit.
+`DayBriefingPanel` (`ui/widgets/day_briefing_panel.dart`) is a few sentences on the
+page, not in a sheet
+([ADR 0241](../../../docs/adr/0241-the-day-briefing-is-kept-with-the-day.md)).
+Whether it is open is held per day in `dayBriefingControllerProvider`
+(`state/day_briefing_controller.dart`), in memory.
 
-- **Asked, never unasked.** *Update* on the card's edge writes, and it stays
-  under a current briefing (`alwaysOffersUpdate`), because the card cannot tell
-  when the day has moved on. The briefing has no model or provider of its own:
-  it runs as the planner's profile does, which *Agent details* in the menu
-  names and changes (ADR 0216). Without a model the card says so before the
-  first tap. A day with nothing due, planned,
-  recorded or aimed at says so and offers no tap; a briefing already written
-  stays shown, and the controller checks the gathered facts again, so a day
-  emptied since the tap sends nothing either. The tap also waits for the
-  recorded sessions to load, so a briefing never omits them for being early.
-- **The facts are the boundary.** `DayBriefingController.write`
-  (`state/day_briefing_controller.dart`) gathers the agenda's due grouping
-  (`dayDueTasksProvider`, unchanged), the goals (`dayGoalsProvider`), the
-  planned and worked-on tasks, their checklist items and the day's recorded
-  sessions into `DayBriefingFacts` (`logic/day_briefing_facts.dart`). That
-  type holds titles, statuses, priorities, minutes, category names, checklist
-  item titles and whether each goal was met — nothing else, so no entry text,
-  transcript, recording or meeting note can reach the prompt. On today each
-  goal also says what the card shows for it (`DayBriefingGoal`): whether it
-  needs the user, whether it is behind, the habits open today by name, the
-  period's count and the next step. They are the whole reading the card
-  shows, never half a list, and the prompt tells the model the goals are already shown, so it
-  weighs the day against them instead of listing them. A goal's promise is
-  not sent. A session's own
-  title is never read: an untitled entry's is its first line
+- **Asked, never unasked.** The first opening of a day writes the briefing;
+  after that only *Update* does, at any hour. It has no model of its own: it
+  runs as the planner's profile does, which *Agent details* in the page's menu names
+  and changes (ADR 0216). A day with nothing to brief sends nothing. The write
+  waits for the recorded sessions and the day's goals, and up to ten seconds
+  for what each goal asks for today; past that, the goals are told without it.
+- **Only what the lists cannot say.** The model answers a `lead` of two or three
+  sentences: what matters in what is left of the day, what is at risk, where there is
+  room. The tool's description tells it that the user sees the tasks and goals right
+  below and not to list or count them. Do not add rows to it: they were the lists of
+  the page a second time (ADR 0248).
+- **A goal waits for its hour.** `goalShownFrom` (`logic/day_goal_hours.dart`)
+  is the earliest "show from" of the goal's habits open today. The facts carry it as
+  `worthRaisingFrom`, and the model is told not to name the goal before.
+- **An hour later it is outdated.** The page says when it was written. The hour is
+  counted only to the end of the briefing's day: one written in its last hour stays the
+  last word on it. A minute timer moves this on while the panel is open.
+- **The facts are the boundary.** `DayBriefingController.write` gathers
+  `DayBriefingFacts` (`logic/day_briefing_facts.dart`), which holds titles,
+  statuses, priorities, dates, minutes, category names, checklist item titles,
+  the one-line summary by the task's own agent, and how each goal stands. No
+  entry text, transcript, recording or meeting note can be put in it. A
+  session's own title is never read: an untitled entry's is its first line
   ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
 - **One forced tool call.** `writeDayBriefing`
   (`agents/service/day_briefing_writer.dart`) sends the facts as JSON with
   `generateToolCalls`, the `write_day_briefing` tool pinned, in the app's
-  language; the answer is a headline, a sentence on the time, and up to five
-  lines each of progress and what remains. The card draws each section only
-  when it has something.
-- **Kept until written again.** `dayBriefingControllerProvider` is a
-  keep-alive family per day: the briefing stays through reloads and day
-  switches, and a failed write keeps it and says why in the provider's words.
-  It is not stored: a restart, or another device, starts unwritten.
-- **The companion briefs it.** She stands on the card's border as on every
-  agent card, dressed as the header's bust is for the day, and speaks it
-  through the planner's voice, as `day-briefing-report:<yyyy-MM-dd>`.
+  language.
+- **Kept with the day.** The answer is stored as `DayBriefingEntity`
+  (`day_briefing:<dayId>`, owned by the coordinator) and syncs; the last
+  writer wins. A failed write keeps the words shown and says why, in the
+  provider's own words. A briefing written while private entries were shown is
+  marked `mayNamePrivate`, and its words are hidden while private entries are.
+  While words are awaited their place is held. A stored briefing that cannot be read says so, and
+  *Update* reads it again.
+  Private tasks and events are left out of the facts while private entries
+  are hidden, by the plan's stored name too. Hiding private entries also stops
+  the briefing's voice.
+- **Read aloud** through the planner's voice, as
+  `day-briefing-report:<yyyy-MM-dd>`.
 
 ## Tracked time
 
@@ -393,7 +403,7 @@ the most recent sessions visible.
 
 The Activity tab sets it between its "Needs you" and "Handled" groups; it is
 the one place the day's time is listed session by session. The Agenda sums
-the same sessions per task instead ("Time per task", below).
+the same sessions per task instead ("Time spent today", below).
 
 The Day timeline's **Actual** lane is the same recorded time, one block per
 entry, projected by `dailyOsActualTimeBlocksProvider`. Imported workouts count as
@@ -673,40 +683,62 @@ circle in the category's colour, named by its tooltip.
   under the name and running under the trailing column, so only the first
   line gives up width to the figure. "Now" (`timeOverline`) sits level with
   it under the time.
+- **One line for every name.** Every row keeps the time column, so the names
+  of all groups start on one line. A row without a time of day puts something
+  else there or leaves it empty: a due task its priority glyph (`timeMark`),
+  a goal the share of its target.
+- **One bar.** `DayRowTrailing(progress:)` draws a `DayProgressBar`, `step10`
+  wide and `step2` tall, in the figure's place (goals) or under the figure
+  (a task's budget), always ending on the figures' edge. The row says the same
+  in words.
 - **One meaning per column**: the mark is the state — the category dot (with
   the category's name as its tooltip), a status glyph, or the done check in
   the time's neutral ink, never green — and the trailing figure is always a
   time. The row under way (`active`) has a `step1` teal edge.
 - Rows are at least `TapTargets.minimum` tall, inset by `cardPadding`
   (`step4` on a phone, `DayRowScaffold.inset`).
-- **No empty time column.** A row with neither a time nor a `timeOverline`
-  (`time: ''`) belongs to a card with no times at all — due tasks, goals,
-  time per task, the no-plan row — and drops the column and its gutter, so
-  its mark starts on the inset. Timed rows without a time pass "—".
+- **A phone stacks the row** (`DayRowScaffold.isStacked`; a narrow list on a wide
+  window does above a text scale of 1.3). The mark, the time with a plan row's
+  minutes, "Now" (or else "Focus") and the trailing share a first line, and the name and `below` get the full width under it: the time
+  column cost them about a quarter, and half at double text size. A row without a time
+  has its figure in the time's place, and one with only a mark and a chevron stays on
+  one line. Above 1.3 on a phone (`isCramped`) the switch over the lists and
+  a section's summary go under what they stand beside. The dot and the chevron grow
+  with the text. The name of a
+  row is never cut, at any size; only a recording's words in Activity and the index
+  beside the map are previews.
 
 Groups are named by `DaySectionHeader`
 ([day_section_header.dart](../../../lib/features/daily_os_next/ui/widgets/day_section_header.dart)),
 one tier above the rows' names: a subtitle1 label and a baseline-aligned,
-worded caption summary ("3 left · 2h 45m", "2 waiting", "4 handled"). The
+worded caption summary ("3 of 8 left", "2 waiting", "4 handled"). The
 label starts on the card's left edge — the line the page's title and tabs
 stand on, never between it and the rows' right-aligned times; the summary
-ends short of the rows' inset and chevron slot (`DayRowTrailing.slotWidth`),
-on the figures' edge, `step2` above its card.
+ends on the card's other edge, `step2` above its card.
 
 The briefing, every tab's content and the footer share one reading column,
 capped at `kDetailContentMaxWidth` and aligned to the start. Vertically: `step4`
 from the header to the briefing, the review nudge hanging under it on the rows'
-text edge, then `sectionGap` to the first section. On a phone, Agenda and
-Activity scroll the briefing away with their rows (passed in as their
-`header`); the Day tab and a desktop pin it, the Day tab in a dense form —
+text edge, then `sectionGap` to the first section. The Agenda's *Briefing* button
+always scrolls with its rows (passed in as its `header`) and brings its own room, so
+nothing is added around it. On a
+phone, Activity scrolls the briefing away with its rows too; the Day tab and a
+desktop pin it, the Day tab in a dense form —
 sentence, line and its planned/free captions, without the legend.
 
 ## The Agenda list
 
-The Agenda tab is a "Plan" header ("N left · time", the fold above already
-saying what is done) over one `DsRowsCard` of `DayAgendaRow`s
+The groups come in one order on every day: the plan's items, Events, "Due and not
+planned", Goals, "Time spent today". A task or an event the plan has is among the
+plan's items only, done or not.
+
+On macOS the list does not pull past its ends (`_NoOverscrollPhysics`): dragged
+away from the header standing still above it, it looked like a pull to refresh.
+
+The plan's items have no header of their own: under `DayAgendaProgress` stands one
+`DsRowsCard` of `DayAgendaRow`s
 ([day_agenda_row.dart](../../../lib/features/daily_os_next/ui/widgets/day_agenda_row.dart)),
-keyed by item id.
+keyed by item id, with the done ones folded into its last row.
 
 - **The time column orders the list.** Each row leads with its item's first
   block start (dropped blocks hold no time); items are sorted by it, ties keep
@@ -724,8 +756,8 @@ keyed by item id.
   value, which a reload keeps on screen after the scope changed. It is out
   of sight while its task is private and private entries are hidden, or
   while a lockdown does not allow its category. In sight, the plan row and
-  the due row of its task (`watchDayFocusTaskId`) lead their meta line with
-  "Focus" in semibold `interactive.enabled` ink (`dayFocusLabel`), and the
+  the due row of its task (`watchDayFocusTaskId`) lead the line of what stands out with
+  "Focus" in semibold neutral ink (`dayFocusLabel`), quieter than the teal "Now", and the
   readout names it; nothing else repeats it. The page's ⋮ menu picks it
   ("Pick the day's focus", the block task picker, today and the days
   ahead; the save is bound before the picker opens) and clears it ("Clear
@@ -734,22 +766,24 @@ keyed by item id.
   Since the must-do is always the first item, clearing moves those further
   items to the register's `candidates`, so none is promoted to the focus and
   none is lost. The planner chat cannot set it yet.
-- **Finished items at the head of the day fold.** Two or more leading done
-  items (`AgendaView.foldDoneFrom`) become one `DayDoneFoldRow`
+- **Finished items fold, last.** Two or more (`AgendaView.foldDoneFrom`) become one
+  `DayDoneFoldRow`
   ([day_done_fold_row.dart](../../../lib/features/daily_os_next/ui/widgets/day_done_fold_row.dart))
-  — the first one's time, the check, "N items done", a fold arrow — that
-  unfolds them in place.
-- **The task's own name leads.** A linked row's name is the task's live title;
-  the agenda's wording joins the outcome on one meta line only when it says
-  something the name does not (when every one of its words, short ones and
-  negations included, is already in the name, it is omitted). The agent's reason follows, up to two
-  low-emphasis lines behind the `aiCard.accent` spark. The figure is the
-  item's linked blocks' minutes.
+  after the open ones, so what is on now is the first row: the check, "N items done", a
+  fold arrow that unfolds them under it. A single one stays in its place in the day.
+- **The task's own words.** A linked row's name is the task's live title, and under
+  it stands the task's own one-liner (`taskOneLinerProvider`), never cut, only while
+  private entries show for a private task. Neither the plan's wording for the item nor
+  why the planner placed it is shown
+  ([ADR 0247](../../../docs/adr/0247-the-agenda-shows-a-tasks-own-one-liner.md)). What
+  stands out follows on a line of its own: the minutes of the item's linked blocks and
+  *Focus* (on a phone both follow the time), an event's status, *Overdue*. Nothing shares the name's line: at double
+  text size a duration beside it left room for one letter.
 - **States.** In progress: "Now" and the teal edge. Done: low-emphasis words
-  struck through, the check as its mark, no reason.
-- **No plan is one row** under the same header: "No plan yet for today." and
+  struck through, the check as its mark, no one-liner.
+- **No plan is one row** under the same head: "No plan yet for today." and
   a chevron that opens the day's planning chat.
-- **What the day had due leads the plan, on every day.** `DayDueTasksSection`
+- **What the day had due and the plan does not have.** `DayDueTasksSection`
   ([day_due_tasks_section.dart](../../../lib/features/daily_os_next/ui/widgets/day_due_tasks_section.dart))
   reads `dayDueTasksProvider(day)`
   ([day_due_tasks_provider.dart](../../../lib/features/daily_os_next/state/day_due_tasks_provider.dart)):
@@ -758,17 +792,14 @@ keyed by item id.
   ([day_due_tasks.dart](../../../lib/features/daily_os_next/logic/day_due_tasks.dart))
   splits them into not done and done, each highest priority first, ties by
   title; `DayOpenDoneGroup` (in `day_done_fold_row.dart`) shows them under
-  one "Due" header summed "N of M done", the open rows first and the done
+  one header, "Due and not planned" ("Due" without a plan), summed "N of M
+  done", the open rows first and the done
   ones folded behind a `DayDoneFoldRow` until it is tapped (the fold is the
-  group's state, kept through reloads). A row is the task's category dot, its live title, its
-  priority under it — with "Overdue" in error ink on a day gone by while it is
-  still not done — and a chevron that opens it. A due date has no time of
-  day, so the row has no time column. On today a task that is the due next
-  step of a goal shown under the coach's card is left out, and out of the tally:
-  it is one item, shown and marked done as that goal's row
-  (`dayGoalStepIdsProvider`, read from each active goal's row as it stands
-  now,
-  [goals](../goals.md#a-due-next-step-is-one-item)). A future day shows what falls due on it. The
+  group's state, kept through reloads). A row is the task's priority glyph in
+  the time column, its category dot, its live title and a chevron that opens
+  it; "Overdue" stands under the title in error ink on a day gone by while it
+  is still not done. The plan's tasks (`plannedTaskIds`) are left out, and out
+  of the tally. A future day shows what falls due on it. The
   provider reloads on any task change or private flip and keeps the shown
   rows meanwhile; with nothing due, the section is absent.
 - **The day's events follow the plan.** `DayEventsSection`
@@ -782,7 +813,9 @@ keyed by item id.
   is gone from the page after two days. A row has the start, the status as icon and word, the
   title and a chevron to the event's page; one that started on another day names the
   weekday. None are folded, as their status is what the group is there to say. The
-  "N of M done" leaves out those that were called off. With the Events feature off, or
+  "N of M done" leaves out those that were called off. An event a block of the plan
+  holds is left out: its row in the plan has the status icon in place of the category dot,
+  the status in its meta line, and opens the event. With the Events feature off, or
   without events, the section is absent. It reloads on any event change, private flip
   or new day and keeps the shown rows meanwhile, but for private ones, which go at once.
 - **Then the goals.** `DayGoalsSection`
@@ -799,21 +832,35 @@ keyed by item id.
   counts a "met" verdict, or without one a full or partial day — partial
   means the routine was kept while a window target is still building, so the
   day's part is done. The same `DayOpenDoneGroup` shows them under "Goals":
-  open first, achieved folded, each by title. A row is the Goals tab's focus
-  glyph, the title, the verdict or "done · target not met yet" under it, and
-  a chevron to the goal's page. A habit completion invalidates the progress
-  views, which do not watch it themselves. On today a goal the briefing
-  shows above is left out here, so it is on the day once. Before the
-  briefing's goals were first read the section waits, so no row shows here
-  first and then moves up; afterwards its rows and an opened fold stay
-  while a goal is read again.
-- **Then where the time went, per task.** `DayTaskTotalsCard`
+  open first, achieved folded, each by title; today the open ones that still
+  need the user (`neededIds`) lead. A row is the Goals tab's focus
+  glyph, the title, where it stands under it, and a chevron to the goal's
+  page. A habit completion invalidates the progress views, which do not watch
+  it themselves. Today the section waits until it was first read who needs the
+  user, so no row shows and then moves; where the goals cannot be read, *Go through
+  today* is still there; afterwards its rows and an opened fold
+  stay while a goal is read again.
+- **How far a goal is, where one number says it.** Today `dayGoalProgress`
+  gives a goal with a single part its count and target: a habit's count over
+  its week (or month), a summed or counted metric over its window, and of a
+  daily average today's own value. The row shows the share, rounded down, the
+  bar, and "1 of 3 this week"; under *What's left* "2 left this week". A daily
+  habit counts its week but owes only today. A goal with several parts, a
+  limit to stay below or a judged reading has none, and keeps its verdict or
+  "done · target not met yet". The user's verdict on the day outranks the count
+  in words.
+- **Then the time spent, per task.** `DayTaskTotalsCard`
   ([day_task_totals_card.dart](../../../lib/features/daily_os_next/ui/widgets/day_task_totals_card.dart))
   sums the day's recorded sessions per task (`recordedTaskTotalsFor`), most
-  first, under "Time per task" and their total; each row is the task's dot,
-  its live title, its minutes and a chevron that opens it. Time recorded
-  against no task (an event, a workout) is left out; the Activity tab lists
-  every session.
+  first, under "Time spent today" and "N so far" ("Time spent" on another
+  day). The day's minutes are the row's figure. Under the title, quieter, all
+  the time ever spent on the task and, where it has an estimate, what is left
+  of that budget (`taskProgressControllerProvider`), which a grey bar draws;
+  past the estimate both turn to warning ink. A task without an estimate has
+  no budget and no bar. Time recorded against no task (an event, a workout) is
+  the last row, so the rows add up to the sum; the Activity tab lists every
+  session. A task first shows once its whole time is read, so no
+  row grows on screen.
 
 ## The Activity list
 
@@ -939,7 +986,13 @@ Both projections resolve task identity through the lightweight
 notifications, re-fetches the task plus its current category directly from
 `JournalDb`, and **overlays the live title, category name and colour on the stored
 day-plan snapshot**. A task rename, category reassignment, or category name/colour
-edit therefore reaches the visible Agenda and timeline on the next frame. A
+edit therefore reaches the visible Agenda and timeline on the next frame. A block
+that holds an event is resolved by the same provider, which adds the event's status.
+While private entries are hidden, a private event is shown and spoken as *Private entry*
+(`LiveTaskMetadata.hidden`), without the title and reason stored with its block; until an event is looked up it has no
+name there. The planner's change card follows the same rule, the written briefing leaves such
+an event out, and the block editor does not offer to unlink it, since an unlinked block shows
+its stored title. A
 missing task renders the localized missing-entry title while category metadata
 falls back to the persisted snapshot.
 
@@ -954,9 +1007,12 @@ glass footer.
 - **Standalone blocks** can change title, category and time atomically. The
   picker offers the strict `filterDayPlanCategories` universe, and
   the persistence boundary **revalidates that opt-in before writing**.
-- **Task-linked blocks** have read-only title and category fields — the task is
-  their source of truth — and the modal submits no identity fields for them. It
-  offers *Open task* and *Unlink task*; start and end stay editable.
+- **Linked blocks** hold a task or an event, never both (`TimeBlock.linkedId`,
+  [ADR 0239](../../../docs/adr/0239-a-planned-block-can-hold-an-event.md)). Their
+  title and category fields are read-only — the task or event is their source of
+  truth — and the modal submits no identity fields for them. It offers *Open task*
+  and *Unlink task*, or the same for the event; start and end stay editable, and
+  moving the block does not move the event.
 - **Block actions** (`DayBlockEditActions`) close the editor, then run on the
   Day page (`day_page_block_actions_part.dart`) through the day agent, backed by
   `DayAgentBlockActions`: *Remove from plan* (any non-calendar block; deletes it
@@ -964,10 +1020,15 @@ glass footer.
   block, held in `RealDayAgent` for the session), *Link to a task* (standalone
   non-buffer blocks; the open-task picker `showDayBlockTaskPicker`, behind
   `dayBlockTaskPickerProvider`; the task then supplies the title, and the
-  category when it may be planned with), *Unlink task* (the block keeps the
-  task's title), and *Create a task* (a new open task named after the block, in
-  its category, estimated at its length, then linked; its toast offers *Open
-  task*). Calendar blocks get none of these; buffers only *Remove*.
+  category when it may be planned with), *Unlink task* or *Unlink event* (the
+  block keeps the title), and *Create a task* (a new open task named after the
+  block, in its category, estimated at its length, then linked; its toast offers
+  *Open task*). With the Events feature on, a standalone block also offers *Link
+  to an event* (`showDayBlockEventPicker`, behind `dayBlockEventPickerProvider`:
+  the events within 90 days of the block, the nearest first) and *Create an
+  event* (a `planned` event with the block's title, category, start and end,
+  and its agent where the category assigns one). An entry that was made but
+  could not be linked is said in a warning toast that opens it. Calendar blocks get none of these; buffers only *Remove*.
 - The time subpage reuses the public `EntryDateTimeEditor` and modal sizing
   contract from time-recording entries.
 
@@ -1034,7 +1095,7 @@ the plan and shows a countdown Undo toast.
 
 `DayBriefingStrip`
 ([day_briefing_strip.dart](../../../lib/features/daily_os_next/ui/widgets/day_briefing_strip.dart))
-sits under the header on all four tabs and is the page's one agent
+sits under the header on every tab but the Agenda and is the page's one agent
 (`aiCard`) surface — the card fill with a trace of violet, inside the violet
 outline — inset as the rows below it are.
 

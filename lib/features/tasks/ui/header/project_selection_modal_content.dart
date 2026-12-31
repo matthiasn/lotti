@@ -33,6 +33,7 @@ class ProjectSelectionModalContent extends ConsumerWidget {
     required this.categoryId,
     required this.taskIsPrivate,
     required this.onProjectSelected,
+    required this.onPicked,
     this.onLinkAfterDismiss,
     this.currentProjectId,
     super.key,
@@ -41,6 +42,9 @@ class ProjectSelectionModalContent extends ConsumerWidget {
   final String categoryId;
   final bool taskIsPrivate;
   final Future<bool> Function(ProjectEntry? project) onProjectSelected;
+
+  /// See [ProjectSelectionModalBody.onPicked].
+  final VoidCallback onPicked;
 
   /// See [ProjectSelectionModalBody.onLinkAfterDismiss].
   final Future<void> Function(ProjectEntry project)? onLinkAfterDismiss;
@@ -72,6 +76,7 @@ class ProjectSelectionModalContent extends ConsumerWidget {
     return ProjectSelectionModalBody(
       projectsAsync: projectsAsync,
       onProjectSelected: onProjectSelected,
+      onPicked: onPicked,
       onLinkAfterDismiss: onLinkAfterDismiss,
       currentProjectId: currentProjectId,
       onCreateProject: (title) => createProjectWithAgent(
@@ -105,12 +110,13 @@ class ProjectSelectionModalContent extends ConsumerWidget {
 /// the next time the picker opens, with its open action.
 ///
 /// With [onOpenProject] set, each project row carries an open action at its
-/// trailing edge: it closes the picker without writing a link, then hands the
-/// project to [onOpenProject].
+/// trailing edge: it closes the whole sheet without writing a link, then hands
+/// the project to [onOpenProject].
 class ProjectSelectionModalBody extends StatefulWidget {
   const new({
     required this.projectsAsync,
     required this.onProjectSelected,
+    required this.onPicked,
     this.onLinkAfterDismiss,
     this.currentProjectId,
     this.onOpenProject,
@@ -124,6 +130,9 @@ class ProjectSelectionModalBody extends StatefulWidget {
   /// Writes the pick. `null` unlinks the task. Resolves to whether the write
   /// was accepted; a `false` or a throw keeps the picker open.
   final Future<bool> Function(ProjectEntry? project) onProjectSelected;
+
+  /// Closes the picker once a pick is settled.
+  final VoidCallback onPicked;
 
   /// Links a project that was created here after the picker had already been
   /// dismissed, when the sheet can no longer pick it. It is the caller's to
@@ -253,8 +262,8 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
     );
   }
 
-  /// Closes the picker, then opens [project]. No link is written: opening a
-  /// project is not picking it.
+  /// Closes the sheet the picker is in, then opens [project]. No link is
+  /// written: opening a project is not picking it.
   void _onOpen(ProjectEntry project, ValueChanged<ProjectEntry> open) {
     Navigator.pop(context);
     open(project);
@@ -282,7 +291,7 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
     // A tap on the row that is already selected changes nothing: close without
     // a write rather than re-linking the task to the project it is in.
     if (project?.meta.id == widget.currentProjectId) {
-      Navigator.pop(context);
+      widget.onPicked();
       return;
     }
 
@@ -305,7 +314,7 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
       });
       return;
     }
-    Navigator.pop(context);
+    widget.onPicked();
   }
 
   /// Whether [query] — already trimmed — names a project that is not there

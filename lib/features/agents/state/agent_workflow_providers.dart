@@ -21,6 +21,7 @@ import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
+import 'package:lotti/features/ai/state/task_chat_reader_provider.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
 import 'package:lotti/get_it.dart';
@@ -131,6 +132,7 @@ TaskAgentWorkflow taskAgentWorkflow(Ref ref) {
     pullRequestLinks: ref.watch(pullRequestLinkSourceProvider),
     taskDocuments: ref.watch(taskDocumentSourceProvider),
     documentSkills: ref.watch(documentSkillLibraryProvider),
+    readTaskChat: (taskId) => ref.read(taskChatReaderProvider)(taskId),
     changeSetNotificationService: notificationService,
     inputCaptureService: AgentInputCaptureService(
       syncService: ref.watch(agentSyncServiceProvider),

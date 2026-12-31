@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,8 +11,10 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
+import 'package:lotti/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
@@ -70,6 +74,51 @@ void main() {
     );
 
     expect(find.text('Check-ins · 2'), findsOneWidget);
+  });
+
+  testWidgets('photos are rows of the preview but no check-ins', (
+    tester,
+  ) async {
+    final photos = GoalPhotosItem([
+      testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(id: 'p1', dateFrom: today),
+      ),
+    ]);
+
+    await pump(
+      tester,
+      items: [checkIn('a'), photos],
+      onSeeAll: () {},
+      maxBeats: 1,
+    );
+
+    expect(find.text('Check-ins · 1'), findsOneWidget);
+    // The photos did not fit the preview, so there is more to see.
+    expect(find.byKey(const ValueKey('goal-checkin-see-all')), findsOneWidget);
+  });
+
+  testWidgets('a day with more photos than the preview shows leads to the '
+      'full history', (tester) async {
+    final documents = Directory.systemTemp.createTempSync('goal_section_');
+    getIt.registerSingleton<Directory>(documents);
+    addTearDown(() async {
+      await getIt.unregister<Directory>();
+      documents.deleteSync(recursive: true);
+    });
+    GoalPhotosItem photos(int n) => GoalPhotosItem([
+      for (var i = 0; i < n; i++)
+        testImageEntry.copyWith(
+          meta: testImageEntry.meta.copyWith(id: 'p$i', dateFrom: today),
+        ),
+    ]);
+    final seeAll = find.byKey(const ValueKey('goal-checkin-see-all'));
+
+    await pump(tester, items: [photos(4)], onSeeAll: () {}, maxBeats: 3);
+    expect(seeAll, findsNothing);
+
+    await pump(tester, items: [photos(5)], onSeeAll: () {}, maxBeats: 3);
+    await tester.pump();
+    expect(seeAll, findsOneWidget);
   });
 
   testWidgets('an empty goal shows the title alone and the invitation — and '

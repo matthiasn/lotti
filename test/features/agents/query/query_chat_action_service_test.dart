@@ -22,6 +22,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../test_data/change_set_factories.dart';
 import 'query_test_utils.dart';
 
 void main() {
@@ -242,6 +243,53 @@ void main() {
       );
     }
 
+    test('a document written in the chat about a proposal takes that one off '
+        "the task's card, and leaves the others", () async {
+      const onCard = ChangeItem(
+        toolName: 'propose_document',
+        args: {'newTitle': 'Roll-call', 'request': 'First idea.'},
+        humanSummary: 'Write document "Roll-call"',
+      );
+      await bench.repository.upsertEntity(
+        makeTestChangeSet(
+          id: 'card',
+          agentId: 'agent',
+          taskId: 'task',
+          items: [items.first, onCard],
+        ),
+      );
+      chat = await bench.store.create(
+        'agent',
+        const QueryScope(kind: QueryScopeKind.task, id: 'task'),
+        'Roll-call',
+        discusses: onCard,
+      );
+      await propose([items.first, proposal]);
+      Future<List<ChangeItemStatus>> card() async => [
+        for (final item in (await bench.repository.getEntity(
+          'card',
+        ) as ChangeSetEntity?)!.items)
+          item.status,
+      ];
+
+      // Another change of the chat says nothing about the document.
+      for (final index in [0, 1]) {
+        expect(await card(), everyElement(ChangeItemStatus.pending));
+        final applied = await service.resolveItem(
+          agentId: 'agent',
+          chatId: chat,
+          questionId: question,
+          itemIndex: index,
+          approved: true,
+        );
+        expect(applied?.success, isTrue);
+      }
+      expect(await card(), [
+        ChangeItemStatus.pending,
+        ChangeItemStatus.retracted,
+      ]);
+    });
+
     test('a lone proposal is never written by Accept: only its card starts '
         'the writing call', () async {
       await propose([proposal]);
@@ -405,6 +453,36 @@ void main() {
       'create_time_entry',
       'create_time_entry',
     ]);
+  });
+
+  test('a change that rests on an entry deleted since is refused', () async {
+    bench.add('note');
+    final asked = await bench.store.ask('agent', chat, 'Add it too.');
+    question = asked.id;
+    final access = await bench.store.access.load(['note']);
+    await bench.store.publish(
+      'agent',
+      chat,
+      QueryBuiltAnswer(
+        answer: QueryChatAnswer(
+          questionId: question,
+          text: 'Review it.',
+          coverage: const QueryCoverage(),
+          proposedActions: items,
+          dependencies: [
+            ...(asked.data as QueryChatQuestion).dependencies,
+            access.reference(bench.entries['note']!),
+          ],
+        ),
+      ),
+    );
+    final note = bench.entries['note']!;
+    bench.entries['note'] = note.copyWith(
+      meta: note.meta.copyWith(deletedAt: DateTime(2026, 9, 13)),
+    );
+
+    await expectLater(resolve(), throwsA(isA<QueryScopeUnavailable>()));
+    expect(calls, isEmpty);
   });
 
   for (final invalidation in ['deleted', 'private', 'disabled', 'archived']) {

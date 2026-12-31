@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:beamer/beamer.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lotti/classes/config_flag_placement.dart';
 import 'package:lotti/classes/tunnel_view.dart';
@@ -576,8 +577,6 @@ class NavService with _DesktopTaskPane {
     bool syncPath = true,
   }) {
     if (!isTabAllowed(newIndex)) return;
-    // Another tab chosen by hand ends the visit: Back then means the list.
-    if (newIndex != index) _eventOrigin = null;
     index = newIndex;
     _activeIndex.value = newIndex;
     if (syncPath) {
@@ -735,6 +734,8 @@ class NavService with _DesktopTaskPane {
   }
 
   void setIndex(int newIndex) {
+    // A tab chosen by hand ends every visit: Back then means the list.
+    if (newIndex != index) _origins.clear();
     _setIndexInternal(newIndex);
   }
 
@@ -750,23 +751,8 @@ class NavService with _DesktopTaskPane {
     return indexStreamController.stream;
   }
 
-  /// Shows task [taskId] by id, as the one task in view: on desktop the
-  /// detail stack becomes `[taskId]`, so no linked task pushed above
-  /// an earlier visit stays in the pane — [resetDesktopTaskDetail] keeps
-  /// pushes when the URL's base task is unchanged, so beaming alone would
-  /// not.
-  ///
-  /// Beams first, so the Tasks tab is already in front when the stack
-  /// changes: whoever watches the stack sees the open as a change in the
-  /// tab being looked at. The stack is replaced with a new list even when
-  /// it already held only [taskId], so an explicit open always notifies. A
-  /// refused beam (Tasks not allowed) leaves the stack alone.
-  void openTask(String taskId) {
-    beamToNamed('/tasks/$taskId');
-    if (!_isDesktopMode || index != tasksIndex) return;
-    desktopTaskDetailStack.value = <String>[taskId];
-    desktopSelectedTaskId.value = taskId;
-  }
+  /// Shows task [taskId] by id, as the one task in view ([beamToNamed]).
+  void openTask(String taskId) => beamToNamed('/tasks/$taskId');
 
   /// User-initiated navigation: beams to [path] AND brings its tab to the
   /// front. For navigation originating in a tab that is not the active one,
@@ -780,41 +766,52 @@ class NavService with _DesktopTaskPane {
       return;
     }
     final from = delegateByIndex(index);
-    final origin = _eventOrigin;
     setPath(normalizedPath);
     delegateByIndex(index).beamToNamed(normalizedPath, data: data);
 
-    final eventId = _eventIdOf(normalizedPath);
-    if (eventId == null) {
-      _eventOrigin = null;
-    } else if (from != owner.delegate) {
-      _eventOrigin = (eventId: eventId, tab: from);
-    } else {
-      // Moving about inside the event keeps where it was opened from.
-      _eventOrigin = origin?.eventId == eventId ? origin : null;
+    final page = _returningPageOf(normalizedPath);
+    if (page != null && _isDesktopMode && index == tasksIndex) {
+      // The pane shows the task that was asked for, not a linked task left
+      // open over it, which [resetDesktopTaskDetail] keeps. After the beam, so
+      // whoever watches the stack sees the tab in front; and with a new list
+      // even for the same task, so an explicit open always notifies.
+      final taskId = page.split('/').last;
+      desktopTaskDetailStack.value = <String>[taskId];
+      desktopSelectedTaskId.value = taskId;
+    }
+    if (page != null && from != owner.delegate) {
+      _origins[owner.delegate] = (page: page, tab: from);
+    } else if (_origins[owner.delegate]?.page != page) {
+      // Moving about inside the page keeps where it was opened from.
+      _origins.remove(owner.delegate);
     }
   }
 
-  /// The event last opened from another tab, and that tab.
-  ({String eventId, BeamerDelegate tab})? _eventOrigin;
+  /// By tab, the task or event last opened in it from another tab, and that
+  /// tab. One for each, so a task opened from the day still leads back there
+  /// after a look at its event.
+  final Map<BeamerDelegate, ({String page, BeamerDelegate tab})> _origins = {};
 
-  static String? _eventIdOf(String path) {
-    final segments = Uri.parse(path).pathSegments;
-    return segments.length > 1 && segments.first == 'events'
-        ? segments[1]
-        : null;
-  }
+  /// The task or event [path] shows or lies in, as its own path; null for any
+  /// other.
+  static String? _returningPageOf(String path) =>
+      switch (Uri.parse(path).pathSegments) {
+        [final root && ('tasks' || 'events'), final id, ...] => '/$root/$id',
+        _ => null,
+      };
 
-  /// Brings back the tab event [eventId] was opened from, as it was left — a
-  /// person, the Day page, a task. Does nothing for an event opened from the
-  /// Events list, which the page's own pop has uncovered.
-  void returnFromEvent(String eventId) {
-    final origin = _eventOrigin;
-    if (origin == null || origin.eventId != eventId) return;
-    _eventOrigin = null;
-    final tab = beamerDelegates.indexOf(origin.tab);
+  /// Brings back the tab the task or event at [page] was opened from, as it
+  /// was left — the Day page, a person, a task. Does nothing for one opened
+  /// from its own list, which the page's pop has uncovered.
+  void returnFrom(String page) {
+    final opened = _origins.entries.firstWhereOrNull(
+      (entry) => entry.value.page == page,
+    );
+    if (opened == null) return;
+    _origins.remove(opened.key);
+    final tab = beamerDelegates.indexOf(opened.value.tab);
     // Its feature may have been switched off meanwhile.
-    if (tab >= 0) setIndex(tab);
+    if (tab >= 0) _setIndexInternal(tab);
   }
 
   /// Beams to [path] as [beamToNamed] does, but not before the config-flag
@@ -925,13 +922,20 @@ class NavService with _DesktopTaskPane {
   /// straight onto a detail route), it falls back to that tab's root instead
   /// of doing nothing.
   ///
-  /// Leaving an event this way, as deleting it does, also returns to where it
-  /// was opened from ([returnFromEvent]).
+  /// Leaving a task or an event this way, as deleting it does, also returns
+  /// to where it was opened from ([returnFrom]). A linked task on top of the
+  /// desktop pane's stack has no route of its own: leaving it uncovers the
+  /// task beneath.
   void beamBack({Object? data}) {
-    final eventId = _eventOrigin?.eventId;
-    final leavesEvent = routeForTab(_activeRootPath) == '/events/$eventId';
+    if (_isDesktopMode &&
+        index == tasksIndex &&
+        desktopTaskDetailStack.value.length > 1) {
+      popDesktopTaskDetail();
+      return;
+    }
+    final left = routeForTab(_activeRootPath);
     _beamBackInTab(data: data);
-    if (eventId != null && leavesEvent) returnFromEvent(eventId);
+    returnFrom(left);
   }
 
   void _beamBackInTab({Object? data}) {

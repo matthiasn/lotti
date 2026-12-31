@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/beamer/beamer_app.dart';
 import 'package:lotti/beamer/desktop_menu.dart';
+import 'package:lotti/beamer/home_widget_host.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
@@ -18,6 +19,7 @@ import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provid
 import 'package:lotti/features/demo/ui/demo_exit_sheet.dart';
 import 'package:lotti/features/demo/ui/demo_mode_banner.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/events/ui/widgets/moment_notification_host.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/ui/app_command_host.dart';
 import 'package:lotti/features/onboarding/state/onboarding_trigger_service.dart';
@@ -461,6 +463,24 @@ void main() {
           // language used when opening the external Manual.
           final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
           expect(app.locale, const Locale('de'));
+
+          // What a widget or a notification opens has the router's navigator
+          // to open on.
+          final navigator = tester.state<NavigatorState>(
+            find.byType(Navigator).first,
+          );
+          for (final target in [
+            tester
+                .widget<HomeWidgetHost>(find.byType(HomeWidgetHost))
+                .navigatorContext(),
+            tester
+                .widget<MomentNotificationHost>(
+                  find.byType(MomentNotificationHost),
+                )
+                .navigatorContext(),
+          ]) {
+            expect(target, navigator.context);
+          }
 
           // Verify zoom callbacks are wired (non-null)
           final wrapper = tester.widget<DesktopMenuWrapper>(

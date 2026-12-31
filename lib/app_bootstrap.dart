@@ -20,6 +20,7 @@ import 'package:lotti/database/history_db.dart';
 import 'package:lotti/database/maintenance.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/service/subject_agent_lookup.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/agent_runtime_registry.dart';
@@ -30,12 +31,13 @@ import 'package:lotti/features/ai/on_device_embedding/on_device_embedding_reposi
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
-import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_action_interceptor.dart';
 import 'package:lotti/features/ai/state/paired_sync_nodes_provider.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
 import 'package:lotti/features/ai/state/skill_entity_provider.dart';
+import 'package:lotti/features/ai/state/task_chat_reader_provider.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/categories/state/category_scope_provider.dart';
@@ -479,6 +481,10 @@ List<Override> appFeatureWiringOverrides() => [
   automationTemplateLookupProvider.overrideWith(
     (ref) => ref.watch(agentTemplateServiceProvider),
   ),
+  // The prompts that carry a task read its chats through a port.
+  taskChatReaderProvider.overrideWith(
+    (ref) => ref.watch(taskChatLogProvider).read,
+  ),
   agentResolvedSetupResolversProvider.overrideWithValue({
     AgentKinds.relationshipAgent: resolveRelationshipAgentSetup,
     AgentKinds.frontAgent: resolveFrontAgentSetup,
@@ -535,7 +541,7 @@ List<Override> appFeatureWiringOverrides() => [
   relationshipCascadeFactoryProvider.overrideWithValue(
     buildRelationshipCascade,
   ),
-  // The coding prompt and the task agent read a task's pull requests from
+  // The spec and the task agent read a task's pull requests from
   // GitHub, which ranks above both.
   pullRequestContextSourceProvider.overrideWith(
     (ref) => ref.watch(pullRequestContextServiceProvider),

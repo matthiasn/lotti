@@ -141,10 +141,10 @@ Future<FrontEntityPreview?> frontEntityPreview(
   }
 }
 
-/// What her chat shows of the coding prompt written for a task, before the
+/// What her chat shows of the spec written for a task, before the
 /// task is opened: the prompt's own summary, or null when the task has none.
 ///
-/// The newest of the task's documents a Coding Prompt skill wrote, read
+/// The newest of the task's documents the Spec skill wrote, read
 /// through its current version's one-liner, else its summary, else — for a
 /// version the user edited — its text's summary or first line (ADR 0190):
 /// it appears as the version lands. A task with none falls back to the
@@ -191,7 +191,7 @@ final FutureProviderFamily<String?, String> frontTaskCodingPromptProvider =
       name: 'frontTaskCodingPromptProvider',
     );
 
-/// Whether a Coding Prompt proposal waits on the task's card for the user
+/// Whether a spec proposal waits on the task's card for the user
 /// to review and generate (ADR 0190).
 final FutureProviderFamily<bool, String> frontTaskCodingPromptProposedProvider =
     FutureProvider.autoDispose.family<bool, String>(

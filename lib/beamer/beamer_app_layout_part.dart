@@ -23,6 +23,20 @@ extension _AppScreenLayout on _AppScreenState {
       activeKind == _AppNavigationDestinationKind.events &&
       isEventDetailRoute(navService.eventsDelegate.currentBeamLocation);
 
+  /// Whether the active tab shows one task, person or habit rather than its
+  /// list. Reminder banners speak on the lists only.
+  bool _isDetailRoute(_AppNavigationDestinationKind activeKind) =>
+      switch (activeKind) {
+        _AppNavigationDestinationKind.tasks => _isTaskDetailRoute(0),
+        _AppNavigationDestinationKind.people => peopleRouteHidesBottomNav(
+          navService.relationshipsDelegate.currentBeamLocation,
+        ),
+        _AppNavigationDestinationKind.habits => habitsRouteHidesBottomNav(
+          navService.habitsDelegate.currentBeamLocation,
+        ),
+        _ => false,
+      };
+
   Widget _buildDesktopLayout({
     required BuildContext context,
     required int index,

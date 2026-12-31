@@ -1276,7 +1276,7 @@ void main() {
         (<FrontTaskExtra>{}, 'Made into a task'),
         (
           {FrontTaskExtra.codingPrompt},
-          'Made into a task · coding prompt requested',
+          'Made into a task · spec requested',
         ),
         (
           {FrontTaskExtra.coverArt},
@@ -1284,7 +1284,7 @@ void main() {
         ),
         (
           {FrontTaskExtra.coverArt, FrontTaskExtra.codingPrompt},
-          'Made into a task · coding prompt requested · '
+          'Made into a task · spec requested · '
               'cover art requested',
         ),
       ]) {
@@ -1330,7 +1330,7 @@ void main() {
 
         expect(
           statusOf(tester, 0),
-          'Made into a task · coding prompt requested',
+          'Made into a task · spec requested',
         );
         expect(find.byType(DesignSystemButton), findsNothing);
         expect(menu(0), findsNothing);
@@ -1471,7 +1471,7 @@ void main() {
       expect(titleOf(tester, 0), 'Check the snow fences');
       expect(await openMenu(tester, 0), [
         'Make it a task',
-        'Task with a coding prompt',
+        'Task with a spec',
         'Start a goal…',
         'Make it an event',
         'Save as a note',
@@ -1510,7 +1510,7 @@ void main() {
       expect(await openMenu(tester, 0), [
         'Start a goal…',
         'Make it a task',
-        'Task with a coding prompt',
+        'Task with a spec',
         'Make it an event',
         'Save as a note',
         'Leave it, nothing is made',
@@ -1576,7 +1576,7 @@ void main() {
 
       expect(await openMenu(tester, 0), [
         'Make it a task',
-        'Task with a coding prompt',
+        'Task with a spec',
         'Start a goal…',
         'Save as a note',
         'Leave it, nothing is made',
@@ -1663,7 +1663,7 @@ void main() {
       expect(await openMenu(tester, 0), [
         'New project…',
         'Make it a task',
-        'Task with a coding prompt',
+        'Task with a spec',
         'Start a goal…',
         'Make it an event',
         'Save as a note',
@@ -1672,7 +1672,7 @@ void main() {
       expect(waysOf(tester).ways.first.suggested, isTrue);
       expect(await openMenu(tester, 1), [
         'Make it a task',
-        'Task with a coding prompt',
+        'Task with a spec',
         'Start a goal…',
         'Make it an event',
         'Save as a note',
@@ -1796,7 +1796,7 @@ void main() {
           },
           {
             'Make it a task': 'A task from your words, after a few choices',
-            'Task with a coding prompt': 'A task, and a prompt from your words',
+            'Task with a spec': 'A task, and a spec from your words',
             'Start a goal…': 'Opens the goal wizard with your words',
             'Make it an event': 'A tentative event titled with your words',
             'Save as a note': 'Keeps your words as they are',
@@ -2040,7 +2040,7 @@ void main() {
 
         expect(await openMenu(tester, 0), [
           'Make it a task',
-          'Task with a coding prompt',
+          'Task with a spec',
           'Save as a note',
           'Leave it, nothing is made',
         ]);
@@ -2092,7 +2092,7 @@ void main() {
         expect(await openMenu(tester, 0), [
           'Start a goal…',
           'Make it a task',
-          'Task with a coding prompt',
+          'Task with a spec',
           'Make it an event',
           'Save as a note',
           'Leave it, nothing is made',
@@ -2149,7 +2149,7 @@ void main() {
 
         expect(await openMenu(tester, 0), [
           'Make it a task',
-          'Task with a coding prompt',
+          'Task with a spec',
           'Start a goal…',
           'Make it an event',
           'Save as a note',
@@ -2182,7 +2182,7 @@ void main() {
         ]);
 
         final items = await openMenu(tester, 0);
-        expect(items.take(2), ['Make it a task', 'Task with a coding prompt']);
+        expect(items.take(2), ['Make it a task', 'Task with a spec']);
         final way = waysOf(tester).ways[1];
         expect(way.icon, LottiIcons.code);
         expect(way.name, 'prompt');

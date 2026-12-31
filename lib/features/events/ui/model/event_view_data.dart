@@ -25,6 +25,7 @@ class EventCardData {
     required this.status,
     required this.stars,
     required this.categoryColor,
+    this.soonLabel,
     this.sortDate,
     this.categoryName,
     this.coverImage,
@@ -42,6 +43,9 @@ class EventCardData {
 
   /// Pre-formatted, glanceable date (e.g. `Sat, 12 May` or `in 3 weeks`).
   final String dateLabel;
+
+  /// How soon it is (`Tomorrow`), when that is within days.
+  final String? soonLabel;
 
   /// Underlying instant, used by providers for grouping/sorting only.
   final DateTime? sortDate;
@@ -80,19 +84,18 @@ class EventCardData {
 
 /// A titled group of events in the overview (e.g. `Upcoming`, `2026`).
 ///
-/// A [featured] section renders its events as full-width hero cards (used for
-/// Upcoming), so a single item never strands empty grid columns on desktop.
+/// In the [upcoming] one, being planned goes without saying.
 @immutable
 class EventSection {
   const new({
     required this.title,
     required this.events,
-    this.featured = false,
+    this.upcoming = false,
   });
 
   final String title;
   final List<EventCardData> events;
-  final bool featured;
+  final bool upcoming;
 }
 
 /// One thing narrowing the overview besides the search, shown as a removable
@@ -103,12 +106,10 @@ class EventsActiveFilter {
     required this.label,
     required this.color,
     required this.onRemove,
-    this.icon,
   });
 
   final String label;
   final Color color;
-  final IconData? icon;
   final VoidCallback onRemove;
 }
 

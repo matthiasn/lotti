@@ -79,6 +79,20 @@ bool canReadDailyOsDayArtifact({
     ownerAgentId == readerAgentId ||
     (isDailyOsDayOwner(readerAgentId) && ownsDailyOsDay(ownerAgentId, dayId));
 
+/// Whether [agentId] may change or delete a day artifact of [dayId] that is
+/// owned by [ownerAgentId].
+///
+/// Tighter than [canReadDailyOsDayArtifact]: besides its own, an agent changes
+/// only what the coordinator wrote for the agent's own day — never a plan of
+/// another day.
+bool canChangeDailyOsDayArtifact({
+  required String agentId,
+  required String ownerAgentId,
+  required String dayId,
+}) =>
+    ownerAgentId == agentId ||
+    (ownerAgentId == dailyOsPlannerAgentId && agentId == perDayAgentId(dayId));
+
 /// The id prefix of a task the planner proposed in the day chat.
 const dayTaskProposalIdPrefix = 'day_task:';
 

@@ -23,6 +23,7 @@ JournalEvent _event({
   required String id,
   String? categoryId = 'cat-1',
   String? coverArtId,
+  EventStatus status = EventStatus.completed,
 }) {
   final now = DateTime(2026, 5, 12);
   return JournalEvent(
@@ -37,7 +38,7 @@ JournalEvent _event({
     data: EventData(
       title: 'Event $id',
       stars: 4,
-      status: EventStatus.completed,
+      status: status,
       coverArtId: coverArtId,
     ),
   );
@@ -94,8 +95,8 @@ LinkedDbEntry _link(
   );
 }
 
-Future<List<ResolvedEvent>> _loadAllResolvedEvents() =>
-    loadResolvedEventsPage(limit: 1000, offset: 0);
+Future<List<ResolvedEvent>> _loadAllResolvedEvents() async =>
+    (await loadResolvedEventsPage(limit: 1000, offset: 0)).events;
 
 void main() {
   late MockJournalDb db;
@@ -428,7 +429,7 @@ void main() {
   );
 
   group('search', () {
-    ({int limit, int offset, Set<String>? categoryIds}) capturedQuery() {
+    ({int limit, Set<String>? categoryIds}) capturedQuery() {
       final call = verify(
         () => db.getJournalEntities(
           types: any(named: 'types'),
@@ -438,29 +439,61 @@ void main() {
           flaggedStatuses: any(named: 'flaggedStatuses'),
           categoryIds: captureAny(named: 'categoryIds'),
           limit: captureAny(named: 'limit'),
-          offset: captureAny(named: 'offset'),
+          offset: any(named: 'offset'),
         ),
       ).captured;
-      // mocktail records captures in argument-name order, so pick by type:
-      // the one set is the category scope, the ints are limit then offset.
-      final ints = call.whereType<int>().toList();
+      // mocktail records captures in argument-name order, so pick by type.
       return (
         categoryIds: call.whereType<Set<String>>().firstOrNull,
-        limit: ints[0],
-        offset: ints[1],
+        limit: call.whereType<int>().single,
       );
     }
 
-    test('without a query, pages in the database', () async {
-      stubEvents([_event(id: 'e1')]);
+    test(
+      'without a filter, a page is filled past the cancelled ones',
+      () async {
+        stubEvents([
+          _event(id: 'e1'),
+          _event(id: 'off-1', status: EventStatus.cancelled),
+          _event(id: 'e2'),
+          _event(id: 'off-2', status: EventStatus.cancelled),
+          _event(id: 'e3'),
+        ]);
 
-      await loadResolvedEventsPage(limit: 60, offset: 120);
+        Future<List<String>> page(int offset) async {
+          final page = await loadResolvedEventsPage(limit: 2, offset: offset);
+          // Counted over the whole archive, whatever the page.
+          expect(page.cancelled, 2);
+          return [for (final it in page.events) it.event.meta.id];
+        }
 
-      final query = capturedQuery();
-      expect(query.limit, 60);
-      expect(query.offset, 120);
-      // No selection means every category, not an empty IN list.
-      expect(query.categoryIds, isNull);
+        expect(await page(0), ['e1', 'e2']);
+        // No selection means every category, not an empty IN list.
+        expect(capturedQuery().categoryIds, isNull);
+        expect(await page(2), ['e3']);
+      },
+    );
+
+    test('a picked status answers for itself, and one filtered out by its '
+        'report is not among the cancelled', () async {
+      stubEvents([
+        _event(id: 'e1'),
+        _event(id: 'off', status: EventStatus.cancelled),
+      ]);
+      when(
+        db.getHolderIdsOfClosedDocuments,
+      ).thenAnswer((_) async => {'off'});
+
+      Future<int> cancelled(EventsFilter filter) async =>
+          (await loadResolvedEventsPage(
+            limit: 9,
+            offset: 0,
+            filter: filter,
+          )).cancelled;
+
+      expect(await cancelled(const EventsFilter()), 1);
+      expect(await cancelled(const EventsFilter(statusIds: {'completed'})), 0);
+      expect(await cancelled(const EventsFilter(withoutFinalReport: true)), 0);
     });
 
     test(
@@ -473,7 +506,7 @@ void main() {
           _event(id: 'gala-3'),
         ]);
 
-        final resolved = await loadResolvedEventsPage(
+        final (events: resolved, :cancelled) = await loadResolvedEventsPage(
           limit: 1,
           offset: 1,
           filter: const EventsFilter(categoryIds: {'cat-1', ''}, query: 'GALA'),
@@ -482,24 +515,12 @@ void main() {
         // Titles are "Event <id>": three match, and the page after the first
         // is the second match — paging applies to matches, not raw rows.
         expect(resolved.map((r) => r.event.meta.id), ['gala-2']);
+        expect(cancelled, 0);
         final query = capturedQuery();
-        expect(query.offset, 0);
         expect(query.limit, greaterThan(1000));
         expect(query.categoryIds, {'cat-1', ''});
       },
     );
-
-    test('a blank query does not switch to scanning', () async {
-      stubEvents([_event(id: 'e1')]);
-
-      await loadResolvedEventsPage(
-        limit: 60,
-        offset: 0,
-        filter: const EventsFilter(query: '   '),
-      );
-
-      expect(capturedQuery().limit, 60);
-    });
   });
 
   group('EventsFilter', () {
@@ -513,10 +534,27 @@ void main() {
       ]);
     });
 
-    test('no status selected means all, and several add up', () {
+    test('cancelled events are listed only when asked for', () {
+      bool cancelled(EventsFilter filter) =>
+          filter.matchesStatus(EventStatus.cancelled);
+
+      expect(cancelled(const EventsFilter()), isFalse);
+      expect(cancelled(const EventsFilter(query: '  ')), isFalse);
+      expect(cancelled(const EventsFilter(withoutFinalReport: true)), isFalse);
+      expect(cancelled(const EventsFilter(statusIds: {'cancelled'})), isTrue);
+      // Searched for by name, it must not seem to be gone. A status that was
+      // picked still decides.
+      expect(cancelled(const EventsFilter(query: 'gala')), isTrue);
+      expect(
+        cancelled(const EventsFilter(query: 'gala', statusIds: {'missed'})),
+        isFalse,
+      );
+    });
+
+    test('no status selected means all but cancelled, and several add up', () {
       expect(
         EventStatus.values.where(const EventsFilter().matchesStatus),
-        EventStatus.values,
+        EventStatus.values.where((it) => it != EventStatus.cancelled),
       );
       const both = EventsFilter(
         statusIds: {EventsFilter.toCompleteId, 'missed'},

@@ -109,7 +109,8 @@ abstract interface class TaskDocumentSource {
   /// ids of what this creates, so applying the same write twice writes once
   /// ([TaskDocumentApplied] either way). [summary], [skillId], [oneLiner],
   /// [skillRevision] and [sources] are set on a version a writing skill
-  /// drafted.
+  /// drafted; [modelId] on one without a writing call of its own
+  /// (`TaskDocumentVersionData.modelId`).
   ///
   /// [firstDraft] marks a proposed document's first draft (ADR 0187): it is
   /// written over nothing, never over what another device stored meanwhile.
@@ -132,6 +133,7 @@ abstract interface class TaskDocumentSource {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? modelId,
     bool firstDraft = false,
   });
 }

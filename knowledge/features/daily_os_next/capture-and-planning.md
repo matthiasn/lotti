@@ -5,7 +5,7 @@ description: The day agent's tool surface and wake modes, the draft and diff wri
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-18T23:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:08:05Z }
 stale_after: 2027-03-18
 sources:
   - id: services
@@ -58,10 +58,10 @@ through the workflow handler:
 | Chat | `reply_to_user` and `propose_task` (chat wakes only) |
 
 `DayAgentCaptureService` answers `match_to_corpus` and builds the task corpus.
-Chat proposals resolve `tomorrow` by calendar day and
-use the last millisecond before the next local date, even if a zone skips
-the final hour. ISO date fields must form a real date
-before applying any explicit offset.
+A proposed task's `dueDate` is due at the last millisecond before the next local
+date, even if a zone skips the final hour. Its ISO date fields must form a real
+date before applying any explicit offset, and "today" or "tomorrow" is refused
+([a proposed task](planning-chat.md#a-proposed-task)).
 
 `DayAgentPlanService` writes the drafted plan as a `DayPlanEntity` under
 `day_agent_plan:<dayId>`, plus `capture_to_plan` links, and persists
@@ -78,6 +78,7 @@ agent own cross-day policy.
 |---|---|
 | Planning chat | `draft_day_plan`, `propose_plan_diff`, `propose_task`, `write_day_summary`, `match_to_corpus`, `search_memory`, private observations, `propose_knowledge`, `raise_day_status`, and `reply_to_user`, which no other wake gets; see [planning chat](planning-chat.md) |
 | Coordinator digest | Durable knowledge/recall, summaries, directives, status, and optional pre-warm scheduling — never plan mutation |
+| Other coordinator wake | The matching, week, memory, directive and scheduling tools, but no planning ones: a plan it wrote would lock the day's own agent out ([identities](agent-identities.md#day-forward-cutover-no-migration)) |
 | Other day-agent wake | The planning tools without the chat ones, plus the configured week, memory and scheduling capabilities |
 
 The prompt is narrowed with the schema: the day chat rules reach only a chat
@@ -245,6 +246,18 @@ to express; `drafted` expresses it without claiming a verdict the user never
 gave. `committed` stays in the tool schema, unlike `cal`, because its
 carry-forward use is real — removing it would force a re-draft to call approved
 work `drafted` and silently un-commit it.
+
+**An event on a block is the user's.** Only the block editor ties and unties one
+(`DayAgentBlockActions`,
+[ADR 0239](../../../docs/adr/0239-a-planned-block-can-hold-an-event.md)). The model is
+shown `eventId` on a block and has no argument to set it. A redraft replaces the whole
+block list, so `DayAgentPlanWriter._keepEvents` gives each held event back to the block
+with the same id, or to an unlinked one with the same title that is neither a buffer nor
+kept from the old plan, with the title, category and type that block had in the old plan
+(not the event's current ones). The exact-repeat comparison of a closed day leaves events out. A `move_block`
+change on such a block applies its times and reason and ignores title, category, type, task
+and remainder. A redraft or a drop may still take the block off the day.
+
 **Estimates are stated as they are.** The task corpus a chat turn sees as
 `openTasks` carries `estimateMinutes`, and serialization normalises zero to
 absent, because both creation paths store `Duration.zero` rather than null for

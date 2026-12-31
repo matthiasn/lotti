@@ -33,7 +33,7 @@ enum FrontTaskExtra {
   /// Cover art, drawn from the words and set as the task's cover.
   coverArt,
 
-  /// A coding prompt, written from the words and filed under the task.
+  /// A spec, written from the words and filed under the task.
   codingPrompt;
 
   /// The extras a record stored, in the enum's order; a name this build

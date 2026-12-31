@@ -15,7 +15,7 @@ sources:
   - id: sheet-pages
     resource: ../../lib/widgets/modal/sheet_pages.dart
     title: SheetPages — a picker as the next page of the sheet it is opened from
-    last_modified: 2026-12-13
+    last_modified: 2026-12-31
   - id: modal-escape-scope
     resource: ../../lib/widgets/modal/modal_escape_scope.dart
     title: ModalEscapeScope — Escape for a modal route whatever holds focus

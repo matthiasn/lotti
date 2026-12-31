@@ -1,12 +1,12 @@
 ---
 type: Feature Module
 title: Embedded speech recognition
-description: Device-local sherpa-onnx model installation, background multilingual decoding, cancellation, and shared native runtime packaging.
+description: Device-local sherpa-onnx and TinyASR model installation, background decoding, cancellation, and native packaging.
 resource: ../../../lib/features/ai/speech
-tags: [ai, speech, asr, sherpa, onnx, offline]
+tags: [ai, speech, asr, sherpa, tinyasr, onnx, offline]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-04T22:30:00Z }
-stale_after: 2027-03-04
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T09:28:00Z }
+stale_after: 2027-03-30
 sources:
   - id: models
     resource: ../../../lib/features/ai/speech/sherpa_model_repository.dart
@@ -17,9 +17,9 @@ sources:
     title: Multilingual export manifest and native artifact roles
     last_modified: 2026-10-30
   - id: availability
-    resource: ../../../lib/features/ai/speech/sherpa_installed_models_provider.dart
+    resource: ../../../lib/features/ai/speech/installed_speech_models_provider.dart
     title: Verified device availability and selectable model projection
-    last_modified: 2026-10-04
+    last_modified: 2026-12-30
   - id: worker
     resource: ../../../lib/features/ai/speech/sherpa_worker.dart
     title: Isolate protocol and native recognition
@@ -36,11 +36,69 @@ sources:
     resource: ../../../lib/features/ai/model_files/pinned_model_files.dart
     title: Pinned model downloads, verification and the verification cache
     last_modified: 2026-10-30
+  - id: shared-models
+    resource: ../../../lib/features/ai/speech/speech_model_repository.dart
+    title: Model installation shared by the embedded engines
+    last_modified: 2026-12-30
+  - id: shared-worker
+    resource: ../../../lib/features/ai/speech/speech_worker.dart
+    title: Isolate protocol shared by the embedded engines
+    last_modified: 2026-12-30
+  - id: shared-adapter
+    resource: ../../../lib/features/ai/speech/embedded_transcription_repository.dart
+    title: Transcription stream shared by the embedded engines
+    last_modified: 2026-12-30
+  - id: tinyasr-model
+    resource: ../../../lib/features/ai/speech/tiny_asr_model.dart
+    title: Pinned TinyASR model files
+    last_modified: 2026-12-30
+  - id: tinyasr-languages
+    resource: ../../../lib/features/ai/speech/tiny_asr_languages_part.dart
+    title: TinyASR languages and the pack each comes from
+    last_modified: 2026-12-31
+  - id: tinyasr-pauses
+    resource: ../../../lib/features/ai/speech/tiny_asr_pauses.dart
+    title: Shorter pauses for packs that hear no sentence end
+    last_modified: 2026-12-31
+  - id: tinyasr-worker
+    resource: ../../../lib/features/ai/speech/tiny_asr_worker.dart
+    title: TinyASR recognition of a recording
+    last_modified: 2026-12-30
+  - id: tinyasr-live
+    resource: ../../../lib/features/ai/speech/tiny_asr_follower.dart
+    title: TinyASR recognition while speaking
+    last_modified: 2026-12-30
+  - id: tinyasr-build
+    resource: ../../../third_party/tinyasr/hook/build.dart
+    title: TinyASR engine compilation
+    last_modified: 2026-12-30
   - id: linux-build
     resource: ../../../linux/CMakeLists.txt
     title: Shared native runtime packaging
     last_modified: 2026-11-20
 ---
+
+# Two engines, one flow
+
+Two provider types run speech recognition inside the app
+(`InferenceProviderType.isEmbedded`):
+
+| | sherpa-onnx (`sherpa`) | TinyASR (`tinyAsr`) |
+|---|---|---|
+| Models | 22 multilingual exports to choose from | One per language, 78 in all: 33 to 43 MB in three files |
+| Language | Detected by the model | The model's own, whatever is spoken |
+| Recording | Whole waveform in memory, windows of at most 28 s | Read from disk 10 s at a time |
+| Paragraphs | None | Set by the engine |
+| Native code | Prebuilt packages | Rust, compiled by a build hook |
+
+They share model installation (`SpeechModelRepository`), the isolate protocol
+(`runSpeechWorker`) and the transcription stream
+(`EmbeddedTranscriptionRepository`). Each brings its models, its folder and its
+worker entry point. A model id is unique across the engines, because
+`installedSpeechModelIdsProvider` holds the ids of both in one set.
+
+Sections below that name sherpa describe sherpa alone. What is particular to
+TinyASR is under [TinyASR](#tinyasr).
 
 # Installation and configuration
 
@@ -145,8 +203,8 @@ local file removal remains in the catalog.
 
 Provider cards, detail headers, installed sections, the Models tab and model
 selection all use verified device availability. The on-demand skill picker asks
-for it only when a slot-capable candidate routes through a sherpa provider
-(`needsSherpaAvailability`), so a text or image skill never waits on the
+for it only when a slot-capable candidate routes through an embedded provider
+(`needsSpeechModelAvailability`), so a text or image skill never waits on the
 first-per-process verification hash. Provider identity must be
 resolved before admitting a saved row, including while streams load in either
 order. Raw configurations remain available for profile reference mapping and
@@ -170,15 +228,15 @@ Removing a model during its download is rejected.
 ```mermaid
 flowchart TD
   %% draw: {"focal":["Worker"]}
-  Request[Selected sherpa model] --> Installed{Verified files on this device?}
+  Request[Selected embedded model] --> Installed{Verified files on this device?}
   Installed -->|No| Error[Fail without downloading or changing provider]
   Installed -->|Yes| Format{WAV input?}
   Format -->|No| Convert[Existing native M4A decoder]
   Format -->|Yes| Scratch[Temporary WAV]
   Convert --> Scratch
-  Scratch --> Worker[Worker isolate initializes sherpa bindings]
-  Worker --> Window[Next window, at most 28 seconds]
-  Window --> Decode[Native family-specific recognition]
+  Scratch --> Worker[Worker isolate loads the engine]
+  Worker --> Window[Next stretch of the recording]
+  Window --> Decode[Native recognition]
   Decode --> Chunk[Chat-compatible text chunk, no invented token usage]
   Chunk --> More{Consumer requests more?}
   More -->|Yes| Window
@@ -189,7 +247,7 @@ flowchart TD
 </details>
 
 The archived source remains unchanged. Each request owns its worker and native
-recognizer. Long recordings are covered by contiguous windows with no omitted
+recognizer. In sherpa, long recordings are covered by contiguous windows with no omitted
 or duplicated samples. For non-final windows the boundary prefers the quietest
 100 ms region in the final five seconds. This reduces mid-word cuts; it is not
 a voice activity detector. The decoded waveform still occupies memory for the
@@ -221,12 +279,113 @@ selection; model names break ties. Uninstalled models are excluded from direct
 fallback and capture discovery. Explicit profile targets remain explicit: a
 missing local model fails instead of sending the recording elsewhere.
 
-Sherpa counts as local for profile locality and remains available on mobile.
-The sync-node probe advertises `NodeCapability.sherpa` only after finding at
-least one verified local model. A capability identifies a runner, not proof that
+TinyASR is the last resort of that discovery: any other audio model goes first,
+since it would write down speech in another language as words of its own. Among
+several TinyASR languages the one its seeded profile names is taken. Chosen in a
+profile, it is used like any other model.
+
+Both engines count as local for profile locality and remain available on mobile.
+The sync-node probe advertises `NodeCapability.sherpa` and
+`NodeCapability.tinyAsr` only after finding at least one verified local model of
+that engine. A capability identifies a runner, not proof that
 every model in an incoming profile has been downloaded on that node.
 
+# TinyASR
+
+[TinyASR](https://github.com/dkaraush/tinyasr) is Telegram's recognizer, vendored
+in `third_party/tinyasr`. Its provider page, `TinyAsrModelSection`, lists one
+download per language in the same `SpeechModelDownloadTile` as sherpa's catalog
+rows, with the device's language first. A download holds three gzipped files: the
+recognizer, a voice activity detector, and a model that places paragraph breaks.
+They stay compressed on disk and are unpacked in memory for each recording.
+
+[Onboarding](../onboarding.md) offers it too, with the download in the place of
+a key. Saving the provider seeds a TinyASR profile that transcribes
+automatically and does
+[nothing else](profile-resolution.md#speech-only-profiles). Both downloads share
+`speech_model_setup.dart` for the model row and for telling paired devices.
+
+## Languages
+
+The engine takes one language per recognition and never guesses it, so **each
+language is a model of its own** and a profile picks the language by picking the
+model. `tinyAsrModels` lists them: `tag` is the BCP 47 tag names are shown for,
+`code` the engine's own spelling, which has to match the file exactly
+(`ku-Sorani`, `no-Bokmål`, `sr_latn`). English keeps the id `tinyasr` it had when
+it was the only one; the others are `tinyasr-<tag>`.
+
+Upstream ships packs of up to seven languages. Each model keeps its own copy of
+the files, so removing one never breaks another, but `PinnedModelFiles` copies a
+file that another model already has instead of downloading it again. Spanish
+after English costs disk space and no download.
+
+The seeded profile names English. `useTinyAsrLanguage` points it at the first
+language downloaded, as long as the one it names was never downloaded anywhere.
+Onboarding, where the user says what they speak, replaces the language outright.
+Slots that name another provider's model are never touched.
+
+Removing a language keeps its synced model row, so the profile would go on
+naming it. `leaveRemovedTinyAsrLanguage` moves the profile to a language this
+device has and has a model row for. It writes the removal to `SettingsDb` first and forgets it once
+the profile is settled, so a removal that left no language, or could not move
+the profile, is made good by the next download. A language that is only missing here stays, because another device
+may be using it.
+
+Two things differ between packs:
+
+- **Sentence ends.** Only the English and Russian packs can hear whether a pause
+  ends a sentence (`TinyAsrPack.hearsSentenceEnds`). The others read on through
+  it, and after a pause of one to three seconds they can leave out whole
+  sentences with no sign of it. `TinyAsrPauses` therefore shortens pauses to
+  320 ms for them before the engine hears them. After about half a minute of
+  background noise it forgets how loud the speech was and lets the noise
+  through 10 seconds at a time, as it does before the first word; the engine
+  ends the sentence at a pause that long by itself. It cuts only the middle of a stretch far
+  below the speech around it. Lengthening the pauses would also keep every
+  sentence, but puts a full stop at each hesitation.
+- **Spaces.** Chinese characters and Korean and Khmer syllables come as words
+  marked `join`, which are written without a space. `speechTextGap` leaves out
+  the space between Chinese or Japanese sentences.
+
+## Reading a recording
+
+The worker reads the WAV with `WavReader`, 10 seconds at a time, resamples it to
+16 kHz with `AudioResampler`, and pushes it to the engine's file mode, which
+returns finished pieces as it goes. Reading waits for the consumer, so memory
+does not grow with the length of the recording. Half a second of silence goes
+in first: file mode can lose the opening words of a recording that starts in
+the middle of speech. A piece that opens a new paragraph starts with a line
+break, which the transcription stream keeps instead of the space it puts
+between other chunks.
+
+`hook/build.dart` compiles the crate for the target being built. The Rust
+toolchain is therefore a build dependency on every platform. Without it, debug
+builds and tests go on and only a TinyASR transcription fails; release builds
+stop. The crate has no dependencies, so the build needs no network, except to
+add a missing target through rustup. 32-bit Android needs NEON switched on
+explicitly, which the hook does.
+
+## Live words
+
+The engine can also follow speech while it is being spoken. That is a second
+way in, for the [chat recorder](../agents/chat-input-and-reasoning.md#live-words)
+only; recordings are read as above. `liveTranscriberProvider` answers whether a
+provider's model can do it: a TinyASR language that is on this device, and
+nothing else. Live words keep the pauses as they are; the finished recording is
+read again and replaces them.
+
+`runTinyAsrLive` runs a worker isolate of its own for the length of a take. It
+takes raw 16-bit PCM and answers each piece with the whole text so far: settled
+words, which stay, and open ones after them, which the engine still changes.
+One piece is under way at a time, and everything recorded meanwhile goes as the
+next one. So a slow device updates less often instead of falling behind, and
+cancelling waits for one step at most. The worker frees its models before it
+ends and is never killed.
+
 # Native packaging
+
+This section is about sherpa and the ONNX Runtime it shares; TinyASR does not
+use ONNX.
 
 `sherpa_onnx` is pinned to 1.13.4, and its native platform packages are pinned
 to the same version in `dependency_overrides` — the package itself only

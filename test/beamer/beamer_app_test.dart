@@ -299,6 +299,18 @@ class _TestGoalsLocation extends GoalsLocation {
 /// A [HabitsLocation] whose pages are inert stubs: route matching (and
 /// therefore [habitsRouteHidesBottomNav]) behaves exactly like production,
 /// without building the habits dashboard or editor dependency trees.
+class _TestTasksLocation extends TasksLocation {
+  new(super.routeInformation);
+
+  @override
+  List<BeamPage> buildPages(BuildContext context, BeamState state) => [
+    BeamPage(
+      key: ValueKey('test-tasks-${state.uri.path}'),
+      child: const SizedBox.shrink(),
+    ),
+  ];
+}
+
 class _TestHabitsLocation extends HabitsLocation {
   new(super.routeInformation);
 
@@ -416,6 +428,7 @@ Future<void> _stubNavService(
   BeamerDelegate? journalDelegate,
   BeamerDelegate? calendarDelegate,
   BeamerDelegate? tunnelDelegate,
+  BeamerDelegate? tasksDelegate,
 }) async {
   final taskStack = ValueNotifier<List<String>>([]);
   when(() => navService.desktopTaskDetailStack).thenReturn(taskStack);
@@ -430,7 +443,7 @@ Future<void> _stubNavService(
   addTearDown(document.dispose);
   addTearDown(reviewRequest.dispose);
 
-  final tasksDelegate = await _createEmptyDelegate('/tasks');
+  tasksDelegate ??= await _createEmptyDelegate('/tasks');
   projectsDelegate ??= await _createEmptyDelegate('/projects');
   relationshipsDelegate ??= await _createEmptyDelegate('/people');
   calendarDelegate ??= await _createEmptyDelegate('/calendar');
@@ -5724,6 +5737,128 @@ void main() {
         await tester.pump();
       },
     );
+  });
+
+  group('AppScreen banner lane on detail pages', () {
+    final nudge = NudgeEntityView.of(
+      AgentDomainEntity.goalNudge(
+        id: 'goal-banner',
+        agentId: 'goal-walk',
+        status: NudgeStatus.active,
+        brief: const NudgeBrief(
+          headline: 'One more walk keeps the week moving.',
+          tone: NudgeTone.nudge,
+          animation: NudgeBannerAnimation.steady,
+        ),
+        briefDigest: 'goal-banner',
+        createdAt: DateTime.utc(2026, 8, 11),
+        updatedAt: DateTime.utc(2026, 8, 11),
+        vectorClock: null,
+      ),
+    )!;
+
+    Future<BeamerDelegate> delegateAt(
+      String path,
+      BeamLocation<RouteInformationSerializable<dynamic>> Function(
+        RouteInformation,
+      )
+      locationOf,
+    ) async {
+      final delegate = BeamerDelegate(
+        setBrowserTabTitle: false,
+        initialPath: path,
+        locationBuilder: (routeInformation, _) => locationOf(routeInformation),
+      );
+      addTearDown(delegate.dispose);
+      await delegate.setNewRoutePath(
+        RouteInformation(uri: Uri.parse(path)),
+      );
+      return delegate;
+    }
+
+    for (final (window, size) in [
+      ('phone', _phoneViewportSize),
+      ('desktop', _desktopViewportSize),
+    ]) {
+      for (final (tab, index, list, detail) in [
+        ('tasks', 0, '/tasks', '/tasks/7f9c2f50-6b1e-4a34-9a51-0d6c1d1b2e01'),
+        ('people', 1, '/people', '/people/anna'),
+        ('habits', 1, '/habits', '/habits/edit/walk'),
+      ]) {
+        testWidgets('on a $window, a reminder shows over the $tab list and '
+            'not over a detail page', (tester) async {
+          final navService = MockNavService()
+            ..relationshipsPageEnabled = tab == 'people';
+          final delegate = await delegateAt(
+            list,
+            switch (tab) {
+              'tasks' => _TestTasksLocation.new,
+              'people' => _TestRelationshipsLocation.new,
+              _ => _TestHabitsLocation.new,
+            },
+          );
+          final indexController = StreamController<int>.broadcast();
+          addTearDown(indexController.close);
+          await _stubNavService(
+            navService,
+            indexStream: indexController.stream,
+            isProjectsEnabled: () => false,
+            isDailyOsEnabled: () => false,
+            isHabitsEnabled: () => tab == 'habits',
+            isDashboardsEnabled: () => false,
+            tasksDelegate: tab == 'tasks' ? delegate : null,
+            relationshipsDelegate: tab == 'people' ? delegate : null,
+            habitsDelegate: tab == 'habits' ? delegate : null,
+          );
+          await _registerAppScreenGetIt(navService);
+          addTearDown(tearDownTestGetIt);
+          await _pumpAppScreen(
+            tester,
+            navService: navService,
+            viewportSize: size,
+            extraOverrides: [
+              nudgeBannerSourcesProvider.overrideWithValue([
+                activeGoalNudgesProvider,
+              ]),
+              activeGoalNudgesProvider.overrideWith(
+                (ref) async => [
+                  (
+                    nudge: nudge,
+                    subjectTitle: 'Walk',
+                    // The one kind every tab's list shows.
+                    kind: NudgeBannerKind.relationship,
+                    tapRoute: '/goals/details/goal-walk',
+                  ),
+                ],
+              ),
+              nudgeExposureFlushProvider.overrideWithValue((_, _) {}),
+            ],
+          );
+          indexController.add(index);
+          await tester.pump();
+          // The dock mounts, then its banners load.
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          final banner = find.text('One more walk keeps the week moving.');
+          expect(banner, findsOneWidget);
+
+          delegate.beamToNamed(detail);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(banner, findsNothing);
+          expect(find.byType(NudgeBannerDock), findsNothing);
+
+          // Back on the list, the same reminder speaks again.
+          delegate.beamToNamed(list);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          expect(banner, findsOneWidget);
+
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+        });
+      }
+    }
   });
 
   group('AppScreen desktop sidebar toggle-collapsed', () {

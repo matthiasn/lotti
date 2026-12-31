@@ -24,6 +24,7 @@ import 'package:lotti/features/ai/services/transcript_correction_service.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
+import 'package:lotti/features/design_system/components/layout/detail_split_view.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
@@ -1667,7 +1668,31 @@ void main() {
     });
   });
 
-  testWidgets('an overdue cadence pill is the way to plan the conversation '
+  testWidgets('with no way to reach them and no reminders, what follows '
+      'stands one gap under the cover', (tester) async {
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer((_) async => []);
+    await pumpPage(tester);
+
+    final cover = find.byKey(const ValueKey('person-hero'));
+    expect(find.byKey(const ValueKey('person-contact-row')), findsNothing);
+    expect(find.byKey(const ValueKey('person-state-row')), findsNothing);
+    expect(
+      tester
+              .getTopLeft(
+                find.byKey(const ValueKey('person-block-briefing')),
+              )
+              .dy -
+          tester.getBottomLeft(cover).dy,
+      tester.element(cover).designTokens.spacing.step5,
+    );
+  });
+
+  testWidgets('an overdue cadence is the way to plan the conversation '
       'it asks for', (tester) async {
     when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
       (_) async => relationship(important: true, cadenceDays: 7),
@@ -1685,7 +1710,10 @@ void main() {
 
     await pumpPage(tester);
     final due = find.byKey(const ValueKey('person-pill-due'));
-    expect(pill(tester, 'person-pill-due').onTap, isNotNull);
+    expect(
+      find.descendant(of: due, matching: find.text('8 days overdue')),
+      findsOneWidget,
+    );
     expect(
       find.descendant(of: due, matching: find.byIcon(LottiIcons.chevronRight)),
       findsOneWidget,
@@ -2088,16 +2116,26 @@ void main() {
       mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
     );
 
-    // Half and half.
+    // Half and half, of the page's measure rather than the window.
     final timeline = find.byKey(const ValueKey('detail-split-timeline'));
     expect(tester.getTopLeft(timeline).dx, 1280 / 2);
-    expect(tester.getSize(timeline).width, 1280 / 2);
+    expect(tester.getSize(timeline).width, kEventsContentMaxWidth / 2);
     expect(
       find.descendant(
         of: timeline,
         matching: find.byKey(const ValueKey('person-timeline-heading')),
       ),
       findsOneWidget,
+    );
+    // One cover over both, and nothing of either column above its edge.
+    final cover = tester.getRect(find.byKey(const ValueKey('person-hero')));
+    expect(cover.center.dx, 1280 / 2);
+    expect(cover.width, greaterThan(kEventsContentMaxWidth / 2));
+    expect(
+      tester
+          .getTopLeft(find.byKey(const ValueKey('person-timeline-heading')))
+          .dy,
+      greaterThan(cover.bottom),
     );
     // What to know about the person stays in their own column.
     final briefing = find.byKey(const ValueKey('relationship-briefing-card'));
@@ -2109,6 +2147,33 @@ void main() {
     expect(
       tester.getTopRight(find.byKey(const ValueKey('person-action-add'))).dx,
       lessThan(1280 / 2),
+    );
+  });
+
+  testWidgets('on a wide pane the page keeps the width of an event page, '
+      'centred, and on a phone it fills the window', (tester) async {
+    when(() => mockRepository.getRelationshipById('rel-1')).thenAnswer(
+      (_) async => relationship(),
+    );
+    when(
+      () => mockRepository.getCheckInsForRelationship('rel-1'),
+    ).thenAnswer((_) async => []);
+    const wide = Size(2000, 1000);
+    setTestSurfaceSize(tester, wide);
+    await pumpPage(tester, mediaQueryData: const MediaQueryData(size: wide));
+
+    final split = tester.getRect(find.byType(DetailSplitView));
+    expect(split.width, kEventsContentMaxWidth);
+    expect(split.center.dx, wide.width / 2);
+    expect(split.height, wide.height);
+
+    const phone = Size(390, 844);
+    setTestSurfaceSize(tester, phone);
+    await pumpPage(tester, mediaQueryData: const MediaQueryData(size: phone));
+    expect(find.byType(DetailSplitView), findsNothing);
+    expect(
+      tester.getSize(find.byType(CustomScrollView).first).width,
+      phone.width,
     );
   });
 

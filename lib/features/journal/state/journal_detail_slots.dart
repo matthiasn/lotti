@@ -50,6 +50,7 @@ class JournalDetailSlots {
     this.linkedTaskAction,
     this.taskCreateActions = const [],
     this.taskMenuActions = const [],
+    this.momentAction,
   });
 
   final TaskDetailPageBuilder? taskDetailPage;
@@ -68,6 +69,11 @@ class JournalDetailSlots {
 
   /// Extra rows a task's `•••` menu offers, under the same rules.
   final List<TaskActionBuilder> taskMenuActions;
+
+  /// The create-entry list's row that starts from a moment the device
+  /// suggests, for an entry of its own in the given category. Null where the
+  /// device suggests none.
+  final Widget? Function(WidgetRef ref, String? categoryId)? momentAction;
 }
 
 /// The [JournalDetailSlots] the composition root wires.

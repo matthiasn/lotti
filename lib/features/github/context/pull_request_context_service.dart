@@ -39,7 +39,7 @@ class PullRequestContextItem {
   final PullRequestSummary? summary;
 }
 
-/// Refreshes a task's pull requests for a task context: the coding prompt
+/// Refreshes a task's pull requests for a task context: the spec
 /// and the task agent's wake (`Request` and `Build` in
 /// `specs/tla/PullRequestSnapshot.tla`).
 class PullRequestContextService implements PullRequestContextSource {

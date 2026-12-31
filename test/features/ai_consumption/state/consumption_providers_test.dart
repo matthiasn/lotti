@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
 import 'package:lotti/features/ai_consumption/model/consumption_aggregation_models.dart';
 import 'package:lotti/features/ai_consumption/repository/consumption_repository.dart';
@@ -174,6 +175,45 @@ void main() {
         verifyNever(() => repository.interactionsForAttribution('missing'));
       },
     );
+
+    test("an artifact's model is its writing call's, and is read again when a "
+        'record arrives', () async {
+      const artifact = AiArtifactReference(
+        type: AiArtifactType.journalEntry,
+        id: 'version-1',
+      );
+      final attribution = makeAiWorkAttribution();
+      AiWorkAttribution? recorded;
+      when(
+        () => repository.getAttributionForArtifact(artifact),
+      ).thenAnswer((_) async => recorded);
+      when(
+        () => repository.interactionsForAttribution(attribution.id),
+      ).thenAnswer(
+        (_) async => [
+          makeConsumptionEvent(id: 'nameless', modelId: null),
+          makeConsumptionEvent(
+            id: 'named',
+            modelId: 'row-1',
+            providerModelId: 'mistral-large-4',
+          ),
+        ],
+      );
+      final container = makeContainer(withNotifications: notifications);
+      final seen = <String?>[];
+      container.listen(
+        aiArtifactModelIdProvider(artifact),
+        (_, next) => seen.add(next.value),
+      );
+      await pumpEventQueue();
+      expect(seen.last, isNull);
+
+      // Written on another device: its record syncs after the text.
+      recorded = attribution;
+      notificationController.add({aiConsumptionNotification});
+      await pumpEventQueue();
+      expect(seen.last, 'mistral-large-4');
+    });
 
     test(
       "reads the attributed task's current title, and nothing for an id "

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
@@ -24,6 +25,8 @@ import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_block_event_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_log_view.dart';
@@ -40,6 +43,7 @@ import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -842,7 +846,7 @@ void main() {
     );
 
     group('block actions', () {
-      TimeBlock blockFor({String? taskId}) => TimeBlock(
+      TimeBlock blockFor({String? taskId, String? eventId}) => TimeBlock(
         id: 'blk_act',
         title: 'Sort the sardine shipment',
         start: DateTime(2026, 5, 26, 9),
@@ -851,6 +855,7 @@ void main() {
         state: TimeBlockState.drafted,
         category: _category,
         taskId: taskId,
+        eventId: eventId,
       );
 
       Future<AppLocalizations> openEditor(
@@ -858,6 +863,9 @@ void main() {
         required RecordingDayAgent agent,
         TimeBlock? block,
         Task? picked,
+        JournalEvent? pickedEvent,
+        Error? pickError,
+        bool events = true,
       }) async {
         final shown = block ?? blockFor();
         _setSurface(tester);
@@ -877,6 +885,13 @@ void main() {
               dayBlockTaskPickerProvider.overrideWithValue(
                 (_) async => picked,
               ),
+              dayBlockEventPickerProvider.overrideWithValue(
+                (_, _) async =>
+                    pickError == null ? pickedEvent : throw pickError,
+              ),
+              configFlagProvider(
+                enableEventsFlag,
+              ).overrideWith((ref) => Stream.value(events)),
             ],
           ),
         );
@@ -1002,6 +1017,109 @@ void main() {
 
         expect(agent.blockActions.single.action, 'unlink');
         expect(find.text(messages.dailyOsNextBlockUnlinked), findsOneWidget);
+      });
+
+      testWidgets('link to an event picks one and ties the block to it', (
+        tester,
+      ) async {
+        final agent = RecordingDayAgent();
+        final messages = await openEditor(
+          tester,
+          agent: agent,
+          pickedEvent: testRehearsalEvent,
+        );
+
+        await tapText(tester, messages.dailyOsNextBlockLinkEvent);
+
+        expect(agent.blockActions.single, (
+          action: 'linkEvent',
+          blockId: 'blk_act',
+          taskId: testRehearsalEvent.meta.id,
+        ));
+        expect(find.text(messages.dailyOsNextBlockEventLinked), findsOneWidget);
+      });
+
+      testWidgets('says so when the events cannot be read, and nothing when '
+          'none is picked', (tester) async {
+        final agent = RecordingDayAgent();
+        var messages = await openEditor(tester, agent: agent);
+        await tapText(tester, messages.dailyOsNextBlockLinkEvent);
+        expect(find.byType(DesignSystemToast), findsNothing);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        messages = await openEditor(
+          tester,
+          agent: agent,
+          pickError: StateError('db down'),
+        );
+        await tapText(tester, messages.dailyOsNextBlockLinkEvent);
+        expect(find.text(messages.dailyOsNextBlockEditFailed), findsOneWidget);
+        expect(agent.blockActions, isEmpty);
+      });
+
+      for (final (notLinked, tone) in [
+        (false, DesignSystemToastTone.success),
+        (true, DesignSystemToastTone.warning),
+      ]) {
+        testWidgets('create makes an event and offers to open it — '
+            '${tone.name}', (tester) async {
+          final routes = <String>[];
+          nav_service.beamToNamedOverride = routes.add;
+          final agent = RecordingDayAgent(createdTaskNotLinked: notLinked);
+          final messages = await openEditor(tester, agent: agent);
+
+          await tapText(tester, messages.dailyOsNextBlockCreateEvent);
+
+          expect(agent.blockActions.single.action, 'createEvent');
+          expect(toast(tester).tone, tone);
+          expect(
+            find.text(
+              notLinked
+                  ? messages.dailyOsNextBlockEventCreatedNotLinked
+                  : messages.dailyOsNextBlockEventCreated,
+            ),
+            findsOneWidget,
+          );
+          toast(tester).action!.onPressed();
+          expect(routes, ['/events/event-for-blk_act']);
+        });
+      }
+
+      testWidgets("an event's block opens it and unlinks from it", (
+        tester,
+      ) async {
+        final routes = <String>[];
+        nav_service.beamToNamedOverride = routes.add;
+        final agent = RecordingDayAgent();
+        final messages = await openEditor(
+          tester,
+          agent: agent,
+          block: blockFor(eventId: 'event-1'),
+        );
+
+        await tapText(tester, messages.dailyOsNextBlockEditOpenEvent);
+        expect(routes, ['/events/event-1']);
+
+        await tester.tap(find.byKey(const Key('daily_os_edit_block_blk_act')));
+        await tester.pumpAndSettle();
+        await tapText(tester, messages.dailyOsNextBlockUnlinkEvent);
+        expect(agent.blockActions.single.action, 'unlink');
+        expect(
+          find.text(messages.dailyOsNextBlockEventUnlinked),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('offers no event while Events is off', (tester) async {
+        final messages = await openEditor(
+          tester,
+          agent: RecordingDayAgent(),
+          events: false,
+        );
+
+        expect(find.text(messages.dailyOsNextBlockLinkTask), findsOneWidget);
+        expect(find.text(messages.dailyOsNextBlockLinkEvent), findsNothing);
+        expect(find.text(messages.dailyOsNextBlockCreateEvent), findsNothing);
       });
 
       testWidgets('a failing action says so', (tester) async {
@@ -1418,7 +1536,7 @@ void main() {
     });
 
     for (final view in PlanView.values) {
-      testWidgets('the briefing strip sits under the header on '
+      testWidgets('the summary sits under the header on '
           '${view.name}', (tester) async {
         _setSurface(tester);
         await tester.pumpWidget(_wrap(DayPage(draft: _drafted())));
@@ -1429,9 +1547,13 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        expect(find.byType(DayBriefingStrip), findsOneWidget);
+        // The Agenda's own summary stands in the strip's place.
+        final summary = view == PlanView.agenda
+            ? find.byType(DayAgendaSummary)
+            : find.byType(DayBriefingStrip);
+        expect(summary, findsOneWidget);
         expect(
-          tester.getTopLeft(find.byType(DayBriefingStrip)).dy,
+          tester.getTopLeft(summary).dy,
           greaterThanOrEqualTo(
             tester.getBottomLeft(find.byType(PlanViewToggle)).dy,
           ),
@@ -1638,6 +1760,26 @@ void main() {
           matching: find.byType(DayBriefingStrip),
         ),
         findsNothing,
+      );
+    });
+
+    testWidgets("on a wide pane too the Agenda's summary scrolls away with "
+        'it', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(_wrap(DayPage(draft: _drafted())));
+      await tester.pump();
+      tester
+          .widget<PlanViewToggle>(find.byType(PlanViewToggle))
+          .onChanged(PlanView.agenda);
+      await tester.pump();
+
+      expect(find.byType(DayBriefingStrip), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(AgendaView),
+          matching: find.byType(DayAgendaSummary),
+        ),
+        findsOneWidget,
       );
     });
 

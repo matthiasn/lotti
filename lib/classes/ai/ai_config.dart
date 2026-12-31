@@ -30,6 +30,12 @@ enum InferenceProviderType {
   voxtral,
   whisper,
   sherpa,
+  tinyAsr;
+
+  /// Whether this provider is an engine inside the app: it has no server and
+  /// no key, only transcribes, and works on a device once its model files
+  /// were downloaded there.
+  bool get isEmbedded => this == sherpa || this == tinyAsr;
 }
 
 /// A kind of content a model can take as input or emit as output.

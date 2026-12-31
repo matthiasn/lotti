@@ -99,6 +99,7 @@ String? publisherForCuratedModel(String providerModelId) {
 /// Known models for each inference provider type
 final Map<InferenceProviderType, List<KnownModel>> knownModelsByProvider = {
   InferenceProviderType.sherpa: sherpaSpeechModels,
+  InferenceProviderType.tinyAsr: tinyAsrSpeechModels,
   InferenceProviderType.alibaba: alibabaModels,
   InferenceProviderType.gemini: geminiModels,
   InferenceProviderType.melious: meliousModels,

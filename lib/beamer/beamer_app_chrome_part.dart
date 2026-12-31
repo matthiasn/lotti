@@ -36,8 +36,8 @@ part of 'beamer_app.dart';
 class _NudgeBannerTopLane extends ConsumerWidget {
   const new({required this.surface, required this.child});
 
-  /// The banner surface of the active tab, or null on a tab no banner kind
-  /// speaks on (settings, dashboards, …).
+  /// The banner surface of the active tab, or null where no banner speaks: a
+  /// tab without banners (settings, dashboards, …) and every detail page.
   final NudgeBannerSurface? surface;
 
   final Widget child;

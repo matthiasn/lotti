@@ -174,9 +174,6 @@ DraftPlan _busyDay() {
               : (index == 5
                     ? AgendaItemState.inProgress
                     : AgendaItemState.open),
-          outcome: index == 5
-              ? 'Prototype ready for the live habitat demo'
-              : null,
         ),
     ],
   );

@@ -124,6 +124,7 @@ class _ManualEventsOverviewController extends EventsOverviewController {
               filter.categoryIds.isEmpty ||
               filter.categoryIds.contains(event.event.meta.categoryId),
         )
+        .where((event) => filter.matchesStatus(event.event.data.status))
         .where((event) => eventMatchesQuery(event.event, filter.query))
         .toList(),
     hasMore: false,
@@ -949,7 +950,8 @@ void main() {
       tester,
       documentsDirectory: documentsDirectory,
       world: world,
-      extents: const [360],
+      // The detail page's cover, and the overview's small one.
+      extents: [360, (64 * 4 / 3 * device.devicePixelRatio).round()],
       includeRawFileImage: true,
     );
     await _primeTimelineThumbnails(

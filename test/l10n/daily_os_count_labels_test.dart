@@ -13,12 +13,10 @@ void main() {
     'es': [
       ((m) => m.dailyOsNextActivityHandledCount(1), '1 gestionado'),
       ((m) => m.dailyOsNextActivityWaitingCount(1), '1 pendiente'),
-      ((m) => m.dailyOsNextAgendaLeft(1, '30m'), 'Queda 1 · 30m'),
       ((m) => m.dailyOsNextBriefingDoneCaption(1), '1 hecha'),
     ],
     'fr': [
       ((m) => m.dailyOsNextActivityHandledCount(1), '1 traité'),
-      ((m) => m.dailyOsNextAgendaLeft(1, '30m'), '1 restant · 30m'),
       ((m) => m.dailyOsNextBriefingDoneCaption(1), '1 terminée'),
       ((m) => m.dailyOsNextBriefingMoreCategories(1), '+1 autre'),
     ],
@@ -30,12 +28,10 @@ void main() {
     'pt': [
       ((m) => m.dailyOsNextActivityHandledCount(1), '1 tratado'),
       ((m) => m.dailyOsNextActivityWaitingCount(1), '1 pendente'),
-      ((m) => m.dailyOsNextAgendaLeft(1, '30m'), 'Falta 1 · 30m'),
       ((m) => m.dailyOsNextBriefingDoneCaption(1), '1 concluída'),
     ],
     'ro': [
       ((m) => m.dailyOsNextActivityHandledCount(1), '1 rezolvat'),
-      ((m) => m.dailyOsNextAgendaLeft(1, '30m'), 'Rămâne 1 · 30m'),
       ((m) => m.dailyOsNextBriefingDoneCaption(1), '1 finalizată'),
     ],
     'da': [
@@ -48,7 +44,6 @@ void main() {
     'cs': [
       ((m) => m.dailyOsNextActivityHandledCount(1), '1 vyřízená'),
       ((m) => m.dailyOsNextActivityWaitingCount(3), 'Čekají 3'),
-      ((m) => m.dailyOsNextAgendaLeft(2, '1h'), 'Zbývají 2 · 1h'),
       ((m) => m.dailyOsNextBriefingMoreCategories(5), '+5 dalších'),
     ],
   };
@@ -67,7 +62,6 @@ void main() {
     final pt = l('pt');
     expect(pt.dailyOsNextActivityHandledCount(0), '0 tratados');
     expect(pt.dailyOsNextActivityWaitingCount(0), '0 pendentes');
-    expect(pt.dailyOsNextAgendaLeft(0, '0m'), 'Faltam 0 · 0m');
     expect(pt.dailyOsNextBriefingDoneCaption(0), '0 concluídas');
   });
 
@@ -77,6 +71,16 @@ void main() {
     expect(l('ro').dailyOsNextActivityHandledCount(3), '3 rezolvate');
     // Romanian puts "de" before a counted noun from twenty on.
     expect(l('ro').dailyOsNextActivityHandledCount(20), '20 de rezolvate');
+  });
+
+  test('a goal over the days gone by counts them in the right form', () {
+    String left(String code, int days) =>
+        l(code).dailyOsNextAgendaGoalLeft('2', days, 'other');
+    expect(left('en', 7), '2 left · last 7 days');
+    expect(left('cs', 3), 'ještě 2 · poslední 3 dny');
+    expect(left('cs', 7), 'ještě 2 · posledních 7 dní');
+    expect(left('ro', 7), 'încă 2 · ultimele 7 zile');
+    expect(left('ro', 30), 'încă 2 · ultimele 30 de zile');
   });
 
   test('the no-plan row names no particular day', () {

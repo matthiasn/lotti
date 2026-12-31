@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
@@ -30,6 +29,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/themes/theme.dart';
+import 'package:lotti/widgets/layout/report_height.dart';
 import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,6 +71,7 @@ class EventDetailView extends StatelessWidget {
     this.onAddCover,
     this.onChangeCover,
     this.onShowInTunnel,
+    this.onShare,
     this.onSetCover,
     this.onDelete,
     this.onOpenTimelineEntry,
@@ -132,6 +133,10 @@ class EventDetailView extends StatelessWidget {
 
   /// Opens the time tunnel at the event. Null for one it does not hold.
   final VoidCallback? onShowInTunnel;
+
+  /// Lets the user pick what of the event to share. Null for one that holds
+  /// nothing yet.
+  final VoidCallback? onShare;
 
   /// Makes the linked photo with this id the cover, from the photo gallery:
   /// the full-screen viewer's "Set cover" pill reports the photo in view,
@@ -251,6 +256,7 @@ class EventDetailView extends StatelessWidget {
                     onDelete: onDelete,
                     onChangeCover: onChangeCover,
                     onShowInTunnel: onShowInTunnel,
+                    onShare: onShare,
                   ),
                 ),
                 ViewportStableSliver(

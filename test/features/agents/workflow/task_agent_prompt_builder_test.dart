@@ -552,7 +552,7 @@ Use the task language and omit empty sections.
       expect(
         rules,
         contains(
-          'asks for several documents at once — three coding prompts, say — '
+          'asks for several documents at once — three specs, say — '
           'call\n`propose_document` once for each, in the same wake',
         ),
       );
@@ -646,6 +646,18 @@ Use the task language and omit empty sections.
         TaskAgentPromptBuilder.taskAgentScaffoldProjectContext,
         contains(rule),
       );
+    });
+
+    test("both scaffolds read the task's chat as the user's words, and leave "
+        'what it proposed to the chat (ADR 0237)', () {
+      const rule = TaskAgentPromptBuilder.taskChatRule;
+      expect(rule, contains('`chat_user` entries are the user speaking'));
+      expect(rule, contains('`chat_agent` entries are your replies'));
+      expect(rule, contains('never propose again a change'));
+      expect(rule, contains('nor call `flag_unmet_request`'));
+
+      expect(TaskAgentPromptBuilder.taskAgentCompactScaffold, contains(rule));
+      expect(TaskAgentPromptBuilder.taskAgentScaffoldTrailing, contains(rule));
     });
 
     test('both scaffolds teach the typed-relationship tools', () {

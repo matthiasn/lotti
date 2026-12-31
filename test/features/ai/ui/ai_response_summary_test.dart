@@ -8,7 +8,6 @@ import 'package:lotti/features/ai/ui/ai_response_summary.dart';
 import 'package:lotti/features/ai/ui/ai_response_summary_modal.dart';
 import 'package:lotti/features/ai/ui/generated_prompt_card.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
-import 'package:lotti/features/ai_consumption/ui/widgets/ai_attribution_summary.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
@@ -610,6 +609,11 @@ Style: isometric digital art. --ar 16:9
       }) {
         return tester.pumpWidget(
           WidgetTestBench(
+            overrides: [
+              aiAttributionForArtifactProvider.overrideWith(
+                (ref, artifact) async => null,
+              ),
+            ],
             child: SingleChildScrollView(
               child: AiResponseSummary(
                 buildResponse(text, tldr: tldr),
@@ -728,8 +732,7 @@ Style: isometric digital art. --ar 16:9
         (tester) async {
           await pumpSummary(tester, text: longOcrText, collapsible: true);
 
-          // Collapsed by default: no body at all, just the toggle (and the
-          // attribution pill identifying the analysis).
+          // Collapsed by default: no body at all, just the toggle.
           expect(
             find.byKey(AiResponseCard.collapseToggleKey),
             findsOneWidget,
@@ -915,17 +918,36 @@ Style: isometric digital art. --ar 16:9
         expect(label.style?.color, dsTokensLight.colors.aiCard.accent);
       });
 
-      testWidgets(
-        'the attribution pill stays visible while the body is collapsed',
-        (tester) async {
-          await pumpSummary(tester, text: longOcrText, collapsible: true);
+      for (final (label, tldr) in [
+        ('without a short version', null),
+        ('with a short version', 'The short version.'),
+      ]) {
+        testWidgets(
+          'the model shows only while the analysis is open ($label)',
+          (tester) async {
+            await pumpSummary(
+              tester,
+              text: longOcrText,
+              collapsible: true,
+              tldr: tldr,
+            );
+            final toggle = find.byKey(AiResponseCard.collapseToggleKey);
+            expect(find.text('Show more'), findsOneWidget);
+            expect(find.textContaining('gpt-4'), findsNothing);
 
-          expect(find.byType(GptMarkdown), findsNothing);
-          // The pill is the collapsed card's only identity (model/cost), so
-          // it must not collapse away with the body.
-          expect(find.byType(AiAttributionSummary), findsOneWidget);
-        },
-      );
+            await tester.tap(toggle);
+            await tester.pump();
+            await tester.pump();
+            expect(find.textContaining('gpt-4'), findsOneWidget);
+
+            await tester.ensureVisible(toggle);
+            await tester.pump();
+            await tester.tap(toggle);
+            await tester.pump();
+            expect(find.textContaining('gpt-4'), findsNothing);
+          },
+        );
+      }
 
       testWidgets(
         'a recycled card re-derives its default for a new response but '

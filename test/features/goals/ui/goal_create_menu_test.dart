@@ -11,6 +11,11 @@ void main() {
     WidgetTester tester, {
     Set<GoalCreateChoice>? offered,
   }) async {
+    // A phone's height: on the default 600 the sheet scrolls, and a row
+    // brought into view lands under its title, where a tap misses it.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         Builder(
@@ -25,6 +30,7 @@ void main() {
             child: const Text('open'),
           ),
         ),
+        mediaQueryData: const MediaQueryData(size: Size(390, 844)),
       ),
     );
     await tester.tap(find.text('open'));
@@ -51,6 +57,8 @@ void main() {
       'Log today',
       'Earlier day',
       'Reflect on today',
+      'Add photos',
+      'Paste an image',
       'Add next step',
       'Add a promise',
       'Write about this goal',

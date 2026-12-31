@@ -1,4 +1,5 @@
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model.dart';
 import 'package:lotti/features/ai/ui/settings/util/ai_provider_visual.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -17,13 +18,15 @@ const InferenceProviderType onboardingRecommendedProvider =
 
 /// The rest, behind the "Other providers" disclosure. MLX is deliberately
 /// excluded from the FTUE (a multi-GB download has no place in a first
-/// session); it stays available later in Settings.
+/// session); it stays available later in Settings. TinyASR's 35 MB does have
+/// one.
 const onboardingOtherProviders = <InferenceProviderType>[
   InferenceProviderType.melious,
   InferenceProviderType.gemini,
   InferenceProviderType.alibaba,
   InferenceProviderType.openAi,
   InferenceProviderType.ollama,
+  InferenceProviderType.tinyAsr,
 ];
 
 /// Curated welcome-specific provider name (more marketing-forward than the
@@ -36,6 +39,7 @@ String onboardingProviderName(AppLocalizations m, InferenceProviderType type) {
     InferenceProviderType.alibaba => m.onboardingConnectQwenName,
     InferenceProviderType.openAi => m.onboardingConnectOpenAiName,
     InferenceProviderType.ollama => m.onboardingConnectOllamaName,
+    InferenceProviderType.tinyAsr => TinyAsrModel.provider,
     _ => aiProviderDisplayName(type: type, messages: m),
   };
 }
@@ -50,6 +54,7 @@ String onboardingProviderTagline(
     InferenceProviderType.gemini => m.onboardingConnectGeminiTagline,
     InferenceProviderType.mistral => m.onboardingConnectMistralTagline,
     InferenceProviderType.alibaba => m.onboardingConnectQwenTagline,
+    InferenceProviderType.tinyAsr => m.onboardingConnectTinyAsrTagline,
     _ => '',
   };
 }
@@ -66,8 +71,12 @@ class OnboardingConnectPanel extends StatefulWidget {
     this.onClose,
     this.companion,
     this.progress,
+    this.otherProviders = onboardingOtherProviders,
     super.key,
   });
+
+  /// The providers behind the disclosure.
+  final List<InferenceProviderType> otherProviders;
 
   /// Called with the chosen provider when the main button is pressed.
   final void Function(InferenceProviderType) onSelect;
@@ -155,7 +164,7 @@ class _OnboardingConnectPanelState extends State<OnboardingConnectPanel> {
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final type in onboardingOtherProviders)
+                      for (final type in widget.otherProviders)
                         Padding(
                           padding: EdgeInsets.only(top: tokens.spacing.step2),
                           child: OnboardingProviderCard(

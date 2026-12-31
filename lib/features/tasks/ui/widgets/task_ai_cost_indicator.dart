@@ -6,6 +6,7 @@ import 'package:lotti/features/agents/ui/agent_maintenance_section.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/ai_consumption/ui/widgets/ai_cost_indicator.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_flyout.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The task-bound [AiCostIndicator]: watches one task's lifetime consumption
@@ -118,15 +119,25 @@ class _TaskAiCostIndicatorState extends ConsumerState<TaskAiCostIndicator> {
   VoidCallback? _drillDown(AgentIdentityEntity? agent) {
     final taskId = widget.taskId;
     if (agent != null) {
-      return () => AgentInternalsPanel.show(
-        context: context,
-        agentId: agent.agentId,
-        agentName: agent.displayName,
-        maintenance: AgentMaintenanceScope(
-          kind: AgentMaintenanceKind.task,
-          entityId: taskId,
-        ),
-      );
+      return () {
+        var host = context;
+        // In the details sheet the panel takes the sheet's place rather than
+        // stacking on it; the navigator's overlay outlives the sheet.
+        if (SheetPages.opensPage(context)) {
+          final navigator = Navigator.of(context);
+          host = navigator.overlay?.context ?? context;
+          navigator.pop();
+        }
+        AgentInternalsPanel.show(
+          context: host,
+          agentId: agent.agentId,
+          agentName: agent.displayName,
+          maintenance: AgentMaintenanceScope(
+            kind: AgentMaintenanceKind.task,
+            entityId: taskId,
+          ),
+        );
+      };
     }
     if (widget._hostedInDetails) return null;
     return () => TaskMetaFlyout.show(context, taskId: taskId);

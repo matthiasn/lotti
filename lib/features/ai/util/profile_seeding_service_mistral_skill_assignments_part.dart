@@ -14,6 +14,7 @@ const profileLocalPowerId = 'profile-local-power-001';
 const profileLocalGemmaOmlxId = 'profile-local-gemma-omlx-001';
 const profileLocalGemmaId = 'profile-local-gemma-001';
 const profileLocalGemmaPowerId = 'profile-local-gemma-power-001';
+const profileTinyAsrId = 'profile-tinyasr-001';
 
 /// Current bundled-default generation for the Melious inference profile.
 ///

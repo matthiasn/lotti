@@ -13,6 +13,7 @@ import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
 import 'package:lotti/features/onboarding/model/onboarding_task_guide_phase.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_speech_model_panel.dart';
 import 'package:lotti/features/tts/cloud/cloud_speech_synthesizer.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
@@ -107,6 +108,19 @@ void main() {
           beat.sourceId,
       },
       {'onboarding-companion-key'},
+    );
+  });
+
+  test('while a speech model downloads she thinks, and shrugs if it fails', () {
+    expect(
+      OnboardingSpeechModelStatus.values.map(
+        OnboardingCompanionBeat.ofSpeechModel,
+      ),
+      [
+        OnboardingCompanionBeat.key,
+        OnboardingCompanionBeat.keyChecking,
+        OnboardingCompanionBeat.keyRejected,
+      ],
     );
   });
 

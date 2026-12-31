@@ -17,15 +17,18 @@ import 'package:lotti/features/tasks/ui/header/task_status_modal_content.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/blocking_task_picker_modal.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The task metadata pickers, shared between the header (breadcrumb taps) and
 /// the metadata fly-out.
 ///
-/// Each method opens the existing modal picker for one attribute and persists
-/// the selection through `EntryController`. Concentrated here so the fly-out
-/// and the header connector cannot drift apart in how an attribute is edited.
+/// Each method opens the picker for one attribute and persists the selection
+/// through `EntryController`. Concentrated here so the fly-out and the header
+/// connector cannot drift apart in how an attribute is edited. Every picker
+/// is a [SheetPages] page: the next page of the fly-out, or a sheet of its own
+/// where there is none. The fly-out's rows are unmounted while a picker shows,
+/// so read what the write needs from [WidgetRef] before opening it.
 abstract final class TaskMetaPickers {
   /// Opens the status picker; when the task just became `BLOCKED` and carries
   /// no blocker link yet, follows up with the blocking-task picker so the
@@ -44,6 +47,13 @@ abstract final class TaskMetaPickers {
     final taskId = task.meta.id;
     final controller = ref.read(entryControllerProvider(taskId).notifier);
     final previousStatus = task.data.status.toDbString;
+    // Close the host the moment a status is chosen — *before* the write lands.
+    // A task turning Done fires the completion celebration on the header's
+    // status pill, and that should play on an unobstructed screen rather than
+    // dimmed behind the fly-out the reader has finished with. Closing it before
+    // the picker answers also lets the sheet leave with the picker's page
+    // rather than slide back to the details on its way out.
+    //
     // [onStatusPicked] tears down the host, and with it [context] and [ref].
     // The Blocked follow-up runs after that, so take a container and a
     // presentation context that outlive the host now: a navigator's overlay
@@ -52,22 +62,21 @@ abstract final class TaskMetaPickers {
     final container = ProviderScope.containerOf(context, listen: false);
     final hostContext = Navigator.of(context).overlay?.context ?? context;
 
-    final selected = await ModalUtils.showSinglePageModal<String>(
+    final selected = await SheetPages.push<String>(
       context: context,
       // Strip the trailing colon so the picker title matches the other
       // pickers (e.g. "Select priority", "Labels"), which carry no colon.
       title: stripTrailingColon(context.messages.taskStatusLabel),
       padding: EdgeInsets.zero,
-      builder: (_) => TaskStatusModalContent(task: task),
+      builder: (_, done) => TaskStatusModalContent(
+        task: task,
+        onSelected: (status) {
+          onStatusPicked?.call();
+          done(status);
+        },
+      ),
     );
     if (selected == null) return;
-
-    // Close the host the moment a status is chosen — *before* the write lands.
-    // A task turning Done fires the completion celebration on the header's
-    // status pill, and that should play on an unobstructed screen rather than
-    // dimmed behind the fly-out the reader has finished with. Waiting until
-    // after the write would put the panel's exit on top of the burst.
-    onStatusPicked?.call();
 
     await controller.updateTaskStatus(selected);
 
@@ -97,14 +106,13 @@ abstract final class TaskMetaPickers {
       entryControllerProvider(task.meta.id).notifier,
     );
     final current = task.data.priority;
-    final selected = await ModalUtils.showSinglePageModal<String>(
+    final selected = await SheetPages.push<String>(
       context: context,
       title: context.messages.tasksPriorityPickerTitle,
       padding: EdgeInsets.zero,
-      builder: (modalContext) => TaskPriorityModalContent(
+      builder: (_, done) => TaskPriorityModalContent(
         currentPriority: current,
-        onSelected: (priority) =>
-            Navigator.of(modalContext).pop(priority.short),
+        onSelected: (priority) => done(priority.short),
       ),
     );
     if (selected != null) {
@@ -138,11 +146,12 @@ abstract final class TaskMetaPickers {
     ProjectEntry? current,
   }) async {
     final repository = ref.read(projectRepositoryProvider);
-    await ModalUtils.showSinglePageModal<void>(
+    await SheetPages.push<void>(
       context: context,
       title: context.messages.projectPickerLabel,
       padding: EdgeInsets.zero,
-      builder: (_) => ProjectSelectionModalContent(
+      builder: (_, done) => ProjectSelectionModalContent(
+        onPicked: () => done(null),
         categoryId: categoryId,
         taskIsPrivate: taskIsPrivate,
         currentProjectId: current?.meta.id,

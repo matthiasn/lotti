@@ -25,7 +25,6 @@ void main() {
           tester,
           DayDoneFoldRow(
             count: 3,
-            time: '9:00',
             expanded: expanded,
             onToggle: () => toggles++,
           ),
@@ -33,7 +32,6 @@ void main() {
         final messages = tester.element(find.byType(DayDoneFoldRow)).messages;
 
         expect(find.text(messages.dailyOsNextAgendaDoneRun(3)), findsOneWidget);
-        expect(find.text('9:00'), findsOneWidget);
         expect(
           find.byIcon(
             expanded ? LottiIcons.chevronUp : LottiIcons.chevronDown,
@@ -67,6 +65,27 @@ void main() {
         const DayOpenDoneGroup(label: 'Due', open: [], done: []),
       );
 
+      expect(find.byType(DaySectionHeader), findsNothing);
+    });
+
+    testWidgets('with only what is left, the done rows and their fold are '
+        'gone and the sum counts what is left', (tester) async {
+      Widget group({List<Widget> open = const [Text('Open one')]}) =>
+          DayOpenDoneGroup(
+            label: 'Due',
+            open: open,
+            done: const [Text('Done one'), Text('Done two')],
+            leftOnly: true,
+          );
+      await _pump(tester, group());
+      final messages = tester.element(find.byType(DayOpenDoneGroup)).messages;
+
+      expect(find.text(messages.dailyOsNextAgendaLeftOf(1, 3)), findsOneWidget);
+      expect(find.text('Open one'), findsOneWidget);
+      expect(find.byType(DayDoneFoldRow), findsNothing);
+
+      // Nothing left: the whole group goes.
+      await _pump(tester, group(open: const []));
       expect(find.byType(DaySectionHeader), findsNothing);
     });
 

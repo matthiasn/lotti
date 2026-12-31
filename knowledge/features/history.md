@@ -5,7 +5,7 @@ description: The device-local, append-only log of entities the user opened — w
 resource: ../../lib/features/history
 tags: [history, navigation, search, desktop, keyboard]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-10-28T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-31T08:25:00Z }
 stale_after: 2027-04-28
 sources:
   - id: src
@@ -79,9 +79,9 @@ while linked tasks replace it in the pane, so the desktop tasks tab is
 recorded from the top of `desktopTaskDetailStack` — the id of the task in
 view — and its route is never read. Every change to that stack assigns a new
 list and so notifies: `TasksLocation`'s reset to the route (a microtask after
-each route change), a linked push or pop, and `NavService.openTask`, which
-beams first so Tasks is in front when the stack changes, and replaces the
-stack even when it already held that one task, so reopening it from History
+each route change), a linked push or pop, and `NavService.beamToNamed` to a
+task, which beams first so Tasks is in front when the stack changes, and replaces
+the stack even when it already held that one task, so reopening it from History
 is still a visit. A stack change while Tasks is in the background is not.
 
 Bringing the tab forward records nothing by itself: a beam into it from
@@ -182,9 +182,8 @@ host binds none, records nothing and offers no History.
 
 Tapping a row pops the dialog, then opens the entity. A task is opened **by
 id** with `NavService.openTask`, which on desktop makes the detail stack
-`[id]` before beaming: `resetDesktopTaskDetail` keeps pushes on an unchanged
-base route, so a beam alone could leave a linked task on screen. Every other
-kind beams to its route.
+`[id]`, so no linked task stays on screen over it. Every other kind beams to
+its route.
 
 # Storage and lifecycle
 

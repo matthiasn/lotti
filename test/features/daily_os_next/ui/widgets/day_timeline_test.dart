@@ -27,6 +27,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/service_overrides.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../categories/test_utils.dart';
@@ -395,6 +396,92 @@ void main() {
       await tester.pump();
 
       expect(openedPath, '/events/evt-1');
+    });
+
+    for (final (events, expected) in [(true, '/events/evt-2'), (false, null)]) {
+      testWidgets('a planned block opens the event it holds time for — events '
+          '${events ? 'on' : 'off'}', (tester) async {
+        _setView(tester, const Size(1280, 1200));
+        String? openedPath;
+        beamToNamedOverride = (path) => openedPath = path;
+
+        await tester.pumpWidget(
+          _wrap(
+            DayTimeline(
+              draft: _draftWithBlocks(
+                blocks: [
+                  _timeBlock(
+                    id: 'blk-walk',
+                    title: 'Ice walk',
+                    startHour: 8,
+                    endHour: 9,
+                    type: TimeBlockType.manual,
+                  ).copyWith(eventId: 'evt-2'),
+                ],
+              ),
+              clock: () => DateTime(2026, 5, 25, 9, 15),
+            ),
+            overrides: [
+              configFlagProvider(
+                enableEventsFlag,
+              ).overrideWith((ref) => Stream.value(events)),
+            ],
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.text('Ice walk'));
+        await tester.pump();
+
+        expect(openedPath, expected);
+      });
+    }
+
+    testWidgets('a block does not name a private event while private entries '
+        'are hidden', (tester) async {
+      _setView(tester, const Size(1280, 1200));
+      final mocks = await setUpTestGetIt();
+      addTearDown(tearDownTestGetIt);
+      when(() => mocks.journalDb.journalEntityById('evt-2')).thenAnswer(
+        (_) async => testRehearsalEvent.copyWith(
+          meta: testRehearsalEvent.meta.copyWith(private: true),
+        ),
+      );
+      TimeBlock? edited;
+
+      await tester.pumpWidget(
+        _wrap(
+          DayTimeline(
+            draft: _draftWithBlocks(
+              blocks: [
+                _timeBlock(
+                  id: 'blk-walk',
+                  title: 'Ice walk',
+                  startHour: 8,
+                  endHour: 10,
+                  type: TimeBlockType.manual,
+                ).copyWith(eventId: 'evt-2', reason: 'Low tide'),
+              ],
+            ),
+            onEditBlock: (block) => edited = block,
+            clock: () => DateTime(2026, 5, 25, 9, 15),
+          ),
+          overrides: [
+            configFlagProvider(
+              privateFlag,
+            ).overrideWith((ref) => Stream.value(false)),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Private entry'), findsOneWidget);
+      expect(find.textContaining('Ice walk'), findsNothing);
+      expect(find.textContaining('Low tide'), findsNothing);
+      // The editor gets the block as it is shown.
+      await tester.tap(find.byKey(const Key('daily_os_edit_block_blk-walk')));
+      expect((edited?.title, edited?.reason), ('Private entry', ''));
     });
 
     // A tracked check-in has no task; like the journal list, the block opens

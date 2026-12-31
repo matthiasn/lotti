@@ -8,9 +8,12 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_agent_trigger_tokens.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/wake/wake_queue.dart';
 import 'package:lotti/features/agents/wake/wake_runner.dart';
@@ -26,6 +29,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
+import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart';
 
@@ -466,5 +470,60 @@ void main() {
         ),
       ).called(1);
     });
+  });
+
+  test('a planned block becomes a planned event at its time, in its '
+      'category', () async {
+    final persistence = MockPersistenceLogic();
+    final start = DateTime(2026, 6, 8, 18);
+    final end = DateTime(2026, 6, 8, 19);
+    Future<JournalEvent?> create() => persistence.createEventEntry(
+      data: any(named: 'data'),
+      entryText: any(named: 'entryText'),
+      categoryId: 'life',
+      dateFrom: start,
+      dateTo: end,
+    );
+    // No category, so no agent is looked for.
+    when(create).thenAnswer((_) async => testRehearsalEvent);
+    final container = buildContainer([
+      persistenceLogicProvider.overrideWithValue(persistence),
+      eventAgentServiceProvider.overrideWithValue(MockEventAgentService()),
+      domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+    ]);
+
+    final event = await container.read(dayAgentEventFactoryProvider)(
+      title: 'Walk along the ice shelf',
+      categoryId: 'life',
+      start: start,
+      end: end,
+    );
+
+    expect(event, testRehearsalEvent);
+    final data =
+        verify(
+              () => persistence.createEventEntry(
+                data: captureAny(named: 'data'),
+                entryText: any(named: 'entryText'),
+                categoryId: 'life',
+                dateFrom: start,
+                dateTo: end,
+              ),
+            ).captured.single
+            as EventData;
+    expect(data.title, 'Walk along the ice shelf');
+    expect(data.status, EventStatus.planned);
+
+    // One that could not be created starts no agent and is null.
+    when(create).thenAnswer((_) async => null);
+    expect(
+      await container.read(dayAgentEventFactoryProvider)(
+        title: 'Walk along the ice shelf',
+        categoryId: 'life',
+        start: start,
+        end: end,
+      ),
+      isNull,
+    );
   });
 }

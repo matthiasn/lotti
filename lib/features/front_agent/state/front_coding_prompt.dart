@@ -18,8 +18,8 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 
-/// Starts the coding prompt asked for with a task made from the user's
-/// words (ADR 0190): a Coding Prompt proposal on the task's card, titled as
+/// Starts the spec asked for with a task made from the user's
+/// words (ADR 0190): a spec proposal on the task's card, titled as
 /// the task and asking for what the words said, which the user reviews and
 /// generates there like any other proposed document.
 ///
@@ -95,7 +95,7 @@ Future<void> startFrontCodingPrompt(Ref ref, String taskId) async {
         .read(domainLoggerProvider)
         .log(
           LogDomain.agentWorkflow,
-          'Coding prompt not written for '
+          'Spec not written for '
           '${DomainLogger.sanitizeId(taskId)}: ${result.errorMessage}',
           subDomain: 'startFrontCodingPrompt',
         );

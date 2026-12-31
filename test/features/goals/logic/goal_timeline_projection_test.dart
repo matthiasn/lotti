@@ -7,6 +7,8 @@ import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 
+import '../../../test_data/test_data.dart';
+
 void main() {
   final day = DateTime(2026, 8, 18);
 
@@ -35,6 +37,11 @@ void main() {
     ),
     entryText: transcript == null ? null : EntryText(plainText: transcript),
   );
+
+  JournalImage photo(String id, DateTime at, {DateTime? deletedAt}) =>
+      testImageEntry.copyWith(
+        meta: meta(id, at).copyWith(deletedAt: deletedAt),
+      );
 
   JournalEntry note(String id, DateTime at, String text) => JournalEntry(
     meta: meta(id, at),
@@ -318,6 +325,48 @@ void main() {
 
     test('no items means no groups, not an empty day', () {
       expect(groupGoalItemsByDay(const [], labelForDay: (_) => 'x'), isEmpty);
+    });
+  });
+
+  group('photos', () {
+    List<GoalTimelineItem> itemsOf(List<JournalEntity> entries) =>
+        goalTimelineItems(entries: entries, assessments: const []);
+
+    test("a day's photos are one row, newest first, between that day's "
+        'check-ins', () {
+      final items = itemsOf([
+        photo('p1', day.add(const Duration(hours: 8))),
+        audio('evening', day.add(const Duration(hours: 20))),
+        photo('p2', day.add(const Duration(hours: 9))),
+        audio('early', day.add(const Duration(hours: 6))),
+        photo('older', day.subtract(const Duration(days: 1))),
+      ]);
+
+      expect(items.map((item) => item.runtimeType), [
+        GoalAudioCheckIn,
+        GoalPhotosItem,
+        GoalAudioCheckIn,
+        GoalPhotosItem,
+      ]);
+      final row = items[1] as GoalPhotosItem;
+      expect(row.photos.map((photo) => photo.meta.id), ['p2', 'p1']);
+      expect(row.at, day.add(const Duration(hours: 9)));
+      expect(row.day, day);
+    });
+
+    test('a deleted photo is gone, though its link stays', () {
+      expect(itemsOf([photo('gone', day, deletedAt: day)]), isEmpty);
+    });
+
+    test('one more photo keeps the row the same row', () {
+      final first = photo('p1', day.add(const Duration(hours: 8)));
+      final second = photo('p2', day.add(const Duration(hours: 9)));
+
+      expect(itemsOf([first, second]).single.id, itemsOf([first]).single.id);
+    });
+
+    test('a photo is no check-in', () {
+      expect(goalCheckInFrom(photo('p1', day)), isNull);
     });
   });
 }

@@ -2,6 +2,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
@@ -155,6 +156,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     DateTime? dateFrom,
     DateTime? dateTo,
     bool? private,
+    Geolocation? geolocation,
   }) => logic.createEventEntryImpl(
     data: data,
     entryText: entryText,
@@ -163,6 +165,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     dateFrom: dateFrom,
     dateTo: dateTo,
     private: private,
+    geolocation: geolocation,
   );
 
   /// Links [fromId] to [toId]; false when nothing was written, as the link is
@@ -175,6 +178,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     bool hidden = false,
     EntryLinkType linkType = EntryLinkType.basic,
     Future<bool> Function()? precondition,
+    Set<String> alsoNotify = const {},
   }) async {
     // Creation-time cycle guard (ADR 0042 §5), checked here as a fast path
     // before a clock is reserved, and again inside the write's transaction
@@ -239,6 +243,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
           link.fromId,
           link.toId,
           linkNotification,
+          ...alsoNotify,
         });
 
         try {
@@ -354,6 +359,9 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
 
           if (linkedId != null) {
             affectedIds!.add(linkedId);
+            if (journalEntity is JournalImage) {
+              affectedIds!.add(linkedPhotoNotification(linkedId));
+            }
           }
 
           return saved;
@@ -384,6 +392,9 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
           fromId: fromId,
           toId: journalEntity.meta.id,
           collapsed: linkCollapsed,
+          alsoNotify: {
+            if (journalEntity is JournalImage) linkedPhotoNotification(fromId),
+          },
         );
       }
 

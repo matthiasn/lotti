@@ -151,9 +151,7 @@ class AiProviderCard extends StatelessWidget {
                 modelCount: modelCount,
                 lastUsedLabel: lastUsedLabel,
                 onFix: onFix,
-                offlineHint:
-                    provider.inferenceProviderType ==
-                        InferenceProviderType.sherpa
+                offlineHint: provider.inferenceProviderType.isEmbedded
                     ? messages.sherpaModelNotInstalled
                     : null,
               ),

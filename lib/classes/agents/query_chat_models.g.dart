@@ -121,11 +121,30 @@ Map<String, dynamic> _$QueryCoverageToJson(_QueryCoverage instance) =>
       'unreadableSources': instance.unreadableSources,
     };
 
+_QueryClarification _$QueryClarificationFromJson(Map<String, dynamic> json) =>
+    _QueryClarification(
+      options:
+          (json['options'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+      forDocument: json['forDocument'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$QueryClarificationToJson(_QueryClarification instance) =>
+    <String, dynamic>{
+      'options': instance.options,
+      'forDocument': instance.forDocument,
+    };
+
 QueryChatCreated _$QueryChatCreatedFromJson(Map<String, dynamic> json) =>
     QueryChatCreated(
       scope: QueryScope.fromJson(json['scope'] as Map<String, dynamic>),
       title: json['title'] as String,
       private: json['private'] as bool? ?? false,
+      discusses: json['discusses'] == null
+          ? null
+          : ChangeItem.fromJson(json['discusses'] as Map<String, dynamic>),
       $type: json['runtimeType'] as String?,
     );
 
@@ -134,6 +153,7 @@ Map<String, dynamic> _$QueryChatCreatedToJson(QueryChatCreated instance) =>
       'scope': instance.scope,
       'title': instance.title,
       'private': instance.private,
+      'discusses': instance.discusses,
       'runtimeType': instance.$type,
     };
 
@@ -238,6 +258,11 @@ QueryChatAnswer _$QueryChatAnswerFromJson(Map<String, dynamic> json) =>
               ?.map((e) => ChangeItem.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      clarification: json['clarification'] == null
+          ? null
+          : QueryClarification.fromJson(
+              json['clarification'] as Map<String, dynamic>,
+            ),
       $type: json['runtimeType'] as String?,
     );
 
@@ -253,6 +278,7 @@ Map<String, dynamic> _$QueryChatAnswerToJson(QueryChatAnswer instance) =>
       'dependencies': instance.dependencies,
       'recalledMemoryIds': instance.recalledMemoryIds,
       'proposedActions': instance.proposedActions,
+      'clarification': instance.clarification,
       'runtimeType': instance.$type,
     };
 

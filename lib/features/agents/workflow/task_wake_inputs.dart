@@ -4,6 +4,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
+import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
@@ -37,7 +38,9 @@ import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
 ///   back;
 /// - the agent's template assignment, the template's head and active version,
 ///   and its soul assignment, head and active version — the system prompt;
-/// - attention requests other agents raised on the task.
+/// - attention requests other agents raised on the task;
+/// - what was said in this agent's chats, deletions included, which the log
+///   carries. Having read a chat changes nothing the run reads.
 ///
 /// Rows this agent's own wakes write — its report, observations, messages,
 /// change sets and its own attention requests — are outputs, not inputs: a
@@ -197,6 +200,15 @@ Future<WakeInputs?> taskWakeInputs({
       targetId: taskId,
     ))
       if (request.agentId != agentId) request,
+  ]);
+
+  agentRows('chat', [
+    for (final event in await agentRepository.getEntitiesByAgentId(
+      agentId,
+      type: AgentEntityTypes.queryChatEvent,
+    ))
+      if (event is AgentQueryChatEventEntity && event.data is! QueryChatRead)
+        event,
   ]);
 
   final categoryId = task.meta.categoryId;

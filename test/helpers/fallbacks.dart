@@ -67,6 +67,7 @@ import 'package:lotti/features/recent_searches/domain/recent_search.dart';
 import 'package:lotti/features/sync/deep_backfill/deep_backfill_store.dart';
 import 'package:lotti/features/sync/isolate/sync_isolate_protocol.dart';
 import 'package:lotti/features/sync/subscription/sync_subscription_api.dart';
+import 'package:lotti/logic/apple_moments.dart';
 import 'package:lotti/services/logging_domains.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:record/record.dart';
@@ -437,6 +438,8 @@ void registerAllFallbackValues() {
   registerFallbackValue(FakeCategoryDefinition());
   registerFallbackValue(FakeEntryText());
   registerFallbackValue(FakeEventData());
+  registerFallbackValue(const AppleMoment(title: ''));
+  registerFallbackValue((from: DateTime(2026), to: DateTime(2026)));
   registerFallbackValue(FakeTaskData());
   registerFallbackValue(FakeTask());
   registerFallbackValue(FakeImageData());

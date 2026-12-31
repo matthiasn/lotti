@@ -35,8 +35,14 @@ JournalEvent _event(
   DateTime from,
   DateTime to, {
   EventStatus status = EventStatus.planned,
+  EventModelConsent? consent,
 }) => JournalEvent(
-  data: EventData(title: title, stars: 0, status: status),
+  data: EventData(
+    title: title,
+    stars: 0,
+    status: status,
+    modelConsent: consent,
+  ),
   meta: Metadata(
     id: id,
     createdAt: from,
@@ -824,6 +830,14 @@ void main() {
           DateTime(2026, 6, 8, 12),
           status: EventStatus.cancelled,
         ),
+        // Waits for the user's yes.
+        _event(
+          'held',
+          'Picked moment',
+          DateTime(2026, 6, 8, 13),
+          DateTime(2026, 6, 8, 14),
+          consent: EventModelConsent.asked,
+        ),
         // A point in time, not an appointment that takes room.
         _event(
           'dot',
@@ -925,6 +939,14 @@ void main() {
             startTime: DateTime(2026, 6, 8, 14, 30),
             endTime: DateTime(2026, 6, 8, 16),
           ),
+          PlannedBlock(
+            id: 'b2',
+            categoryId: 'c',
+            title: 'Ice walk',
+            eventId: 'e1',
+            startTime: DateTime(2026, 6, 8, 17),
+            endTime: DateTime(2026, 6, 8, 18),
+          ),
         ],
       ),
     );
@@ -958,6 +980,16 @@ void main() {
           'taskId': 't1',
           'start': DateTime(2026, 6, 8, 14, 30).toIso8601String(),
           'end': DateTime(2026, 6, 8, 16).toIso8601String(),
+          'type': PlannedBlockType.ai.name,
+          'state': PlannedBlockState.drafted.name,
+        },
+        {
+          'id': 'b2',
+          'title': 'Ice walk',
+          'taskId': null,
+          'eventId': 'e1',
+          'start': DateTime(2026, 6, 8, 17).toIso8601String(),
+          'end': DateTime(2026, 6, 8, 18).toIso8601String(),
           'type': PlannedBlockType.ai.name,
           'state': PlannedBlockState.drafted.name,
         },

@@ -61,6 +61,7 @@ final FutureProviderFamily<DayGoals, DateTime> dayGoalsProvider = FutureProvider
             title: title,
             measured: null,
             verdict: null,
+            progress: null,
           ));
           continue;
         }
@@ -84,6 +85,9 @@ final FutureProviderFamily<DayGoals, DateTime> dayGoalsProvider = FutureProvider
             history,
             specVersionId: spec.id,
           )[dayKey],
+          progress: daysBack == 0 && progress != null
+              ? dayGoalProgress(progress)
+              : null,
         ));
       }
       return groupDayGoals(goals);

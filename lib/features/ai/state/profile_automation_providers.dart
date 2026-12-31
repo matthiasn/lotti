@@ -102,8 +102,8 @@ ProfileAutomationResolver profileAutomationResolver(Ref ref) {
 /// has something to control when any of them could run:
 ///
 /// - that profile carries an `automate: true` skill assignment;
-/// - that profile resolves — its thinking model summarises pull requests,
-///   and its transcription slot, if any, transcribes recordings;
+/// - that profile resolves — its thinking model, if any, summarises pull
+///   requests, and its transcription slot, if any, transcribes recordings;
 /// - the device's Settings default resolves, which both fall back to.
 ///
 /// The form also shows the switch whenever it is on, so automation that was
@@ -123,17 +123,23 @@ Future<bool> categoryAutomationAvailable(Ref ref, String? profileId) async {
         config.skillAssignments.any((assignment) => assignment.automate)) {
       return true;
     }
-    if (await profiles.resolveByProfileId(profileId) != null) return true;
+    final profile = await profiles.resolveByProfileId(
+      profileId,
+      allowSpeechOnly: true,
+    );
+    if (profile != null) return true;
   }
-  return await profiles.resolveDefaultProfile() != null;
+  return await profiles.resolveDefaultProfile(allowSpeechOnly: true) != null;
 }
 
 /// Whether the category owning an entry has automatic inference switched
-/// on: the consent every call made without a user gesture answers to.
+/// on: the consent every call made without a user gesture answers to. An event
+/// that still waits for the user's yes has none, whatever its category says.
 final categoryAutomationLookupProvider = Provider<CategoryAutomationLookup>(
   (ref) => (subjectId) async {
     final db = ref.read(journalDbProvider);
     final entity = await db.journalEntityById(subjectId);
+    if (entity?.isHeldFromModels ?? false) return false;
     final categoryId = entity?.meta.categoryId;
     // No entry or no category means nothing opted in — automation stays off
     // rather than defaulting to "run it".

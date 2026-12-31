@@ -17,11 +17,14 @@ import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
+import 'package:lotti/features/agents/wake/wake_audit.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     show dayPlannerChatServiceProvider;
+import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goal_offer.dart';
 import 'package:lotti/features/daily_os_next/services/day_recap_keeper.dart';
@@ -858,6 +861,70 @@ void main() {
 
     expect(calls, 2);
     expect(find.text(messages.aiInferenceErrorRetryButton), findsNothing);
+  });
+
+  testWidgets('a turn that failed says why, where the user can act on it', (
+    tester,
+  ) async {
+    Object? cause;
+    when(
+      () => service.send(day: _day, text: 'Move lunch'),
+    ).thenAnswer((_) async => throw DayChatTurnException('x', cause: cause));
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+
+    for (final (failure, label) in <(Object?, String)>[
+      (
+        const MissingChatReplyException(),
+        messages.dailyOsPlannerChatFailedNoAnswer,
+      ),
+      (
+        const DayAgentOutputLimitExceededException(
+          wakeKind: DayAgentWakeKind.chat,
+          maxCompletionTokens: 32768,
+        ),
+        messages.dailyOsPlannerChatFailedNoAnswer,
+      ),
+      (
+        const DayAgentNoModelException(),
+        messages.dailyOsPlannerChatFailedNoModel,
+      ),
+      (
+        const WakeRefusedError(WakeDecisionCause.agentInactive),
+        messages.dailyOsPlannerChatFailedInactive,
+      ),
+      (
+        const DayHasNoChatException(),
+        messages.dailyOsPlannerChatFailedNoChat,
+      ),
+      (
+        DayAgentInferenceTimedOutException(
+          wakeKind: DayAgentWakeKind.chat,
+          timeout: const Duration(seconds: 90),
+        ),
+        messages.frontChatFailedTimeout,
+      ),
+      (null, messages.goalChatFailed),
+    ]) {
+      cause = failure;
+      await tester.enterText(
+        find.byKey(DesignSystemChatInputKeys.field),
+        'Move lunch',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(label), findsOneWidget, reason: '$failure');
+      expect(find.text(messages.aiInferenceErrorRetryButton), findsOneWidget);
+    }
   });
 
   group('the day at the head of the chat', () {

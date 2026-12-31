@@ -141,6 +141,10 @@ abstract class PlannedBlock with _$PlannedBlock {
     /// Optional task this block schedules.
     String? taskId,
 
+    /// Optional event this block holds time for. A block carries a task or an
+    /// event, never both.
+    String? eventId,
+
     /// Human-readable title used when no backing task row is available.
     /// Nullable at the model layer for backwards compatibility with legacy
     /// Daily OS blocks; the day-agent tool handler rejects null/blank titles
@@ -174,12 +178,24 @@ abstract class PlannedBlock with _$PlannedBlock {
 extension PlannedBlockX on PlannedBlock {
   Duration get duration => endTime.difference(startTime);
 
+  /// The task or event this block takes its title and category from, or null
+  /// for a block that names itself.
+  String? get linkedId => linkedEntryId(taskId, eventId);
+
   /// Whether this block says when the user leaves: a `buffer` from then until
   /// the day ends ([runsToDayEnd]). It is no work, so it takes no capacity.
   bool get isLeaving =>
       type == PlannedBlockType.buffer &&
       state != PlannedBlockState.dropped &&
       runsToDayEnd(startTime, endTime);
+}
+
+/// The one of [taskId] and [eventId] that is set. Blank counts as unset.
+String? linkedEntryId(String? taskId, String? eventId) {
+  for (final id in [taskId?.trim(), eventId?.trim()]) {
+    if (id != null && id.isNotEmpty) return id;
+  }
+  return null;
 }
 
 /// Whether [start]..[end] lasts until the end of [start]'s local day, give or

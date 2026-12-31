@@ -1,3 +1,4 @@
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
@@ -10,26 +11,29 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_card.dart';
-import 'package:lotti/features/events/ui/widgets/event_feature_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_tile.dart';
 import 'package:lotti/features/notifications/ui/widgets/notification_bell.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
 import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Events overview: a memory-forward, photo-led wall of event cards,
-/// grouped into time sections, searchable and filterable.
+/// The Events overview: compact event cards grouped into time sections,
+/// searchable and filterable.
 ///
 /// Pure/presentational — it takes already-resolved [sections] and renders the
-/// shared tab header (title, search field, filter funnel), the removable chips
-/// of the active filters, and a responsive card layout: featured
-/// sections become full-width hero cards, ordinary sections become a
-/// width-filling card grid. Header and cards share one content column, so the
-/// title, the search field and the first card start on the same edge. A page
+/// shared tab header (title, search field, *Filters* pill), the removable
+/// chips of the active filters, and the cards of each section, in up to three
+/// columns where there is room. Header and cards share one content column, so
+/// the title, the search field and the first card start on the same edge. A page
 /// supplies the data; this widget owns only layout.
 class EventsOverviewView extends StatelessWidget {
   const new({
     required this.sections,
+    this.cancelled = 0,
+    this.compact = true,
+    this.onToggleCompact,
     this.query = '',
     this.activeFilters = const [],
     this.onQueryChanged,
@@ -38,11 +42,19 @@ class EventsOverviewView extends StatelessWidget {
     this.onOpenEvent,
     this.onCreate,
     this.onLoadMore,
+    this.onShowCancelled,
     this.isLoadingMore = false,
     super.key,
   });
 
   final List<EventSection> sections;
+
+  /// How many cancelled events the list leaves out.
+  final int cancelled;
+
+  /// Whether events are compact cards, rather than photo tiles.
+  final bool compact;
+  final VoidCallback? onToggleCompact;
 
   /// The search text, seeded into the header's field.
   final String query;
@@ -53,7 +65,7 @@ class EventsOverviewView extends StatelessWidget {
   /// Called on every edit of the search field, and with `''` when cleared.
   final ValueChanged<String>? onQueryChanged;
 
-  /// Opens the filter. The funnel tints while [activeFilters] is non-empty.
+  /// Opens the filter. Its pill is selected while [activeFilters] is non-empty.
   final VoidCallback? onFilterPressed;
 
   /// Drops the query and every filter at once.
@@ -69,19 +81,22 @@ class EventsOverviewView extends StatelessWidget {
   /// when the full archive is loaded, which also hides the trailing spinner.
   final VoidCallback? onLoadMore;
 
+  /// Lists the [cancelled] events.
+  final VoidCallback? onShowCancelled;
+
   /// Whether the next page is currently being fetched (shows a trailing
   /// progress indicator).
   final bool isLoadingMore;
 
-  /// Target card width; column count is derived from the available width.
-  static const double _targetCardWidth = 280;
+  /// The least a card takes beside another: a phone's width of it.
+  static const double _minCardWidth = 320;
 
   bool get _isFiltered => activeFilters.isNotEmpty || query.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final gap = tokens.spacing.step4;
+    final gap = tokens.spacing.step3;
     final create = onCreate;
 
     return LayoutBuilder(
@@ -95,7 +110,7 @@ class EventsOverviewView extends StatelessWidget {
           maxWidth: kEventsContentMaxWidth,
         );
         final contentWidth = width - insets.horizontal;
-        final columns = (contentWidth / _targetCardWidth).floor().clamp(1, 4);
+        final columns = (contentWidth / _minCardWidth).floor().clamp(1, 3);
         // A floating button would stand at the window's corner, far from the
         // cards, so a wide pane has it beside the title.
         final floats =
@@ -139,38 +154,48 @@ class EventsOverviewView extends StatelessWidget {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
-                  SliverToBoxAdapter(
-                    child: TabSectionHeader(
-                      maxWidth: kEventsContentMaxWidth,
-                      titleTrailing: const NotificationBell(),
-                      titleAction: createInHeader
-                          ? DesignSystemButton(
-                              label: context.messages.eventsNewEvent,
-                              leadingIcon: LottiIcons.add,
-                              tapTargetSize: MaterialTapTargetSize.padded,
-                              onPressed: create,
-                            )
-                          : null,
-                      title: context.messages.eventsPageTitle,
-                      query: query,
-                      searchHint: context.messages.eventsSearchHint,
-                      filterTooltip: context.messages.eventsFilterTooltip,
-                      filtersActive: activeFilters.isNotEmpty,
-                      onSearchChanged: (value) => onQueryChanged?.call(value),
-                      onSearchCleared: () => onQueryChanged?.call(''),
-                      onSearchPressed: (value) => onQueryChanged?.call(value),
-                      onFilterPressed: () => onFilterPressed?.call(),
-                    ),
-                  ),
-                  if (activeFilters.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: _ActiveFilters(
-                        filters: activeFilters,
-                        searchActive: query.trim().isNotEmpty,
-                        onClearFilters: onClearFilters,
+                  // Leaves and returns with the scroll, as on the Tasks tab,
+                  // so search and filters are never a whole archive away.
+                  SliverFloatingHeader(
+                    snapMode: FloatingHeaderSnapMode.overlay,
+                    animationStyle: MediaQuery.disableAnimationsOf(context)
+                        ? AnimationStyle.noAnimation
+                        : const AnimationStyle(
+                            duration: MotionDurations.medium1,
+                            reverseDuration: MotionDurations.medium1,
+                            curve: MotionCurves.standard,
+                            reverseCurve: MotionCurves.standard,
+                          ),
+                    child: ColoredBox(
+                      color: dsPageSurface(context),
+                      child: TabSectionHeader(
+                        maxWidth: kEventsContentMaxWidth,
+                        titleTrailing: const NotificationBell(),
+                        titleAction: createInHeader
+                            ? DesignSystemButton(
+                                label: context.messages.eventsNewEvent,
+                                leadingIcon: LottiIcons.add,
+                                tapTargetSize: MaterialTapTargetSize.padded,
+                                onPressed: create,
+                              )
+                            : null,
+                        title: context.messages.eventsPageTitle,
+                        query: query,
+                        searchHint: context.messages.eventsSearchHint,
+                        filterTooltip: context.messages.eventsFilterTooltip,
+                        filtersActive: activeFilters.isNotEmpty,
+                        filterChips: _filterChips(context),
+                        onSearchChanged: (value) => onQueryChanged?.call(value),
+                        onSearchCleared: () => onQueryChanged?.call(''),
+                        onSearchPressed: (value) => onQueryChanged?.call(value),
+                        onFilterPressed: () => onFilterPressed?.call(),
                       ),
                     ),
-                  if (sections.isEmpty && !_isFiltered && !isLoadingMore)
+                  ),
+                  if (sections.isEmpty &&
+                      !_isFiltered &&
+                      cancelled == 0 &&
+                      !isLoadingMore)
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: DesignSystemEmptyState(
@@ -185,13 +210,13 @@ class EventsOverviewView extends StatelessWidget {
                               ),
                       ),
                     ),
-                  if (sections.isEmpty && _isFiltered)
+                  if (sections.isEmpty && (_isFiltered || cancelled > 0))
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: DesignSystemEmptyState(
                         icon: LottiIcons.searchOff,
                         title: context.messages.eventsNoResults,
-                        action: onClearFilters == null
+                        action: onClearFilters == null || !_isFiltered
                             ? null
                             : DesignSystemButton(
                                 label: context.messages.tasksFilterClearAll,
@@ -200,37 +225,39 @@ class EventsOverviewView extends StatelessWidget {
                               ),
                       ),
                     ),
-                  for (final (index, section) in sections.indexed) ...[
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        // The first section sits one beat under the header so
-                        // it reads as the start of the content; later
-                        // sections keep the wider break between years.
-                        padding: insets.copyWith(
-                          top: index == 0
-                              ? tokens.spacing.step4
-                              : tokens.spacing.step7,
-                          bottom: tokens.spacing.step3,
+                  for (final (index, section) in sections.indexed)
+                    // The heading stays at the top while its events scroll
+                    // under it: a card's date leaves the year to it.
+                    SliverMainAxisGroup(
+                      slivers: [
+                        if (index > 0)
+                          SliverToBoxAdapter(
+                            child: SizedBox(height: tokens.spacing.step5),
+                          ),
+                        PinnedHeaderSliver(
+                          child: _SectionHeading(
+                            section: section,
+                            insets: insets,
+                            // Switches the whole list, so it stands once.
+                            trailing: index == 0 && onToggleCompact != null
+                                ? _LayoutSwitch(
+                                    compact: compact,
+                                    onToggle: onToggleCompact!,
+                                  )
+                                : null,
+                          ),
                         ),
-                        child: Text(
-                          section.title,
-                          style: tokens.typography.styles.subtitle.subtitle1
-                              .copyWith(color: tokens.colors.text.highEmphasis),
+                        SliverPadding(
+                          padding: insets,
+                          sliver: _cardsSliver(
+                            section,
+                            columns: columns,
+                            width: contentWidth / columns,
+                            gap: gap,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                    SliverPadding(
-                      padding: insets,
-                      sliver: section.featured
-                          ? _featuredSliver(section, gap)
-                          : _gridSliver(
-                              section,
-                              columns: columns,
-                              contentWidth: contentWidth,
-                              gap: gap,
-                            ),
-                    ),
-                  ],
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.symmetric(
@@ -254,137 +281,173 @@ class EventsOverviewView extends StatelessWidget {
     );
   }
 
-  /// Featured sections (Upcoming) render one full-width hero card per row, built
-  /// lazily so a long upcoming list doesn't decode every cover up front.
-  Widget _featuredSliver(EventSection section, double gap) {
-    final events = section.events;
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final event = events[index];
-          return Padding(
-            padding: EdgeInsets.only(bottom: gap),
-            child: EventFeatureCard(
-              data: event,
-              onTap: onOpenEvent == null ? null : () => onOpenEvent!(event),
-            ),
-          );
-        },
-        childCount: events.length,
-      ),
-    );
+  /// The active filters as removable chips, as on the Tasks and Projects tabs.
+  /// From two narrowings up (the search query counts as one), a "Clear all"
+  /// chip ends the whole filter session in one tap. Last, how many cancelled
+  /// events are left out; a tap lists them.
+  List<Widget> _filterChips(BuildContext context) {
+    final clearAll = onClearFilters;
+    final narrowings = activeFilters.length + (query.trim().isNotEmpty ? 1 : 0);
+    return [
+      for (final filter in activeFilters)
+        ActiveFilterChip(
+          label: filter.label,
+          accentColor: filter.color,
+          onRemove: filter.onRemove,
+        ),
+      if (clearAll != null && activeFilters.isNotEmpty && narrowings >= 2)
+        DesignSystemChip(
+          size: DesignSystemChipSize.compactPill,
+          label: context.messages.tasksFilterClearAll,
+          leadingIcon: LottiIcons.close,
+          onPressed: clearAll,
+        ),
+      if (cancelled > 0)
+        TabLanePill(
+          icon: EventStatus.cancelled.icon,
+          label: context.messages.eventsCancelledCount(cancelled),
+          semanticsLabel: context.messages.eventsCancelledCount(cancelled),
+          onTap: onShowCancelled,
+        ),
+    ];
   }
 
-  /// Ordinary sections render a width-filling card grid as a lazy [SliverList]
-  /// of row chunks: only rows near the viewport are built, so hundreds of events
-  /// never instantiate hundreds of cards (and decode hundreds of cover photos)
-  /// at once — the cause of the mobile OOM crash. Off-screen rows stay unbuilt.
-  Widget _gridSliver(
+  /// The section's cards as a lazy [SliverList] of rows: only rows near the
+  /// viewport are built, so hundreds of events never instantiate hundreds of
+  /// cards (and decode hundreds of cover photos) at once — the cause of the
+  /// mobile OOM crash. The events of a row share its height.
+  Widget _cardsSliver(
     EventSection section, {
     required int columns,
-    required double contentWidth,
+    required double width,
     required double gap,
   }) {
     final events = section.events;
-    final rawWidth = columns <= 1
-        ? contentWidth
-        : (contentWidth - gap * (columns - 1)) / columns;
-    final cardWidth = rawWidth.isFinite && rawWidth > 0
-        ? rawWidth
-        : contentWidth;
-    final rowCount = (events.length + columns - 1) ~/ columns;
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, rowIndex) {
-          final start = rowIndex * columns;
-          final end = (start + columns) > events.length
-              ? events.length
-              : start + columns;
-          return Padding(
-            padding: EdgeInsets.only(bottom: gap),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = start; i < end; i++) ...[
-                  if (i > start) SizedBox(width: gap),
-                  SizedBox(
-                    width: cardWidth,
-                    child: EventCard(
-                      data: events[i],
-                      onTap: onOpenEvent == null
-                          ? null
-                          : () => onOpenEvent!(events[i]),
-                    ),
-                  ),
-                ],
+    final open = onOpenEvent;
+    Widget card(EventCardData event) {
+      final onTap = open == null ? null : () => open(event);
+      return compact
+          ? EventCard(
+              data: event,
+              upcoming: section.upcoming,
+              showNote: query.trim().isNotEmpty,
+              onTap: onTap,
+            )
+          : EventTile(
+              data: event,
+              width: width,
+              upcoming: section.upcoming,
+              onTap: onTap,
+            );
+    }
+
+    return SliverList.builder(
+      itemCount: (events.length / columns).ceil(),
+      itemBuilder: (context, row) => Padding(
+        padding: EdgeInsets.only(bottom: gap),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = row * columns; i < (row + 1) * columns; i++) ...[
+                if (i > row * columns) SizedBox(width: gap),
+                Expanded(
+                  child: i < events.length
+                      ? card(events[i])
+                      : const SizedBox.shrink(),
+                ),
               ],
-            ),
-          );
-        },
-        childCount: rowCount,
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-/// The active filters as removable chips — the same row the Tasks and Projects
-/// tabs render under their header. A chip wears the colour of its category or
-/// status, so either reads as one colour on the chip and on the cards.
-/// From two narrowings up (the search query counts as one), a "Clear all"
-/// chip ends the whole filter session in one tap.
-class _ActiveFilters extends StatelessWidget {
-  const new({
-    required this.filters,
-    required this.searchActive,
-    required this.onClearFilters,
-  });
+/// Switches the list between compact cards and photo tiles. Its glyph and its
+/// name are the look a tap brings.
+class _LayoutSwitch extends StatelessWidget {
+  const new({required this.compact, required this.onToggle});
 
-  final List<EventsActiveFilter> filters;
-  final bool searchActive;
-  final VoidCallback? onClearFilters;
+  final bool compact;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: compact
+        ? context.messages.eventsPhotoTilesTooltip
+        : context.messages.tasksListCompactModeTooltip,
+    onPressed: onToggle,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints(
+      minWidth: TapTargets.minimum,
+      minHeight: TapTargets.minimum,
+    ),
+    icon: Icon(
+      compact ? LottiIcons.photoLibrary : LottiIcons.viewRows,
+      size: MediaQuery.textScalerOf(context).scale(IconSizes.m),
+      color: context.designTokens.colors.text.mediumEmphasis,
+    ),
+  );
+}
+
+/// A section's title on the page's own surface, fading out below, so that cards
+/// do not end in a hard cut under it while it is pinned.
+class _SectionHeading extends StatelessWidget {
+  const new({required this.section, required this.insets, this.trailing});
+
+  final EventSection section;
+  final EdgeInsets insets;
+
+  /// A glyph-only control at the line's end, under the header's bell.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final clearAll = onClearFilters;
-    final showClearAll =
-        clearAll != null && filters.length + (searchActive ? 1 : 0) >= 2;
-
-    return DetailContentWidth(
-      maxWidth: kEventsContentMaxWidth,
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: tokens.spacing.step2,
-          bottom: tokens.spacing.step3,
-        ),
-        child: SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: tokens.spacing.step3,
-            runSpacing: tokens.spacing.step3,
-            children: [
-              for (final filter in filters)
-                ActiveFilterChip(
-                  label: filter.label,
-                  accentColor: filter.color,
-                  leadingIcon: filter.icon,
-                  onRemove: filter.onRemove,
-                ),
-              // No extra leading pad (unlike the row's single-chip removals):
-              // when the action wraps, a pad would indent it off the column
-              // edge the chips above start on.
-              if (showClearAll)
-                DesignSystemChip(
-                  size: DesignSystemChipSize.compactPill,
-                  label: context.messages.tasksFilterClearAll,
-                  leadingIcon: LottiIcons.close,
-                  onPressed: clearAll,
-                ),
-            ],
+    final surface = dsPageSurface(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ColoredBox(
+          color: surface,
+          child: Padding(
+            padding: insets.copyWith(
+              top: 0,
+              bottom: 0,
+              right: trailing == null
+                  ? null
+                  : insets.right - tabHeaderTrailingBleed(tokens),
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: tokens.spacing.step8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      section.title,
+                      style: tokens.typography.styles.subtitle.subtitle1
+                          .copyWith(color: tokens.colors.text.highEmphasis),
+                    ),
+                  ),
+                  ?trailing,
+                ],
+              ),
+            ),
           ),
         ),
-      ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [surface, surface.withValues(alpha: 0)],
+            ),
+          ),
+          child: SizedBox(height: tokens.spacing.step2),
+        ),
+      ],
     );
   }
 }

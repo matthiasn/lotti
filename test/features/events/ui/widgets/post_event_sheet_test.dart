@@ -141,8 +141,14 @@ void main() {
 
   Finder photo(String day) =>
       find.bySemanticsLabel(RegExp('^Photo, $day'), skipOffstage: false);
-  final save = find.byKey(const ValueKey('postEventSave'));
-  final title = find.byKey(const ValueKey('postEventTitle'));
+  final save = find.descendant(
+    of: find.byKey(const ValueKey('postEventSave')),
+    matching: find.byType(DesignSystemButton),
+  );
+  final title = find.descendant(
+    of: find.byKey(const ValueKey('postEventTitle')),
+    matching: find.byType(TextField),
+  );
   String saveLabel(WidgetTester tester) =>
       tester.widget<DesignSystemButton>(save).label;
   String name(WidgetTester tester) =>

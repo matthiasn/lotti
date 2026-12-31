@@ -73,6 +73,7 @@ Future<void> aiConfigInitialization(Ref ref) async {
   // backfill decides whether that model still needs creating.
   try {
     await modelService.migrateRenamedModelIds();
+    await modelService.nameEnglishTinyAsr();
   } catch (error, stackTrace) {
     logger.error(
       LogDomain.ai,

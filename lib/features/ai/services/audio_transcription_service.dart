@@ -21,8 +21,9 @@ import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/skills/recording_summary_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_correction_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_name_correction_tool.dart';
-import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
+import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/speech_dictionary/domain/speech_dictionary_terms.dart';
 import 'package:lotti/get_it.dart';
@@ -182,11 +183,11 @@ class AudioTranscriptionService {
       final candidateProvider = allProviders.firstWhereOrNull(
         (provider) => provider.id == candidate.inferenceProviderId,
       );
-      if (candidateProvider?.inferenceProviderType ==
-              InferenceProviderType.sherpa &&
-          !await ref
-              .read(sherpaModelRepositoryProvider)
-              .isAvailable(candidate.providerModelId)) {
+      if (candidateProvider != null &&
+          !await ref.read(speechModelRunsHereProvider)(
+            candidateProvider.inferenceProviderType,
+            candidate.providerModelId,
+          )) {
         audioModels.remove(candidate);
       }
     }
@@ -194,7 +195,17 @@ class AudioTranscriptionService {
       throw Exception('No audio-capable models configured');
     }
 
-    final model = _selectBatchAudioModel(audioModels, allProviders);
+    // Among TinyASR's languages, the one its profile was set to.
+    final tinyAsrProfile = audioModels.length > 1
+        ? await aiRepo.getConfigById(profileTinyAsrId)
+        : null;
+    final model = _selectBatchAudioModel(
+      audioModels,
+      allProviders,
+      tinyAsrChoice: tinyAsrProfile is AiConfigInferenceProfile
+          ? tinyAsrProfile.transcriptionModelId
+          : null,
+    );
     return (
       provider: allProviders.firstWhere(
         (p) => p.id == model.inferenceProviderId,
@@ -468,8 +479,9 @@ List<ToolCall> _toolCallsOf(
 
 AiConfigModel _selectBatchAudioModel(
   List<AiConfigModel> audioModels,
-  Iterable<AiConfigInferenceProvider> providers,
-) {
+  Iterable<AiConfigInferenceProvider> providers, {
+  required String? tinyAsrChoice,
+}) {
   final providersById = {
     for (final provider in providers) provider.id: provider,
   };
@@ -488,7 +500,23 @@ AiConfigModel _selectBatchAudioModel(
         ..sort((left, right) => left.name.compareTo(right.name));
   if (embedded.isNotEmpty) return embedded.first;
 
-  final mistralChatAudio = audioModels.firstWhereOrNull(
+  // TinyASR writes down whatever it hears in one language. Nobody chose it
+  // here, so any model that recognizes the language spoken goes first.
+  final multilingual = audioModels
+      .whereNot(
+        (model) => hasProviderType(model, InferenceProviderType.tinyAsr),
+      )
+      .toList();
+  if (multilingual.isEmpty) {
+    return audioModels.firstWhereOrNull(
+          (model) =>
+              model.id == tinyAsrChoice ||
+              model.providerModelId == tinyAsrChoice,
+        ) ??
+        audioModels.first;
+  }
+
+  final mistralChatAudio = multilingual.firstWhereOrNull(
     (model) =>
         hasProviderType(model, InferenceProviderType.mistral) &&
         MistralInferenceRepository.isMistralChatAudioModel(
@@ -499,7 +527,7 @@ AiConfigModel _selectBatchAudioModel(
     return mistralChatAudio;
   }
 
-  final mistralTranscription = audioModels.firstWhereOrNull(
+  final mistralTranscription = multilingual.firstWhereOrNull(
     (model) =>
         hasProviderType(model, InferenceProviderType.mistral) &&
         MistralTranscriptionRepository.isMistralTranscriptionModel(
@@ -510,7 +538,7 @@ AiConfigModel _selectBatchAudioModel(
     return mistralTranscription;
   }
 
-  final mistralBatch = audioModels.firstWhereOrNull(
+  final mistralBatch = multilingual.firstWhereOrNull(
     (model) => hasProviderType(model, InferenceProviderType.mistral),
   );
   if (mistralBatch != null) {
@@ -523,7 +551,7 @@ AiConfigModel _selectBatchAudioModel(
   // first capture, Daily OS capture before a planner profile is bound — land
   // here, and preferring the Voxtral chat path would put them on the very
   // model the profile moved off.
-  final meliousWhisperDefault = audioModels.firstWhereOrNull(
+  final meliousWhisperDefault = multilingual.firstWhereOrNull(
     (model) =>
         hasProviderType(model, InferenceProviderType.melious) &&
         model.providerModelId == meliousWhisperLargeV3ModelId,
@@ -532,7 +560,7 @@ AiConfigModel _selectBatchAudioModel(
     return meliousWhisperDefault;
   }
 
-  final meliousTranscription = audioModels.firstWhereOrNull(
+  final meliousTranscription = multilingual.firstWhereOrNull(
     (model) =>
         hasProviderType(model, InferenceProviderType.melious) &&
         MeliousInferenceRepository.isMeliousTranscriptionModel(
@@ -543,7 +571,7 @@ AiConfigModel _selectBatchAudioModel(
     return meliousTranscription;
   }
 
-  final meliousChatAudio = audioModels.firstWhereOrNull(
+  final meliousChatAudio = multilingual.firstWhereOrNull(
     (model) =>
         hasProviderType(model, InferenceProviderType.melious) &&
         MeliousInferenceRepository.isMeliousChatAudioModel(
@@ -554,9 +582,9 @@ AiConfigModel _selectBatchAudioModel(
     return meliousChatAudio;
   }
 
-  return audioModels.firstWhere(
+  return multilingual.firstWhere(
     (model) => model.providerModelId.contains(_kDefaultAudioModel),
-    orElse: () => audioModels.first,
+    orElse: () => multilingual.first,
   );
 }
 

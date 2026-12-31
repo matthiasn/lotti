@@ -60,17 +60,21 @@ class ModernDeleteItem extends ConsumerWidget {
   const new({
     required this.entryId,
     required this.beamBack,
+    this.onDeleted,
     super.key,
   });
 
   final String entryId;
   final bool beamBack;
 
+  /// Runs once the entry is deleted, after the sheet has closed.
+  final VoidCallback? onDeleted;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = entryControllerProvider(entryId);
 
-    Future<void> onPressed() async {
+    Future<bool> onPressed() async {
       const deleteKey = 'deleteKey';
       final result = await showModalActionSheet<String>(
         context: context,
@@ -96,7 +100,9 @@ class ModernDeleteItem extends ConsumerWidget {
             title: context.messages.journalDeleteFailed,
           );
         }
+        return deleted;
       }
+      return false;
     }
 
     return DsActionRow(
@@ -104,10 +110,11 @@ class ModernDeleteItem extends ConsumerWidget {
       title: context.messages.journalDeleteHint,
       tone: DsActionRowTone.destructive,
       onTap: () async {
-        await onPressed();
+        final deleted = await onPressed();
         if (context.mounted) {
           Navigator.of(context).pop();
         }
+        if (deleted) onDeleted?.call();
       },
     );
   }

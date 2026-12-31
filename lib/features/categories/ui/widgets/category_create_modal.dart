@@ -18,13 +18,18 @@ import 'package:material_ui/material_ui.dart';
 class CategoryCreateModal extends ConsumerStatefulWidget {
   const new({
     required this.onCategoryCreated,
+    required this.onCancel,
     required this.initialName,
     this.initialColor,
     this.initialIcon,
     super.key,
   });
 
+  /// Takes the created category and closes the form.
   final void Function(CategoryDefinition) onCategoryCreated;
+
+  /// Closes the form without a category.
+  final VoidCallback onCancel;
   final String initialName;
   final String? initialColor;
   final CategoryIcon? initialIcon;
@@ -97,12 +102,11 @@ class _CategoryCreateModalState extends ConsumerState<CategoryCreateModal> {
               DesignSystemButton(
                 label: context.messages.cancelButton,
                 variant: DesignSystemButtonVariant.secondary,
-                onPressed: () => Navigator.pop(context),
+                onPressed: widget.onCancel,
               ),
               const SizedBox(width: CategoryIconConstants.smallSectionSpacing),
               DesignSystemButton(
                 onPressed: () async {
-                  final navigator = Navigator.of(context);
                   final messages = context.messages;
                   final logger = ref.read(domainLoggerProvider);
 
@@ -124,7 +128,6 @@ class _CategoryCreateModalState extends ConsumerState<CategoryCreateModal> {
                       icon: _selectedIcon,
                     );
                     widget.onCategoryCreated(category);
-                    navigator.pop();
                   } catch (e, s) {
                     logger.error(
                       LogDomain.general,

@@ -95,7 +95,7 @@ flowchart LR
   Def --> DB["JournalDb.getCategoryByIdForIntegrity()"]
   DB --> Seam["AiInputRepository.buildCategoryKnowledge(taskId)"]
   Seam -->|"trimmed, or null"| Wake["Task-agent wake<br/>## Category Knowledge"]
-  Seam -->|"trimmed, or null"| Coding["Coding prompt<br/>**Category Knowledge:**"]
+  Seam -->|"trimmed, or null"| Coding["Spec<br/>**Category Knowledge:**"]
 ```
 
 </details>
@@ -114,7 +114,7 @@ Four rules keep it honest:
 - **Verbatim, bounded.** The field reports text as typed and never reflows it;
   the only limit is `categoryKnowledgeBriefMaxLength` (4000 characters),
   enforced by the field, because the brief is prefill on every wake and every
-  coding prompt.
+  spec.
 - **Private is not hidden from the agent.** The seam reads the category with
   `JournalDb.getCategoryByIdForIntegrity`, past the private-entries gate that
   `getCategoryById` and the entities cache apply. The task itself reaches a

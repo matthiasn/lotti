@@ -225,7 +225,8 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
     // Only on a phone: over the list, once the briefing has gone up.
     if (_pinned.currentContext?.findRenderObject() case final RenderBox map) {
       final place = placeOf(map);
-      top = place.bottom;
+      // Tall words above it can leave the map itself below the screen.
+      top = math.min(place.bottom, list.size.height);
       isWhole = place.top > 0;
       slack = spacing.step5;
     }
@@ -246,7 +247,9 @@ class _DayLogViewState extends ConsumerState<DayLogView> {
         final shown =
             place.bottom.clamp(top, bottom) - place.top.clamp(top, bottom);
         // Half of it, or half of the screen for one that is taller.
-        if (shown < 0.5 * math.min(place.height, bottom - top)) continue;
+        if (shown <= 0 || shown < 0.5 * math.min(place.height, bottom - top)) {
+          continue;
+        }
         inView.add(id);
         if (place.top > line - slack) {
           begun.add(id);
@@ -726,8 +729,9 @@ class _DayLogRowState extends State<_DayLogRow> {
     );
     final title = Text(
       isNamedByWords ? entry.words : dayLogTitle(context, entry),
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
+      // An index previews; the list itself names in full.
+      maxLines: isIndex ? 2 : null,
+      overflow: isIndex ? TextOverflow.ellipsis : null,
       // In an index only a task stands out, or what says least would.
       style: isNamedByWords
           ? words

@@ -23,6 +23,7 @@ Future<void> _pump(
   ValueChanged<DateTime>? onSelect,
   bool showWeekChevrons = false,
   double width = 390,
+  TextScaler scaler = TextScaler.noScaling,
   List<Override> overrides = const [],
 }) async {
   await tester.pumpWidget(
@@ -42,7 +43,10 @@ Future<void> _pump(
           ),
         ),
       ),
-      mediaQueryData: const MediaQueryData(size: Size(1400, 900)),
+      mediaQueryData: MediaQueryData(
+        size: const Size(1400, 900),
+        textScaler: scaler,
+      ),
       overrides: overrides,
     ),
   );
@@ -66,6 +70,42 @@ Color? _dayNumberColor(WidgetTester tester, DateTime day) => tester
     )
     .style
     ?.color;
+
+/// The strip's left edge.
+double _left(WidgetTester tester) =>
+    tester.getTopLeft(find.byType(DayWeekStrip)).dx;
+
+/// Holds the day, as the page does.
+class _Host extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<_Host> createState() => _HostState();
+}
+
+class _HostState extends State<_Host> {
+  DateTime day = _tuesday;
+
+  void show(DateTime next) => setState(() => day = next);
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 390,
+    child: DayWeekStrip(selected: day, today: _tuesday, onSelect: show),
+  );
+}
+
+/// Grows small text more than large, as a phone's own scaler does.
+class _NonlinearTextScaler extends TextScaler {
+  const new();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize <= 16 ? fontSize * 2 : fontSize * 1.5 + 8;
+
+  @override
+  double get textScaleFactor => 2;
+}
 
 void main() {
   group('DayWeekStrip.weekOf', () {
@@ -117,13 +157,17 @@ void main() {
   });
 
   group('DayWeekStrip cells', () {
-    testWidgets('shows the seven days, weekday initial over day number', (
+    List<String?> weekdays(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(find.byType(Text)))
+        if (int.tryParse(text.data!) == null) text.data,
+    ];
+
+    testWidgets('shows the seven days, weekday over day number', (
       tester,
     ) async {
       await _pump(tester);
 
       for (var day = 24; day <= 30; day++) {
-        expect(_cell(DateTime(2026, 5, day)), findsOneWidget);
         expect(
           find.descendant(
             of: _cell(DateTime(2026, 5, day)),
@@ -132,16 +176,23 @@ void main() {
           findsOneWidget,
         );
       }
-      // en-US narrow weekdays, Sunday first.
-      final initials = tester
-          .widgetList<Text>(find.byType(Text))
-          .map((t) => t.data)
-          .where((d) => d != null && RegExp(r'^[A-Z]$').hasMatch(d))
-          .toList();
-      expect(initials, ['S', 'M', 'T', 'W', 'T', 'F', 'S']);
+      expect(
+        weekdays(tester),
+        ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      );
     });
 
-    testWidgets('the selected day is a surface.selected pill with teal text', (
+    testWidgets('gives the initials when the widest name does not fit', (
+      tester,
+    ) async {
+      await _pump(tester, scaler: const TextScaler.linear(2));
+
+      expect(weekdays(tester), ['S', 'M', 'T', 'W', 'T', 'F', 'S']);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the selected day is a rounded rectangle, a little narrower '
+        'than its cell, with the strongest text', (
       tester,
     ) async {
       await _pump(tester);
@@ -150,7 +201,19 @@ void main() {
       expect(_fillOf(tester, _tuesday), tokens.colors.surface.selected);
       expect(
         _dayNumberColor(tester, _tuesday),
-        tokens.colors.interactive.enabled,
+        tokens.colors.text.highEmphasis,
+      );
+      final ink = find.descendant(
+        of: _cell(_tuesday),
+        matching: find.byType(Ink),
+      );
+      expect(
+        (tester.widget<Ink>(ink).decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(tokens.radii.s),
+      );
+      expect(
+        tester.getSize(ink).width,
+        tester.getSize(_cell(_tuesday)).width - tokens.spacing.step2 * 2,
       );
     });
 
@@ -178,6 +241,27 @@ void main() {
           .style!;
       expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
     });
+  });
+
+  testWidgets('is as high as its words with a scaler that is not linear', (
+    tester,
+  ) async {
+    const scaler = _NonlinearTextScaler();
+    await _pump(tester, scaler: scaler);
+    final tokens = _tokens(tester);
+    final styles = tokens.typography.styles;
+    double line(TextStyle style) =>
+        scaler.scale(style.fontSize!) * style.height!;
+    expect(
+      tester.getSize(find.byType(DayWeekStrip)).height,
+      greaterThanOrEqualTo(
+        line(styles.others.caption) +
+            line(styles.subtitle.subtitle2) +
+            tokens.spacing.step1 +
+            tokens.spacing.step2 * 2,
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   group('DayWeekStrip today dot', () {
@@ -229,11 +313,24 @@ void main() {
       expect(picked, [DateTime(2026, 5, 29)]);
     });
 
+    testWidgets('a tap beside the highlight still picks the day', (
+      tester,
+    ) async {
+      final picked = <DateTime>[];
+      await _pump(tester, onSelect: picked.add);
+
+      final cell = tester.getRect(_cell(DateTime(2026, 5, 29)));
+      await tester.tapAt(cell.centerLeft + const Offset(1, 0));
+
+      expect(picked, [DateTime(2026, 5, 29)]);
+    });
+
     testWidgets('a fling to the left pages to the next week', (tester) async {
       final picked = <DateTime>[];
       await _pump(tester, onSelect: picked.add);
 
       await tester.fling(find.byType(DayWeekStrip), const Offset(-200, 0), 800);
+      await tester.pumpAndSettle();
 
       expect(picked, [DateTime(2026, 6, 2)]);
     });
@@ -245,11 +342,57 @@ void main() {
       await _pump(tester, onSelect: picked.add);
 
       await tester.fling(find.byType(DayWeekStrip), const Offset(200, 0), 800);
+      await tester.pumpAndSettle();
 
       expect(picked, [DateTime(2026, 5, 19)]);
     });
 
-    testWidgets('a slow drag does not page', (tester) async {
+    testWidgets('a drag pulls the next week in under the finger, and only '
+        'selects once it settles there', (tester) async {
+      final picked = <DateTime>[];
+      await _pump(tester, onSelect: picked.add);
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byType(DayWeekStrip)),
+      );
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(const Offset(-20, 0));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // Both weeks are in view, the weekday it will land on highlighted.
+      final landing = DateTime(2026, 6, 2);
+      expect(_cell(DateTime(2026, 5, 30)), findsOneWidget);
+      expect(
+        _fillOf(tester, landing),
+        _tokens(tester).colors.surface.selected,
+      );
+      expect(picked, isEmpty);
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(picked, [landing]);
+    });
+
+    testWidgets('a finger that stops a moving week does not select a day: the '
+        'next swipe carries on', (tester) async {
+      final picked = <DateTime>[];
+      await _pump(tester, onSelect: picked.add);
+
+      await tester.fling(find.byType(DayWeekStrip), const Offset(-200, 0), 800);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      final hold = await tester.startGesture(
+        tester.getCenter(find.byType(DayWeekStrip)),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(picked, isEmpty);
+
+      await hold.up();
+      await tester.pumpAndSettle();
+      expect(picked, hasLength(1));
+    });
+
+    testWidgets('a short drag settles back on the week', (tester) async {
       final picked = <DateTime>[];
       await _pump(tester, onSelect: picked.add);
 
@@ -261,8 +404,28 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
       }
       await gesture.up();
+      await tester.pumpAndSettle();
 
       expect(picked, isEmpty);
+      expect(tester.getTopLeft(_cell(DateTime(2026, 5, 24))).dx, _left(tester));
+    });
+
+    testWidgets('a day chosen elsewhere brings its week', (tester) async {
+      await _pump(tester);
+      final host = GlobalKey<_HostState>();
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(_Host(key: host)),
+      );
+      await tester.pump();
+      await tester.fling(find.byType(DayWeekStrip), const Offset(-200, 0), 800);
+      await tester.pumpAndSettle();
+      expect(host.currentState!.day, DateTime(2026, 6, 2));
+      expect(_cell(DateTime(2026, 6, 6)), findsOneWidget);
+
+      host.currentState!.show(DateTime(2026, 8, 12));
+      await tester.pumpAndSettle();
+      expect(_cell(DateTime(2026, 8, 12)), findsOneWidget);
+      expect(_cell(DateTime(2026, 6, 6)), findsNothing);
     });
   });
 
@@ -287,6 +450,20 @@ void main() {
       await tester.tap(find.byKey(const Key('daily_os_week_strip_next')));
 
       expect(picked, [DateTime(2026, 5, 19), DateTime(2026, 6, 2)]);
+    });
+
+    testWidgets('stand after the week, whose first day keeps the left edge', (
+      tester,
+    ) async {
+      await _pump(tester, showWeekChevrons: true, width: 800);
+
+      expect(tester.getTopLeft(_cell(DateTime(2026, 5, 24))).dx, _left(tester));
+      expect(
+        tester.getTopLeft(find.byTooltip('Previous week')).dx,
+        greaterThanOrEqualTo(
+          tester.getTopRight(_cell(DateTime(2026, 5, 30))).dx,
+        ),
+      );
     });
 
     testWidgets('carry week tooltips', (tester) async {
@@ -330,7 +507,8 @@ void main() {
       expect(
         tester.getSemantics(_cell(_tuesday)),
         matchesSemantics(
-          label: 'Select Tuesday, May 26',
+          // Today, in words as well as by its mark.
+          label: 'Today · Select Tuesday, May 26',
           isButton: true,
           hasSelectedState: true,
           isSelected: true,

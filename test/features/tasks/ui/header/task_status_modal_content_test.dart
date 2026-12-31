@@ -74,6 +74,7 @@ Future<void> _pump(
         body: Material(
           child: TaskStatusModalContent(
             task: _makeTask(currentStatus),
+            onSelected: (_) {},
             labelResolver: _labelOf,
           ),
         ),
@@ -104,7 +105,10 @@ void main() {
         await tester.pumpWidget(
           makeTestableWidget(
             Material(
-              child: TaskStatusModalContent(task: _makeTask('OPEN')),
+              child: TaskStatusModalContent(
+                task: _makeTask('OPEN'),
+                onSelected: (_) {},
+              ),
             ),
           ),
         );
@@ -276,86 +280,29 @@ void main() {
 
     // ── Interaction ───────────────────────────────────────────────────────────
 
-    testWidgets('tapping a row pops the dialog with the correct status', (
-      tester,
-    ) async {
-      String? popped;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          builder: LegacyMaterialBridge.builder,
-          theme: resolveTestTheme(),
-          home: Scaffold(
-            body: Material(
-              child: Builder(
-                builder: (context) => ElevatedButton(
-                  onPressed: () async {
-                    popped = await showDialog<String>(
-                      context: context,
-                      builder: (_) => Dialog(
-                        child: TaskStatusModalContent(
-                          task: _makeTask('OPEN'),
-                          labelResolver: _labelOf,
-                        ),
-                      ),
-                    );
-                  },
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('DONE'));
-      await tester.pumpAndSettle();
-
-      expect(popped, 'DONE');
-    });
-
     for (final statusToTap in allTaskStatuses) {
-      testWidgets('tapping $statusToTap pops with its own string', (
+      testWidgets('tapping $statusToTap answers with its own string', (
         tester,
       ) async {
-        String? popped;
-
+        final selected = <String>[];
         await tester.pumpWidget(
           MaterialApp(
             builder: LegacyMaterialBridge.builder,
             theme: resolveTestTheme(),
             home: Scaffold(
-              body: Material(
-                child: Builder(
-                  builder: (context) => ElevatedButton(
-                    onPressed: () async {
-                      popped = await showDialog<String>(
-                        context: context,
-                        builder: (_) => Dialog(
-                          child: TaskStatusModalContent(
-                            task: _makeTask('OPEN'),
-                            labelResolver: _labelOf,
-                          ),
-                        ),
-                      );
-                    },
-                    child: const Text('open'),
-                  ),
-                ),
+              body: TaskStatusModalContent(
+                task: _makeTask('OPEN'),
+                labelResolver: _labelOf,
+                onSelected: selected.add,
               ),
             ),
           ),
         );
 
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
         await tester.tap(find.text(statusToTap));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
-        expect(popped, statusToTap);
+        expect(selected, [statusToTap]);
       });
     }
   });

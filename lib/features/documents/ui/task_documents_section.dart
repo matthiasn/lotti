@@ -99,9 +99,9 @@ class TaskDocumentsSection extends ConsumerWidget {
 /// too; an edited document adds its version and how long ago that was
 /// written, as "Edited", so neither is taken for the other.
 ///
-/// A version the agent wrote wears the agent's spark for an icon and says so:
-/// the agent writes without asking (ADR 0167), and this row is where the task
-/// shows that it did.
+/// A version the agent wrote wears the agent's spark for an icon and names
+/// the model: the agent writes without asking (ADR 0167), and this row is
+/// where the task shows that it did.
 ///
 /// While its document is open beside the task, the row is marked as the open
 /// one. Tapping the row opens the document page, and everything that can be done
@@ -160,7 +160,12 @@ class TaskDocumentRow extends ConsumerWidget {
           ),
         ),
       ],
-      if (byAgent) taskDocumentAuthorship(messages, shown!),
+      if (byAgent)
+        taskDocumentAuthorship(
+          messages,
+          shown!,
+          model: watchTaskDocumentModel(ref, shown),
+        ),
     ].join(' · ');
 
     final meta = tokens.typography.styles.others.caption.copyWith(

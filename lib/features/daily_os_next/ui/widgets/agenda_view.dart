@@ -1,24 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agenda_order.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
-import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_progress.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_coach_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/knowledge_nudge.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Intent-first projection of the [DraftPlan]: its items as [DayAgendaRow]s
@@ -34,14 +36,19 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// With no plan ([hasPlan] false) the body is a "No plan yet" row.
 ///
-/// The day's focus has no card of its own: its plan and due rows wear
-/// "Focus", and the readout names it. Around the plan, on every day: the tasks
-/// due that day from every category ([DayDueTasksSection]) and the active goals
-/// as they stand on it ([DayGoalsSection]), each with its done part folded, the
-/// day's events with their status ([DayEventsSection]), and the day's recorded
-/// time as a total per task ([DayTaskTotalsCard]) — the Activity tab lists it
-/// session by session.
-class AgendaView extends StatefulWidget {
+/// The lists stand under their own head ([DayAgendaProgress]): how far the
+/// plan is, and the switch that filters all of them.
+///
+/// The groups come in one order on every day: the plan; the day's events with
+/// their status ([DayEventsSection]); what is due and not planned
+/// ([DayDueTasksSection]); the active goals as they stand ([DayGoalsSection]);
+/// and the time spent per task ([DayTaskTotalsCard]). A task or an event the
+/// plan has is in the plan only. The day's focus has no card of its own: its
+/// plan or due row wears "Focus".
+///
+/// Under "What's left" ([dayAgendaLeftOnlyProvider]) what is done is not shown
+/// in any group.
+class AgendaView extends ConsumerStatefulWidget {
   const new({
     required this.draft,
     this.hasPlan = true,
@@ -58,8 +65,7 @@ class AgendaView extends StatefulWidget {
 
   final DraftPlan draft;
 
-  /// Scrolls in above the list — the page's briefing on a phone, so it
-  /// gives the screen back to the day as the list scrolls.
+  /// Scrolls in above the list: the page's summary of the day.
   final Widget? header;
 
   /// The day's recorded sessions, summed per task under the agenda.
@@ -72,15 +78,15 @@ class AgendaView extends StatefulWidget {
   /// Inline rename for standalone agenda items (handoff v2 item 3).
   final void Function(AgendaItem item, String title)? onRenameItem;
 
-  /// The fewest leading finished items worth folding: one finished item is
-  /// shown as it is.
+  /// The fewest finished items worth folding: one finished item is shown in
+  /// its place.
   static const int foldDoneFrom = 2;
 
   @override
-  State<AgendaView> createState() => _AgendaViewState();
+  ConsumerState<AgendaView> createState() => _AgendaViewState();
 }
 
-class _AgendaViewState extends State<AgendaView> {
+class _AgendaViewState extends ConsumerState<AgendaView> {
   bool _showDone = false;
 
   DraftPlan get draft => widget.draft;
@@ -90,21 +96,24 @@ class _AgendaViewState extends State<AgendaView> {
     final tokens = context.designTokens;
     final onRenameItem = widget.onRenameItem;
     final hasPlan = widget.hasPlan;
-    final ordered = agendaItemsByStart(draft);
-    final doneRun = ordered
-        .takeWhile((e) => e.item.state == AgendaItemState.done)
+    final ordered = agendaItemsByStart(
+      draft.copyWith(agendaItems: watchLiveAgendaItems(ref, draft)),
+    );
+    final done = ordered
+        .where((e) => e.item.state == AgendaItemState.done)
         .toList();
-    final folds = doneRun.length >= AgendaView.foldDoneFrom;
+    final folds = done.length >= AgendaView.foldDoneFrom;
+    final leftOnly = ref.watch(dayAgendaLeftOnlyProvider);
     final open = ordered
         .where((e) => e.item.state != AgendaItemState.done)
         .toList();
+    final showsPlan = (leftOnly ? open : ordered).isNotEmpty;
     Widget row(({AgendaItem item, DateTime? start}) entry) => _LiveAgendaRow(
       key: ValueKey(entry.item.id),
       item: entry.item,
       date: draft.dayDate,
       start: entry.start,
       plannedMinutes: _plannedMinutesFor(entry.item),
-      whyReason: _whyReasonFor(entry.item),
       onTap: _taskTapFor(entry.item),
       onRename: onRenameItem == null
           ? null
@@ -112,19 +121,15 @@ class _AgendaViewState extends State<AgendaView> {
     );
     final header = widget.header;
     return SingleChildScrollView(
+      physics: Theme.of(context).platform == TargetPlatform.macOS
+          ? const _NoOverscrollPhysics()
+          : null,
       // Extra bottom inset: the host fades the last stretch at the fold, so
       // the final row must be able to scroll fully clear of the band.
       padding: EdgeInsets.only(bottom: tokens.spacing.step10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // What today opens on: the coach's line and the goals that need
-          // the user, ahead of the page's summary where that scrolls with
-          // the Agenda.
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step5),
-            child: DayCoachSection(date: draft.dayDate),
-          ),
           ?header,
           Padding(
             // step5 horizontal: the agenda shares the page's single left
@@ -135,68 +140,69 @@ class _AgendaViewState extends State<AgendaView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // What the day had due, from every category, done or not.
-                DayDueTasksSection(date: draft.dayDate),
-                if (draft.agendaItems.isNotEmpty || !hasPlan)
-                  SizedBox(height: tokens.spacing.sectionGap),
-                // Named like every group on the page. The fold above already
-                // says what is done, so the label says what is left.
-                if (draft.agendaItems.isNotEmpty)
-                  DaySectionHeader(
-                    label: context.messages.dailyOsNextTimelinePlanned,
-                    summary: context.messages.dailyOsNextAgendaLeft(
-                      open.length,
-                      formatMinutesCompact(
-                        open.fold<int>(
-                          0,
-                          (sum, e) => sum + (_plannedMinutesFor(e.item) ?? 0),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (draft.agendaItems.isNotEmpty)
+                DayAgendaProgress(
+                  items: [for (final (:item, start: _) in ordered) item],
+                  actualBlocks: widget.actualBlocks,
+                ),
+                if (showsPlan || draft.agendaItems.isEmpty && !hasPlan)
+                  SizedBox(height: tokens.spacing.step4),
+                // The plan has no label of its own: the head above speaks of it.
+                if (showsPlan)
                   DsRowsCard(
                     rows: [
-                      if (folds) ...[
+                      if (leftOnly || folds)
+                        ...open.map(row)
+                      else
+                        ...ordered.map(row),
+                      // Last, so what is on now is first.
+                      if (folds && !leftOnly) ...[
                         DayDoneFoldRow(
                           key: const ValueKey('daily_os_agenda_done_run'),
-                          count: doneRun.length,
-                          time: switch (doneRun.first.start) {
-                            final first? => formatClock(context, first),
-                            null => '—',
-                          },
+                          count: done.length,
                           expanded: _showDone,
                           onToggle: () =>
                               setState(() => _showDone = !_showDone),
                         ),
-                        if (_showDone) ...doneRun.map(row),
-                        ...ordered.skip(doneRun.length).map(row),
-                      ] else
-                        ...ordered.map(row),
+                        if (_showDone) ...done.map(row),
+                      ],
                     ],
                   ),
                 // "No plan yet" copy only when there genuinely is no plan;
                 // a real plan with zero agenda items keeps just the strip.
                 if (draft.agendaItems.isEmpty && !hasPlan) ...[
-                  // The same header as a planned day, so the empty row sits
-                  // in the page's label-then-card rhythm.
-                  DaySectionHeader(
-                    label: context.messages.dailyOsNextTimelinePlanned,
-                  ),
                   _AgendaEmptyState(onTap: widget.onStartCheckIn),
                 ],
                 // The day's events, and which are still to be completed.
-                DayEventsSection(date: draft.dayDate),
+                DayEventsSection(
+                  date: draft.dayDate,
+                  plannedEventIds: {
+                    for (final item in draft.agendaItems) ?item.eventId,
+                  },
+                ),
+                // What else the day had due, from every category.
+                DayDueTasksSection(
+                  date: draft.dayDate,
+                  hasPlannedItems: draft.agendaItems.isNotEmpty,
+                  plannedTaskIds: {
+                    for (final item in draft.agendaItems) ?item.taskId,
+                  },
+                ),
                 // The active goals as they stand on the day.
                 DayGoalsSection(date: draft.dayDate),
                 // Where the day's time went, a total per task; the Activity
                 // tab keeps the session-by-session list.
-                DayTaskTotalsCard(blocks: widget.actualBlocks),
-                // The planner's written word on the day, when asked: last,
-                // the long form of what the page already shows.
+                DayTaskTotalsCard(
+                  date: draft.dayDate,
+                  blocks: widget.actualBlocks,
+                ),
+                // What the planner wants confirmed is no errand for the start
+                // of the day's lists.
                 Padding(
-                  padding: EdgeInsets.only(top: tokens.spacing.sectionGap),
-                  child: DayBriefingCard(draft: draft),
+                  padding: EdgeInsets.only(top: tokens.spacing.step4),
+                  child: const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: KnowledgeNudge(),
+                  ),
                 ),
               ],
             ),
@@ -218,19 +224,6 @@ class _AgendaViewState extends State<AgendaView> {
     return minutes.isEmpty ? null : minutes.fold<int>(0, (a, b) => a + b);
   }
 
-  String? _whyReasonFor(AgendaItem item) {
-    if (item.linkedBlockIds.isEmpty) return null;
-    final firstId = item.linkedBlockIds.first;
-    for (final block in draft.blocks) {
-      if (block.id == firstId &&
-          block.type == TimeBlockType.ai &&
-          block.reason != null) {
-        return block.reason;
-      }
-    }
-    return null;
-  }
-
   VoidCallback? _taskTapFor(AgendaItem item) {
     final taskId = item.taskId;
     if (taskId == null || taskId.isEmpty) return null;
@@ -238,15 +231,14 @@ class _AgendaViewState extends State<AgendaView> {
   }
 }
 
-/// An agenda row that follows its linked task: the task's live category and
-/// title, or a visible fallback once the task is gone.
+/// An agenda row that follows its linked task or event: the live category and
+/// title and an event's status, or a visible fallback once it is gone.
 class _LiveAgendaRow extends ConsumerWidget {
   const new({
     required this.item,
     required this.date,
     required this.start,
     required this.plannedMinutes,
-    required this.whyReason,
     required this.onTap,
     required this.onRename,
     super.key,
@@ -256,21 +248,44 @@ class _LiveAgendaRow extends ConsumerWidget {
   final DateTime date;
   final DateTime? start;
   final int? plannedMinutes;
-  final String? whyReason;
   final VoidCallback? onTap;
   final ValueChanged<String>? onRename;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final liveTask = watchLiveTaskMetadata(ref, item.taskId);
+    final live = watchLiveTaskMetadata(
+      ref,
+      item.linkedId,
+      isEvent: item.eventId != null,
+    );
+    final eventId = item.eventId;
+    // With Events off no page opens an event.
+    final onTap =
+        eventId != null &&
+            (ref.watch(configFlagProvider(enableEventsFlag)).value ?? false)
+        ? () => beamToNamed('/events/$eventId')
+        : this.onTap;
     return DayAgendaRow(
-      item: item.copyWith(category: liveTask.categoryOr(item.category)),
+      item: item.copyWith(
+        title: live.hidden ? live.title : null,
+        category: live.categoryOr(item.category),
+      ),
       start: start,
       plannedMinutes: plannedMinutes,
-      displayTitle: liveTask.missing
+      displayTitle: live.missing
           ? context.messages.conflictDetailEntryNotFoundTitle
-          : liveTask.title,
-      whyReason: whyReason,
+          : live.title,
+      eventStatus: live.eventStatus,
+      oneLiner: switch (item.taskId) {
+        // Which task it was is only in the plan's words by now.
+        _? when live.missing => item.title,
+        // A private task's words show only while private entries do.
+        final taskId?
+            when !live.isPrivate ||
+                ref.watch(configFlagProvider(privateFlag)).value == true =>
+          ref.watch(taskOneLinerProvider(taskId)).value,
+        _ => null,
+      },
       onTap: onTap,
       onRename: onRename,
       focus:
@@ -332,4 +347,20 @@ class _AgendaEmptyState extends StatelessWidget {
       ],
     );
   }
+}
+
+/// macOS scrolling without the pull past either end: on a wide window the
+/// list would be dragged away from the header standing still above it, as if
+/// it were pulled to refresh.
+class _NoOverscrollPhysics extends BouncingScrollPhysics {
+  const new({super.parent})
+    : super(decelerationRate: ScrollDecelerationRate.fast);
+
+  @override
+  _NoOverscrollPhysics applyTo(ScrollPhysics? ancestor) =>
+      _NoOverscrollPhysics(parent: buildParent(ancestor));
+
+  @override
+  double applyBoundaryConditions(ScrollMetrics position, double value) =>
+      const ClampingScrollPhysics().applyBoundaryConditions(position, value);
 }

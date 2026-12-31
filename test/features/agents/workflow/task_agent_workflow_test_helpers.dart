@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
+import 'package:lotti/classes/agents/task_chat_line.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_input.dart';
 import 'package:lotti/classes/entity_definitions.dart';
@@ -269,6 +270,7 @@ TaskAgentWorkflow createTestWorkflow({
   AgentInputCaptureService? inputCaptureService,
   AgentLogLlmSummarizer? logSummarizer,
   DomainLogger? domainLogger,
+  TaskChatReader? readTaskChat,
   int compactionTailBudgetTokens = 50000,
   int compactionTailRetainTokens = 20000,
 }) {
@@ -288,6 +290,7 @@ TaskAgentWorkflow createTestWorkflow({
     inputCaptureService: inputCaptureService,
     logSummarizer: logSummarizer,
     domainLogger: domainLogger ?? MockDomainLogger(),
+    readTaskChat: readTaskChat,
     compactionTailBudgetTokens: compactionTailBudgetTokens,
     compactionTailRetainTokens: compactionTailRetainTokens,
   );

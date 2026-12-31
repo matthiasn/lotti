@@ -52,7 +52,10 @@ void main() {
       );
       final resolvedProfile = makeResolvedProfile();
       when(
-        () => mockProfileResolver.resolveByProfileId('category-profile-1'),
+        () => mockProfileResolver.resolveByProfileId(
+          'category-profile-1',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).thenAnswer((_) async => resolvedProfile);
 
       final result = await resolverWithCategory.resolveForCategory(
@@ -61,7 +64,10 @@ void main() {
 
       expect(result, equals(resolvedProfile));
       verify(
-        () => mockProfileResolver.resolveByProfileId('category-profile-1'),
+        () => mockProfileResolver.resolveByProfileId(
+          'category-profile-1',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).called(1);
       // Agent path must not be consulted for the category fallback.
       verifyNever(
@@ -74,7 +80,10 @@ void main() {
 
       expect(result, isNull);
       verifyNever(
-        () => mockProfileResolver.resolveByProfileId(any()),
+        () => mockProfileResolver.resolveByProfileId(
+          any(),
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       );
     });
 
@@ -93,7 +102,10 @@ void main() {
 
       expect(result, isNull);
       verifyNever(
-        () => mockProfileResolver.resolveByProfileId(any()),
+        () => mockProfileResolver.resolveByProfileId(
+          any(),
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       );
     });
 
@@ -106,7 +118,10 @@ void main() {
         categoryProfileLookup: (_) async => 'broken-profile',
       );
       when(
-        () => mockProfileResolver.resolveByProfileId('broken-profile'),
+        () => mockProfileResolver.resolveByProfileId(
+          'broken-profile',
+          allowSpeechOnly: any(named: 'allowSpeechOnly'),
+        ),
       ).thenAnswer((_) async => null);
 
       final result = await resolverWithCategory.resolveForCategory('cat');

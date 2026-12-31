@@ -2596,6 +2596,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiProviderTaglineOpenAi => 'GPT family · vision + reasoning';
 
   @override
+  String get aiProviderTinyAsrName => 'TinyASR (on device)';
+
+  @override
   String get aiProviderUnknownName => 'AI provider';
 
   @override
@@ -4413,11 +4416,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show project management features for organizing tasks into projects.';
 
   @override
-  String get configFlagEnableQueryChat => 'Experimental task chat';
+  String get configFlagEnableQueryChat => 'Task chat';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Show chat for tasks, projects and categories. Disabled by default.';
+      'Show chats for tasks, projects and categories.';
 
   @override
   String get configFlagEnableRelationships => 'Enable People page';
@@ -5174,20 +5177,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up a model for Daily OS to write the briefing.';
 
   @override
-  String get dailyOsBriefingProgressLabel => 'Done so far';
+  String get dailyOsBriefingOpen => 'Briefing';
 
   @override
-  String get dailyOsBriefingRemainingLabel => 'Still open';
+  String dailyOsBriefingOutdated(String time) {
+    return 'Written: $time. The day has moved on.';
+  }
+
+  @override
+  String get dailyOsBriefingReadAloud => 'Read briefing aloud';
 
   @override
   String get dailyOsBriefingTimeLabel => 'Time';
 
   @override
-  String get dailyOsBriefingTitle => 'Day briefing';
-
-  @override
   String get dailyOsBriefingUnreadable =>
       'The model\'s answer held no briefing. Try again.';
+
+  @override
+  String get dailyOsBriefingWriting => 'Writing the briefing';
 
   @override
   String get dailyOsDayPlan => 'Day Plan';
@@ -5234,9 +5242,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsEveningPlanTitle => 'Evening plan';
-
-  @override
-  String get dailyOsGoalsToday => 'Your goals today';
 
   @override
   String get dailyOsNextActivityActionFailed =>
@@ -5333,6 +5338,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextActivityWaitingForNetwork => 'Waiting for connection';
 
   @override
+  String dailyOsNextAgendaBudgetLeft(String duration) {
+    return '$duration of budget left';
+  }
+
+  @override
+  String dailyOsNextAgendaBudgetOver(String duration) {
+    return '$duration over budget';
+  }
+
+  @override
+  String get dailyOsNextAgendaBudgetUsed => 'budget used up';
+
+  @override
   String dailyOsNextAgendaCapacityOf(String capacity) {
     return 'of $capacity';
   }
@@ -5357,6 +5375,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaDue => 'Due';
 
   @override
+  String get dailyOsNextAgendaDueNotPlanned => 'Due and not planned';
+
+  @override
   String get dailyOsNextAgendaFocus => 'Focus';
 
   @override
@@ -5369,11 +5390,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaFocusPick => 'Pick the day\'s focus';
 
   @override
+  String dailyOsNextAgendaGoalLeft(String amount, int days, String period) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$amount left today',
+        'week': '$amount left this week',
+        'month': '$amount left this month',
+        'other': '$amount left · last $days days',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextAgendaGoalReached(int days, String period, String reading) {
+    String _temp0 = intl.Intl.selectLogic(
+      period,
+      {
+        'day': '$reading today',
+        'week': '$reading this week',
+        'month': '$reading this month',
+        'other': '$reading in $days days',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Hide finished items';
 
   @override
-  String dailyOsNextAgendaLeft(int count, String duration) {
-    return '$count left · $duration';
+  String dailyOsNextAgendaLeftOf(int left, int total) {
+    return '$left of $total left';
   }
 
   @override
@@ -5383,7 +5432,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaNow => 'Now';
 
   @override
+  String get dailyOsNextAgendaPlanDone => 'Plan done';
+
+  @override
+  String get dailyOsNextAgendaShowAll => 'All';
+
+  @override
   String get dailyOsNextAgendaShowDone => 'Show finished items';
+
+  @override
+  String get dailyOsNextAgendaShowLeft => 'What’s left';
+
+  @override
+  String dailyOsNextAgendaSoFar(String duration) {
+    return '$duration so far';
+  }
+
+  @override
+  String dailyOsNextAgendaSpent(String duration) {
+    return '$duration spent';
+  }
 
   @override
   String get dailyOsNextAgendaStateDone => 'Done';
@@ -5401,7 +5469,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextAgendaStateUntouched => 'No time recorded';
 
   @override
-  String get dailyOsNextAgendaTaskTotals => 'Time per task';
+  String dailyOsNextAgendaTimeInAll(String duration) {
+    return '$duration in all';
+  }
+
+  @override
+  String get dailyOsNextAgendaTimeNoTask => 'Not on a task';
+
+  @override
+  String get dailyOsNextAgendaTimeSpent => 'Time spent';
+
+  @override
+  String get dailyOsNextAgendaTimeSpentToday => 'Time spent today';
+
+  @override
+  String get dailyOsNextBlockCreateEvent => 'Create an event';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Create a task';
@@ -5415,6 +5497,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockEditNameLabel => 'Title';
+
+  @override
+  String get dailyOsNextBlockEditOpenEvent => 'Open event';
 
   @override
   String get dailyOsNextBlockEditOpenTask => 'Open task';
@@ -5438,7 +5523,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextBlockEditWhyLabel => 'Why this time';
 
   @override
+  String get dailyOsNextBlockEventCreated => 'Event created.';
+
+  @override
+  String get dailyOsNextBlockEventCreatedNotLinked =>
+      'Event created, but not linked to this block.';
+
+  @override
+  String get dailyOsNextBlockEventLinked => 'Linked to the event.';
+
+  @override
+  String get dailyOsNextBlockEventUnlinked => 'Unlinked from the event.';
+
+  @override
   String get dailyOsNextBlockLinked => 'Linked to the task.';
+
+  @override
+  String get dailyOsNextBlockLinkEvent => 'Link to an event';
 
   @override
   String get dailyOsNextBlockLinkTask => 'Link to a task';
@@ -5467,6 +5568,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextBlockUnlinked => 'Unlinked from the task.';
+
+  @override
+  String get dailyOsNextBlockUnlinkEvent => 'Unlink event';
 
   @override
   String get dailyOsNextBlockUnlinkTask => 'Unlink task';
@@ -6041,6 +6145,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyOsPlannerChatEmpty =>
       'Tell me what this day should hold. I\'ll draft the plan beside you and change it as we talk.';
+
+  @override
+  String get dailyOsPlannerChatFailedInactive =>
+      'This day\'s planner isn\'t running. Open its details at the top to resume or remove it.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoAnswer =>
+      'The planner didn\'t finish an answer. Try again, or ask for less at once.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoChat =>
+      'This past day has no chat of its own, so it can\'t be changed here.';
+
+  @override
+  String get dailyOsPlannerChatFailedNoModel =>
+      'No AI model is set up for the planner. Choose one in Settings.';
 
   @override
   String get dailyOsPlannerChatHint => 'What do you want to get done?';
@@ -7364,6 +7484,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get documentProposalDiscuss => 'Discuss';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Let’s go through “$title” before you write it.';
+  }
+
+  @override
   String get documentProposalDismiss => 'Dismiss';
 
   @override
@@ -7485,11 +7613,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Customized';
 
   @override
-  String get documentSkillDefaultCodingName => 'Coding prompt';
+  String get documentSkillDefaultCodingName => 'Spec';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Instructions for an AI coding assistant such as Claude Code or Codex.';
+      'What to build, why, and how to tell it is done. For a person or a coding agent such as Claude Code or Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'Follow-up email';
@@ -7760,6 +7888,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Writes a recap from the event\'s photos and notes with built-in AI.';
 
   @override
+  String eventConsentBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'It gets the name, your notes, the place, who was there and $count photos.',
+      one:
+          'It gets the name, your notes, the place, who was there and 1 photo.',
+      zero: 'It gets the name, your notes, the place and who was there.',
+    );
+    return '$_temp0 That includes voice notes, tasks and whatever else you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.';
+  }
+
+  @override
+  String get eventConsentLater => 'Let an agent read it';
+
+  @override
+  String get eventConsentNoBody => 'Nothing here goes to a model on its own.';
+
+  @override
+  String get eventConsentNoTitle => 'No agent on this event';
+
+  @override
+  String get eventConsentNotNow => 'Not now';
+
+  @override
+  String get eventConsentTitle => 'Let an agent read this event?';
+
+  @override
+  String get eventConsentYes => 'Yes, let it read';
+
+  @override
   String get eventNameLabel => 'Event:';
 
   @override
@@ -7936,6 +8096,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Automatic inference is off for this event\'s category, so its photos won\'t be analyzed and its voice memos won\'t be transcribed on their own.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cancelled',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Change cover';
 
   @override
@@ -7948,13 +8118,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventsEmptyTitle => 'No events yet';
 
   @override
+  String get eventsFilterAllExceptCancelled => 'All except cancelled';
+
+  @override
   String get eventsFilterToComplete => 'Still to complete';
 
   @override
   String get eventsFilterTooltip => 'Filter events';
 
   @override
-  String get eventsFilterWithoutFinalReport => 'No final report';
+  String get eventsFilterWithoutFinalReport => 'Without a final report';
 
   @override
   String eventsFromPostAdded(String title) {
@@ -8038,6 +8211,264 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventsFromPostWeek => '± 1 week';
+
+  @override
+  String get eventShareAddCaption => 'Add the description';
+
+  @override
+  String eventShareAddPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count photos',
+      one: 'Add 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareAddTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count texts',
+      one: 'Add 1 text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareAfterEvent => 'Recorded after the event';
+
+  @override
+  String get eventShareAll => 'All';
+
+  @override
+  String get eventShareChangeSpot => 'Change the spot';
+
+  @override
+  String get eventShareChooseSpot => 'Choose the spot';
+
+  @override
+  String get eventShareCredit => 'Generated with Lotti';
+
+  @override
+  String get eventShareCrop => 'Crop';
+
+  @override
+  String eventShareCropTo(String spot) {
+    return 'Crop: $spot';
+  }
+
+  @override
+  String get eventShareFrameBlurred =>
+      'The photo is not sharp enough to go closer.';
+
+  @override
+  String get eventShareFrameLarger => 'Larger';
+
+  @override
+  String get eventShareFramePhoto => 'Zoom in or crop';
+
+  @override
+  String get eventShareFrameSmaller => 'Smaller';
+
+  @override
+  String get eventShareFrameTitle => 'What should be seen?';
+
+  @override
+  String eventShareGets(Object provider) {
+    return '$provider gets your words, stop names and times. No photos.';
+  }
+
+  @override
+  String get eventShareHideMap => 'Hide the map';
+
+  @override
+  String get eventShareHidePeople => 'Leave out who was there';
+
+  @override
+  String get eventShareHideReport => 'Hide your report';
+
+  @override
+  String eventShareMoveBefore(String stop, String other) {
+    return 'Move $stop before $other';
+  }
+
+  @override
+  String eventShareMoveFirst(Object stop) {
+    return 'Move $stop to the start';
+  }
+
+  @override
+  String eventShareMoveLast(String stop) {
+    return 'Move $stop to the end';
+  }
+
+  @override
+  String get eventShareNameStop => 'Name this stop';
+
+  @override
+  String eventShareNameStopAt(String time) {
+    return 'Name of the stop at $time';
+  }
+
+  @override
+  String get eventShareNoConnection => 'Needs a connection';
+
+  @override
+  String get eventShareNone => 'None';
+
+  @override
+  String get eventShareNotWritten => 'Said or imported';
+
+  @override
+  String eventSharePageNumber(int page, int pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String eventSharePageOf(int page, int pages) {
+    return '$page of $pages';
+  }
+
+  @override
+  String eventSharePages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventSharePause => 'Pause';
+
+  @override
+  String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventSharePlay => 'Play';
+
+  @override
+  String get eventSharePreview => 'Preview';
+
+  @override
+  String eventShareProposal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareRemoveCaption => 'Remove the description';
+
+  @override
+  String eventShareRemovePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count photos',
+      one: 'Remove 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareRemoveTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count texts',
+      one: 'Remove 1 text',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareReport => 'Your report';
+
+  @override
+  String get eventShareSave => 'Save…';
+
+  @override
+  String eventShareSaved(String name) {
+    return 'Saved: $name';
+  }
+
+  @override
+  String get eventShareSayHint => 'What should change?';
+
+  @override
+  String get eventShareSayNoModel =>
+      'Set up an AI model for this event\'s category to say what should change.';
+
+  @override
+  String get eventShareSayNothing =>
+      'No change came out of that. Say it another way.';
+
+  @override
+  String get eventShareShare => 'Share…';
+
+  @override
+  String get eventShareShowMap => 'Show the map';
+
+  @override
+  String get eventShareShowPeople => 'Say who was there';
+
+  @override
+  String get eventShareShowReport => 'Show your report';
+
+  @override
+  String eventShareSlideNumber(int page, int pages) {
+    return 'Slide $page of $pages';
+  }
+
+  @override
+  String get eventShareStory => 'Story';
+
+  @override
+  String get eventShareThinking => 'Working it out…';
+
+  @override
+  String get eventShareTitle => 'Share summary';
+
+  @override
+  String get eventShareWhichPhoto => 'Which photo?';
+
+  @override
+  String get eventShareWholePhoto => 'Show the whole photo';
+
+  @override
+  String eventShareWith(String people) {
+    return 'with $people';
+  }
+
+  @override
+  String get eventShareZoomIn => 'Zoom in';
+
+  @override
+  String eventShareZoomInOn(String spot) {
+    return 'Zoom in: $spot';
+  }
+
+  @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'In $days days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get eventsIntensityClear => 'Clearly';
@@ -8128,6 +8559,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventsPhotosSection => 'Photos';
+
+  @override
+  String get eventsPhotoTilesTooltip => 'Photo tiles';
 
   @override
   String get eventsPlacesNoneDuringEvent =>
@@ -8539,10 +8973,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A tentative event titled with your words';
 
   @override
-  String get frontDoorMakePrompt => 'Task with a coding prompt';
+  String get frontDoorMakePrompt => 'Task with a spec';
 
   @override
-  String get frontDoorMakePromptHint => 'A task, and a prompt from your words';
+  String get frontDoorMakePromptHint => 'A task, and a spec from your words';
 
   @override
   String get frontDoorMakeTask => 'Make it a task';
@@ -8575,7 +9009,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frontDoorProjectCreated => 'Made into a project';
 
   @override
-  String get frontDoorPromptRequested => 'coding prompt requested';
+  String get frontDoorPromptRequested => 'spec requested';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8651,15 +9085,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frontPreviewCoverFailed => 'The cover could not be drawn';
 
   @override
-  String get frontPreviewPromptFailed =>
-      'The coding prompt could not be written';
+  String get frontPreviewPromptFailed => 'The spec could not be written';
 
   @override
-  String get frontPreviewPromptToReview =>
-      'Coding prompt ready to review on the task';
+  String get frontPreviewPromptToReview => 'Spec ready to review on the task';
 
   @override
-  String get frontPreviewPromptWriting => 'Writing the coding prompt…';
+  String get frontPreviewPromptWriting => 'Writing the spec…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Lines added';
@@ -13552,6 +13984,134 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get momentAnswerHint => 'Take your time';
+
+  @override
+  String get momentAnswerLabel => 'Your answer';
+
+  @override
+  String get momentAnswerNotSaved => 'Your answer is not saved.';
+
+  @override
+  String get momentAnswerSave => 'Save entry';
+
+  @override
+  String momentMissingPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people could not be added',
+      one: '1 person could not be added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentMissingPictures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos or videos could not be added',
+      one: '1 photo or video could not be added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteMood(String mood) {
+    String _temp0 = intl.Intl.selectLogic(
+      mood,
+      {
+        'veryUnpleasant': 'very unpleasant',
+        'unpleasant': 'unpleasant',
+        'slightlyUnpleasant': 'slightly unpleasant',
+        'slightlyPleasant': 'slightly pleasant',
+        'pleasant': 'pleasant',
+        'veryPleasant': 'very pleasant',
+        'other': 'neutral',
+      },
+    );
+    return 'Mood: $_temp0';
+  }
+
+  @override
+  String momentNotePlace(String places) {
+    return 'Place: $places';
+  }
+
+  @override
+  String get momentNotesLabel => 'Anything to add?';
+
+  @override
+  String momentNoteSteps(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentNoteWith(String names) {
+    return 'With: $names';
+  }
+
+  @override
+  String get momentNoteWorkout => 'Workout';
+
+  @override
+  String get momentNotSaved => 'The draft is not saved.';
+
+  @override
+  String momentPhotoRemove(int number) {
+    return 'Leave out photo $number';
+  }
+
+  @override
+  String get momentPick => 'Pick a moment';
+
+  @override
+  String get momentPickFailed => 'The suggestions could not be opened';
+
+  @override
+  String get momentPickHint =>
+      'From Apple’s journaling suggestions. Lotti sees only what you pick.';
+
+  @override
+  String get momentPicturesTitle => 'Photos and videos';
+
+  @override
+  String get momentPlaceOnMap => 'A place on the map';
+
+  @override
+  String get momentPlaceRemove => 'Leave out the place';
+
+  @override
+  String get momentQuestionTitle => 'A question for you';
+
+  @override
+  String get momentReopen => 'Reopen';
+
+  @override
+  String momentSaving(int number, int total) {
+    return 'Adding $number of $total';
+  }
+
+  @override
+  String momentVideoRemove(int number) {
+    return 'Leave out video $number';
+  }
+
+  @override
+  String get momentWhoIsComing => 'Who is coming?';
+
+  @override
   String get multiSelectAddButton => 'Add';
 
   @override
@@ -13892,6 +14452,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recommended';
 
   @override
+  String get onboardingConnectTinyAsrTagline =>
+      'On this device · speech to text';
+
+  @override
   String get onboardingFirstTaskCreatedTitle => 'Your first task is ready';
 
   @override
@@ -13925,6 +14489,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingMetricsYes => 'yes';
+
+  @override
+  String get onboardingSpeechModelLanguage => 'Language you speak';
+
+  @override
+  String get onboardingSpeechModelText =>
+      'With TinyASR I write down what you say, on this device and in one language. For everything else I do with AI, add another provider later in Settings.';
+
+  @override
+  String get onboardingSpeechModelTitle => 'No key needed, just one download.';
 
   @override
   String onboardingStageProgress(int current, int total) {
@@ -15099,9 +15673,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get queryCloseChat => 'Close chat';
 
   @override
-  String get queryCollapseChat => 'Collapse chat';
-
-  @override
   String get queryCopied => 'Copied';
 
   @override
@@ -15155,6 +15726,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ask about decisions and earlier work. Answers distinguish summaries from exact passages.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.';
+
+  @override
   String get queryExactStoredText => 'Exact stored text';
 
   @override
@@ -15168,9 +15743,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get queryExampleSuggestion => 'Was that a decision or a suggestion?';
-
-  @override
-  String get queryExpandChat => 'Expand chat';
 
   @override
   String get queryExpanding => 'Checking other entries in this category…';
@@ -15377,6 +15949,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Ask $agentName about this task';
   }
+
+  @override
+  String get queryWriteItNow => 'Write it now';
 
   @override
   String get queueCatchUpNowButton => 'Catch up now';
@@ -15985,17 +16560,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String relationshipDueDay(String day) {
     return 'Due $day';
-  }
-
-  @override
-  String relationshipDueSince(String day, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days overdue',
-      one: '1 day overdue',
-    );
-    return 'Due since $day · $_temp0';
   }
 
   @override
@@ -18716,6 +19280,135 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get speechLanguageAfrikaans => 'Afrikaans';
+
+  @override
+  String get speechLanguageAlbanian => 'Albanian';
+
+  @override
+  String get speechLanguageAmharic => 'Amharic';
+
+  @override
+  String get speechLanguageArmenian => 'Armenian';
+
+  @override
+  String get speechLanguageAssamese => 'Assamese';
+
+  @override
+  String get speechLanguageAzerbaijani => 'Azerbaijani';
+
+  @override
+  String get speechLanguageBashkir => 'Bashkir';
+
+  @override
+  String get speechLanguageBelarusian => 'Belarusian';
+
+  @override
+  String get speechLanguageBosnian => 'Bosnian';
+
+  @override
+  String get speechLanguageBurmese => 'Burmese';
+
+  @override
+  String get speechLanguageChineseSimplified => 'Chinese (Simplified)';
+
+  @override
+  String get speechLanguageChineseTraditional => 'Chinese (Traditional)';
+
+  @override
+  String get speechLanguageGeorgian => 'Georgian';
+
+  @override
+  String get speechLanguageGujarati => 'Gujarati';
+
+  @override
+  String get speechLanguageIcelandic => 'Icelandic';
+
+  @override
+  String get speechLanguageKannada => 'Kannada';
+
+  @override
+  String get speechLanguageKazakh => 'Kazakh';
+
+  @override
+  String get speechLanguageKhmer => 'Khmer';
+
+  @override
+  String get speechLanguageKurdishKurmanji => 'Kurdish (Kurmanji)';
+
+  @override
+  String get speechLanguageKurdishSorani => 'Kurdish (Sorani)';
+
+  @override
+  String get speechLanguageKyrgyz => 'Kyrgyz';
+
+  @override
+  String get speechLanguageLao => 'Lao';
+
+  @override
+  String get speechLanguageMacedonian => 'Macedonian';
+
+  @override
+  String get speechLanguageMalay => 'Malay';
+
+  @override
+  String get speechLanguageMalayalam => 'Malayalam';
+
+  @override
+  String get speechLanguageMarathi => 'Marathi';
+
+  @override
+  String get speechLanguageMongolian => 'Mongolian';
+
+  @override
+  String get speechLanguageNorwegianBokmal => 'Norwegian Bokmål';
+
+  @override
+  String get speechLanguageNorwegianNynorsk => 'Norwegian Nynorsk';
+
+  @override
+  String get speechLanguageOdia => 'Odia';
+
+  @override
+  String get speechLanguagePersian => 'Persian';
+
+  @override
+  String get speechLanguagePunjabi => 'Punjabi';
+
+  @override
+  String get speechLanguageSerbianCyrillic => 'Serbian (Cyrillic)';
+
+  @override
+  String get speechLanguageSerbianLatin => 'Serbian (Latin)';
+
+  @override
+  String get speechLanguageSinhala => 'Sinhala';
+
+  @override
+  String get speechLanguageTajik => 'Tajik';
+
+  @override
+  String get speechLanguageTamil => 'Tamil';
+
+  @override
+  String get speechLanguageTatar => 'Tatar';
+
+  @override
+  String get speechLanguageTelugu => 'Telugu';
+
+  @override
+  String get speechLanguageTurkmen => 'Turkmen';
+
+  @override
+  String get speechLanguageUrdu => 'Urdu';
+
+  @override
+  String get speechLanguageUzbekCyrillic => 'Uzbek (Cyrillic)';
+
+  @override
+  String get speechLanguageUzbekLatin => 'Uzbek (Latin)';
+
+  @override
   String get speechModalSelectLanguage => 'Select Language';
 
   @override
@@ -20232,12 +20925,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Written by the agent';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Written by you';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Written by $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill by the agent';
-  }
+  String get taskDocumentsWrittenByYou => 'Written by you';
 
   @override
   String get taskDueDateLabel => 'Due date';
@@ -21494,6 +22187,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeTunnelYourDay => 'Your day';
+
+  @override
+  String tinyAsrModelSize(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String get tinyAsrProviderDescription =>
+      'Transcribe speech on this device without a server. Download the languages you speak, then select one in your inference profile.';
+
+  @override
+  String get tinyAsrSearchHint => 'Search languages';
 
   @override
   String get transcriptCorrectionNotSaved =>

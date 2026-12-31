@@ -102,12 +102,16 @@ class AgentTestBench {
     this.reportTodoAction,
     this._extraOverrides = const [],
     this.width,
+    this.wrap,
   });
 
   /// Constrains the card to a fixed width, independent of the screen size in
   /// [_mediaQueryData] — used to render the card as it appears inside a narrow
   /// resizable task pane on a wide desktop.
   final double? width;
+
+  /// Puts the card inside the page it stands on, e.g. a `QueryCompanion`.
+  final Widget Function(Widget card)? wrap;
   final VoidCallback? onSuggestionResolveStart;
 
   /// Handed to the card as its `onOpenLinkedTask`.
@@ -190,7 +194,7 @@ class AgentTestBench {
 
   Widget build() {
     final identity = _identity ?? makeTestIdentity();
-    final card = width == null
+    final summary = width == null
         ? SingleChildScrollView(
             child: AiSummaryCard(
               taskId: taskId,
@@ -213,6 +217,7 @@ class AgentTestBench {
               ),
             ),
           );
+    final card = wrap?.call(summary) ?? summary;
     return RiverpodWidgetTestBench(
       mediaQueryData: _mediaQueryData,
       theme: theme,
@@ -276,7 +281,9 @@ class AgentTestBench {
         ttsModelRepositoryProvider.overrideWithValue(FakeTtsModelRepository()),
         ..._extraOverrides,
       ],
-      child: padding == null ? card : Padding(padding: padding!, child: card),
+      child: padding == null
+          ? card
+          : Padding(padding: padding!, child: wrap?.call(card) ?? card),
     );
   }
 }

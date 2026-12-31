@@ -113,6 +113,31 @@ void main() {
   });
 
   group('AiProfileCard rendering', () {
+    for (final type in [
+      InferenceProviderType.tinyAsr,
+      InferenceProviderType.gemini,
+    ]) {
+      testWidgets('a ${type.name} profile lists a thinking model only when it '
+          'has one', (tester) async {
+        await tester.pumpWidget(
+          makeTestableWidget(
+            AiProfileCard(
+              profile: hProfile(thinking: 'm', transcription: 'm'),
+              isInUse: false,
+              providerTypeFor: () => type,
+              modelLookup: (id) => 'The model',
+              onTap: () {},
+            ),
+          ),
+        );
+        await tester.pump();
+        final thinks = type == InferenceProviderType.gemini;
+        expect(find.text('Thinking'), thinks ? findsOne : findsNothing);
+        expect(find.text('Transcription'), findsOne);
+        expect(find.text('The model'), findsNWidgets(thinks ? 2 : 1));
+      });
+    }
+
     testWidgets(
       'profiles something routes through render the in-use badge',
       (tester) async {

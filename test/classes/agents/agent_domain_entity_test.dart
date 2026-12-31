@@ -8,6 +8,7 @@ import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/attention_negotiation.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/day_agent_plan_models.dart';
+import 'package:lotti/classes/day_briefing_data.dart';
 import 'package:lotti/classes/day_directive_models.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/evening_plan.dart';
@@ -101,6 +102,24 @@ void main() {
 
       expect(roundtrip(original), original);
       expect(original.toJson()['runtimeType'], 'dayTaskNotes');
+    });
+
+    test('the briefing of a day keeps its words, lines and hours', () {
+      final original = AgentDomainEntity.dayBriefing(
+        id: 'day_briefing:dayplan-2026-05-26',
+        agentId: 'daily_os_planner',
+        dayId: 'dayplan-2026-05-26',
+        data: const DayBriefingData(
+          lead: 'The feeder comes first.',
+          mayNamePrivate: true,
+        ),
+        createdAt: createdAt,
+        updatedAt: createdAt,
+        vectorClock: const VectorClock({'node-1': 1}),
+      );
+
+      expect(roundtrip(original), original);
+      expect(original.toJson()['runtimeType'], 'dayBriefing');
     });
 
     group('AgentIdentityEntity (agent variant)', () {

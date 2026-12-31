@@ -9,8 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// [summary] right-aligned in caption figures ("4h 35m · 3 done"). Every
 /// group on the page is named the same way, a `step2` above its card and
 /// starting on the card's left edge — the line the page's title and tabs
-/// stand on; the summary ends where the rows' figures do, short of the
-/// chevron slot they keep.
+/// stand on; the summary ends on its other edge.
 class DaySectionHeader extends StatelessWidget {
   const new({required this.label, this.summary, super.key});
 
@@ -21,37 +20,44 @@ class DaySectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final summary = this.summary;
+    final name = Text(
+      label,
+      style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+        color: tokens.colors.text.highEmphasis,
+      ),
+    );
+    final sum = summary == null
+        ? null
+        : Text(
+            summary,
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: tokens.colors.text.lowEmphasis,
+              fontFeatures: dayFigures,
+            ),
+          );
     // The label on the card's edge, never between it and the rows' times
-    // (right-aligned, so they start at no fixed line); the summary, short of
-    // the chevron slot every row keeps, ends on the rows' figures' edge.
+    // (right-aligned, so they start at no fixed line); the summary ends on
+    // its other edge.
     return Padding(
-      padding: EdgeInsets.only(
-        right: DayRowScaffold.inset(context) + DayRowTrailing.slotWidth(tokens),
-        bottom: tokens.spacing.step2,
-      ),
-      child: Row(
-        // The label and its summary share a baseline, whatever their sizes.
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-                color: tokens.colors.text.highEmphasis,
-              ),
+      padding: EdgeInsets.only(bottom: tokens.spacing.step2),
+      child: DayRowScaffold.isCramped(context)
+          // Read large, the summary goes under a label that needs its line.
+          ? Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: tokens.spacing.step3,
+              children: [name, ?sum],
+            )
+          : Row(
+              // The label and its summary share a baseline, whatever their
+              // sizes.
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(child: name),
+                ?sum,
+              ],
             ),
-          ),
-          if (summary != null)
-            Text(
-              summary,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: tokens.colors.text.lowEmphasis,
-                fontFeatures: dayFigures,
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

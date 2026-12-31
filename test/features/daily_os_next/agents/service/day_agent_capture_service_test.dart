@@ -10,6 +10,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
+import 'package:lotti/utils/day_agent_capture_helpers.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -23,7 +24,6 @@ import '../../../categories/test_utils.dart';
 const _agentId = 'day-agent-001';
 const _threadId = 'thread-001';
 const _runKey = 'run-key-001';
-final _now = DateTime(2026, 5, 25, 9);
 
 Task _task({
   required String id,
@@ -382,15 +382,10 @@ void main() {
       });
     });
 
-    test('a skipped final hour does not move today to another date', () {
+    test('a skipped final hour does not move a due day to another date', () {
       final due =
-          dueFromAnchor('today', tz.TZDateTime(nuuk, 2026, 3, 28, 12))!
-              as tz.TZDateTime;
+          endOfDay(tz.TZDateTime(nuuk, 2026, 3, 28, 12)) as tz.TZDateTime;
       expect(due.location, same(nuuk));
-      expect(
-        dueFromAnchor('tomorrow', tz.TZDateTime(nuuk, 2026, 3, 27, 23, 30)),
-        due,
-      );
       expect(
         (due.month, due.day, due.hour, due.minute, due.second, due.millisecond),
         (3, 28, 22, 59, 59, 999),
@@ -399,30 +394,43 @@ void main() {
 
     test('an offset can bring a boundary date into the supported range', () {
       expect(
-        dueFromAnchor('-271821-04-19T23:30:00-01:00', _now),
+        dueFromArgument('-271821-04-19T23:30:00-01:00'),
         DateTime.utc(-271821, 4, 20, 0, 30),
       );
       expect(
-        () => dueFromAnchor('999999-12-01', _now),
+        () => dueFromArgument('999999-12-01'),
         throwsA(isA<DayAgentCaptureException>()),
       );
     });
 
-    test('tomorrow follows the Berlin calendar and preserves the zone', () {
-      for (final (month, day, hour) in [(3, 28, 23), (10, 25, 0)]) {
-        final due = dueFromAnchor(
-          'tomorrow',
-          tz.TZDateTime(berlin, 2026, month, day, hour, 30),
-        );
+    test('the end of a day follows the Berlin calendar and preserves the '
+        'zone', () {
+      for (final (month, day) in [(3, 29), (10, 26)]) {
         expect(
-          due,
-          tz.TZDateTime(berlin, 2026, month, day + 1, 23, 59, 59, 999),
+          endOfDay(tz.TZDateTime(berlin, 2026, month, day, 0, 30)),
+          tz.TZDateTime(berlin, 2026, month, day, 23, 59, 59, 999),
         );
       }
+    });
+
+    test('a date is due by its end, a date-time at its time', () {
       expect(
-        dueFromAnchor('tomorrow', DateTime.utc(2027, 12, 31)),
-        DateTime.utc(2028, 1, 1, 23, 59, 59, 999),
+        dueFromArgument(' 2026-12-31 '),
+        DateTime(2026, 12, 31, 23, 59, 59, 999),
       );
+      expect(
+        dueFromArgument('2026-12-31T17:00:00'),
+        DateTime(2026, 12, 31, 17),
+      );
+    });
+
+    test('a relative day is refused, not guessed at', () {
+      for (final word in ['today', 'Tomorrow', 'next week']) {
+        expect(
+          () => dueFromArgument(word),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+      }
     });
 
     test('rejects date overflow before applying an ISO offset', () {
@@ -435,12 +443,12 @@ void main() {
         '2026-01-00',
       ]) {
         expect(
-          () => dueFromAnchor(input, _now),
+          () => dueFromArgument(input),
           throwsA(isA<DayAgentCaptureException>()),
         );
       }
       expect(
-        dueFromAnchor('2028-02-29T00:15:00+02:00', _now),
+        dueFromArgument('2028-02-29T00:15:00+02:00'),
         DateTime.utc(2028, 2, 28, 22, 15),
       );
     });

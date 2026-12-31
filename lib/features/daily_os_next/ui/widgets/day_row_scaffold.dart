@@ -24,15 +24,18 @@ const List<FontFeature> dayFigures = [FontFeature.tabularFigures()];
 /// widest time the device's clock writes ([timeColumnWidth]), so every row
 /// on the page shares it and no width is spent on a fixed guess.
 ///
-/// A row with no [time] and no [timeOverline] — one in a card whose rows
-/// have no time at all, such as the agenda's focus, due tasks and goals —
-/// drops the time column and its gutter, so its mark starts at the row's
-/// inset instead of after an empty column. Timed rows without a time pass
-/// "—" and keep the column.
+/// Every row keeps the time column, one without a time too, so all names on
+/// the page start on one line. A row can put something else there: a short
+/// figure as its [time], or a [timeMark].
 ///
 /// [below] — the row's meta, reason or actions — starts under [child] and
 /// runs under [trailing] too: only the first line gives up width to the
 /// figure.
+///
+/// On a phone ([isStacked]) the columns would cost the words a third of the
+/// row: there the mark, the time, "Now" and the trailing share a first line, and
+/// the name and [below] get the full width under it. The figure of a row without
+/// a time takes the time's place there.
 ///
 /// Rows are at least [TapTargets.minimum] tall, inset by `cardPadding`
 /// (`step4` on a phone), and a one-line row centres in that height. The time
@@ -47,6 +50,7 @@ class DayRowScaffold extends StatelessWidget {
     this.below,
     this.firstLine,
     this.timeOverline,
+    this.timeMark,
     this.active = false,
     this.isNarrow = false,
     this.timeColor,
@@ -66,12 +70,15 @@ class DayRowScaffold extends StatelessWidget {
   /// time without AM and PM, for more of the words.
   final bool isNarrow;
 
-  /// A word under the time, in high-emphasis caption — "Now" on the row
+  /// A word under the time (stacked: after it), in caption — a teal "Now" on the row
   /// under way — level with [below]'s first line rather than above it.
   final String? timeOverline;
 
   /// The row's time, already formatted ("9:00 AM", or empty).
   final String time;
+
+  /// Stands in the time column in place of [time]: a due task's priority.
+  final Widget? timeMark;
 
   /// The row's mark: a category dot, a check, a status glyph.
   final Widget leading;
@@ -122,9 +129,23 @@ class DayRowScaffold extends StatelessWidget {
     ].reduce((a, b) => a > b ? a : b).ceilToDouble();
   }
 
+  /// Whether the time stands over the words and not beside them: on a phone, and
+  /// in a narrow list on a wide window once the text is large.
+  static bool isStacked(BuildContext context, {bool isNarrow = false}) =>
+      !isDesktopLayout(context) || (isNarrow && _isLarge(context));
+
+  /// Whether text on a phone is so large that what shares a line elsewhere,
+  /// as a heading and its sum, needs one each.
+  static bool isCramped(BuildContext context) =>
+      !isDesktopLayout(context) && _isLarge(context);
+
+  static bool _isLarge(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
   /// Where a row's words start, from the row's inner edge: the time column,
-  /// its gutter, the mark slot and the gap after it.
+  /// its gutter, the mark slot and the gap after it. The edge itself, stacked.
   static double wordsInset(BuildContext context) {
+    if (isStacked(context)) return 0;
     final tokens = context.designTokens;
     return timeColumnWidth(context) +
         tokens.spacing.step2 +
@@ -166,10 +187,34 @@ class DayRowScaffold extends StatelessWidget {
     final captionLine = scaler.scale(tokens.typography.lineHeight.caption);
     final trailing = this.trailing;
     final below = this.below;
-    final timed = time.isNotEmpty || timeOverline != null;
-    final timeColumn = timed
-        ? timeColumnWidth(context, isNarrow: isNarrow)
-        : 0.0;
+    final stacked = isStacked(context, isNarrow: isNarrow);
+    final timeColumn = timeColumnWidth(context, isNarrow: isNarrow);
+    final timeText = Text(
+      _timeOf(context, time, isNarrow: isNarrow),
+      semanticsLabel: isNarrow ? time : null,
+      // Stacked it has the line's width, and wraps rather than lose its end.
+      textAlign: stacked ? TextAlign.start : TextAlign.end,
+      maxLines: stacked ? null : 1,
+      overflow: stacked ? null : TextOverflow.ellipsis,
+      style: _timeStyle(tokens).copyWith(color: timeColor),
+    );
+    final overlineText = switch (timeOverline) {
+      null => null,
+      final overline => Text(
+        overline,
+        key: const Key('day_row_overline'),
+        textAlign: TextAlign.end,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        // Under way, in the teal of the edge that marks the same row.
+        style: captionLabelStyle(
+          tokens,
+          color: active
+              ? tokens.colors.interactive.enabled
+              : tokens.colors.text.mediumEmphasis,
+        ),
+      ),
+    };
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: TapTargets.minimum),
       child: Align(
@@ -183,84 +228,73 @@ class DayRowScaffold extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (timed) ...[
-                    Container(
-                      key: const Key('day_row_time'),
-                      width: timeColumn,
-                      alignment: AlignmentDirectional.topEnd,
-                      padding: EdgeInsets.only(top: centred(captionLine)),
-                      child: Text(
-                        _timeOf(context, time, isNarrow: isNarrow),
-                        semanticsLabel: isNarrow ? time : null,
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _timeStyle(tokens).copyWith(color: timeColor),
-                      ),
-                    ),
-                    SizedBox(width: tokens.spacing.step2),
-                  ],
-                  Padding(
-                    padding: EdgeInsets.only(top: centred(markSlot)),
-                    child: SizedBox.square(
-                      dimension: markSlot,
-                      child: Center(child: leading),
-                    ),
-                  ),
-                  SizedBox(width: tokens.spacing.step3),
-                  Expanded(child: child),
-                  if (trailing != null) ...[
-                    SizedBox(width: tokens.spacing.step3),
-                    Padding(
-                      padding: EdgeInsets.only(top: centred(captionLine)),
-                      child: trailing,
-                    ),
-                  ],
-                ],
-              ),
-              // The second line onwards: the overline beside what follows
-              // the name, so "Now" never pushes the row's meta down.
-              if (below != null || timeOverline != null)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: timeColumn,
-                      child: switch (timeOverline) {
-                        final overline? => Padding(
-                          // Level with the first line beneath the name.
-                          padding: EdgeInsets.only(
-                            top: below == null ? 0 : tokens.spacing.step1,
-                          ),
-                          child: Text(
-                            overline,
-                            key: const Key('day_row_overline'),
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: captionLabelStyle(
-                              tokens,
-                              color: tokens.colors.text.highEmphasis,
-                            ),
+            children: stacked
+                ? _stacked(tokens, timeText, overlineText)
+                : [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          key: const Key('day_row_time'),
+                          width: timeColumn,
+                          height: timeMark == null ? null : line,
+                          alignment: timeMark == null
+                              ? AlignmentDirectional.topEnd
+                              : AlignmentDirectional.centerEnd,
+                          padding: timeMark == null
+                              ? EdgeInsets.only(top: centred(captionLine))
+                              : null,
+                          child: timeMark ?? timeText,
+                        ),
+                        SizedBox(width: tokens.spacing.step2),
+                        Padding(
+                          padding: EdgeInsets.only(top: centred(markSlot)),
+                          child: SizedBox.square(
+                            dimension: markSlot,
+                            child: Center(child: leading),
                           ),
                         ),
-                        null => null,
-                      },
+                        SizedBox(width: tokens.spacing.step3),
+                        Expanded(child: child),
+                        if (trailing != null) ...[
+                          SizedBox(width: tokens.spacing.step3),
+                          Padding(
+                            padding: EdgeInsets.only(top: centred(captionLine)),
+                            child: trailing,
+                          ),
+                        ],
+                      ],
                     ),
-                    SizedBox(
-                      width:
-                          (timed ? tokens.spacing.step2 : 0) +
-                          markSlot +
-                          tokens.spacing.step3,
-                    ),
-                    Expanded(child: below ?? const SizedBox.shrink()),
+                    // The second line onwards: the overline beside what follows
+                    // the name, so "Now" never pushes the row's meta down.
+                    if (below != null || timeOverline != null)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: timeColumn,
+                            child: overlineText == null
+                                ? null
+                                : Padding(
+                                    // Level with the first line beneath the name.
+                                    padding: EdgeInsets.only(
+                                      top: below == null
+                                          ? 0
+                                          : tokens.spacing.step1,
+                                    ),
+                                    child: overlineText,
+                                  ),
+                          ),
+                          SizedBox(
+                            width:
+                                tokens.spacing.step2 +
+                                markSlot +
+                                tokens.spacing.step3,
+                          ),
+                          Expanded(child: below ?? const SizedBox.shrink()),
+                        ],
+                      ),
                   ],
-                ),
-            ],
           ),
         ),
       ),
@@ -280,15 +314,80 @@ class DayRowScaffold extends StatelessWidget {
       ],
     );
   }
+
+  /// What sorts the row first, then its words. A row with nothing but its mark
+  /// and a chevron keeps them on the name's line.
+  List<Widget> _stacked(DsTokens tokens, Widget timeText, Widget? overline) {
+    var trailing = this.trailing;
+    var lead = timeMark ?? (time.isEmpty ? null : timeText);
+    if (trailing
+        case DayRowTrailing(
+          :final figure?,
+          :final icon,
+          :final progress,
+          :final progressColor,
+        )
+        when lead == null) {
+      lead = Text(figure, style: DayRowTrailing.figureStyle(tokens));
+      trailing = DayRowTrailing(
+        icon: icon,
+        progress: progress,
+        progressColor: progressColor,
+      );
+    }
+    final heads =
+        lead != null ||
+        overline != null ||
+        (trailing is DayRowTrailing && trailing.progress != null);
+    final first = Row(
+      children: [
+        leading,
+        SizedBox(width: tokens.spacing.step2),
+        Expanded(
+          child: heads
+              ? Wrap(
+                  spacing: tokens.spacing.step3,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (lead != null)
+                      KeyedSubtree(
+                        key: const Key('day_row_time'),
+                        child: lead,
+                      ),
+                    ?overline,
+                  ],
+                )
+              : child,
+        ),
+        if (trailing != null) ...[
+          SizedBox(width: tokens.spacing.step3),
+          trailing,
+        ],
+      ],
+    );
+    return [first, if (heads) child, ?below];
+  }
 }
 
 /// The end of a row's first line: its figure (a duration, in caption
-/// [dayFigures]) and the chevron slot every row keeps, filled when the row
-/// opens something. Every row on the page ends this way, so every figure —
-/// and every section header's summary, inset by [slotWidth] — ends on one
-/// right edge.
+/// [dayFigures]), a [progress] bar under it or in its place, and the chevron
+/// slot every row keeps, filled when the row opens something. Every row on the
+/// page ends this way, so every figure ends on one right edge.
 class DayRowTrailing extends StatelessWidget {
-  const new({this.figure, this.icon, super.key});
+  const new({
+    this.figure,
+    this.icon,
+    this.progress,
+    this.progressColor,
+    super.key,
+  });
+
+  /// How much of the row's target or budget is reached, 0 to 1. The bar is
+  /// one size on every row; the row says the same in words.
+  final double? progress;
+
+  /// The bar's fill, where it is not the bar's own.
+  final Color? progressColor;
 
   /// The row's time, already formatted ("1h 30m"), or null for none.
   final String? figure;
@@ -296,36 +395,62 @@ class DayRowTrailing extends StatelessWidget {
   /// The chevron (or fold arrow) in the slot, or null to keep it empty.
   final IconData? icon;
 
-  /// The width the chevron slot and its gap take after a figure.
-  static double slotWidth(DsTokens tokens) =>
-      tokens.spacing.step2 + tokens.typography.size.subtitle2;
+  /// How a figure is written.
+  static TextStyle figureStyle(DsTokens tokens) =>
+      tokens.typography.styles.others.caption.copyWith(
+        color: tokens.colors.text.mediumEmphasis,
+        fontFeatures: dayFigures,
+      );
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final figure = this.figure;
     final icon = this.icon;
-    return Row(
+    // As large as the words it stands beside.
+    final chevron = MediaQuery.textScalerOf(
+      context,
+    ).scale(tokens.typography.size.subtitle2);
+    final bar = switch (progress) {
+      null => null,
+      final value => SizedBox(
+        width: tokens.spacing.step10,
+        child: DayProgressBar(value: value, color: progressColor),
+      ),
+    };
+    final line = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (figure == null) ?bar,
         if (figure != null)
           Text(
             figure,
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: tokens.colors.text.mediumEmphasis,
-              fontFeatures: dayFigures,
-            ),
+            style: figureStyle(tokens),
           ),
         SizedBox(width: tokens.spacing.step2),
         SizedBox(
-          width: tokens.typography.size.subtitle2,
+          width: chevron,
           child: icon == null
               ? null
               : Icon(
                   icon,
-                  size: tokens.typography.size.subtitle2,
+                  size: chevron,
                   color: tokens.colors.text.lowEmphasis,
                 ),
+        ),
+      ],
+    );
+    if (figure == null || bar == null) return line;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        line,
+        Padding(
+          padding: EdgeInsets.only(
+            top: tokens.spacing.step2,
+            right: tokens.spacing.step2 + chevron,
+          ),
+          child: bar,
         ),
       ],
     );
@@ -347,7 +472,9 @@ class DayCategoryDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dot = SizedBox.square(
-      dimension: context.designTokens.spacing.step2,
+      dimension: MediaQuery.textScalerOf(
+        context,
+      ).scale(context.designTokens.spacing.step2),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: categoryColorFromHex(colorHex),
@@ -357,5 +484,31 @@ class DayCategoryDot extends StatelessWidget {
     );
     final name = this.name;
     return name == null ? dot : Tooltip(message: name, child: dot);
+  }
+}
+
+/// The Agenda's one bar: a thin line under words that already say the same,
+/// so it says nothing to a screen reader.
+class DayProgressBar extends StatelessWidget {
+  const new({required this.value, this.color, super.key});
+
+  /// 0 to 1; anything past an end is drawn as that end.
+  final double value;
+
+  /// The fill; the accent colour otherwise.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    return ExcludeSemantics(
+      child: LinearProgressIndicator(
+        value: value.clamp(0, 1),
+        minHeight: tokens.spacing.step2,
+        borderRadius: BorderRadius.circular(tokens.radii.xs),
+        backgroundColor: tokens.colors.decorative.level01,
+        color: color ?? tokens.colors.interactive.enabled,
+      ),
+    );
   }
 }

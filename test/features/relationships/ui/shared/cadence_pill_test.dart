@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/relationships/ui/shared/cadence_pill.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,28 +12,31 @@ void main() {
       tester.pumpWidget(
         makeTestableWidgetWithScaffold(
           Builder(
-            builder: (context) => relationshipOverduePill(
+            builder: (context) => relationshipOverdueLine(
               context,
               label: '5 days overdue',
-              pillKey: key,
+              lineKey: key,
               onTap: onTap,
             ),
           ),
         ),
       );
 
-  testWidgets('says the lapse in the warning tint, by its glyph as well as '
+  testWidgets('says the lapse in the warning ink, by its glyph as well as '
       'its colour, and reads out only', (tester) async {
     await pump(tester);
-    final tokens = tester.element(find.byKey(key)).designTokens;
+    final ink = tester
+        .element(find.byKey(key))
+        .designTokens
+        .colors
+        .alert
+        .warning
+        .ink;
 
-    final pill = tester.widget<DsPill>(find.byKey(key));
-    expect(pill.label, '5 days overdue');
-    expect(pill.variant, DsPillVariant.tinted);
-    expect(pill.color, tokens.colors.alert.warning.defaultColor);
-    expect(pill.onTap, isNull);
-    expect(pill.trailing, isNull);
-    expect(find.byIcon(LottiIcons.warning), findsOneWidget);
+    expect(tester.widget<Text>(find.text('5 days overdue')).style?.color, ink);
+    expect(tester.widget<Icon>(find.byIcon(LottiIcons.warning)).color, ink);
+    expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
+    expect(find.byType(InkWell), findsNothing);
   });
 
   testWidgets('with a way out it is tappable, and a chevron says so', (
@@ -49,6 +51,10 @@ void main() {
         matching: find.byIcon(LottiIcons.chevronRight),
       ),
       findsOneWidget,
+    );
+    expect(
+      tester.getSize(find.byKey(key)).height,
+      greaterThanOrEqualTo(TapTargets.compact),
     );
     await tester.tap(find.byKey(key));
     expect(tapped, 1);

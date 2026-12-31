@@ -1,13 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_config.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_transcription_provider.dart';
+import 'package:lotti/features/ai/helpers/profile_automation_resolver.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai/util/profile_resolver.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -15,6 +20,7 @@ import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../test_data/ai_config_factories.dart';
+import '../test_data/entity_factories.dart';
 import 'query_test_utils.dart';
 
 void main() {
@@ -27,8 +33,10 @@ void main() {
   late AiConfigInferenceProvider provider;
   late AiConfigModel model;
   late AiConfigInferenceProfile profile;
+  AgentIdentityEntity? agent;
 
   setUp(() {
+    agent = null;
     bench = QueryTestBench()..add('home', category: categoryMindfulness.id);
     bench.categories[0] = bench.categories[0].copyWith(
       defaultProfileId: 'category-profile',
@@ -45,7 +53,7 @@ void main() {
     profile = testInferenceProfile(
       id: 'category-profile',
       transcriptionModelId: model.id,
-      thinkingModelId: 'unconfigured-thinking-model',
+      thinkingModelId: 'thinking-model',
     );
     when(() => configs.getConfigById('category-profile')).thenAnswer(
       (_) async => profile,
@@ -60,43 +68,112 @@ void main() {
           providerModelId: 'base',
           inferenceProviderId: 'local-provider',
         ).copyWith(inputModalities: [Modality.audio]),
+        testAiModel(id: 'thinking-model', providerModelId: 'thinks'),
         model,
       ],
     );
+    when(configs.getDefaultProfileId).thenAnswer((_) async => null);
+    final templates = MockAgentTemplateService();
     container = ProviderContainer(
       overrides: withServiceOverrides([
         querySourceAccessProvider.overrideWithValue(bench.crawler.access),
         aiConfigRepositoryProvider.overrideWithValue(configs),
+        // The rule the scope's recordings follow, over the bench's corpus.
+        profileAutomationResolverProvider.overrideWithValue(
+          ProfileAutomationResolver(
+            subjectAgentLookup: (_) async => agent,
+            templateService: templates,
+            profileResolver: ProfileResolver(
+              aiConfigRepository: configs,
+              domainLogger: MockDomainLogger(),
+            ),
+            domainLogger: MockDomainLogger(),
+            categoryProfileLookup: (id) async => bench.categories
+                .where((category) => category.id == id)
+                .firstOrNull
+                ?.defaultProfileId,
+            subjectCategoryLookup: (id) async =>
+                bench.entries[id]?.meta.categoryId,
+          ),
+        ),
         sherpaModelRepositoryProvider.overrideWithValue(embeddedModels),
       ]),
     );
     addTearDown(container.dispose);
   });
 
-  for (final kind in QueryScopeKind.values) {
+  for (final kind in [
+    QueryScopeKind.task,
+    QueryScopeKind.project,
+    QueryScopeKind.category,
+  ]) {
     test(
-      '$kind dictation resolves the category transcription slot only',
+      '$kind dictation resolves the category transcription slot',
       () async {
         final scope = QueryScope(
           kind: kind,
           id: kind == QueryScopeKind.category ? categoryMindfulness.id : 'home',
         );
-        final resolver = container.read(
-          queryTranscriptionTargetResolverProvider(scope),
-        );
+        final resolver = container
+            .read(queryDictationProvider(scope))
+            .resolveTarget;
         final result = await resolver();
         expect(result.model, same(model));
         expect(result.provider, same(provider));
-        verifyNever(() => configs.getConfigById('unconfigured-thinking-model'));
       },
     );
   }
 
+  test("a task's agent transcribes with its own profile, and a task in no "
+      'category with the Settings default', () async {
+    const scope = QueryScope(kind: QueryScopeKind.task, id: 'home');
+    final own = model.copyWith(id: 'own-model', providerModelId: 'own-asr');
+    when(() => configs.getConfigById('own-profile')).thenAnswer(
+      (_) async =>
+          profile.copyWith(id: 'own-profile', transcriptionModelId: own.id),
+    );
+    when(() => configs.getConfigsByType(AiConfigType.model)).thenAnswer(
+      (_) async => [
+        testAiModel(id: 'thinking-model', providerModelId: 'thinks'),
+        model,
+        own,
+      ],
+    );
+    agent = makeTestIdentity(
+      config: const AgentConfig(profileId: 'own-profile'),
+    );
+    final dictation = container.read(queryDictationProvider(scope));
+    expect((await dictation.resolveTarget()).model, same(own));
+
+    agent = null;
+    bench.entries['home'] = bench.entries['home']!.copyWith(
+      meta: bench.entries['home']!.meta.copyWith(categoryId: null),
+    );
+    when(
+      configs.getDefaultProfileId,
+    ).thenAnswer((_) async => 'category-profile');
+    expect((await dictation.resolveTarget()).model, same(model));
+  });
+
+  test("the dictionary is the scope's category's", () async {
+    for (final scope in [
+      const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+      QueryScope(kind: QueryScopeKind.category, id: categoryMindfulness.id),
+    ]) {
+      expect(
+        await container
+            .read(queryDictationProvider(scope))
+            .dictionaryCategory(),
+        categoryMindfulness.id,
+      );
+    }
+  });
+
   test('a later recording resolves an edited category default', () async {
     const scope = QueryScope(kind: QueryScopeKind.task, id: 'home');
-    final resolver = container.read(
-      queryTranscriptionTargetResolverProvider(scope),
-    );
+    final resolver = container
+        .read(queryDictationProvider(scope))
+        .resolveTarget;
     expect((await resolver()).model, same(model));
     bench.categories[0] = bench.categories[0].copyWith(
       defaultProfileId: 'next-profile',
@@ -106,7 +183,11 @@ void main() {
       (_) async => profile.copyWith(transcriptionModelId: next.id),
     );
     when(() => configs.getConfigsByType(AiConfigType.model)).thenAnswer(
-      (_) async => [model, next],
+      (_) async => [
+        testAiModel(id: 'thinking-model', providerModelId: 'thinks'),
+        model,
+        next,
+      ],
     );
     expect((await resolver()).model, same(next));
   });
@@ -115,11 +196,13 @@ void main() {
     'legacy provider-native slot IDs still select the named model',
     () async {
       profile = profile.copyWith(transcriptionModelId: model.providerModelId);
-      final result = await container.read(
-        queryTranscriptionTargetResolverProvider(
-          const QueryScope(kind: QueryScopeKind.task, id: 'home'),
-        ),
-      )();
+      final result = await container
+          .read(
+            queryDictationProvider(
+              const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+            ),
+          )
+          .resolveTarget();
       expect(result.model, same(model));
     },
   );
@@ -167,11 +250,13 @@ void main() {
             );
         }
         await expectLater(
-          container.read(
-            queryTranscriptionTargetResolverProvider(
-              const QueryScope(kind: QueryScopeKind.task, id: 'home'),
-            ),
-          )(),
+          container
+              .read(
+                queryDictationProvider(
+                  const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+                ),
+              )
+              .resolveTarget(),
           throwsA(
             isA<TranscriptionException>().having(
               (e) => e.message,
@@ -194,11 +279,13 @@ void main() {
         providerModelId: 'small',
         name: 'Z selected model',
       );
-      final result = await container.read(
-        queryTranscriptionTargetResolverProvider(
-          const QueryScope(kind: QueryScopeKind.task, id: 'home'),
-        ),
-      )();
+      final result = await container
+          .read(
+            queryDictationProvider(
+              const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+            ),
+          )
+          .resolveTarget();
       expect(result.model, same(model));
       expect(
         result.provider.inferenceProviderType,
@@ -216,11 +303,13 @@ void main() {
       () => embeddedModels.isAvailable('small'),
     ).thenAnswer((_) async => false);
     await expectLater(
-      container.read(
-        queryTranscriptionTargetResolverProvider(
-          const QueryScope(kind: QueryScopeKind.task, id: 'home'),
-        ),
-      )(),
+      container
+          .read(
+            queryDictationProvider(
+              const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+            ),
+          )
+          .resolveTarget(),
       throwsA(
         isA<TranscriptionException>().having(
           (error) => error.message,
@@ -237,11 +326,13 @@ void main() {
       () => configs.getConfigById('category-profile'),
     ).thenAnswer((_) async => null);
     await expectLater(
-      container.read(
-        queryTranscriptionTargetResolverProvider(
-          const QueryScope(kind: QueryScopeKind.task, id: 'home'),
-        ),
-      )(),
+      container
+          .read(
+            queryDictationProvider(
+              const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+            ),
+          )
+          .resolveTarget(),
       throwsA(isA<TranscriptionException>()),
     );
     verifyNever(() => configs.getConfigsByType(AiConfigType.model));
@@ -261,7 +352,7 @@ void main() {
         bench.categories[0] = bench.categories[0].copyWith(private: true);
       }
       await expectLater(
-        container.read(queryTranscriptionTargetResolverProvider(scope))(),
+        container.read(queryDictationProvider(scope)).resolveTarget(),
         throwsA(isA<QueryScopeUnavailable>()),
       );
       verifyNever(() => configs.getConfigById('category-profile'));
@@ -300,6 +391,9 @@ void main() {
             bench.categories[0] = bench.categories[0].copyWith(
               defaultProfileId: 'changed',
             );
+            when(
+              () => configs.getConfigById('changed'),
+            ).thenAnswer((_) async => null);
           case 'slot':
             profile = profile.copyWith(transcriptionModelId: 'changed-model');
           case 'visibility':
@@ -308,13 +402,47 @@ void main() {
         return provider;
       });
       await expectLater(
-        container.read(
-          queryTranscriptionTargetResolverProvider(
-            const QueryScope(kind: QueryScopeKind.task, id: 'home'),
-          ),
-        )(),
-        throwsA(isA<QueryScopeUnavailable>()),
+        container
+            .read(
+              queryDictationProvider(
+                const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+              ),
+            )
+            .resolveTarget(),
+        // A category, profile or slot that is gone fails as "no audio model" instead;
+        // no audio is sent either way.
+        throwsA(
+          const {'moved', 'profile', 'slot'}.contains(change)
+              ? isA<TranscriptionException>()
+              : isA<QueryScopeUnavailable>(),
+        ),
       );
     });
   }
+
+  test('a model exchanged during the lookup gets no audio', () async {
+    final next = model.copyWith(id: 'next-model', providerModelId: 'next-asr');
+    when(() => configs.getConfigsByType(AiConfigType.model)).thenAnswer(
+      (_) async => [
+        testAiModel(id: 'thinking-model', providerModelId: 'thinks'),
+        model,
+        next,
+      ],
+    );
+    when(() => configs.getConfigById('category-profile')).thenAnswer((_) async {
+      final current = profile;
+      profile = profile.copyWith(transcriptionModelId: next.id);
+      return current;
+    });
+    await expectLater(
+      container
+          .read(
+            queryDictationProvider(
+              const QueryScope(kind: QueryScopeKind.task, id: 'home'),
+            ),
+          )
+          .resolveTarget(),
+      throwsA(isA<QueryScopeUnavailable>()),
+    );
+  });
 }

@@ -5,6 +5,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai/skill_assignment.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
@@ -656,6 +657,23 @@ void main() {
         expect(allowed, isFalse);
       });
 
+      test('denies an event that waits for a yes, though its category opted '
+          'in', () async {
+        final allowed = await lookupFor(
+          entity: testRehearsalEvent.copyWith(
+            meta: testRehearsalEvent.meta.copyWith(categoryId: 'cat-1'),
+            data: testRehearsalEvent.data.copyWith(
+              modelConsent: EventModelConsent.asked,
+            ),
+          ),
+          category: makeCategory(),
+        );
+
+        expect(allowed, isFalse);
+        // It is not even asked.
+        verifyNever(() => mockDb.getCategoryById(any()));
+      });
+
       test('denies when the entry is missing entirely', () async {
         final allowed = await lookupFor(entity: null);
 
@@ -678,7 +696,10 @@ void main() {
 
       /// The Settings default can transcribe when [available]: a selected
       /// default profile whose transcription and thinking slots resolve.
-      void stubFallbackAvailable({required bool available}) {
+      void stubFallbackAvailable({
+        required bool available,
+        InferenceProviderType type = InferenceProviderType.anthropic,
+      }) {
         when(
           () => mockAiConfigRepo.getConfigsByType(AiConfigType.model),
         ).thenAnswer(
@@ -697,7 +718,10 @@ void main() {
           ],
         );
         when(() => mockAiConfigRepo.getConfigById('provider-1')).thenAnswer(
-          (_) async => AiTestDataFactory.createTestProvider(id: 'provider-1'),
+          (_) async => AiTestDataFactory.createTestProvider(
+            id: 'provider-1',
+            type: type,
+          ),
         );
         when(
           () => mockAiConfigRepo.getConfigById('default-profile'),
@@ -787,6 +811,22 @@ void main() {
 
         expect(await availableFor('profile-1'), isTrue);
       });
+
+      // A profile that can only transcribe is still automation to control.
+      for (final asDefault in [true, false]) {
+        test('true for a speech-only '
+            '${asDefault ? 'Settings default' : 'category profile'}', () async {
+          stubFallbackAvailable(
+            available: asDefault,
+            type: InferenceProviderType.tinyAsr,
+          );
+
+          expect(
+            await availableFor(asDefault ? null : 'default-profile'),
+            isTrue,
+          );
+        });
+      }
 
       test('false when the category profile does not resolve and there is no '
           'Settings default', () async {

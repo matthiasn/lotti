@@ -55,6 +55,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? modelId,
     bool firstDraft = false,
   }) async {
     final String targetId;
@@ -112,6 +113,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       oneLiner: oneLiner,
       skillRevision: skillRevision,
       sources: sources,
+      modelId: modelId,
       uuidV5Input: versionUuidV5Input,
     );
     if (firstDraft && result.status == TaskDocumentWriteStatus.stale) {

@@ -1945,6 +1945,7 @@
   "aiProviderTaglineOllama": "Runs locally · no cloud calls",
   "aiProviderTaglineOmlx": "Local MLX inference · OpenAI-compatible",
   "aiProviderTaglineOpenAi": "GPT family · vision + reasoning",
+  "aiProviderTinyAsrName": "TinyASR (on device)",
   "aiProviderUnknownName": "AI provider",
   "aiProviderVoxtralName": "Voxtral (local)",
   "aiProviderWhisperName": "Whisper (local)",
@@ -3165,8 +3166,8 @@
   "configFlagEnableNotificationsDescription": "Receive notifications for reminders, updates, and important events.",
   "configFlagEnableProjects": "Enable Projects",
   "configFlagEnableProjectsDescription": "Show project management features for organizing tasks into projects.",
-  "configFlagEnableQueryChat": "Experimental task chat",
-  "configFlagEnableQueryChatDescription": "Show chat for tasks, projects and categories. Disabled by default.",
+  "configFlagEnableQueryChat": "Task chat",
+  "configFlagEnableQueryChatDescription": "Show chats for tasks, projects and categories.",
   "configFlagEnableRelationships": "Enable People page",
   "configFlagEnableRelationshipsDescription": "Show the People tab for nurturing your personal relationships.",
   "configFlagEnableSessionRatings": "Enable Session Ratings",
@@ -3798,23 +3799,32 @@
   "@dailyOsBriefingNoModel": {
     "description": "Day briefing card when no model is set up for Daily OS to write with."
   },
-  "dailyOsBriefingProgressLabel": "Done so far",
-  "@dailyOsBriefingProgressLabel": {
-    "description": "Day briefing section label: what got done or moved this day."
+  "dailyOsBriefingOpen": "Briefing",
+  "@dailyOsBriefingOpen": {
+    "description": "Button on the Agenda's top card that unfolds the day briefing."
   },
-  "dailyOsBriefingRemainingLabel": "Still open",
-  "@dailyOsBriefingRemainingLabel": {
-    "description": "Day briefing section label: what is still open for the day."
+  "dailyOsBriefingOutdated": "Written: {time}. The day has moved on.",
+  "@dailyOsBriefingOutdated": {
+    "description": "Above a day briefing written a while ago; {time} is a clock time, or a date and a time.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyOsBriefingReadAloud": "Read briefing aloud",
+  "@dailyOsBriefingReadAloud": {
+    "description": "Tooltip of the button that reads the day briefing aloud."
   },
   "dailyOsBriefingTimeLabel": "Time",
   "@dailyOsBriefingTimeLabel": {
     "description": "Day briefing section label: where the day's recorded time went."
   },
-  "dailyOsBriefingTitle": "Day briefing",
-  "@dailyOsBriefingTitle": {
-    "description": "Title of the Daily OS day briefing card, written by the planner's model on request."
-  },
   "dailyOsBriefingUnreadable": "The model's answer held no briefing. Try again.",
+  "dailyOsBriefingWriting": "Writing the briefing",
+  "@dailyOsBriefingWriting": {
+    "description": "Read to assistive technology while the day briefing is written."
+  },
   "dailyOsDayPlan": "Day Plan",
   "dailyOsDayViewPanelHide": "Hide day view",
   "dailyOsDayViewPanelShow": "Show day view",
@@ -3829,7 +3839,6 @@
   "dailyOsEveningPlanSettingsReminder": "Offer it at the latest at",
   "dailyOsEveningPlanStartNow": "Plan tomorrow",
   "dailyOsEveningPlanTitle": "Evening plan",
-  "dailyOsGoalsToday": "Your goals today",
   "dailyOsNextActivityActionFailed": "That action didn't finish. Your recording is still safe—try again.",
   "dailyOsNextActivityDaySummary": "Day summary",
   "dailyOsNextActivityDeleteDialogBody": "The audio and its pending transcription are removed from this day.",
@@ -3879,6 +3888,30 @@
     }
   },
   "dailyOsNextActivityWaitingForNetwork": "Waiting for connection",
+  "dailyOsNextAgendaBudgetLeft": "{duration} of budget left",
+  "@dailyOsNextAgendaBudgetLeft": {
+    "description": "Under a task in the agenda's time list, after its total time: what is left of the task's estimate. Follows a middle dot.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
+  "dailyOsNextAgendaBudgetOver": "{duration} over budget",
+  "@dailyOsNextAgendaBudgetOver": {
+    "description": "Under a task in the agenda's time list, after its total time: how far its time is past its estimate. Follows a middle dot.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
+  "dailyOsNextAgendaBudgetUsed": "budget used up",
+  "@dailyOsNextAgendaBudgetUsed": {
+    "description": "Under a task in the agenda's time list, after its total time: its time is exactly its estimate. Follows a middle dot."
+  },
   "dailyOsNextAgendaCapacityOf": "of {capacity}",
   "@dailyOsNextAgendaCapacityOf": {
     "placeholders": {
@@ -3916,6 +3949,10 @@
   "@dailyOsNextAgendaDue": {
     "description": "Agenda section header over the tasks due on the day, done or not."
   },
+  "dailyOsNextAgendaDueNotPlanned": "Due and not planned",
+  "@dailyOsNextAgendaDueNotPlanned": {
+    "description": "Agenda section header over the tasks due that day which the day's plan does not have."
+  },
   "dailyOsNextAgendaFocus": "Focus",
   "@dailyOsNextAgendaFocus": {
     "description": "Agenda section header over the day's focus: the one task that must happen that day."
@@ -3932,18 +3969,54 @@
   "@dailyOsNextAgendaFocusPick": {
     "description": "Agenda row that opens a task picker to choose the day's focus task."
   },
-  "dailyOsNextAgendaHideDone": "Hide finished items",
-  "dailyOsNextAgendaLeft": "{count} left · {duration}",
-  "@dailyOsNextAgendaLeft": {
-    "description": "Summary beside the agenda's 'Plan' header: how many items are not done yet, followed by the time they are planned for.",
+  "dailyOsNextAgendaGoalLeft": "{period, select, day{{amount} left today} week{{amount} left this week} month{{amount} left this month} other{{amount} left · last {days} days}}",
+  "@dailyOsNextAgendaGoalLeft": {
+    "description": "Under a goal on the agenda: how much is still to do in its period. amount is like 2, or 4,900 steps. A rolling period is the days up to today, never days to come.",
     "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      },
-      "duration": {
+      "amount": {
         "type": "String",
-        "example": "2h 45m"
+        "example": "4,900 steps"
+      },
+      "days": {
+        "type": "int",
+        "example": "7"
+      },
+      "period": {
+        "type": "String",
+        "example": "week"
+      }
+    }
+  },
+  "dailyOsNextAgendaGoalReached": "{period, select, day{{reading} today} week{{reading} this week} month{{reading} this month} other{{reading} in {days} days}}",
+  "@dailyOsNextAgendaGoalReached": {
+    "description": "Under a goal on the agenda: how much of a measured target is reached in its period. reading is like 3,100 of 8,000 steps.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      },
+      "period": {
+        "type": "String",
+        "example": "week"
+      },
+      "reading": {
+        "type": "String",
+        "example": "3,100 of 8,000 steps"
+      }
+    }
+  },
+  "dailyOsNextAgendaHideDone": "Hide finished items",
+  "dailyOsNextAgendaLeftOf": "{left} of {total} left",
+  "@dailyOsNextAgendaLeftOf": {
+    "description": "Summary beside an agenda section header, and of the whole plan, while only what is left is shown: how many of all items are still to do.",
+    "placeholders": {
+      "left": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
       }
     }
   },
@@ -3952,7 +4025,39 @@
   "@dailyOsNextAgendaNow": {
     "description": "Marks the agenda row whose item is under way now, above its start time."
   },
+  "dailyOsNextAgendaPlanDone": "Plan done",
+  "@dailyOsNextAgendaPlanDone": {
+    "description": "Agenda summary line under the What's left filter when every planned item is done."
+  },
+  "dailyOsNextAgendaShowAll": "All",
+  "@dailyOsNextAgendaShowAll": {
+    "description": "Agenda switch: show everything, done or not."
+  },
   "dailyOsNextAgendaShowDone": "Show finished items",
+  "dailyOsNextAgendaShowLeft": "What’s left",
+  "@dailyOsNextAgendaShowLeft": {
+    "description": "Agenda switch: show only what is still to do. Keep it short, it shares a small segmented control."
+  },
+  "dailyOsNextAgendaSoFar": "{duration} so far",
+  "@dailyOsNextAgendaSoFar": {
+    "description": "Beside the header of the time spent today: the day's total up to now.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
+  "dailyOsNextAgendaSpent": "{duration} spent",
+  "@dailyOsNextAgendaSpent": {
+    "description": "Agenda summary line: the time recorded on the day so far.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
+  },
   "dailyOsNextAgendaStateDone": "Done",
   "dailyOsNextAgendaStateInProgress": "In progress",
   "dailyOsNextAgendaStateOpen": "Open",
@@ -3961,14 +4066,34 @@
   "@dailyOsNextAgendaStateUntouched": {
     "description": "Agenda row: the planned time of an open task went by and no time was recorded on it that day."
   },
-  "dailyOsNextAgendaTaskTotals": "Time per task",
-  "@dailyOsNextAgendaTaskTotals": {
-    "description": "Daily OS agenda: heading over the day's recorded time summed per task."
+  "dailyOsNextAgendaTimeInAll": "{duration} in all",
+  "@dailyOsNextAgendaTimeInAll": {
+    "description": "Under a task in the agenda's time list: all time ever recorded on the task.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 35m"
+      }
+    }
   },
+  "dailyOsNextAgendaTimeNoTask": "Not on a task",
+  "@dailyOsNextAgendaTimeNoTask": {
+    "description": "Last row of the agenda's time list: time recorded on an event, a workout or an entry without a task."
+  },
+  "dailyOsNextAgendaTimeSpent": "Time spent",
+  "@dailyOsNextAgendaTimeSpent": {
+    "description": "Agenda section header over the time recorded per task on a day other than today."
+  },
+  "dailyOsNextAgendaTimeSpentToday": "Time spent today",
+  "@dailyOsNextAgendaTimeSpentToday": {
+    "description": "Agenda section header over the time recorded per task today."
+  },
+  "dailyOsNextBlockCreateEvent": "Create an event",
   "dailyOsNextBlockCreateTask": "Create a task",
   "dailyOsNextBlockEditCategoryLabel": "Category",
   "dailyOsNextBlockEditFailed": "Couldn't update the block — try again.",
   "dailyOsNextBlockEditNameLabel": "Title",
+  "dailyOsNextBlockEditOpenEvent": "Open event",
   "dailyOsNextBlockEditOpenTask": "Open task",
   "dailyOsNextBlockEditSave": "Save changes",
   "dailyOsNextBlockEditSaved": "Schedule updated.",
@@ -3976,7 +4101,12 @@
   "dailyOsNextBlockEditTitle": "Edit block",
   "dailyOsNextBlockEditTooltip": "Edit block",
   "dailyOsNextBlockEditWhyLabel": "Why this time",
+  "dailyOsNextBlockEventCreated": "Event created.",
+  "dailyOsNextBlockEventCreatedNotLinked": "Event created, but not linked to this block.",
+  "dailyOsNextBlockEventLinked": "Linked to the event.",
+  "dailyOsNextBlockEventUnlinked": "Unlinked from the event.",
   "dailyOsNextBlockLinked": "Linked to the task.",
+  "dailyOsNextBlockLinkEvent": "Link to an event",
   "dailyOsNextBlockLinkTask": "Link to a task",
   "dailyOsNextBlockMoveTooltip": "Move block",
   "dailyOsNextBlockRemove": "Remove from plan",
@@ -3986,6 +4116,7 @@
   "dailyOsNextBlockTaskCreated": "Task created.",
   "dailyOsNextBlockTaskCreatedNotLinked": "Task created, but not linked to this block.",
   "dailyOsNextBlockUnlinked": "Unlinked from the task.",
+  "dailyOsNextBlockUnlinkEvent": "Unlink event",
   "dailyOsNextBlockUnlinkTask": "Unlink task",
   "dailyOsNextBriefingBlockCount": "{count, plural, =0{Nothing is planned yet.} =1{You have one block planned.} other{You have {count} blocks planned.}}",
   "@dailyOsNextBriefingBlockCount": {
@@ -4537,6 +4668,22 @@
   },
   "dailyOsPlannerChatClose": "Close the chat",
   "dailyOsPlannerChatEmpty": "Tell me what this day should hold. I'll draft the plan beside you and change it as we talk.",
+  "dailyOsPlannerChatFailedInactive": "This day's planner isn't running. Open its details at the top to resume or remove it.",
+  "@dailyOsPlannerChatFailedInactive": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
+  "dailyOsPlannerChatFailedNoAnswer": "The planner didn't finish an answer. Try again, or ask for less at once.",
+  "@dailyOsPlannerChatFailedNoAnswer": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
+  "dailyOsPlannerChatFailedNoChat": "This past day has no chat of its own, so it can't be changed here.",
+  "@dailyOsPlannerChatFailedNoChat": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
+  "dailyOsPlannerChatFailedNoModel": "No AI model is set up for the planner. Choose one in Settings.",
+  "@dailyOsPlannerChatFailedNoModel": {
+    "description": "Day planner chat: why a turn did not go through, shown beside Try again."
+  },
   "dailyOsPlannerChatHint": "What do you want to get done?",
   "dailyOsPlannerChatOpen": "Plan",
   "dailyOsPlannerChatProposed": "Proposed changes",
@@ -5298,6 +5445,19 @@
       }
     }
   },
+  "documentProposalDiscuss": "Discuss",
+  "@documentProposalDiscuss": {
+    "description": "Button on a proposed document's card that opens the task chat about it"
+  },
+  "documentProposalDiscussMessage": "Let’s go through “{title}” before you write it.",
+  "@documentProposalDiscussMessage": {
+    "description": "First message of the chat a proposed document is talked through in, from the user to the agent",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "documentProposalDismiss": "Dismiss",
   "@documentProposalDismiss": {
     "description": "Button that rejects a proposed document"
@@ -5372,7 +5532,7 @@
   },
   "documentProposalSourcePullRequests": "Its pull requests",
   "@documentProposalSourcePullRequests": {
-    "description": "A proposed document's review card: switch for reading the task's pull requests (coding prompts)"
+    "description": "A proposed document's review card: switch for reading the task's pull requests (specs)"
   },
   "documentProposalSourcesAlways": "Always reads this task and its log.",
   "@documentProposalSourcesAlways": {
@@ -5481,13 +5641,13 @@
   "@documentSkillCustomizedBadge": {
     "description": "Badge on a default writing skill the user changed."
   },
-  "documentSkillDefaultCodingName": "Coding prompt",
+  "documentSkillDefaultCodingName": "Spec",
   "@documentSkillDefaultCodingName": {
-    "description": "Name of the default writing skill for prompts to an AI coding assistant."
+    "description": "Name of the default writing skill for software specs."
   },
-  "documentSkillDefaultCodingWhen": "Instructions for an AI coding assistant such as Claude Code or Codex.",
+  "documentSkillDefaultCodingWhen": "What to build, why, and how to tell it is done. For a person or a coding agent such as Claude Code or Codex.",
   "@documentSkillDefaultCodingWhen": {
-    "description": "When to use the coding prompt skill."
+    "description": "When to use the spec skill."
   },
   "documentSkillDefaultEmailName": "Follow-up email",
   "@documentSkillDefaultEmailName": {
@@ -5691,6 +5851,27 @@
   "@eventAgentAssignHint": {
     "description": "Subtitle of the Assign Agent row on an event without an agent: what an event agent does."
   },
+  "eventConsentBody": "{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} That includes voice notes, tasks and whatever else you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.",
+  "@eventConsentBody": {
+    "description": "What the agent would get to read.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventConsentLater": "Let an agent read it",
+  "eventConsentNoBody": "Nothing here goes to a model on its own.",
+  "eventConsentNoTitle": "No agent on this event",
+  "@eventConsentNoTitle": {
+    "description": "Heading once the user said not now."
+  },
+  "eventConsentNotNow": "Not now",
+  "eventConsentTitle": "Let an agent read this event?",
+  "@eventConsentTitle": {
+    "description": "Asked on an event made of a picked moment, before any model reads it."
+  },
+  "eventConsentYes": "Yes, let it read",
   "eventNameLabel": "Event:",
   "eventReportAdd": "Add it",
   "@eventReportAdd": {
@@ -5887,6 +6068,15 @@
   "@eventsAutomaticInferenceOff": {
     "description": "Warning on an event's AI card when its category's Automatic inference switch is off: its photos and voice memos are not processed on their own."
   },
+  "eventsCancelledCount": "{count, plural, other{{count} cancelled}}",
+  "@eventsCancelledCount": {
+    "description": "At the end of a section heading in the events list: how many cancelled events it leaves out. A tap lists them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "eventsChangeCover": "Change cover",
   "eventsDeleteEvent": "Delete event",
   "eventsEditTitleLabel": "Edit event title",
@@ -5897,12 +6087,16 @@
   "@eventsEmptyTitle": {
     "description": "The Events list before the first event exists."
   },
+  "eventsFilterAllExceptCancelled": "All except cancelled",
+  "@eventsFilterAllExceptCancelled": {
+    "description": "What the Status row of the events filter says while no status is picked: cancelled events are left out then."
+  },
   "eventsFilterToComplete": "Still to complete",
   "@eventsFilterToComplete": {
     "description": "A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed."
   },
   "eventsFilterTooltip": "Filter events",
-  "eventsFilterWithoutFinalReport": "No final report",
+  "eventsFilterWithoutFinalReport": "Without a final report",
   "@eventsFilterWithoutFinalReport": {
     "description": "A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final."
   },
@@ -6000,6 +6194,287 @@
   "@eventsFromPostWeek": {
     "description": "Choice of days: a week before and after the post."
   },
+  "eventShareAddCaption": "Add the description",
+  "@eventShareAddCaption": {
+    "description": "A proposed change: say with a photo what is on it"
+  },
+  "eventShareAddPhotos": "{count, plural, =1{Add 1 photo} other{Add {count} photos}}",
+  "@eventShareAddPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareAddTexts": "{count, plural, =1{Add 1 text} other{Add {count} texts}}",
+  "@eventShareAddTexts": {
+    "description": "Texts of the event that go into what is shared",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareAfterEvent": "Recorded after the event",
+  "@eventShareAfterEvent": {
+    "description": "Heading over entries recorded once the event was over"
+  },
+  "eventShareAll": "All",
+  "@eventShareAll": {
+    "description": "Ticks all photos of a stop"
+  },
+  "eventShareChangeSpot": "Change the spot",
+  "@eventShareChangeSpot": {
+    "description": "The same once a frame is drawn"
+  },
+  "eventShareChooseSpot": "Choose the spot",
+  "@eventShareChooseSpot": {
+    "description": "Button that opens a photo to draw a frame on it"
+  },
+  "eventShareCredit": "Generated with Lotti",
+  "@eventShareCredit": {
+    "description": "Small line at the foot of what is shared"
+  },
+  "eventShareCrop": "Crop",
+  "eventShareCropTo": "Crop: {spot}",
+  "@eventShareCropTo": {
+    "description": "A proposed change; spot is what the user called it",
+    "placeholders": {
+      "spot": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareFrameBlurred": "The photo is not sharp enough to go closer.",
+  "eventShareFrameLarger": "Larger",
+  "@eventShareFrameLarger": {
+    "description": "Makes that frame larger"
+  },
+  "eventShareFramePhoto": "Zoom in or crop",
+  "@eventShareFramePhoto": {
+    "description": "Button on a photo that opens that page"
+  },
+  "eventShareFrameSmaller": "Smaller",
+  "@eventShareFrameSmaller": {
+    "description": "Makes that frame smaller"
+  },
+  "eventShareFrameTitle": "What should be seen?",
+  "@eventShareFrameTitle": {
+    "description": "Title of the page to draw a frame on a photo"
+  },
+  "eventShareGets": "{provider} gets your words, stop names and times. No photos.",
+  "eventShareHideMap": "Hide the map",
+  "eventShareHidePeople": "Leave out who was there",
+  "eventShareHideReport": "Hide your report",
+  "eventShareMoveBefore": "Move {stop} before {other}",
+  "@eventShareMoveBefore": {
+    "description": "A proposed change: the stop comes before the other one",
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareMoveFirst": "Move {stop} to the start",
+  "eventShareMoveLast": "Move {stop} to the end",
+  "@eventShareMoveLast": {
+    "description": "A proposed change: the stop comes last",
+    "placeholders": {
+      "stop": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareNameStop": "Name this stop",
+  "@eventShareNameStop": {
+    "description": "Hint in the empty name field of a stop"
+  },
+  "eventShareNameStopAt": "Name of the stop at {time}",
+  "@eventShareNameStopAt": {
+    "description": "What a screen reader says of that field",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareNoConnection": "Needs a connection",
+  "@eventShareNoConnection": {
+    "description": "Under the map switch, when the map cannot be loaded"
+  },
+  "eventShareNone": "None",
+  "@eventShareNone": {
+    "description": "Unticks all photos of a stop"
+  },
+  "eventShareNotWritten": "Said or imported",
+  "@eventShareNotWritten": {
+    "description": "Under words that the user did not write, so has to add by hand"
+  },
+  "eventSharePageNumber": "Page {page} of {pages}",
+  "@eventSharePageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSharePageOf": "{page} of {pages}",
+  "@eventSharePageOf": {
+    "description": "Printed at the foot of a page",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSharePages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@eventSharePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventSharePause": "Pause",
+  "@eventSharePause": {
+    "description": "Tooltip of the button that stops the story of an event for a moment."
+  },
+  "eventSharePdf": "PDF",
+  "@eventSharePdf": {
+    "description": "Format of a shared event: a PDF"
+  },
+  "eventSharePlay": "Play",
+  "@eventSharePlay": {
+    "description": "Tooltip of the button that plays the story of an event before it is shared."
+  },
+  "eventSharePreview": "Preview",
+  "eventShareProposal": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@eventShareProposal": {
+    "description": "Heading over the proposed changes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareRemoveCaption": "Remove the description",
+  "eventShareRemovePhotos": "{count, plural, =1{Remove 1 photo} other{Remove {count} photos}}",
+  "@eventShareRemovePhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareRemoveTexts": "{count, plural, =1{Remove 1 text} other{Remove {count} texts}}",
+  "@eventShareRemoveTexts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareReport": "Your report",
+  "@eventShareReport": {
+    "description": "Switch that puts the report on the event into what is shared"
+  },
+  "eventShareSave": "Save…",
+  "@eventShareSave": {
+    "description": "Button that opens a save dialog"
+  },
+  "eventShareSaved": "Saved: {name}",
+  "@eventShareSaved": {
+    "description": "The name of the file or folder it was saved to",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareSayHint": "What should change?",
+  "@eventShareSayHint": {
+    "description": "Hint in the field where the user types or says what to change in a shared event"
+  },
+  "eventShareSayNoModel": "Set up an AI model for this event's category to say what should change.",
+  "@eventShareSayNoModel": {
+    "description": "In place of the field, without a model"
+  },
+  "eventShareSayNothing": "No change came out of that. Say it another way.",
+  "@eventShareSayNothing": {
+    "description": "When what the user said changes nothing"
+  },
+  "eventShareShare": "Share…",
+  "@eventShareShare": {
+    "description": "Button that opens the share sheet of the phone"
+  },
+  "eventShareShowMap": "Show the map",
+  "eventShareShowPeople": "Say who was there",
+  "eventShareShowReport": "Show your report",
+  "eventShareSlideNumber": "Slide {page} of {pages}",
+  "@eventShareSlideNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "eventShareStory": "Story",
+  "@eventShareStory": {
+    "description": "Format of a shared event: images of 9 by 16 for the story of a social app"
+  },
+  "eventShareThinking": "Working it out…",
+  "@eventShareThinking": {
+    "description": "While a model works out what the user asked to change"
+  },
+  "eventShareTitle": "Share summary",
+  "@eventShareTitle": {
+    "description": "Menu item and title of the sheet that makes a PDF or story images from an event"
+  },
+  "eventShareWhichPhoto": "Which photo?",
+  "@eventShareWhichPhoto": {
+    "description": "Asked when it is not clear which photo is meant"
+  },
+  "eventShareWholePhoto": "Show the whole photo",
+  "eventShareWith": "with {people}",
+  "@eventShareWith": {
+    "description": "Follows the date of the event in what is shared",
+    "placeholders": {
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "eventShareZoomIn": "Zoom in",
+  "eventShareZoomInOn": "Zoom in: {spot}",
+  "@eventShareZoomInOn": {
+    "description": "A proposed change; spot is what the user called it",
+    "placeholders": {
+      "spot": {
+        "type": "String"
+      }
+    }
+  },
+  "eventsInDays": "{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}",
+  "@eventsInDays": {
+    "description": "How soon an event in the list is, by calendar days",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "eventsIntensityClear": "Clearly",
   "@eventsIntensityClear": {
     "description": "Answer to how strongly an event was felt: the middle one."
@@ -6088,6 +6563,7 @@
     }
   },
   "eventsPhotosSection": "Photos",
+  "eventsPhotoTilesTooltip": "Photo tiles",
   "eventsPlacesNoneDuringEvent": "No place was recorded between the event's start and end.",
   "eventsPlacesSection": "Places",
   "eventsPlacesShowAll": "Show all linked entries",
@@ -6430,8 +6906,8 @@
   "frontDoorLeft": "Left here in the thread",
   "frontDoorMakeEvent": "Make it an event",
   "frontDoorMakeEventHint": "A tentative event titled with your words",
-  "frontDoorMakePrompt": "Task with a coding prompt",
-  "frontDoorMakePromptHint": "A task, and a prompt from your words",
+  "frontDoorMakePrompt": "Task with a spec",
+  "frontDoorMakePromptHint": "A task, and a spec from your words",
   "frontDoorMakeTask": "Make it a task",
   "frontDoorMakeTaskHint": "A task from your words, after a few choices",
   "frontDoorNewProject": "New project…",
@@ -6448,7 +6924,7 @@
   "frontDoorNotThis": "Somewhere else",
   "frontDoorOpen": "Open",
   "frontDoorProjectCreated": "Made into a project",
-  "frontDoorPromptRequested": "coding prompt requested",
+  "frontDoorPromptRequested": "spec requested",
   "frontDoorProposal": "File this under {owner}?",
   "@frontDoorProposal": {
     "placeholders": {
@@ -6511,12 +6987,12 @@
   "frontLoggedTimeExpand": "Expand chart",
   "frontPreviewCoverDrawing": "Drawing the cover…",
   "frontPreviewCoverFailed": "The cover could not be drawn",
-  "frontPreviewPromptFailed": "The coding prompt could not be written",
-  "frontPreviewPromptToReview": "Coding prompt ready to review on the task",
+  "frontPreviewPromptFailed": "The spec could not be written",
+  "frontPreviewPromptToReview": "Spec ready to review on the task",
   "@frontPreviewPromptToReview": {
-    "description": "Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate"
+    "description": "Line on a task card in the companion chat while the spec asked for waits on the task's card for the user to review and generate"
   },
-  "frontPreviewPromptWriting": "Writing the coding prompt…",
+  "frontPreviewPromptWriting": "Writing the spec…",
   "frontPullRequestsLinesAdded": "Lines added",
   "@frontPullRequestsLinesAdded": {
     "description": "Chart toggle and series name under the companion's answer about pull requests: lines the pull requests opened that day added."
@@ -10333,6 +10809,119 @@
       }
     }
   },
+  "momentAnswerHint": "Take your time",
+  "momentAnswerLabel": "Your answer",
+  "momentAnswerNotSaved": "Your answer is not saved.",
+  "momentAnswerSave": "Save entry",
+  "momentMissingPeople": "{count, plural, =1{1 person could not be added} other{{count} people could not be added}}",
+  "@momentMissingPeople": {
+    "description": "Warning after an event was saved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentMissingPictures": "{count, plural, =1{1 photo or video could not be added} other{{count} photos or videos could not be added}}",
+  "@momentMissingPictures": {
+    "description": "Warning in the draft and after an event was saved.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentNoteMood": "Mood: {mood, select, veryUnpleasant{very unpleasant} unpleasant{unpleasant} slightlyUnpleasant{slightly unpleasant} slightlyPleasant{slightly pleasant} pleasant{pleasant} veryPleasant{very pleasant} other{neutral}}",
+  "@momentNoteMood": {
+    "description": "Line in the note of an event: the state of mind logged in Apple Health.",
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "momentNotePlace": "Place: {places}",
+  "@momentNotePlace": {
+    "description": "Line in the note of an event: what the places are called.",
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "momentNotesLabel": "Anything to add?",
+  "momentNoteSteps": "{count, plural, =1{1 step} other{{count} steps}}",
+  "@momentNoteSteps": {
+    "description": "Line in the note of an event: steps walked.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "momentNoteWith": "With: {names}",
+  "@momentNoteWith": {
+    "description": "Line in the note of an event: contacts who were there and are not among the people in Lotti.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "momentNoteWorkout": "Workout",
+  "@momentNoteWorkout": {
+    "description": "Line in the note of an event: a workout whose kind is not known."
+  },
+  "momentNotSaved": "The draft is not saved.",
+  "momentPhotoRemove": "Leave out photo {number}",
+  "@momentPhotoRemove": {
+    "description": "Screen reader label of the button on a photo in a draft.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "momentPick": "Pick a moment",
+  "@momentPick": {
+    "description": "Row of the Add menu that opens Apple's Journaling Suggestions."
+  },
+  "momentPickFailed": "The suggestions could not be opened",
+  "momentPickHint": "From Apple’s journaling suggestions. Lotti sees only what you pick.",
+  "momentPicturesTitle": "Photos and videos",
+  "momentPlaceOnMap": "A place on the map",
+  "@momentPlaceOnMap": {
+    "description": "A place in a draft that has no name."
+  },
+  "momentPlaceRemove": "Leave out the place",
+  "momentQuestionTitle": "A question for you",
+  "@momentQuestionTitle": {
+    "description": "Title of the sheet with a question Apple suggested to think about."
+  },
+  "momentReopen": "Reopen",
+  "momentSaving": "Adding {number} of {total}",
+  "@momentSaving": {
+    "description": "On the save button while photos and videos are added.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "momentVideoRemove": "Leave out video {number}",
+  "@momentVideoRemove": {
+    "description": "Spoken by screen readers.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "momentWhoIsComing": "Who is coming?",
   "multiSelectAddButton": "Add",
   "multiSelectAddButtonWithCount": "Add ({count})",
   "@multiSelectAddButtonWithCount": {
@@ -10516,6 +11105,7 @@
   "onboardingConnectQwenName": "Qwen",
   "onboardingConnectQwenTagline": "China",
   "onboardingConnectRecommended": "Recommended",
+  "onboardingConnectTinyAsrTagline": "On this device · speech to text",
   "onboardingFirstTaskCreatedTitle": "Your first task is ready",
   "onboardingFirstTaskTitle": "Create your first task",
   "onboardingFirstWordsQuiet": "We're connected, and I'm ready to help.",
@@ -10548,6 +11138,12 @@
   "@onboardingMetricsYes": {
     "description": "Positive boolean value in the onboarding metrics debug view."
   },
+  "onboardingSpeechModelLanguage": "Language you speak",
+  "@onboardingSpeechModelLanguage": {
+    "description": "Label of the picker for the language TinyASR transcribes, in onboarding."
+  },
+  "onboardingSpeechModelText": "With TinyASR I write down what you say, on this device and in one language. For everything else I do with AI, add another provider later in Settings.",
+  "onboardingSpeechModelTitle": "No key needed, just one download.",
   "onboardingStageProgress": "Step {current} of {total}",
   "@onboardingStageProgress": {
     "placeholders": {
@@ -11163,7 +11759,6 @@
     }
   },
   "queryCloseChat": "Close chat",
-  "queryCollapseChat": "Collapse chat",
   "queryCopied": "Copied",
   "queryCopyQuote": "Copy quote",
   "queryCoverage": "What was searched",
@@ -11180,12 +11775,15 @@
   "queryDraftRetracted": "The draft answer could not be verified. Try again.",
   "queryEarlierTextOmitted": "[Earlier text not shown]",
   "queryEmptyBody": "Ask about decisions and earlier work. Answers distinguish summaries from exact passages.",
+  "queryEmptyBodyTask": "Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.",
+  "@queryEmptyBodyTask": {
+    "description": "What an empty chat about a task is for, and that its words belong to the task"
+  },
   "queryExactStoredText": "Exact stored text",
   "queryExactText": "Show exact text",
   "queryExampleDecision": "What did we agree on?",
   "queryExampleMeeting": "In which meeting did we discuss this?",
   "queryExampleSuggestion": "Was that a decision or a suggestion?",
-  "queryExpandChat": "Expand chat",
   "queryExpanding": "Checking other entries in this category…",
   "queryFailed": "The search could not finish. Try again.",
   "queryForgetConclusions": "Forget conclusions",
@@ -11316,6 +11914,10 @@
         "type": "String"
       }
     }
+  },
+  "queryWriteItNow": "Write it now",
+  "@queryWriteItNow": {
+    "description": "Reply the user can tap instead of answering the agent's question about a document; also sent as their message"
   },
   "queueCatchUpNowButton": "Catch up now",
   "queueCatchUpNowDone": "Catch-up kicked — queue is draining.",
@@ -11880,17 +12482,6 @@
     "placeholders": {
       "day": {
         "type": "String"
-      }
-    }
-  },
-  "relationshipDueSince": "Due since {day} · {count, plural, =1{1 day overdue} other{{count} days overdue}}",
-  "@relationshipDueSince": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -13476,6 +14067,178 @@
       }
     }
   },
+  "speechLanguageAfrikaans": "Afrikaans",
+  "@speechLanguageAfrikaans": {
+    "description": "Name of a spoken language: Afrikaans"
+  },
+  "speechLanguageAlbanian": "Albanian",
+  "@speechLanguageAlbanian": {
+    "description": "Name of a spoken language: Albanian"
+  },
+  "speechLanguageAmharic": "Amharic",
+  "@speechLanguageAmharic": {
+    "description": "Name of a spoken language: Amharic"
+  },
+  "speechLanguageArmenian": "Armenian",
+  "@speechLanguageArmenian": {
+    "description": "Name of a spoken language: Armenian"
+  },
+  "speechLanguageAssamese": "Assamese",
+  "@speechLanguageAssamese": {
+    "description": "Name of a spoken language: Assamese"
+  },
+  "speechLanguageAzerbaijani": "Azerbaijani",
+  "@speechLanguageAzerbaijani": {
+    "description": "Name of a spoken language: Azerbaijani"
+  },
+  "speechLanguageBashkir": "Bashkir",
+  "@speechLanguageBashkir": {
+    "description": "Name of a spoken language: Bashkir"
+  },
+  "speechLanguageBelarusian": "Belarusian",
+  "@speechLanguageBelarusian": {
+    "description": "Name of a spoken language: Belarusian"
+  },
+  "speechLanguageBosnian": "Bosnian",
+  "@speechLanguageBosnian": {
+    "description": "Name of a spoken language: Bosnian"
+  },
+  "speechLanguageBurmese": "Burmese",
+  "@speechLanguageBurmese": {
+    "description": "Name of a spoken language: Burmese"
+  },
+  "speechLanguageChineseSimplified": "Chinese (Simplified)",
+  "@speechLanguageChineseSimplified": {
+    "description": "Name of a spoken language: Chinese (Simplified)"
+  },
+  "speechLanguageChineseTraditional": "Chinese (Traditional)",
+  "@speechLanguageChineseTraditional": {
+    "description": "Name of a spoken language: Chinese (Traditional)"
+  },
+  "speechLanguageGeorgian": "Georgian",
+  "@speechLanguageGeorgian": {
+    "description": "Name of a spoken language: Georgian"
+  },
+  "speechLanguageGujarati": "Gujarati",
+  "@speechLanguageGujarati": {
+    "description": "Name of a spoken language: Gujarati"
+  },
+  "speechLanguageIcelandic": "Icelandic",
+  "@speechLanguageIcelandic": {
+    "description": "Name of a spoken language: Icelandic"
+  },
+  "speechLanguageKannada": "Kannada",
+  "@speechLanguageKannada": {
+    "description": "Name of a spoken language: Kannada"
+  },
+  "speechLanguageKazakh": "Kazakh",
+  "@speechLanguageKazakh": {
+    "description": "Name of a spoken language: Kazakh"
+  },
+  "speechLanguageKhmer": "Khmer",
+  "@speechLanguageKhmer": {
+    "description": "Name of a spoken language: Khmer"
+  },
+  "speechLanguageKurdishKurmanji": "Kurdish (Kurmanji)",
+  "@speechLanguageKurdishKurmanji": {
+    "description": "Name of a spoken language: Kurdish (Kurmanji)"
+  },
+  "speechLanguageKurdishSorani": "Kurdish (Sorani)",
+  "@speechLanguageKurdishSorani": {
+    "description": "Name of a spoken language: Kurdish (Sorani)"
+  },
+  "speechLanguageKyrgyz": "Kyrgyz",
+  "@speechLanguageKyrgyz": {
+    "description": "Name of a spoken language: Kyrgyz"
+  },
+  "speechLanguageLao": "Lao",
+  "@speechLanguageLao": {
+    "description": "Name of a spoken language: Lao"
+  },
+  "speechLanguageMacedonian": "Macedonian",
+  "@speechLanguageMacedonian": {
+    "description": "Name of a spoken language: Macedonian"
+  },
+  "speechLanguageMalay": "Malay",
+  "@speechLanguageMalay": {
+    "description": "Name of a spoken language: Malay"
+  },
+  "speechLanguageMalayalam": "Malayalam",
+  "@speechLanguageMalayalam": {
+    "description": "Name of a spoken language: Malayalam"
+  },
+  "speechLanguageMarathi": "Marathi",
+  "@speechLanguageMarathi": {
+    "description": "Name of a spoken language: Marathi"
+  },
+  "speechLanguageMongolian": "Mongolian",
+  "@speechLanguageMongolian": {
+    "description": "Name of a spoken language: Mongolian"
+  },
+  "speechLanguageNorwegianBokmal": "Norwegian Bokmål",
+  "@speechLanguageNorwegianBokmal": {
+    "description": "Name of a spoken language: Norwegian Bokmål"
+  },
+  "speechLanguageNorwegianNynorsk": "Norwegian Nynorsk",
+  "@speechLanguageNorwegianNynorsk": {
+    "description": "Name of a spoken language: Norwegian Nynorsk"
+  },
+  "speechLanguageOdia": "Odia",
+  "@speechLanguageOdia": {
+    "description": "Name of a spoken language: Odia"
+  },
+  "speechLanguagePersian": "Persian",
+  "@speechLanguagePersian": {
+    "description": "Name of a spoken language: Persian"
+  },
+  "speechLanguagePunjabi": "Punjabi",
+  "@speechLanguagePunjabi": {
+    "description": "Name of a spoken language: Punjabi"
+  },
+  "speechLanguageSerbianCyrillic": "Serbian (Cyrillic)",
+  "@speechLanguageSerbianCyrillic": {
+    "description": "Name of a spoken language: Serbian (Cyrillic)"
+  },
+  "speechLanguageSerbianLatin": "Serbian (Latin)",
+  "@speechLanguageSerbianLatin": {
+    "description": "Name of a spoken language: Serbian (Latin)"
+  },
+  "speechLanguageSinhala": "Sinhala",
+  "@speechLanguageSinhala": {
+    "description": "Name of a spoken language: Sinhala"
+  },
+  "speechLanguageTajik": "Tajik",
+  "@speechLanguageTajik": {
+    "description": "Name of a spoken language: Tajik"
+  },
+  "speechLanguageTamil": "Tamil",
+  "@speechLanguageTamil": {
+    "description": "Name of a spoken language: Tamil"
+  },
+  "speechLanguageTatar": "Tatar",
+  "@speechLanguageTatar": {
+    "description": "Name of a spoken language: Tatar"
+  },
+  "speechLanguageTelugu": "Telugu",
+  "@speechLanguageTelugu": {
+    "description": "Name of a spoken language: Telugu"
+  },
+  "speechLanguageTurkmen": "Turkmen",
+  "@speechLanguageTurkmen": {
+    "description": "Name of a spoken language: Turkmen"
+  },
+  "speechLanguageUrdu": "Urdu",
+  "@speechLanguageUrdu": {
+    "description": "Name of a spoken language: Urdu"
+  },
+  "speechLanguageUzbekCyrillic": "Uzbek (Cyrillic)",
+  "@speechLanguageUzbekCyrillic": {
+    "description": "Name of a spoken language: Uzbek (Cyrillic)"
+  },
+  "speechLanguageUzbekLatin": "Uzbek (Latin)",
+  "@speechLanguageUzbekLatin": {
+    "description": "Name of a spoken language: Uzbek (Latin)"
+  },
   "speechModalSelectLanguage": "Select Language",
   "speechModalTitle": "Speech Recognition",
   "speechNoAudioRecorded": "No audio was recorded. Try again.",
@@ -14429,18 +15192,19 @@
   "@taskDocumentsWrittenByAgent": {
     "description": "Who wrote a document version: the task agent."
   },
+  "taskDocumentsWrittenByModel": "Written by {model}",
+  "@taskDocumentsWrittenByModel": {
+    "description": "Who wrote a document version: the named AI model.",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "example": "Mistral Large 4"
+      }
+    }
+  },
   "taskDocumentsWrittenByYou": "Written by you",
   "@taskDocumentsWrittenByYou": {
     "description": "Who wrote a document version: the user, by hand."
-  },
-  "taskDocumentsWrittenWithSkill": "{skill} by the agent",
-  "@taskDocumentsWrittenWithSkill": {
-    "description": "Who wrote a document version: the task agent, with the named writing skill.",
-    "placeholders": {
-      "skill": {
-        "type": "String"
-      }
-    }
   },
   "taskDueDateLabel": "Due date",
   "taskDueDateWithDate": "Due: {date}",
@@ -15411,6 +16175,19 @@
     }
   },
   "timeTunnelYourDay": "Your day",
+  "tinyAsrModelSize": "{size} MB",
+  "@tinyAsrModelSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "tinyAsrProviderDescription": "Transcribe speech on this device without a server. Download the languages you speak, then select one in your inference profile.",
+  "tinyAsrSearchHint": "Search languages",
+  "@tinyAsrSearchHint": {
+    "description": "Hint of the search field over the languages TinyASR can be downloaded in."
+  },
   "transcriptCorrectionNotSaved": "Your answer could not be saved. Try again.",
   "@transcriptCorrectionNotSaved": {
     "description": "Error toast when accepting or rejecting a transcript correction could not be stored."

@@ -119,36 +119,47 @@ class DayAgentPlanEditor {
   /// and belong to the journal-side record of the day.
   ///
   /// Returns `true` when a plan was found and soft-deleted, `false`
-  /// otherwise (no plan, foreign owner, or already-deleted). Idempotent
+  /// otherwise (no plan, a foreign owner's, or already-deleted). A plan the
+  /// coordinator wrote is the day's own agent's to delete too. Idempotent
   /// so a double-fire from the UI is safe.
   Future<bool> deletePlanForDay({
     required String agentId,
     required String dayId,
   }) async {
-    final entity = await agentRepository.getEntity(dayAgentPlanEntityId(dayId));
-    if (entity is! DayPlanEntity) return false;
-    if (entity.agentId != agentId) return false;
-    if (entity.deletedAt != null) return false;
-
-    final now = clock.now();
-    final softDeleted = entity.copyWith(deletedAt: now, updatedAt: now);
-    final inboundLinks = await agentRepository.getLinksTo(
-      entity.id,
-      type: AgentLinkTypes.captureToPlan,
-    );
-
-    await syncService.runInTransaction(() async {
-      await syncService.upsertEntity(softDeleted);
+    final planId = dayAgentPlanEntityId(dayId);
+    // Read where it is written: a plan or link synced in meanwhile must be
+    // neither overwritten nor missed.
+    final removed = await syncService.runInTransaction(() async {
+      final entity = await agentRepository.getEntity(planId);
+      if (entity is! DayPlanEntity ||
+          entity.deletedAt != null ||
+          !canChangeDailyOsDayArtifact(
+            agentId: agentId,
+            ownerAgentId: entity.agentId,
+            dayId: dayId,
+          )) {
+        return false;
+      }
+      final now = clock.now();
+      final inboundLinks = await agentRepository.getLinksTo(
+        planId,
+        type: AgentLinkTypes.captureToPlan,
+      );
+      await syncService.upsertEntity(
+        entity.copyWith(deletedAt: now, updatedAt: now),
+      );
       for (final link in inboundLinks) {
         if (link.deletedAt != null) continue;
         await syncService.upsertLink(link.softDeleted(now));
       }
+      return true;
     });
+    if (!removed) return false;
 
     onPersistedStateChanged
       ?..call(agentId)
       ..call(dayId)
-      ..call(entity.id);
+      ..call(planId);
     return true;
   }
 
@@ -371,9 +382,9 @@ class DayAgentPlanEditor {
         'no block $blockId on the plan for $dayId',
       );
     }
-    if (block.taskId != null && block.taskId!.isNotEmpty) {
+    if (block.linkedId != null) {
       throw DayAgentCaptureException(
-        'block $blockId is task-linked — rename the task instead',
+        'block $blockId is linked — rename its task or event instead',
       );
     }
 
@@ -429,8 +440,8 @@ class DayAgentPlanEditor {
   /// Applies one atomic manual edit to a planned block.
   ///
   /// The block may move, resize, and—when it is standalone—change title or
-  /// category in the same sync write. Task-linked title/category fields remain
-  /// owned by the task, while imported calendar blocks remain owned by their
+  /// category in the same sync write. Linked title/category fields remain owned
+  /// by the task or event, while imported calendar blocks remain owned by their
   /// calendar source. Category changes must stay inside the agent identity's
   /// allowed scope and use an active planning category. All ranges must stay
   /// inside the plan's local day.
@@ -494,10 +505,9 @@ class DayAgentPlanEditor {
     final titleChanged = trimmedTitle != null && trimmedTitle != block.title;
     final categoryChanged =
         trimmedCategoryId != null && trimmedCategoryId != block.categoryId;
-    final isTaskLinked = block.taskId?.trim().isNotEmpty ?? false;
-    if (isTaskLinked && (titleChanged || categoryChanged)) {
+    if (block.linkedId != null && (titleChanged || categoryChanged)) {
       throw DayAgentCaptureException(
-        'block $blockId is task-linked — edit title/category on the task',
+        'block $blockId is linked — edit title/category on its task or event',
       );
     }
     if (block.type == PlannedBlockType.buffer &&

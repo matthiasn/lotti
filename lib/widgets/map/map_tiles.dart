@@ -37,6 +37,17 @@ int? mapLevel(MapView view, Size size) {
   return level < mapFurthestLevel ? null : math.min(level, _closestLevel);
 }
 
+/// How much of the tiles one level closer up there is over those of [mapLevel], for
+/// a camera that comes closer: the streets of each are drawn for their own scale, and
+/// from one to the other all at once they would jump.
+double mapLevelBlend(MapView view, Size size) {
+  final level = mapLevel(view, size);
+  if (level == null || level == _closestLevel) return 0;
+  final share = math.log(size.shortestSide / view.span / 256) / math.ln2;
+  final t = ((share - level) * 2 - 1).clamp(0.0, 1.0);
+  return t * t * (3 - 2 * t);
+}
+
 const int mapFurthestLevel = 5;
 const int _closestLevel = 14;
 
@@ -80,7 +91,7 @@ class MapTiles extends ChangeNotifier {
 
   /// The one used last at the end.
   final Map<MapTile, ReadyMapTile> _ready = {};
-  final Set<MapTile> _asked = {};
+  final Map<MapTile, Future<void>> _asked = {};
 
   /// What each map shows: several can be open at once.
   final Map<Object, Set<MapTile>> _wanted = {};
@@ -94,6 +105,7 @@ class MapTiles extends ChangeNotifier {
 
   /// Loads those of [tiles] that are not here yet, and tells the listeners as
   /// each comes. It never fails: a tile that does is asked for again later.
+  /// It ends once all of them have come or failed, whoever asked first.
   ///
   /// They stay until the same map, [by], wants others or [leave]s.
   Future<void> want(Iterable<MapTile> tiles, {required Object by}) {
@@ -102,7 +114,9 @@ class MapTiles extends ChangeNotifier {
     return Future.wait([
       for (final tile in wanted)
         if (!_ready.containsKey(tile) && !_isRecent(_failed[tile], now))
-          if (_asked.add(tile)) _get(tile),
+          _asked[tile] ??= _get(tile).whenComplete(() {
+            _asked.remove(tile);
+          }),
     ]);
   }
 
@@ -141,8 +155,6 @@ class MapTiles extends ChangeNotifier {
         stackTrace: stackTrace,
         subDomain: 'mapTile',
       );
-    } finally {
-      _asked.remove(tile);
     }
   }
 

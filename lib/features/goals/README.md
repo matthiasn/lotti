@@ -141,8 +141,10 @@ instead of sitting under it.
 An active goal's page docks the capture bar a task's, an event's and a
 project's page have: the round mic records a check-in right in the bar — the
 mic becomes the Stop of a recording row with the level, the running time and
-pause — a pencil writes one, and *+* logs a day, reflects on it, or adds a
-next step, a promise or words about the goal. The
+pause — a pencil writes one, and *+* logs a day, reflects on it, or adds
+photos, a next step, a promise or words about the goal. Photos, chosen or
+pasted, stand on the timeline as evidence for the user; the agent never sees
+them and they count as no check-in. The
 agent's open question floats over the bar in its violet-edged card until the user
 answers it, by checking in or in the chat. The check-in history carries the
 same bar. A recording is never deleted because its transcription failed or it
@@ -264,7 +266,7 @@ coach's card and the day's briefing offer **Go through today**
 (`ui/pages/goal_today_session_page.dart`): she asks about each such goal in
 turn, and the answers are *Mark done*, *Later today* and *Skip today*, one
 at a time. "Done" is saved only for something marked done in the session.
-It is offered once a day (`state/goal_today_session_providers.dart`). A goal page that
+On the Agenda it is offered once a day (`state/goal_today_session_providers.dart`); on Goals it opens again. A goal page that
 cannot show its goal
 says why — loading, a failed read with Try again, or a goal that is gone —
 and the check-in rail never calls a history empty before it has read it.

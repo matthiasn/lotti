@@ -14,27 +14,50 @@ import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Who wrote [version], in words: the user by hand, the user restoring an
-/// older version, or the agent (ADR 0167) — named by its writing skill when a
-/// default skill wrote the version (ADR 0186).
+/// older version, or [model] (`watchTaskDocumentModel`), led by what a default
+/// writing skill made the text — "Spec · Written by Mistral Large 4". Where no
+/// model is on record it was the agent (ADR 0167).
 String taskDocumentAuthorship(
   AppLocalizations messages,
-  TaskDocumentVersionEntry version,
-) {
-  if (version.data.restoredFromVersionId != null) {
+  TaskDocumentVersionEntry version, {
+  String? model,
+}) {
+  final data = version.data;
+  if (data.restoredFromVersionId != null) {
     return messages.taskDocumentsRestoredByYou;
   }
-  return switch (version.data.author) {
-    TaskDocumentAuthor.user => messages.taskDocumentsWrittenByYou,
-    TaskDocumentAuthor.agent => switch (version.data.skillId) {
-      final String id => switch (documentSkillDefaultName(messages, id) ??
-          _retiredSkillName(messages, id)) {
-        final String skill => messages.taskDocumentsWrittenWithSkill(skill),
-        null => messages.taskDocumentsWrittenByAgent,
-      },
-      null => messages.taskDocumentsWrittenByAgent,
-    },
+  if (data.author == TaskDocumentAuthor.user) {
+    return messages.taskDocumentsWrittenByYou;
+  }
+  final kind = switch (data.skillId) {
+    final String id =>
+      documentSkillDefaultName(messages, id) ?? _retiredSkillName(messages, id),
+    null => null,
   };
+  return [
+    ?kind,
+    if (model != null)
+      messages.taskDocumentsWrittenByModel(model)
+    else
+      messages.taskDocumentsWrittenByAgent,
+  ].join(' · ');
 }
+
+/// The name of the model that wrote [version], for [taskDocumentAuthorship];
+/// null for one the user wrote, or while nothing says which it was.
+String? watchTaskDocumentModel(
+  WidgetRef ref,
+  TaskDocumentVersionEntry version,
+) => version.data.author == TaskDocumentAuthor.user
+    ? null
+    : ref
+          .watch(
+            taskDocumentModelProvider((
+              versionId: version.id,
+              modelId: version.data.modelId,
+            )),
+          )
+          .value;
 
 /// What a step of a document's history did, in words: the version it brought
 /// back, the agent's own line on it, else what can be told from the texts — a
@@ -73,16 +96,18 @@ String taskDocumentAuthorLine(
   AppLocalizations messages,
   TaskDocumentVersionEntry version, {
   required DateTime now,
+  String? model,
 }) =>
-    '${taskDocumentAuthorship(messages, version)} · '
+    '${taskDocumentAuthorship(messages, version, model: model)} · '
     '${relativeAgeOrDateLabel(messages, at: version.meta.createdAt, now: now)}';
 
 /// Who wrote [version] and exactly when, in the device's own convention.
 String taskDocumentAuthorAndTime(
   BuildContext context,
-  TaskDocumentVersionEntry version,
-) =>
-    '${taskDocumentAuthorship(context.messages, version)} · '
+  TaskDocumentVersionEntry version, {
+  String? model,
+}) =>
+    '${taskDocumentAuthorship(context.messages, version, model: model)} · '
     '${deviceTimestampLabel(context, version.meta.createdAt)}';
 
 /// One line about [version]: its number, who wrote it and how long ago —

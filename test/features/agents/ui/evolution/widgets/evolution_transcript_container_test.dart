@@ -15,6 +15,28 @@ void main() {
     await tester.pump();
   }
 
+  for (final brightness in Brightness.values) {
+    testWidgets('words are in ink that reads on the ${brightness.name} '
+        'surface, the newest in view', (tester) async {
+      final words = [for (var i = 0; i < 40; i++) 'line $i'].join('\n');
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          EvolutionTranscriptWords(words),
+          theme: ThemeData(brightness: brightness),
+        ),
+      );
+      final text = tester.widget<Text>(find.text(words));
+      final scheme = Theme.of(tester.element(find.text(words))).colorScheme;
+      expect(scheme.brightness, brightness);
+      expect(text.style!.color, scheme.onSurface);
+      final box = tester.getRect(find.byType(EvolutionTranscriptContainer));
+      final all = tester.getRect(find.text(words));
+      // All forty lines are laid out, not only those that fit.
+      expect(all.height, greaterThan(box.height * 3));
+      expect(all.bottom, inInclusiveRange(box.bottom - 24, box.bottom));
+    });
+  }
+
   group('EvolutionTranscriptContainer', () {
     testWidgets('renders its child inside the styled surface', (tester) async {
       await pumpContainer(tester, const Text('partial transcript…'));

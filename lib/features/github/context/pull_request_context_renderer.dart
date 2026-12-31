@@ -51,8 +51,8 @@ const _codingPromptGuidance =
     'If they disagree with the task — a checklist item checked that no pull '
     'request covers, a pull request doing work no checklist item describes, '
     'or the entry notes asking for something a pull request already '
-    'contains — list each mismatch at the top of the prompt, before the '
-    'request. A pull request marked not refreshed shows its last known '
+    'contains — list each mismatch at the top of the text, before anything '
+    'else. A pull request marked not refreshed shows its last known '
     'state, which may be out of date. $_briefGuidance';
 
 const _companionGuidance =

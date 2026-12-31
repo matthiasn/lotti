@@ -1,12 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/util/profile_resolver.dart';
+import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
 import 'package:lotti/features/documents/service/task_document_skill_generator.dart';
@@ -43,6 +48,35 @@ final Provider<TaskDocumentRepository> taskDocumentRepositoryProvider =
       ),
       name: 'taskDocumentRepositoryProvider',
     );
+
+/// The name of the model that wrote a version without the user's hand: as the
+/// version carries it ([TaskDocumentVersionData.modelId]), else as the usage
+/// record of its writing call does. A model no longer in the AI settings goes
+/// by its provider's id.
+final FutureProviderFamily<String?, ({String versionId, String? modelId})>
+taskDocumentModelProvider = FutureProvider.autoDispose
+    .family<String?, ({String versionId, String? modelId})>((ref, key) async {
+      final id =
+          key.modelId ??
+          await ref.watch(
+            aiArtifactModelIdProvider(
+              AiArtifactReference(
+                type: AiArtifactType.journalEntry,
+                id: key.versionId,
+              ),
+            ).future,
+          );
+      if (id == null) return null;
+      final models = await ref.watch(
+        aiConfigByTypeControllerProvider(AiConfigType.model).future,
+      );
+      return models
+              .whereType<AiConfigModel>()
+              .where((model) => model.providerModelId == id)
+              .firstOrNull
+              ?.name ??
+          id;
+    }, name: 'taskDocumentModelProvider');
 
 /// Describes a hand-written version with the model of the profile that
 /// drives its task — the agent's, else the category's — where the task's

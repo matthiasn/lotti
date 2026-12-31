@@ -57,10 +57,10 @@ sequenceDiagram
 
 </details>
 
-An explicit model/provider target bypasses discovery. Scoped query dictation
-supplies one using its [category-default routing
-contract](../agents/query-chat.md). Goal and person dictation supply the
-subject's transcription profile (`subjectDictationProvider`), and the day
+An explicit model/provider target bypasses discovery. Goal and person dictation
+supply the subject's transcription profile (`subjectDictationProvider`),
+scoped query dictation the same behind its [visibility
+checks](../agents/query-chat.md), and the day
 planner chat, the companion chat and goal setup supply the Settings default
 (`settingsDefaultDictationTargetProvider`); neither falls back to discovery.
 Other callers retain their existing target or discovery behavior. Otherwise
@@ -95,14 +95,13 @@ them; the speech dictionary reaches them here instead:
   With a category, those entries are themselves led by the names and nicknames
   of the people filed there, private and deleted people left out
   (`withCategoryPeople`); they count as entries for the sound and model
-  proposals too. Embedded sherpa, Whisper, local Voxtral and oMLX transcription
+  proposals too. Embedded sherpa and TinyASR, Whisper, local Voxtral and oMLX transcription
   routes get no hint; for them the terms only feed the proposals. The names lead
   so a provider's cap on the hint
   (Mistral and Melious keep 100 terms) never drops one: a category is the
   word spoken to the app most ("overdue in Lotti") and no engine knows it.
   Category-scoped dictionary entries reach a caller only through
-  `dictionaryCategoryId`; a query chat's category is not threaded through
-  yet. An unreadable dictionary or category list gives no terms, never a
+  `dictionaryCategoryId`. An unreadable dictionary or category list gives no terms, never a
   failed request.
 - **The words stream as heard.** `transcribeStream` changes nothing. What may
   be misheard is asked for afterwards with `proposeCorrections`, and only the

@@ -446,13 +446,18 @@ class DayBlock extends ConsumerWidget {
       return _RedactedBlock(block: block, tracked: tracked, raised: raised);
     }
     final taskId = block.taskId?.trim();
-    final liveTask = watchLiveTaskMetadata(ref, taskId);
+    final liveTask = watchLiveTaskMetadata(
+      ref,
+      block.linkedId,
+      isEvent: block.eventId != null,
+    );
     final effectiveTitle = liveTask.missing
         ? context.messages.conflictDetailEntryNotFoundTitle
         : liveTask.title;
     final effectiveBlock = block.copyWith(
       title: effectiveTitle ?? block.title,
       category: liveTask.categoryOr(block.category),
+      reason: liveTask.hidden ? '' : null,
     );
     final category = _categoryColor(effectiveBlock);
     final isBuffer = effectiveBlock.type == TimeBlockType.buffer;
@@ -468,10 +473,15 @@ class DayBlock extends ConsumerWidget {
         !tracked &&
         (effectiveBlock.state == TimeBlockState.drafted ||
             effectiveBlock.state == TimeBlockState.committed);
-    // A tracked calendar block projects a Lotti event, and an event has one
-    // destination: its own page. Nothing else on the lane routes there.
+    // A tracked calendar block projects a Lotti event and a planned block can
+    // hold time for one; an event has one destination, its own page. With
+    // Events off, NavService would drop that route onto another tab.
+    final plannedEventId = effectiveBlock.eventId;
     final eventId = tracked && effectiveBlock.type == TimeBlockType.cal
         ? effectiveBlock.trackedEntryId
+        : plannedEventId != null &&
+              (ref.watch(configFlagProvider(enableEventsFlag)).value ?? false)
+        ? plannedEventId
         : null;
     // A tracked check-in has no task; its page is its person's, on the
     // People tab, as from the journal list. With People off, NavService

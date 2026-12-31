@@ -58,8 +58,8 @@ final expectedFlags = <ConfigFlag>{
   ),
   const ConfigFlag(
     name: enableQueryChatFlag,
-    description: 'Enable experimental task, project and category chat?',
-    status: false,
+    description: 'Enable task, project and category chat?',
+    status: true,
   ),
   const ConfigFlag(
     name: enableAiSummaryTtsFlag,

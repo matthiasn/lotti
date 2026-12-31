@@ -20,10 +20,9 @@ extension _AiSettingsTabBuilders on _AiSettingsPageState {
     }
 
     AiProviderCard buildCard(AiConfigInferenceProvider provider) {
-      final isEmbedded =
-          provider.inferenceProviderType == InferenceProviderType.sherpa;
+      final isEmbedded = provider.inferenceProviderType.isEmbedded;
       final installed = isEmbedded
-          ? ref.watch(sherpaInstalledModelIdsProvider).value ?? <String>{}
+          ? ref.watch(installedSpeechModelIdsProvider).value ?? <String>{}
           : const <String>{};
       final modelCount = isEmbedded
           ? models

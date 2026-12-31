@@ -2,7 +2,7 @@ part of 'front_entity_preview_card.dart';
 
 /// A task's card content with what is generated for it: the cover's place
 /// marked while it is drawn, then a line per generation still running or
-/// failed, a line while the coding prompt asked for waits on the task's card
+/// failed, a line while the spec asked for waits on the task's card
 /// for review (ADR 0190), and its summary once there is one. Nothing is
 /// added for a task nothing was asked for.
 ///
@@ -39,7 +39,7 @@ class _TaskWithGenerated extends ConsumerWidget {
         : InferenceStatus.idle;
     // `.value`: a reload keeps the summary shown until the new one lands.
     final prompt = ref.watch(frontTaskCodingPromptProvider(id)).value;
-    // Said only of a coding prompt asked for here: the design and research
+    // Said only of a spec asked for here: the design and research
     // prompts report under the same type. A task with an agent has it
     // proposed; one without has it written at once.
     final asked = prompt == null && codingPromptRequested;
@@ -104,7 +104,7 @@ class _TaskWithGenerated extends ConsumerWidget {
                 // cut, never drawn past its edge.
                 Flexible(
                   child: Text(
-                    messages.promptGenerationCardTitle,
+                    messages.documentSkillDefaultCodingName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: caption.copyWith(

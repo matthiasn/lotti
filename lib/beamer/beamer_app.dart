@@ -48,6 +48,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_navigation.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
+import 'package:lotti/features/events/ui/widgets/moment_notification_host.dart';
 import 'package:lotti/features/front_agent/ui/front_chat_surface.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
@@ -699,7 +700,9 @@ class _AppScreenState extends ConsumerState<AppScreen> {
         return ListenableBuilder(
           listenable: _routeChangeListenable,
           builder: (context, _) => _NudgeBannerTopLane(
-            surface: _nudgeBannerSurfaceFor(destinations[index].kind),
+            surface: _isDetailRoute(destinations[index].kind)
+                ? null
+                : _nudgeBannerSurfaceFor(destinations[index].kind),
             child: isWide
                 ? _buildDesktopLayout(
                     context: context,

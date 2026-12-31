@@ -1,9 +1,11 @@
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,7 @@ void main() {
     TaskDocumentVersionEntry version, {
     double width = 400,
     bool current = false,
+    List<Override> overrides = const [],
   }) => withClock(
     Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
     () => tester.pumpWidget(
@@ -26,6 +29,7 @@ void main() {
           width: width,
           child: TaskDocumentVersionLine(version: version, current: current),
         ),
+        overrides: overrides,
       ),
     ),
   );
@@ -59,6 +63,29 @@ void main() {
       expect(author(tester).data, line);
     });
   }
+
+  testWidgets('names the model that wrote it, by the one the version carries', (
+    tester,
+  ) async {
+    final version = taskDocumentVersionEntry(author: TaskDocumentAuthor.agent);
+    await pump(
+      tester,
+      version.copyWith(data: version.data.copyWith(modelId: 'glm-5')),
+      overrides: [
+        taskDocumentModelProvider((
+          versionId: version.id,
+          modelId: 'glm-5',
+        )).overrideWith((ref) async => 'GLM 5'),
+      ],
+    );
+    // The name is looked up after the first frame.
+    await withClock(
+      Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
+      tester.pump,
+    );
+
+    expect(author(tester).data, 'Written by GLM 5 · 2 h ago');
+  });
 
   testWidgets('a restore says the user restored it', (tester) async {
     final version = taskDocumentVersionEntry(number: 3);

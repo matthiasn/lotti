@@ -9,7 +9,8 @@ import '../../../../widget_test_utils.dart';
 
 Widget _wrap(Widget child) => makeTestableWidget2(
   Scaffold(body: Center(child: child)),
-  mediaQueryData: const MediaQueryData(size: Size(800, 600)),
+  // A wide window, where it shares the date's row.
+  mediaQueryData: const MediaQueryData(size: Size(1280, 800)),
 );
 
 /// Each segment stacks an invisible bold ghost (reserving the
@@ -71,7 +72,7 @@ void main() {
       }
     });
 
-    testWidgets('words a little too wide for a phone get smaller', (
+    testWidgets('words a little too wide for a narrow pane get smaller', (
       tester,
     ) async {
       // The longest words, as large as they are shown as words: in any font they need
@@ -93,7 +94,7 @@ void main() {
           ),
           locale: const Locale('fr'),
           mediaQueryData: const MediaQueryData(
-            size: Size(800, 600),
+            size: Size(1280, 800),
             textScaler: TextScaler.linear(1.3),
           ),
         ),
@@ -107,6 +108,32 @@ void main() {
       expect(tester.getSize(toggle).width, natural);
       expect(tester.getRect(toggle).width, closeTo(natural - 10, 0.01));
       expect(find.byType(Icon), findsNothing);
+    });
+
+    testWidgets('on a phone the four words fill the row in equal parts, at '
+        'double text size too', (tester) async {
+      for (final scale in [1.0, 2.0]) {
+        await tester.pumpWidget(
+          makeTestableWidget2(
+            Scaffold(
+              body: PlanViewToggle(
+                selected: PlanView.agenda,
+                onChanged: (_) {},
+              ),
+            ),
+            mediaQueryData: MediaQueryData(
+              size: const Size(390, 844),
+              textScaler: TextScaler.linear(scale),
+            ),
+          ),
+        );
+        final toggle = tester.widget<DsSegmentedToggle<PlanView>>(
+          find.byType(DsSegmentedToggle<PlanView>),
+        );
+        expect(toggle.expand, isTrue);
+        expect(toggle.segments.map((s) => s.icon), everyElement(isNull));
+        expect(tester.takeException(), isNull);
+      }
     });
 
     testWidgets('width is selection-invariant (header placement relies '

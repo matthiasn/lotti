@@ -64,6 +64,7 @@ class _HeroBar extends StatelessWidget {
     this.onDelete,
     this.onChangeCover,
     this.onShowInTunnel,
+    this.onShare,
   });
 
   final String title;
@@ -84,6 +85,7 @@ class _HeroBar extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
   final VoidCallback? onShowInTunnel;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -153,12 +155,14 @@ class _HeroBar extends StatelessWidget {
           actions: [
             if (onDelete != null ||
                 onChangeCover != null ||
-                onShowInTunnel != null)
+                onShowInTunnel != null ||
+                onShare != null)
               _HeroMenuButton(
                 onPhoto: onPhoto,
                 onDelete: onDelete,
                 onChangeCover: onChangeCover,
                 onShowInTunnel: onShowInTunnel,
+                onShare: onShare,
               ),
             SizedBox(width: edge),
           ],
@@ -191,7 +195,7 @@ class _HeroCover extends StatelessWidget {
     final spacing = context.designTokens.spacing;
     final minHeight = this.minHeight;
     final side = minHeight == null ? spacing.step5 : spacing.step6;
-    final content = _ReportHeight(
+    final content = ReportHeight(
       onChanged: onContentHeight,
       child: Padding(
         padding: EdgeInsets.only(
@@ -230,39 +234,6 @@ class _HeroCover extends StatelessWidget {
           ),
       ],
     );
-  }
-}
-
-/// Reports the height its child was laid out at, after the frame.
-class _ReportHeight extends SingleChildRenderObjectWidget {
-  const new({required this.onChanged, required super.child});
-
-  final ValueChanged<double> onChanged;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderReportHeight(onChanged);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    covariant _RenderReportHeight renderObject,
-  ) => renderObject.onChanged = onChanged;
-}
-
-class _RenderReportHeight extends RenderProxyBox {
-  new(this.onChanged);
-
-  ValueChanged<double> onChanged;
-  double? _reported;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    final height = size.height;
-    if (height == _reported) return;
-    _reported = height;
-    WidgetsBinding.instance.addPostFrameCallback((_) => onChanged(height));
   }
 }
 
@@ -425,7 +396,7 @@ class _HeroContent extends StatelessWidget {
           style: titleStyle,
           onRename: onRenameTitle,
         ),
-        _ReportHeight(
+        ReportHeight(
           onChanged: onBelowTitleHeight,
           child: Padding(
             // The date's own target brings the rest of the bottom blank in.
@@ -771,6 +742,7 @@ class _HeroMenuButton extends StatelessWidget {
     this.onDelete,
     this.onChangeCover,
     this.onShowInTunnel,
+    this.onShare,
   });
 
   final bool onPhoto;
@@ -778,6 +750,7 @@ class _HeroMenuButton extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onChangeCover;
   final VoidCallback? onShowInTunnel;
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -794,6 +767,12 @@ class _HeroMenuButton extends StatelessWidget {
             icon: LottiIcons.route,
             label: context.messages.timeTunnelShowIn,
             onTap: onShowInTunnel,
+          ),
+        if (onShare != null)
+          DesignSystemContextMenuItem(
+            icon: LottiIcons.share,
+            label: context.messages.eventShareTitle,
+            onTap: onShare,
           ),
         if (onDelete != null)
           DesignSystemContextMenuItem(

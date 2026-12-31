@@ -5,6 +5,8 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/sync/sync_node_profile.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
+import 'package:lotti/features/ai/speech/speech_model_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:meta/meta.dart';
 
 /// Resolves the local node's capabilities for `SyncNodeProfileBroadcaster`.
@@ -107,6 +109,7 @@ SyncNodeCapabilityProbe makeDefaultSyncNodeCapabilityProbe({
   OllamaReachabilityProbe ollamaProbe = _defaultOllamaProbe,
   OmlxReachabilityProbe omlxProbe = _defaultOmlxProbe,
   Future<bool> Function()? sherpaProbe,
+  Future<bool> Function()? tinyAsrProbe,
   String Function() localHostname = _platformLocalHostname,
 }) {
   return ({
@@ -117,6 +120,7 @@ SyncNodeCapabilityProbe makeDefaultSyncNodeCapabilityProbe({
   }) async {
     final capabilities = <NodeCapability>[
       if (await sherpaProbe?.call() ?? false) NodeCapability.sherpa,
+      if (await tinyAsrProbe?.call() ?? false) NodeCapability.tinyAsr,
       if (await omlxProbe(timeout: const Duration(milliseconds: 300)))
         NodeCapability.omlxLlm,
       if (await ollamaProbe(timeout: const Duration(milliseconds: 300)))
@@ -145,7 +149,9 @@ Future<SyncNodeProfile> defaultSyncNodeCapabilityProbe({
   String? appVersion,
 }) {
   return makeDefaultSyncNodeCapabilityProbe(
-    sherpaProbe: probeSherpaAvailability,
+    sherpaProbe: () => probeSpeechModelAvailability(SherpaModelRepository.new),
+    tinyAsrProbe: () =>
+        probeSpeechModelAvailability(TinyAsrModelRepository.new),
   )(
     hostId: hostId,
     now: now,
@@ -164,15 +170,12 @@ String _defaultDisplayName(String host) {
 /// Advertising requires at least one verified model on this device. A synced
 /// provider configuration alone must not create an apparently ready ASR node.
 @visibleForTesting
-Future<bool> probeSherpaAvailability({
-  SherpaModelRepository Function() createRepository = SherpaModelRepository.new,
-}) async {
+Future<bool> probeSpeechModelAvailability(
+  SpeechModelRepository Function() createRepository,
+) async {
   final repository = createRepository();
   try {
-    for (final model in repository.models) {
-      if (await repository.isAvailable(model.id)) return true;
-    }
-    return false;
+    return await repository.anyAvailable();
   } catch (_) {
     return false;
   } finally {

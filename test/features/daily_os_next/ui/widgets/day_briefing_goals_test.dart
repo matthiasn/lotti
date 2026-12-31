@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
-import 'package:lotti/features/goals/model/goal_surface.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,7 +47,7 @@ void main() {
   }
 
   testWidgets("today the briefing leads with the coach's line, the goals "
-      'under Today as blocks, and both as words', (tester) async {
+      'under Today, in words', (tester) async {
     final goals = await read(
       tester,
       home: (
@@ -69,13 +68,7 @@ void main() {
     );
 
     expect(goals!.resolved, isTrue);
-    expect(goals.line, '2 goals need you today.');
-    expect(goals.shownIds, {swim.agentId, dive.agentId});
-    expect(goals.surface!.surfaceId, dayBriefingGoalSurfaceId);
-    expect(
-      goalSurfaceBlocks(goals.surface!).map((block) => block.goalId),
-      [swim.agentId, dive.agentId],
-    );
+    expect(goals.neededIds, {swim.agentId, dive.agentId});
     expect(
       goals.spoken,
       '2 goals need you today. '
@@ -84,8 +77,7 @@ void main() {
     );
   });
 
-  testWidgets('with no goal under Today she still says so, and there is no '
-      'surface to draw', (tester) async {
+  testWidgets('with no goal under Today she still says so', (tester) async {
     final goals = await read(
       tester,
       home: (
@@ -94,10 +86,8 @@ void main() {
       ),
     );
 
-    expect(goals!.line, isNotEmpty);
-    expect(goals.surface, isNull);
-    expect(goals.shownIds, isEmpty);
-    expect(goals.spoken, goals.line);
+    expect(goals!.spoken, isNotEmpty);
+    expect(goals.neededIds, isEmpty);
   });
 
   testWidgets('without a goal there is nothing to lead with', (tester) async {
@@ -108,10 +98,8 @@ void main() {
 
     expect(goals, (
       resolved: true,
-      line: '',
-      surface: null,
       spoken: '',
-      shownIds: const <String>{},
+      neededIds: const <String>{},
       entries: const <GoalHomeEntry>[],
     ));
   });
@@ -143,8 +131,8 @@ void main() {
     );
 
     expect(goals!.resolved, isFalse);
-    expect(goals.line, isEmpty);
-    expect(goals.surface, isNull);
+    expect(goals.spoken, isEmpty);
+    expect(goals.neededIds, isEmpty);
   });
 
   testWidgets('once read whole, the goals stay as they were while a goal '
@@ -171,7 +159,7 @@ void main() {
       ),
     );
     final whole = goals;
-    expect(whole!.shownIds, {swim.agentId});
+    expect(whole!.neededIds, {swim.agentId});
 
     home = (resolved: false, entries: home.entries);
     ProviderScope.containerOf(
@@ -180,9 +168,8 @@ void main() {
     await tester.pump();
 
     expect(goals!.resolved, isTrue);
-    expect(goals!.line, whole.line);
     expect(goals!.spoken, whole.spoken);
-    expect(goals!.shownIds, whole.shownIds);
+    expect(goals!.neededIds, whole.neededIds);
   });
 
   testWidgets('another day has no goals to lead with: only today has '

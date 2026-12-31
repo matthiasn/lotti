@@ -23,14 +23,18 @@ typedef SheetPageBuilder<T> = Widget Function(
 /// outside its widgets. [show]'s `onClosed` runs once the sheet is gone, to release
 /// what it kept.
 abstract final class SheetPages {
-  /// The most pages a sheet holds, its first included.
-  static const maxPages = 3;
+  /// The most pages a sheet holds, its first included. The deepest path is
+  /// task details → labels → new label → its categories → new category.
+  static const maxPages = 5;
 
   /// Opens a sheet on the page [builder] builds; completes with what the page
   /// passes to its `done`, or null when the sheet is closed.
+  /// [stickyActionBarBuilder] builds the page's buttons, which stay at the
+  /// sheet's bottom edge while the page scrolls.
   static Future<T?> show<T>({
     required BuildContext context,
     required SheetPageBuilder<T> builder,
+    SheetPageBuilder<T>? stickyActionBarBuilder,
     String? title,
     Widget? titleWidget,
     EdgeInsets? padding,
@@ -45,46 +49,62 @@ abstract final class SheetPages {
         onClosed: onClosed,
         child: child,
       ),
-      pageListBuilder: (modalContext) => [
-        ModalUtils.modalSheetPage(
-          context: modalContext,
-          title: title,
-          titleWidget: titleWidget,
-          showCloseButton: true,
-          padding: padding,
-          child: Builder(
-            builder: (pageContext) => builder(
-              pageContext,
-              (value) => Navigator.of(modalContext).pop(value),
-            ),
-          ),
-        ),
-        for (final (index, slot) in pages.slots.indexed)
+      pageListBuilder: (modalContext) {
+        pages.route = ModalRoute.of(modalContext);
+        void done(T value) {
+          if (pages.isOpen) Navigator.of(modalContext).pop(value);
+        }
+
+        return [
           ModalUtils.modalSheetPage(
             context: modalContext,
+            title: title,
+            titleWidget: titleWidget,
             showCloseButton: true,
-            padding: EdgeInsets.zero,
-            onTapBack: () => pages.popTo(index),
-            titleWidget: ValueListenableBuilder<_SheetPage?>(
-              valueListenable: slot,
-              builder: (context, page, _) =>
-                  page?.titleWidget ??
-                  (page?.title == null
-                      ? const SizedBox.shrink()
-                      : ModalUtils.modalTitle(context, page!.title!)),
-            ),
-            child: ValueListenableBuilder<_SheetPage?>(
-              valueListenable: slot,
-              builder: (context, page, _) => page == null
-                  ? const SizedBox.shrink()
-                  : Padding(
-                      padding:
-                          page.padding ?? ModalUtils.defaultPadding(context),
-                      child: page.builder(context),
-                    ),
+            padding: padding,
+            stickyActionBar: stickyActionBarBuilder == null
+                ? null
+                : Builder(
+                    builder: (pageContext) =>
+                        stickyActionBarBuilder(pageContext, done),
+                  ),
+            child: Builder(
+              builder: (pageContext) => builder(pageContext, done),
             ),
           ),
-      ],
+          for (final (index, slot) in pages.slots.indexed)
+            ModalUtils.modalSheetPage(
+              context: modalContext,
+              showCloseButton: true,
+              padding: EdgeInsets.zero,
+              onTapBack: () => pages.popTo(index),
+              stickyActionBar: ValueListenableBuilder<_SheetPage?>(
+                valueListenable: slot,
+                builder: (context, page, _) =>
+                    page?.stickyActionBarBuilder?.call(context) ??
+                    const SizedBox.shrink(),
+              ),
+              titleWidget: ValueListenableBuilder<_SheetPage?>(
+                valueListenable: slot,
+                builder: (context, page, _) =>
+                    page?.titleWidget ??
+                    (page?.title == null
+                        ? const SizedBox.shrink()
+                        : ModalUtils.modalTitle(context, page!.title!)),
+              ),
+              child: ValueListenableBuilder<_SheetPage?>(
+                valueListenable: slot,
+                builder: (context, page, _) => page == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding:
+                            page.padding ?? ModalUtils.defaultPadding(context),
+                        child: page.builder(context),
+                      ),
+              ),
+            ),
+        ];
+      },
     );
   }
 
@@ -100,6 +120,7 @@ abstract final class SheetPages {
   static Future<T?> push<T>({
     required BuildContext context,
     required SheetPageBuilder<T> builder,
+    SheetPageBuilder<T>? stickyActionBarBuilder,
     String? title,
     Widget? titleWidget,
     EdgeInsets? padding,
@@ -109,6 +130,7 @@ abstract final class SheetPages {
       return show<T>(
         context: context,
         builder: builder,
+        stickyActionBarBuilder: stickyActionBarBuilder,
         title: title,
         titleWidget: titleWidget,
         padding: padding,
@@ -116,6 +138,7 @@ abstract final class SheetPages {
     }
     return scope.pages.push<T>(
       builder: builder,
+      stickyActionBarBuilder: stickyActionBarBuilder,
       title: title,
       titleWidget: titleWidget,
       padding: padding,
@@ -127,12 +150,14 @@ class _SheetPage {
   new({
     required this.builder,
     required this.completer,
+    this.stickyActionBarBuilder,
     this.title,
     this.titleWidget,
     this.padding,
   });
 
   final WidgetBuilder builder;
+  final WidgetBuilder? stickyActionBarBuilder;
   final Completer<Object?> completer;
   final String? title;
   final Widget? titleWidget;
@@ -142,6 +167,11 @@ class _SheetPage {
 class _SheetPagesController {
   final ValueNotifier<int> index = ValueNotifier(0);
 
+  /// The sheet's route, to tell a sheet on its way out from an open one.
+  ModalRoute<Object?>? route;
+
+  bool get isOpen => route?.isActive ?? true;
+
   /// Pages two onwards; each keeps its last page through the slide back.
   final List<ValueNotifier<_SheetPage?>> slots = [
     for (var i = 1; i < SheetPages.maxPages; i++)
@@ -150,6 +180,7 @@ class _SheetPagesController {
 
   Future<T?> push<T>({
     required SheetPageBuilder<T> builder,
+    SheetPageBuilder<T>? stickyActionBarBuilder,
     String? title,
     Widget? titleWidget,
     EdgeInsets? padding,
@@ -160,11 +191,20 @@ class _SheetPagesController {
       'A sheet holds at most ${SheetPages.maxPages} pages.',
     );
     final completer = Completer<Object?>();
+    void done(T value) {
+      // An answer that arrives after the user went back or closed the sheet
+      // must not move the page they are on now.
+      if (completer.isCompleted) return;
+      completer.complete(value);
+      // A sheet already closing leaves with the page it shows.
+      if (isOpen) popTo(depth - 1);
+    }
+
     slots[depth - 1].value = _SheetPage(
-      builder: (context) => builder(context, (value) {
-        if (!completer.isCompleted) completer.complete(value);
-        popTo(depth - 1);
-      }),
+      builder: (context) => builder(context, done),
+      stickyActionBarBuilder: stickyActionBarBuilder == null
+          ? null
+          : (context) => stickyActionBarBuilder(context, done),
       completer: completer,
       title: title,
       titleWidget: titleWidget,

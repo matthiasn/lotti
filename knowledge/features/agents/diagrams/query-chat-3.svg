@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 424" width="660" height="424" role="img" aria-labelledby="query-chat-3-title query-chat-3-desc" data-source-hash="03c3529de442be4a">
-<title id="query-chat-3-title">Task actions and inline approval</title>
-<desc id="query-chat-3-desc">Flowchart covering Explicit chat request, Isolated action planning, JSON, schema and live target validation, Pending proposal, One isolated repair, Question failure and Retry.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 816 664" width="816" height="664" role="img" aria-labelledby="query-chat-3-title query-chat-3-desc" data-source-hash="70b18b384f299b5f">
+<title id="query-chat-3-title">Talking a document through</title>
+<desc id="query-chat-3-desc">State machine covering Planning, Asking, Proposed, Answered, Written.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,20 +83,30 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="660" height="424" rx="10"/>
-<path class="edge" d="M130,64 L130,108" marker-end="url(#ah)"/>
-<path class="edge" d="M130,148 L130,160 Q130,168 138,168 L288,168 Q296,168 296,176 L296,192" marker-end="url(#ah)"/>
-<path class="edge" d="M313,252 L313,360" marker-end="url(#ah)"/>
-<path class="edge" d="M346,192 L346,87 Q346,84 343,84 L343,84 Q340,84 340,81 L340,64" marker-end="url(#ah)"/>
-<path class="edge" d="M396,64 L396,192" marker-end="url(#ah)"/>
-<path class="edge" d="M379,252 L379,328 Q379,336 387,336 L517,336 Q525,336 525,344 L525,360" marker-end="url(#ah)"/>
-<rect class="mask" x="267" y="296" width="40" height="20" rx="3"/><text class="label" x="287" y="309.2" text-anchor="middle">valid</text>
-<rect class="mask" x="260" y="118" width="80" height="20" rx="3"/><text class="label" x="300" y="131.2" text-anchor="middle">first failure</text>
-<rect class="mask" x="386" y="296" width="96" height="20" rx="3"/><text class="label" x="434" y="309.2" text-anchor="middle">second failure</text>
-<rect class="node" x="38" y="24" width="184" height="40" rx="6"/><text class="name" x="130" y="47.8" text-anchor="middle">Explicit chat request</text>
-<rect class="node" x="24" y="108" width="212" height="40" rx="6"/><text class="name" x="130" y="131.8" text-anchor="middle">Isolated action planning</text>
-<rect class="node" x="246" y="192" width="200" height="60" rx="6"/><text class="name" x="346" y="216.3" text-anchor="middle">JSON, schema and live</text><text class="name" x="346" y="235.3" text-anchor="middle">target validation</text>
-<rect class="node focal" x="235" y="360" width="156" height="40" rx="6"/><text class="name" x="313" y="383.8" text-anchor="middle">Pending proposal</text>
-<rect class="node" x="284" y="24" width="168" height="40" rx="6"/><text class="name" x="368" y="47.8" text-anchor="middle">One isolated repair</text>
-<rect class="node" x="415" y="360" width="220" height="40" rx="6"/><text class="name" x="525" y="383.8" text-anchor="middle">Question failure and Retry</text>
+<rect class="bg" x="0" y="0" width="816" height="664" rx="10"/>
+<path class="edge" d="M182,64 L182,180 Q182,188 190,188 L454,188 Q462,188 462,196 L462,208" marker-end="url(#ah)"/>
+<path class="edge" d="M481,208 L481,182 Q481,174 473,174 L355,174 Q347,174 347,166 L347,92 Q347,84 355,84 L495,84 Q503,84 503,76 L503,64" marker-end="url(#ah)"/>
+<path class="edge" d="M520,64 L520,166 Q520,174 512,174 L509,174 Q501,174 501,182 L501,208" marker-end="url(#ah)"/>
+<path class="edge" d="M536,64 L536,90 Q536,98 544,98 L617,98 Q625,98 625,106 L625,180 Q625,188 617,188 L528,188 Q520,188 520,196 L520,208" marker-end="url(#ah)"/>
+<path class="edge" d="M475,248 L475,372" marker-end="url(#ah)"/>
+<path class="edge" d="M553,64 L553,76 Q553,84 561,84 L638,84 Q646,84 646,92 L646,340 Q646,348 638,348 L628,348 Q620,348 620,356 L620,372" marker-end="url(#ah)"/>
+<path class="edge" d="M509,372 L509,349 Q509,348 508,348 L508,348 Q507,348 507,347 L507,248" marker-end="url(#ah)"/>
+<path class="edge" d="M492,412 L492,536" marker-end="url(#ah)"/>
+<path class="edge" d="M492,576 L492,620" marker-end="url(#ah)"/>
+<path class="edge" d="M620,412 L620,424 Q620,432 612,432 L564,432 Q556,432 556,440 L556,588 Q556,596 548,596 L506,596 Q498,596 498,604 L498,620" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="118" width="152" height="36" rx="3"/><text class="label" x="100" y="131.2" text-anchor="middle">a request, or Discuss on</text><text class="label" x="100" y="147.2" text-anchor="middle">a card</text>
+<rect class="mask" x="197" y="118" width="144" height="36" rx="3"/><text class="label" x="269" y="131.2" text-anchor="middle">something open would</text><text class="label" x="269" y="147.2" text-anchor="middle">change the document</text>
+<rect class="mask" x="362" y="118" width="152" height="36" rx="3"/><text class="label" x="438" y="131.2" text-anchor="middle">a reply, tapped, typed or</text><text class="label" x="438" y="147.2" text-anchor="middle">spoken</text>
+<rect class="mask" x="535" y="126" width="84" height="20" rx="3"/><text class="label" x="577" y="139.2" text-anchor="middle">Write it now</text>
+<rect class="mask" x="341" y="300" width="128" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="405" y="313.2" text-anchor="middle">propose_document</text>
+<rect class="mask" x="653" y="210" width="136" height="36" rx="3"/><text class="label" x="721" y="223.2" text-anchor="middle">the message is about</text><text class="label" x="721" y="239.2" text-anchor="middle">something else</text>
+<rect class="mask" x="514" y="292" width="112" height="36" rx="3"/><text class="label" x="570" y="305.2" text-anchor="middle">the user wants it</text><text class="label" x="570" y="321.2" text-anchor="middle">changed</text>
+<rect class="mask" x="354" y="456" width="132" height="36" rx="3"/><text class="label" x="420" y="469.2" text-anchor="middle">Generate, the card's</text><text class="label" x="420" y="485.2" text-anchor="middle">original withdrawn</text>
+<circle class="dot" cx="182" cy="56" r="7"/>
+<rect class="node" x="443" y="208" width="96" height="40" rx="6"/><text class="name" x="491" y="231.8" text-anchor="middle">Planning</text>
+<rect class="node focal" x="486" y="24" width="84" height="40" rx="6"/><text class="name" x="528" y="47.8" text-anchor="middle">Asking</text>
+<rect class="node" x="442" y="372" width="100" height="40" rx="6"/><text class="name" x="492" y="395.8" text-anchor="middle">Proposed</text>
+<rect class="node" x="566" y="372" width="108" height="40" rx="6"/><text class="name" x="620" y="395.8" text-anchor="middle">Answered</text>
+<rect class="node" x="448" y="536" width="88" height="40" rx="6"/><text class="name" x="492" y="559.8" text-anchor="middle">Written</text>
+<circle class="ring" cx="495" cy="630" r="9"/><circle class="dot" cx="495" cy="630" r="5"/>
 </svg>

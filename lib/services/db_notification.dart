@@ -248,6 +248,16 @@ const imageAnalysisNotificationPrefix = 'IMAGE_ANALYSIS::';
 String imageAnalysisNotification(String entityId) =>
     '$imageAnalysisNotificationPrefix$entityId';
 
+/// Prefix of a token saying a photo linked to an entity was written.
+/// See [linkedPhotoNotification].
+const linkedPhotoNotificationPrefix = 'LINKED_PHOTO::';
+
+/// Says that a photo linked to [parentId] is what was written, beside the
+/// plain [parentId] every linked write announces. Lets an agent that takes no
+/// photos tell one from a write that concerns it.
+String linkedPhotoNotification(String parentId) =>
+    '$linkedPhotoNotificationPrefix$parentId';
+
 /// Prefix of a token saying only an agent's run announced the token it wraps.
 /// See [agentWriteNotification].
 const agentWriteNotificationPrefix = 'AGENT_WRITE::';

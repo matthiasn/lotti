@@ -615,6 +615,9 @@ abstract final class LottiIcons {
   /// Grow to fill the available space.
   static const IconData expandFull = LucideIcons.maximize2;
 
+  /// Choose what is seen of a photo.
+  static const IconData framePhoto = LucideIcons.crop;
+
   /// Shrink back from filling the available space.
   static const IconData shrinkFull = LucideIcons.minimize2;
 

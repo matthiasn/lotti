@@ -105,8 +105,7 @@ What's New keeps loading images: they are the project's own release art.
 
 `AgentCardShell` (`ui/widgets/agent_card_shell.dart`) draws every card that
 shows what an agent wrote: the task's `AiSummaryCard`, `GoalAgentReadCard`,
-`RelationshipBriefingCard`, `DayBriefingCard`, `ProjectAgentSummaryCard` and
-`EventAiSummaryCard`. **The summary is the card.** There is no title, no agent
+`RelationshipBriefingCard`, `ProjectAgentSummaryCard` and `EventAiSummaryCard`. **The summary is the card.** There is no title, no agent
 name and no footer; the `name` a host passes is read by a screen reader only.
 Everything around the summary stands on the card's top border or waits in the
 menu ([ADR 0216](../../../docs/adr/0216-an-agent-card-names-its-provider-in-agent-details.md)).
@@ -132,8 +131,7 @@ order:
 
 A current summary makes no claim: its age heads the menu (*Summary updated 20
 min ago*). `alwaysOffersUpdate` is for the task card, where the reader may know of
-a change the agent does not, for a card that cannot tell when it falls behind (the
-day briefing) and for one whose last run failed (the person card). While
+a change the agent does not, and for a card whose last run failed (the person card). While
 `onUpdate` is null the action stays, disabled, rather than leaving. The whole
 pill is one button.
 
@@ -263,8 +261,8 @@ Contents:
   recorded — and it asks for one when neither resolves), the provider and
   whether the task stays on this device. The task and its log are always
   included. Checkboxes for linked tasks, category knowledge, the task's
-  project and, for coding prompts, pull requests start on (ADR 0188). The card and runner use
-  `documentSkillUsesPullRequests` for customized coding prompts too.
+  project and, for specs, pull requests start on (ADR 0188). The card and runner use
+  `documentSkillUsesPullRequests` for customized specs too.
   Generate waits for both recovery reads. If either fails, Try again
   repeats only the local reads. A new generation also requires a skill
   and model. The card confirms the skill, the displayed model ID (even
@@ -279,7 +277,10 @@ Contents:
   skill, model and sources are locked to what it was written with, a line
   says Generate stores it with no new call, and
   Generate confirms without choices. Everything the card uses after the
-  call is read before it, so leaving the task mid-call is safe. There is no swipe. The
+  call is read before it, so leaving the task mid-call is safe. There is no swipe.
+  While the task chat is on and no draft is saved, *Discuss* opens it
+  about this document
+  ([Talking a document through](query-chat.md#talking-a-document-through)). The
   written document appears in the task's Documents card.
 
   The skill, model and source fields are

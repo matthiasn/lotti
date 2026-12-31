@@ -142,7 +142,12 @@ extension _InferenceProviderEditPageForm on _InferenceProviderEditPageState {
               ),
             ] else ...[
               SizedBox(height: tokens.spacing.step6),
-              Text(messages.sherpaProviderDescription),
+              Text(
+                embeddedProviderDescription(
+                  type: formState.inferenceProviderType,
+                  messages: messages,
+                ),
+              ),
             ],
           ],
         ),

@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Front agent
-description: The one agent the user talks to in one place — how a durable user turn becomes a routing wake, what the routing index holds, how the dispatch contract is validated in code, the capped lookups and the repair round, the deterministic records a turn leaves behind, how the door walker takes each segment to its owner and mirrors the answer, how a statement becomes a proposal the user's one tap files, how a dictated task is filled from her reading of the words and made on the tap, with cover art or a coding prompt generated from those words when asked for, how "that one" finds the task a follow-up follows, what the inbox is, how an unanswered turn is recovered on any device, how turns form conversations, how she answers what is due, how much time was logged, with a chart under her words, what was completed or rejected, how many pull requests the user opened and shipped, how big they were on average and which were the biggest, with charts under her words, and which task some work was in — pull requests filtered by a call of their own, shown as the task page's pull request cards, with follow-ups about them — and names tasks as links, how she picks the ways an inbox item offers for its words, how a reply is composed of catalog components in her order, checked, stored as an A2UI surface and drawn by `a2ui_flutter`, what the chat surface renders, how a stalled or failed turn is bounded, timed and named, and what she hears and says.
+description: The one agent the user talks to in one place — how a durable user turn becomes a routing wake, what the routing index holds, how the dispatch contract is validated in code, the capped lookups and the repair round, the deterministic records a turn leaves behind, how the door walker takes each segment to its owner and mirrors the answer, how a statement becomes a proposal the user's one tap files, how a dictated task is filled from her reading of the words and made on the tap, with cover art or a spec generated from those words when asked for, how "that one" finds the task a follow-up follows, what the inbox is, how an unanswered turn is recovered on any device, how turns form conversations, how she answers what is due, how much time was logged, with a chart under her words, what was completed or rejected, how many pull requests the user opened and shipped, how big they were on average and which were the biggest, with charts under her words, and which task some work was in — pull requests filtered by a call of their own, shown as the task page's pull request cards, with follow-ups about them — and names tasks as links, how she picks the ways an inbox item offers for its words, how a reply is composed of catalog components in her order, checked, stored as an A2UI surface and drawn by `a2ui_flutter`, what the chat surface renders, how a stalled or failed turn is bounded, timed and named, and what she hears and says.
 resource: ../../lib/features/front_agent
 tags: [agents, front-agent, routing, dispatch, doors, filing, inbox, companion, chat]
 status: draft
@@ -10,7 +10,7 @@ stale_after: 2027-06-13
 sources:
   - id: front-coding-prompt
     resource: ../../lib/features/front_agent/state/front_coding_prompt.dart
-    title: The coding prompt asked for with a task, proposed on its card
+    title: The spec asked for with a task, proposed on its card
     last_modified: 2026-12-13
   - id: workflow
     resource: ../../lib/features/front_agent/workflow/front_agent_workflow.dart
@@ -225,7 +225,7 @@ sources:
     last_modified: 2026-11-09
   - id: entity-preview-provider
     resource: ../../lib/features/front_agent/state/front_entity_preview_provider.dart
-    title: frontEntityPreviewProvider — the live preview a card reads, and the coding prompt a made task's card shows, written or waiting for review
+    title: frontEntityPreviewProvider — the live preview a card reads, and the spec a made task's card shows, written or waiting for review
     last_modified: 2026-12-13
   - id: entity-preview-card
     resource: ../../lib/features/front_agent/ui/front_entity_preview_card.dart
@@ -233,7 +233,7 @@ sources:
     last_modified: 2026-11-14
   - id: entity-preview-generated
     resource: ../../lib/features/front_agent/ui/front_entity_preview_generated_part.dart
-    title: What is generated for a task her chat made, on its preview card — the cover while it is drawn, the coding prompt's summary
+    title: What is generated for a task her chat made, on its preview card — the cover while it is drawn, the spec's summary
     last_modified: 2026-11-14
   - id: due-section
     resource: ../../lib/features/front_agent/model/front_due_section.dart
@@ -1547,10 +1547,10 @@ flowchart LR
   V --> I[inbox item, waiting]
   I -->|Make it a task| U[FrontTaskSetup on the card:<br/>status · priority · due · cover art, seeded from the draft]
   U -->|Create task, FrontTaskChoices| M[makeFrontTask under frontDoorTaskId]
-  I -->|Task with a coding prompt:<br/>the draft's choices, no setup| M
+  I -->|Task with a spec:<br/>the draft's choices, no setup| M
   M -->|record says made, then| X[frontTaskExtraStarterProvider]
   X -->|cover art chosen: triggerSkillProvider on the words entry| CA[(cover image, set as the task's cover)]
-  X -->|coding prompt asked for: startFrontCodingPrompt| CP[(Coding Prompt proposal on the task's card,<br/>or the document, without an agent)]
+  X -->|spec asked for: startFrontCodingPrompt| CP[(Spec proposal on the task's card,<br/>or the document, without an agent)]
   M --> T[(task, in its category)]
   M --> E[(the words, a text entry linked under it)]
   M -->|draft has a start| C[(timer entry from that instant,<br/>TimeService.start)]
@@ -1572,7 +1572,7 @@ flowchart LR
 | status | agent, only when said; then the user, on the card | `inProgress`: *in progress*, and nothing more — "make it in progress" is a status, never a start. The setup offers open, groomed and in progress (`FrontTaskStart`); blocked and on hold ask a reason, so they stay on the task page |
 | timer | agent, only when a timer is asked for or a start is said | `startedMinutesAgo` (0–`frontTaskMaxStartedMinutesAgo`): *in progress*, and a timer entry linked under the task from that instant, running |
 | cover art | agent, only when asked for; then the user, on the card | `coverArt`: true only for "with cover art", "a cover", "a picture for it" (live eval scenarios `cover_art_asked` / `cover_art_not_asked`). The setup's fourth chip starts there and the user's choice wins. Generated after the task is made ([what is generated with a task](#what-is-generated-with-a-task)) |
-| coding prompt | user, from the card's other ways | *Task with a coding prompt*: the task as she read it, no setup, and a Coding Prompt proposed on it after it is made, offered only while task documents are on. The router reads no field for it |
+| spec | user, from the card's other ways | *Task with a spec*: the task as she read it, no setup, and a spec proposed on it after it is made, offered only while task documents are on. The router reads no field for it |
 | follows up on | agent, only for a follow-up | `followsUpTaskId`: a task in the index, a lookup this turn or `<conversation_tasks>`; anything else is dropped. Linked `followsUp` from the new task to it, and filed under its project |
 | task agent | category default | the category's `defaultTemplateId`; none without one |
 | provenance | always | the segment's verbatim words, a text entry linked under the task (`frontTaskWordsId`) |
@@ -1652,13 +1652,13 @@ Two things can be asked for with a task made from her chat:
 | Asked for | Where | Skill | Lands as |
 |-----------|-------|-------|----------|
 | cover art | the setup's fourth chip (*No cover art* / *Cover art*), on when the words asked for one, offered where a profile can draw | `skillImageGenId` | a generated image linked under the task and set as its `coverArtId` |
-| a coding prompt | *Task with a coding prompt* among the inbox item's other ways, while task documents are on | the Coding Prompt writing skill (`skillPromptGenId`) | a task document, proposed on the task's card |
+| a spec | *Task with a spec* among the inbox item's other ways, while task documents are on | the Spec writing skill (`skillPromptGenId`) | a task document, proposed on the task's card |
 
-**The coding prompt is a proposed document** (ADR 0190).
+**The spec is a proposed document** (ADR 0190).
 [`startFrontCodingPrompt`](../../lib/features/front_agent/state/front_coding_prompt.dart)
 reads the task and the words filed under it and, when the task has an agent,
 queues a `propose_document` change set on that agent for the task — titled
-as the task, asking for what the words said, the Coding Prompt skill
+as the task, asking for what the words said, the Spec skill
 chosen — which the task's card shows for the user to check the model and the
 sources and press Generate. A task with no agent has no card, so its prompt
 is written at once through `applyProposedDocument`, with the task's profile
@@ -1696,13 +1696,13 @@ sequenceDiagram
   participant S as frontTaskExtraStarterProvider
   participant T as triggerSkillProvider
   participant P as startFrontCodingPrompt
-  U->>F: Create task (choices.coverArt) / Task with a coding prompt
+  U->>F: Create task (choices.coverArt) / Task with a spec
   F->>M: draft.withChoices(choices)
   M-->>F: task, words entry filed, agent assigned
   F->>R: FrontDoorTaskCreated(extras)
   F-)S: each extra, not awaited
   S-)T: cover art: words entry, skill, linkedTaskId
-  S-)P: coding prompt: proposal on the task's card
+  S-)P: spec: proposal on the task's card
   F-->>U: door settled — "Made into a task · … requested"
   T-->>T: generation, a minute or more later
 ```
@@ -1729,14 +1729,14 @@ Three properties are contract:
   extra) is where both land. Its cover's place holds a tile in the AI ink
   while the cover is drawn, then the thumbnail; under the task's row, below a
   rule, a line says *Drawing the cover…* while the cover is drawn and that it
-  could not be when it failed. On the card of a task a coding prompt was
+  could not be when it failed. On the card of a task a spec was
   asked for here (`codingPromptTaskIds`, from the door's `extras`), a line
-  says *Coding prompt ready to review on the task* while its proposal waits
+  says *Spec ready to review on the task* while its proposal waits
   there (`frontTaskCodingPromptProposedProvider`), *Writing the coding
   prompt…* while a task with no agent has it written, then that it could not
   be when that failed, and the prompt's summary
   sits there once written (`frontTaskCodingPromptProvider`: the newest task
-  document a Coding Prompt skill wrote, its version's one-liner else its
+  document a spec skill wrote, its version's one-liner else its
   summary else — for a version the user edited — its text's, falling back to a coding prompt an older build stored as an AI
   response, its `## Summary` read by `generatedPromptSummary`; three lines at
   most). A tap anywhere opens the task, where the full prompt is. The cover's
@@ -1745,7 +1745,7 @@ Three properties are contract:
   finished says nothing.
 - **The door card says what was asked for, not what arrived.** `FrontDoorTaskCreated.extras`
   is stored on the outcome (`FrontTaskExtra`, unknown names dropped on read),
-  and the status line appends *coding prompt requested* and *cover art
+  and the status line appends *spec requested* and *cover art
   requested* after *Made into a task*. Whether a generation finished is the
   task's to show. *Undo* deletes the task; what was generated for it stays in
   the journal, as its timer entry does.
@@ -1763,7 +1763,7 @@ draws, the chip is not there. **The same rule is enforced where the task is
 made**: `FrontFilingService.makeTask` asks `frontCoverArtAvailable` for that
 same category before it keeps a cover in the choices, so a cover the words
 asked for is dropped whichever control made the task — the setup or *Task
-with a coding prompt* — and nothing is requested, or said to be, that could
+with a spec* — and nothing is requested, or said to be, that could
 not arrive.
 The provider reads no models outside those two profiles: a cover is never
 drawn on a provider the user did not choose for the task or as their default.
@@ -1843,7 +1843,7 @@ stateDiagram-v2
   [*] --> Inbox: new / journal / unrouted walked
   Inbox --> SavedNote: Save as a note — text entry, owned by nothing
   Inbox --> TaskCreated: Make it a task, then Create task — from its draft as set up, else titled with the words, cover art started when chosen
-  Inbox --> TaskCreated: Task with a coding prompt — from its draft as read, no setup, the prompt proposed
+  Inbox --> TaskCreated: Task with a spec — from its draft as read, no setup, the prompt proposed
   Inbox --> EventCreated: Make it an event — tentative, titled with the words
   Inbox --> Left: Leave it — nothing written, nothing waits
   Left --> Proposal: Undo — when it came from a proposal
@@ -2172,7 +2172,7 @@ and on an item with nothing guessed, no row is tinted and *Make it a task*
 is a row like the others, first. Every other way is a neutral row
 (`surface.enabled`) with its name over one line saying what choosing it
 does (*Save as a note — Keeps your words as they are*): *Make it a task*,
-*Task with a coding prompt* (only while task documents are on — the prompt
+*Task with a spec* (only while task documents are on — the prompt
 is a document), *Start a goal…* / *New project…* (the
 ellipsis says a wizard opens), *Make it an event* (only while
 `enable_events` is on — an event made where it is off would have no page

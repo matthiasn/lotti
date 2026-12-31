@@ -4,6 +4,290 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.163]
+
+### Added
+
+- **TinyASR speaks 78 languages.** It only wrote down English before. Under
+  *Settings → AI → TinyASR* you can now download the languages you speak,
+  from Afrikaans to Vietnamese, each around 40 MB, and pick one in your
+  inference profile. When you set Lotti up, it starts with the language of
+  your device.
+
+### Changed
+
+- **On a phone, the lists in Daily OS use the full width.** The time stands
+  above each title now and no longer beside it, so titles and summaries need
+  fewer lines, and long titles are no longer cut. With large text the
+  *Briefing* button and the total beside *Time spent today* make room too.
+- **The day page starts with what is on now.** Finished items fold into one
+  row after the open ones, how much is done and *All* / *What's left* stand
+  right above the lists they are about, and *Go through today* is under your
+  goals. On a phone each planned item's length stands beside its time.
+- **The *Briefing* only says what the lists do not.** It is two or three
+  sentences on the day now and no longer repeats every task and goal. Press
+  *Update* to have an older one written again.
+- **The week row follows your finger.** The next week slides in as you swipe,
+  with the day it will land on already marked. Weekdays show their short
+  names, and the chosen day is a rounded rectangle.
+- **On a phone *Agenda*, *Day*, *Activity* and *Map* fill the row,** and stay
+  words at a large text size.
+- **The events list is calmer and shows far more at once.** Every event is
+  now the same compact card, on phones and on desktop: title, date and
+  rating, and one quiet line with its status and category, with a small photo
+  when it has one. Upcoming events within a week also say how soon they are.
+  The year stays at the top while you scroll, and the search field and
+  filters come back as soon as you scroll up a little.
+- **Photo tiles, if you prefer them.** The button at the end of the first
+  heading switches between the compact list and large photo tiles, and Lotti
+  remembers it. Upcoming events now have the same tile as past ones, instead
+  of a banner.
+- **Cancelled events no longer stand among the others.** *3 cancelled* beside
+  *Filters* says how many are left out, and a tap lists them. You can also
+  pick *Cancelled* under *Status* in the filter, or search for one by name.
+  Missed, postponed and rescheduled events are still listed.
+- **The *Filters* button looks the same on every list.** Events, Projects and
+  the Logbook now show the larger one Tasks has, and it grows with enlarged
+  text.
+- **A task's details no longer pile sheets on top of each other.** Status,
+  priority, category, project, due date, estimate, labels, people and goals
+  now slide in as the next page of the task details, with a back button to
+  return. Creating a new label or category from there is a page of the same
+  sheet too.
+
+### Fixed
+
+- **The *Map* tab no longer runs into an error with large text on a phone,**
+  when what stands above the map fills the screen.
+- **A cancelled event looked like any other on a wide window.** The large
+  cards under *Upcoming* showed no status at all.
+
+## [1.1.162]
+
+### Added
+
+- **See your words while you are still speaking.** When TinyASR is the model
+  that transcribes a chat, what you say appears in the message box as you
+  talk, and settles as it hears more. This works in every chat, in the guided
+  goal setup and when improving an agent. When you finish, the whole
+  recording is read once more, so the text you check and send is the full
+  transcript.
+- **Say what should change in an event summary.** *Share summary* has a field
+  to speak or type into: "leave out the station, zoom into the clock, start
+  with the hill". Lotti shows the changes one by one, with the pages as they
+  would be. Nothing is changed or shared before you apply it, and *Undo*
+  takes it back. The field says which service gets your words. Your photos
+  and the texts of your entries are not sent.
+- **Zoom into a photo, or crop it, for what you share.** Tap the frame on a
+  ticked photo and draw what should be seen. A story moves in on the detail,
+  a PDF shows it beside the whole photo. What you crop away is not in the
+  file. Your photo stays as it is.
+
+### Changed
+
+- **A task in the day's briefing opens with one tap.** It used to unfold its
+  checklist and a few buttons on the Agenda. Now it stays one row, and the
+  tap goes to the task, where the checklist is. The *Plan at …* and
+  *Tomorrow* buttons are gone.
+- **The Agenda shows each task's own one-line summary.** It is the sentence
+  at the top of the task's page, in full at any text size. The planner's
+  remarks on why it placed a task are gone from the plan, and so are its
+  comments on tasks in the briefing.
+- **The Agenda is easier to read.** In the plan and the briefing a task's
+  name has its line to itself, also at a large text size. The planned time
+  and *Due today* stand below the summary, and the time spent on each task
+  stays in its own section further down.
+- **A folded image analysis no longer names its model.** Which model wrote
+  it, and what that used and cost, appears once you tap *Show more*, as it
+  already does for a recording's summary.
+
+### Fixed
+
+- **Back from a task returns to where you opened it.** On a phone, a task
+  opened from the Agenda went back to the task list instead of the day. The
+  arrow, the system's back button and the edge swipe now all return to the
+  day, person or project you came from.
+- **The system's back button no longer needs an extra press** to leave a task
+  after a document of it that was opened from a link.
+- **Deleting a linked task returns to the task you opened it from,** not to
+  the list. On desktop, opening a task from another page now always shows
+  that task, even if a linked one was still open over it.
+- **The heading of the last stop no longer stands alone in the PDF.** It was
+  at the foot of one page, with its photo on the next.
+
+## [1.1.161]
+
+### Added
+
+- **Talk a document through before it is written.** A proposed document has a
+  new **Discuss** button. It opens the task's chat about that document, where
+  the agent asks what is unclear, one thing at a time and only when your
+  notes do not already say it. Tap one of its replies, type or speak your
+  own, or choose **Write it now**. The document written from the chat
+  replaces the one on the card.
+- **Dictation in the task chat has what the other chats have.** It uses the
+  task's own transcription profile, suggests corrections from your speech
+  dictionary, and can send as soon as you finish speaking.
+- **Every document says which model wrote it.** The task's Documents, the
+  document and its history name the model, for the documents you already have
+  too, as long as the record of the call is there.
+
+### Changed
+
+- **The Coding Prompt skill is now Spec.** It writes what to build, why and
+  how to tell it is done, and lists what is still undecided as open
+  questions. It no longer opens by telling the reader who to be.
+- **The first version of a document is not shown as a change.** Review
+  changes starts with the second one.
+- **The task chat is on by default.** It was an experiment you had to switch
+  on. The switch is still in Settings, under Config Flags.
+- **On a phone the task chat is a page of its own.** It used to cover the
+  lower half of the task. Now it fills the screen, and back returns to the
+  same spot in the task.
+- **What you say in a task's chat counts as part of the task.** The task
+  agent and the model that writes a document read it like a note, along with
+  the questions it answers. The agent catches up once the chat has been quiet
+  for a minute. Delete a chat and it no longer counts.
+- **The task chat reads your notes and recordings.** Asked to write or change
+  something, it used to know the task's fields and documents, but not what
+  you had said about it.
+- **Videos come along with a moment you pick.** Until now only its photos
+  did. You see each video in the draft and can take it out before you save
+  the event.
+- **The story of an event is now a video.** Photos that are wider than the
+  screen move past, so that you see all of them, while your words stand
+  still. The map is flown over from stop to stop, and the way grows along
+  with it. Tap a slide in *Share summary* to play it first. It is made on
+  your device and has no sound.
+- **The PDF of an event is laid out like a small magazine.** It has a front
+  page with the cover and a look at each stop, then the map, and then each
+  stop with its photos large, your words and the times.
+- **A photo you share can say what it shows.** Under the photos you ticked,
+  you can now tick the short description of each one. They start unticked.
+
+## [1.1.160]
+
+### Added
+
+- **The Agenda can show only what is left.** A switch at the top goes between
+  everything and what is still to do, over the plan, events, due tasks and
+  goals at once.
+- **Goals on today's Agenda say how far they are.** A goal with one target to
+  reach shows its share, a bar and the count, such as 1 of 3 this week.
+- **Time spent today, against each task's estimate.** The Agenda lists
+  today's time per task, with all the time spent on it and what is left of
+  its estimate underneath. Time recorded without a task has its own row.
+- **Open Lotti from Apple's journaling notifications.** Tap one, and Lotti
+  opens the suggestions at that moment, ready to become an event. Choose
+  Lotti once in the iPhone's Settings, under Notifications, Journaling
+  Suggestions, Customize Notifications, Open Notifications With. Needs iOS
+  26.
+- **Turn a moment your iPhone suggests into an event.** *Pick a moment* in
+  the Add menu opens Apple's journaling suggestions. Choose one, and Lotti
+  fills in its name, date, photos and place. Take out what you do not want,
+  add who was there and a few words, and save it. Pick a question instead,
+  and your answer becomes an entry. Lotti sees only what you pick, and no
+  agent reads the event until you say yes on its page. Update your other
+  devices too: an older version of Lotti does not know that it has to wait.
+  Needs iOS 17.2, or iPadOS 26 on an iPad.
+- **Share an event as a page or as a story.** *Share summary* in the menu of
+  an event makes a PDF of it, with your photos, your words and a map of where
+  it was, or a set of pictures for the story of a social app. You see the
+  pages while you pick what is on them. It opens with one photo from each
+  place; private entries, voice notes and the people who were there stay out
+  unless you tick them. Everything is made on your device, and where a photo
+  was taken is not in the files. Phones open the share sheet, and computers
+  ask where to save.
+- **Turn English speech into text on your device with TinyASR.** Add TinyASR
+  as an AI provider, download its model once (35 MB), and pick it for
+  transcription in an inference profile. Recordings are then written down on
+  the phone or computer itself, without a server or an internet connection,
+  and the text comes with paragraphs. You can also pick it during onboarding,
+  which sets it up for the areas you choose. This first version understands
+  English only.
+
+### Changed
+
+- **The Agenda has one order: plan, events, what is due and not planned,
+  goals, time spent.** A task you planned is no longer listed again under
+  Due, all names start on one line, and due tasks show their priority as an
+  icon.
+- **The top of the Agenda is one slim card.** It says how much of the plan is
+  done and the time spent so far, and it scrolls away with the list on a
+  desktop too. Your coach's card stays on the Goals page; Go through today is
+  still offered on the Agenda.
+- **The day's briefing opens on the Agenda and covers your goals too.** Tap
+  Briefing at the top: one sentence on where the day stands, then a short row
+  for each open task with the time you spent on it today. Tap a task to tick
+  off its checklist, give it the next free time or move it to tomorrow.
+- **Goals come up in the briefing when it is their time.** In the morning,
+  sleep is only named as coming later today. A habit's own "show from" time
+  decides first.
+- **A briefing is kept with its day.** It is still there after a restart and
+  on your other devices, and you can update it at any hour.
+- **Go through today can be opened again on the Goals tab.** Answered Later
+  today? It stays there as long as a goal still needs you.
+
+### Fixed
+
+- **The Agenda no longer jerks on a Mac.** Scrolling up at the top pulled the
+  list away from the header, as if it were being refreshed.
+- **Checklist checkboxes are centred on their text again.** When an item ran
+  over more than one line, its checkbox stayed up at the first line. It now
+  sits in the middle of the text, also when you use a larger text size.
+
+## [1.1.159]
+
+### Added
+
+- **Photos on a goal's timeline.** Keep evidence of how a goal is going: the
+  **+** on a goal's page now has *Add photos* and *Paste an image*, and the
+  pictures stand on the timeline under the day they were taken. They are for
+  you alone. Your coach does not see them, and they do not count as
+  check-ins.
+- **A time block can hold an event.** The block editor now links a block to
+  an event you already have, or makes a new one with the block's name,
+  category and time. The block then opens the event, and the planner can move
+  it but leaves the event as it is. This needs Events to be turned on.
+
+### Changed
+
+- **No more reminder banners on top of what you are reading.** The reminder
+  strip at the top no longer shows over a single task, person, check-in or
+  habit. It still shows above your lists.
+- **A person's page keeps a readable width on a large window.** It is now as
+  wide as an event's page and centred, instead of stretching the picture and
+  the timeline across the whole window.
+- **A person's page opens with a cover.** Their picture now carries their
+  face, category, name and when you last spoke, across the whole page on a
+  large window too. Without a picture the cover is in the person's own
+  colour. It folds to a bar with their name as you scroll.
+- **The name on the cover stays readable on any picture.** Behind the words
+  the picture is blurred and darkened, however bright or busy it is.
+- **Call, Message and Email are full-width buttons under the cover.** The
+  line below them says how overdue a check-in is and how often you are
+  reminded.
+- **An event you planned time for shows once on the Agenda.** It is listed
+  under Plan, with its status, instead of a second time under Events.
+
+### Fixed
+
+- **The planner no longer locks you out of a day.** When the planner had
+  already looked at a day in the background, its chat could refuse every
+  message for that day with "That didn't send", however often you tried
+  again. Today and the days ahead now always have a chat you can plan in, and
+  a day that was locked opens again.
+- **A task from the planner chat is due on the day you are planning.**
+  Planning Thursday on a Tuesday made tasks that were due on Tuesday, or not
+  at all. They are now due on Thursday, unless you name another date.
+- **The planner says why a message failed.** Instead of only "That didn't
+  send", it tells you when your AI provider took too long or could not be
+  reached, when the answer was not finished, when no model is set up and when
+  the day's planner is not running. The coach, person and month chats name a
+  timeout or a missing connection too.
+- **Talk to agent no longer pushes the menu off a narrow screen with large
+  text.**
+
 ## [1.1.158]
 
 ### Added

@@ -222,6 +222,7 @@ class SyncedAudioInferenceDispatcher {
     // transcriptionProvider, not just the raw model id.
     final resolvedProfile = await _profileResolver.resolveByProfileId(
       profileConfig.id,
+      allowSpeechOnly: true,
     );
     if (resolvedProfile == null ||
         resolvedProfile.transcriptionProvider == null) {

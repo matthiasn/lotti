@@ -284,6 +284,10 @@ final triggerSkillProvider = FutureProvider.autoDispose
                 subjectId: summarySubjectId,
                 categoryId: categoryId,
               );
+              // One that can only transcribe has no model to summarize with.
+              if (resolvedProfile?.canSummarize == false) {
+                resolvedProfile = null;
+              }
             }
             if (!isTranscription && resolvedProfile == null) {
               if (categoryId != null) {
@@ -338,8 +342,21 @@ final triggerSkillProvider = FutureProvider.autoDispose
           // recording no task or category profile reaches — the shape of a
           // goal check-in — is summarized on the device's Settings default.
           // Without it the menu would offer a summary it then declines.
+          //
+          // A profile that thinks with nothing but names an audio
+          // post-processing model resolves for no agent, yet can summarize
+          // what it transcribed.
           if (isSummary && resolvedProfile == null) {
-            resolvedProfile = await resolver.resolveDefaultProfile();
+            final transcribing = await resolver.resolveTranscriptionProfile(
+              subjectId: linkedTaskId,
+              categoryId: entryCategoryId,
+            );
+            resolvedProfile =
+                transcribing != null &&
+                    !transcribing.canThink &&
+                    transcribing.canSummarize
+                ? transcribing
+                : await resolver.resolveDefaultProfile();
           }
 
           // A profile that resolves but owns no transcription slot is as

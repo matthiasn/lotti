@@ -35,6 +35,7 @@ import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/test_get_it.dart';
 import '../../../../mocks/mocks.dart';
@@ -772,6 +773,47 @@ void main() {
         );
       },
     );
+
+    for (final (nextHour, says) in [
+      (13, 'Next up at 1:00 PM: Private entry. The longest is Private entry,'),
+      // Another block is next, so only the longest is the event's.
+      (12, 'Next up at 12:00 PM: Feed. The longest is Private entry,'),
+    ]) {
+      testWidgets('a private event is not said to be the longest by its name '
+          '($nextHour)', (tester) async {
+        final mocks = await setUpTestGetIt();
+        addTearDown(tearDownTestGetIt);
+        when(
+          () => mocks.journalDb.getConfigFlag(privateFlag),
+        ).thenAnswer((_) async => false);
+        await pump(
+          tester,
+          draft: _plan([
+            _block('Feed', nextHour == 13 ? 9 : 12, 30),
+            _block('Ice walk', 13, 90).copyWith(eventId: 'event-1'),
+          ]),
+          overrides: [
+            liveTaskMetadataProvider.overrideWith(
+              (ref, id) async => const LiveTaskMetadata(
+                title: 'Ice walk',
+                isPrivateEvent: true,
+              ),
+            ),
+          ],
+        );
+
+        await withClock(
+          Clock.fixed(_day.add(const Duration(hours: 10))),
+          () async {
+            await tester.tap(find.byType(CompanionSpeaker));
+            await _pumpFrames(tester);
+          },
+        );
+
+        expect(engine.calls.single.text, contains(says));
+        expect(engine.calls.single.text, isNot(contains('Ice walk')));
+      });
+    }
 
     testWidgets('without the voice model, a tap asks first, showing its '
         'size', (tester) async {

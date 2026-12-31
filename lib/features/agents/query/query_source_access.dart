@@ -2,6 +2,8 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/agents/query/query_answer_builder.dart';
+import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 
 /// One current visibility view shared by retrieval, recall and presentation.
@@ -28,6 +30,7 @@ class QueryAccessSnapshot {
 
   bool allowsEntry(JournalEntity entry, {bool allowDeleted = false}) =>
       (allowDeleted || entry.meta.deletedAt == null) &&
+      !entry.isHeldFromModels &&
       (showPrivate || entry.meta.private != true) &&
       allowsCategory(entry.meta.categoryId);
 
@@ -60,6 +63,13 @@ class QueryAccessSnapshot {
     required bool private,
   }) => (!private || showPrivate) && dependencies.every(allowsReference);
 
+  /// Whether a chat may be read at all: hiding any source it drew on hides
+  /// all of it. Its sources must be loaded.
+  bool allowsChat(QueryChatHistory chat) =>
+      (!chat.private || showPrivate) &&
+      allowsScope(chat.scope) &&
+      chat.events.every((event) => allowsEvent(event.data));
+
   bool allowsEvent(QueryChatEventData data) => switch (data) {
     QueryChatCreated(:final private) => !private || showPrivate,
     QueryChatRenamed(:final private) => !private || showPrivate,
@@ -71,10 +81,9 @@ class QueryAccessSnapshot {
       :final private,
       :final dependencies,
       :final summaryBased,
-      :final proposedActions,
     ) =>
       allowsContent(dependencies, private: private) &&
-          ((!summaryBased && proposedActions.isEmpty) ||
+          (!summaryBased ||
               dependencies.every((source) {
                 final owner = entries[source.id];
                 return owner != null &&
@@ -106,6 +115,21 @@ class QuerySourceAccess {
 
   final JournalDb journal;
   final LockdownState Function() readLockdown;
+
+  /// The [chats] that may be read now.
+  Future<List<QueryChatHistory>> readable(
+    Iterable<QueryChatHistory> chats,
+  ) async {
+    if (chats.isEmpty) return const [];
+    final current = await load({
+      for (final chat in chats) ...[
+        chat.scope.id,
+        for (final event in chat.events)
+          for (final source in queryEventDependencies(event.data)) source.id,
+      ],
+    });
+    return chats.where(current.allowsChat).toList();
+  }
 
   /// Refresh immediately before each model call and before publishing a reply.
   /// No prompt, source text or user content is written to diagnostic logs.

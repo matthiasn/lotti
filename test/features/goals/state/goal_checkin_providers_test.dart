@@ -37,6 +37,7 @@ import '../../../helpers/fake_linked_entries_controller.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../helpers/test_get_it.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 import '../../agents/test_data/entity_factories.dart';
 
@@ -449,6 +450,21 @@ void main() {
 
     test('a check-in after it answers it', () {
       expect(open([asking], checkIns: [checkIn(asked.add(hour))]), isNull);
+    });
+
+    test('a photo after it says nothing, so the question stays', () {
+      final at = asked.add(hour);
+      expect(
+        open(
+          [asking],
+          checkIns: [
+            testImageEntry.copyWith(
+              meta: testImageEntry.meta.copyWith(createdAt: at, dateFrom: at),
+            ),
+          ],
+        ),
+        question,
+      );
     });
 
     test('an ordinary reply is not a question, and no chat is no question', () {

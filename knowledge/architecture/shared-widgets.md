@@ -234,8 +234,17 @@ stateDiagram-v2
 every adaptive sheet is presented: a draggable bottom sheet on narrow layouts, a
 centred dialog on wide ones, from one call. It backs the single-page pickers and
 the multi-page settings flows. `SheetPages` (`sheet_pages.dart`) builds on it for
-a sheet whose pickers slide in as its next pages: Wolt builds only the page that
-shows, so such a sheet keeps what the user typed outside its widgets.
+a sheet whose pickers slide in as its next pages, each with its own title, back
+button and action bar. The task details, the new-document sheet and the shared
+pickers opened from them (category, label, project, date, duration, people,
+goals) work this way. Three things follow from Wolt building only the page that
+shows:
+
+- a page the user may come back to keeps what they typed outside its widgets;
+- after `await SheetPages.push(…)` the caller's `mounted` is false, so what it
+  still needs (a messenger, a controller) is read before the push;
+- a page answers through its `done` callback. `Navigator.pop` closes the whole
+  sheet.
 
 Centralizing it is what keeps the responsive contract consistent — a feature that
 builds its own sheet has to re-derive the breakpoint, the insets, the barrier

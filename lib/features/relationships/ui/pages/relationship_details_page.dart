@@ -33,6 +33,8 @@ import 'package:lotti/features/relationships/ui/widgets/person_avatar_sheet.dart
 import 'package:lotti/features/relationships/ui/widgets/person_brief_card.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_capture_sheet.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_contact_row.dart';
+import 'package:lotti/features/relationships/ui/widgets/person_cover.dart';
+import 'package:lotti/features/relationships/ui/widgets/person_cover_scroll.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_create_menu.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_header.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_meeting_sheet.dart';
@@ -67,9 +69,10 @@ import 'package:material_ui/material_ui.dart';
 /// notes, photos, tasks and meetings, a card per section. The sticky bar
 /// captures — the mic, recording in place, and **+** for everything else.
 ///
-/// On the desktop split the same page fills the detail pane, on one centred
-/// reading column. Deleting cascades through the repository, the agent and
-/// the reminder (the same three legs as before).
+/// On the desktop split the same page sits centred in the detail pane, no
+/// wider than an event's page ([kEventsContentMaxWidth]). Deleting cascades
+/// through the repository, the agent and the reminder (the same three legs as
+/// before).
 class RelationshipDetailsPage extends ConsumerStatefulWidget {
   const new({required this.relationshipId, this.onBack, super.key});
 
@@ -471,26 +474,33 @@ class _RelationshipDetailsPageState
     // built again on the reload that brought the check-in, folding a card
     // the reader had opened. The rule this keeps: `stay-while-reload` in
     // knowledge/conventions.
-    final whoBlock = <Widget>[
-      PersonHeaderBlock(
-        key: const ValueKey('person-block-header'),
-        item: item,
-        // The verbs first, then the reminders control, as one row.
-        actions: PersonContactRow(
-          relationship: relationship,
-          // Overdue, the pill is the way to plan the conversation it asks
-          // for.
-          trailing: personHeaderPills(
-            context,
-            item,
-            // The sheet reports its own failures, as the note sheet does.
-            onPlanMeeting: () =>
-                showPersonMeetingSheet(context: context, person: relationship),
-          ),
-        ),
-      ),
+    PersonStateRow stateRow({
+      required bool alignEnd,
+      double bottomGap = 0,
+    }) => PersonStateRow(
+      key: const ValueKey('person-block-state'),
+      item: item,
+      alignEnd: alignEnd,
+      bottomGap: bottomGap,
+      // Overdue, the line is the way to plan the conversation it asks for.
+      // The sheet reports its own failures, as the note sheet does.
+      onPlanMeeting: () =>
+          showPersonMeetingSheet(context: context, person: relationship),
+    );
+    // Under the cover, which says who this is.
+    List<Widget> whoBlock({required bool wide}) => [
       gap,
-      // Under the person's name: the reminder the user just tapped says it
+      PersonContactRow(
+        key: const ValueKey('person-block-contact'),
+        relationship: relationship,
+        bottomGap: wide || !PersonStateRow.showsFor(item)
+            ? blockGap
+            : tokens.spacing.step3,
+      ),
+      // On a wide page this row stands across from the buttons, at the head
+      // of the timeline's column.
+      if (!wide) stateRow(alignEnd: false, bottomGap: blockGap),
+      // Under the person's cover: the reminder the user just tapped says it
       // is paused, and until when.
       PausedReminderCallout(
         key: const ValueKey('person-block-paused'),
@@ -600,7 +610,34 @@ class _RelationshipDetailsPageState
               now: now,
             ),
           );
-          Widget pageBody(BuildContext context, BoxConstraints constraints) {
+          final hasPicture = relationship.data.bannerImageId != null;
+          Widget cover(PersonCoverExtent extent) => PersonCover(
+            key: const ValueKey('person-hero'),
+            relationship: relationship,
+            lastContactAt: item.lastContactAt,
+            extent: extent,
+            onBack: () => _back(context),
+            // Desktop: the side sheet over this page. A phone pushes the
+            // conversation as its own page.
+            onTalkToAgent: () => isDesktopLayout(context)
+                ? showRelationshipChatSheet(
+                    context,
+                    relationshipId: relationshipId,
+                  )
+                : beamToNamed('/people/$relationshipId/chat'),
+            onDelete: () => _handleDelete(context, relationship),
+            hasAgent: hasAgent,
+            onAvatarTap: () => showPersonAvatarSheet(
+              context: context,
+              relationship: relationship,
+            ),
+          );
+          Widget pageBody(
+            BuildContext context,
+            BoxConstraints constraints, {
+            required Widget header,
+            Widget? filler,
+          }) {
             final bottomInset = MediaQuery.paddingOf(context).bottom;
             final insets = detailContentInsets(
               context,
@@ -616,25 +653,7 @@ class _RelationshipDetailsPageState
               // and decoded again in front of the reader.
               scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
               slivers: [
-                PersonHeroAppBar(
-                  relationship: relationship,
-                  contentInset: insets.left,
-                  onBack: () => _back(context),
-                  // Desktop: the side sheet over this page. A phone pushes
-                  // the conversation as its own page.
-                  onTalkToAgent: () => isDesktopLayout(context)
-                      ? showRelationshipChatSheet(
-                          context,
-                          relationshipId: relationshipId,
-                        )
-                      : beamToNamed('/people/$relationshipId/chat'),
-                  onDelete: () => _handleDelete(context, relationship),
-                  hasAgent: hasAgent,
-                  onAvatarTap: () => showPersonAvatarSheet(
-                    context: context,
-                    relationship: relationship,
-                  ),
-                ),
+                header,
                 SliverPadding(
                   padding: insets,
                   // One box, always built — never a lazy list. A list drops
@@ -656,7 +675,7 @@ class _RelationshipDetailsPageState
                       controller: _scrollController,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ...whoBlock,
+                        ...whoBlock(wide: wide),
                         ...briefing(compact: !wide),
                       ],
                     ),
@@ -668,18 +687,22 @@ class _RelationshipDetailsPageState
                     height: bottomInset + tokens.spacing.sectionGap,
                   ),
                 ),
+                ?filler,
               ],
             );
           }
 
-          // The person's column — hero, header, briefing and, on a phone,
+          // The person's column — cover, contact buttons, briefing and, on a phone,
           // the timeline — with the capture bar docked under it: its own
           // Scaffold, so on a wide pane the bar sits on the person's column,
           // as a goal's sits on the goal's, and never covers the timeline.
           // extendBody so the glass strip's BackdropFilter has content
           // underneath to blur; the Scaffold reserves the bar's height as the
           // body's bottom inset, which the trailing spacer consumes.
-          Widget page(BoxConstraints constraints) => PrimaryScrollController(
+          Widget page({
+            required Widget header,
+            Widget? filler,
+          }) => PrimaryScrollController(
             controller: _scrollController,
             child: Scaffold(
               backgroundColor: tokens.colors.background.level01,
@@ -689,32 +712,47 @@ class _RelationshipDetailsPageState
               // it reads this Scaffold's value, and the column is centred
               // within the width the page actually has.
               body: LayoutBuilder(
-                builder: pageBody,
+                builder: (context, constraints) => pageBody(
+                  context,
+                  constraints,
+                  header: header,
+                  filler: filler,
+                ),
               ),
             ),
           );
 
-          if (!wide) return page(constraints);
-          return DetailSplitView(
-            details: LayoutBuilder(
-              builder: (context, constraints) => page(constraints),
-            ),
-            timeline: LayoutBuilder(
+          if (!wide) {
+            return page(
+              header: PersonCoverSliver(
+                controller: _scrollController,
+                hasPicture: hasPicture,
+                cover: cover,
+              ),
+            );
+          }
+          final split = PersonCoverSplit(
+            detailsController: _scrollController,
+            hasPicture: hasPicture,
+            cover: cover,
+            details: (header, filler) => page(header: header, filler: filler),
+            timeline: (controller, header, filler) => LayoutBuilder(
               builder: (context, constraints) {
                 final insets = detailContentInsets(
                   context,
                   availableWidth: constraints.maxWidth,
                 );
                 return CustomScrollView(
+                  controller: controller,
                   // As the person's column keeps, so photos in rows a little
                   // off screen are not decoded again on the way back.
                   scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
                   slivers: [
-                    SliverToBoxAdapter(
-                      child: SizedBox(
-                        height:
-                            MediaQuery.paddingOf(context).top +
-                            tokens.spacing.step5,
+                    header,
+                    SliverPadding(
+                      padding: insets.copyWith(top: blockGap),
+                      sliver: SliverToBoxAdapter(
+                        child: stateRow(alignEnd: true),
                       ),
                     ),
                     timelineSliver(insets),
@@ -723,9 +761,20 @@ class _RelationshipDetailsPageState
                         height: bottomInset + tokens.spacing.sectionGap,
                       ),
                     ),
+                    filler,
                   ],
                 );
               },
+            ),
+          );
+          // The measure of an event's page, so a large window does not pull
+          // the two halves apart.
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: kEventsContentMaxWidth,
+              ),
+              child: split,
             ),
           );
         },

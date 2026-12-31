@@ -91,20 +91,34 @@ class ProfileResolver {
   /// Unlike [resolve], this does not use the agent/template/version chain and
   /// has no legacy `modelId` fallback. Returns `null` if the profile cannot be
   /// found or the thinking slot cannot be resolved.
-  Future<ResolvedProfile?> resolveByProfileId(String profileId) async {
+  ///
+  /// A profile whose thinking slot names an on-device speech model, as the
+  /// seeded TinyASR one does, can only transcribe. It counts as unresolvable
+  /// unless [allowSpeechOnly] is set, which only a caller that transcribes
+  /// may do ([ResolvedProfile.canThink]).
+  Future<ResolvedProfile?> resolveByProfileId(
+    String profileId, {
+    bool allowSpeechOnly = false,
+  }) async {
     final config = await _fetchProfile(profileId);
     if (config == null) return null;
-    return _buildResolvedProfile(config);
+    return _buildResolvedProfile(config, allowSpeechOnly: allowSpeechOnly);
   }
 
-  /// Resolves the device's deliberately selected fallback profile.
-  Future<ResolvedProfile?> resolveDefaultProfile() async {
+  /// Resolves the device's deliberately selected fallback profile, with
+  /// [allowSpeechOnly] as in [resolveByProfileId].
+  Future<ResolvedProfile?> resolveDefaultProfile({
+    bool allowSpeechOnly = false,
+  }) async {
     final id = await _aiConfigRepository.getDefaultProfileId();
-    return id == null ? null : resolveByProfileId(id);
+    return id == null
+        ? null
+        : resolveByProfileId(id, allowSpeechOnly: allowSpeechOnly);
   }
 
   /// Resolves agents without templates: explicit setup/profile, Settings
-  /// default, then the legacy built-in model only if no default was selected.
+  /// default, then the legacy built-in model only if no default that can think
+  /// was selected.
   Future<ResolvedAgentSetup> resolveStandalone({
     required AgentConfig agentConfig,
     required String legacyModelId,
@@ -131,7 +145,7 @@ class ProfileResolver {
         );
       }
     }
-    if (defaultId == null) {
+    if (defaultId == null || await _isSpeechOnly(defaultId)) {
       final legacy = await _resolveFromModelId(legacyModelId);
       if (legacy != null) {
         return _resolvedDetails(
@@ -141,6 +155,12 @@ class ProfileResolver {
       }
     }
     return const ResolvedAgentSetup(status: AgentSetupResolutionStatus.broken);
+  }
+
+  /// Whether [profileId] resolves, but only to transcribe.
+  Future<bool> _isSpeechOnly(String profileId) async {
+    final profile = await resolveByProfileId(profileId, allowSpeechOnly: true);
+    return profile != null && !profile.canThink;
   }
 
   Future<ResolvedProfile?> _resolveFromProfile(
@@ -341,6 +361,7 @@ class ProfileResolver {
   Future<ResolvedProfile?> _buildResolvedProfile(
     AiConfigInferenceProfile config, {
     ResolvedInferenceProvider? thinkingOverride,
+    bool allowSpeechOnly = false,
   }) async {
     // Resolve thinking slot (fatal if missing).
     final thinkingSlot =
@@ -358,6 +379,16 @@ class ProfileResolver {
         'for profile ${config.id}',
         subDomain: _logTag,
         level: InsightLevel.warn,
+      );
+      return null;
+    }
+    if (!allowSpeechOnly &&
+        thinkingSlot.provider.inferenceProviderType.isEmbedded) {
+      _domainLogger.log(
+        LogDomain.ai,
+        'Profile ${config.id} can only transcribe: its thinking slot names an '
+        'on-device speech model',
+        subDomain: _logTag,
       );
       return null;
     }
