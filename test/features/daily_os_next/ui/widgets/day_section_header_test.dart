@@ -53,15 +53,8 @@ void main() {
       final summary = tester.widget<Text>(find.text('4h 35m · 3 done'));
       expect(summary.style!.color, tokens.colors.text.lowEmphasis);
       expect(summary.style!.fontFeatures, dayFigures);
-      // On the rows' figures' edge: a phone's step4 inset, short of the
-      // chevron slot every row keeps.
-      expect(
-        tester.getTopRight(find.text('4h 35m · 3 done')).dx,
-        closeTo(
-          400 - tokens.spacing.step4 - DayRowTrailing.slotWidth(tokens),
-          0.01,
-        ),
-      );
+      // On the card's edge, as the label is on the other side.
+      expect(tester.getTopRight(find.text('4h 35m · 3 done')).dx, 400);
     });
 
     testWidgets("the label starts on the card's left edge", (tester) async {

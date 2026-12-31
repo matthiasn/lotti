@@ -5,15 +5,15 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
-import 'package:lotti/features/daily_os_next/ui/time_format.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_progress.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/knowledge_nudge.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -35,6 +35,9 @@ import 'package:material_ui/material_ui.dart';
 /// reload of the plan keeps it as the user left it.
 ///
 /// With no plan ([hasPlan] false) the body is a "No plan yet" row.
+///
+/// The lists stand under their own head ([DayAgendaProgress]): how far the
+/// plan is, and the switch that filters all of them.
 ///
 /// The groups come in one order on every day: the plan; the day's events with
 /// their status ([DayEventsSection]); what is due and not planned
@@ -75,8 +78,8 @@ class AgendaView extends ConsumerStatefulWidget {
   /// Inline rename for standalone agenda items (handoff v2 item 3).
   final void Function(AgendaItem item, String title)? onRenameItem;
 
-  /// The fewest leading finished items worth folding: one finished item is
-  /// shown as it is.
+  /// The fewest finished items worth folding: one finished item is shown in
+  /// its place.
   static const int foldDoneFrom = 2;
 
   @override
@@ -96,10 +99,10 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
     final ordered = agendaItemsByStart(
       draft.copyWith(agendaItems: watchLiveAgendaItems(ref, draft)),
     );
-    final doneRun = ordered
-        .takeWhile((e) => e.item.state == AgendaItemState.done)
+    final done = ordered
+        .where((e) => e.item.state == AgendaItemState.done)
         .toList();
-    final folds = doneRun.length >= AgendaView.foldDoneFrom;
+    final folds = done.length >= AgendaView.foldDoneFrom;
     final leftOnly = ref.watch(dayAgendaLeftOnlyProvider);
     final open = ordered
         .where((e) => e.item.state != AgendaItemState.done)
@@ -137,47 +140,36 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                DayAgendaProgress(
+                  items: [for (final (:item, start: _) in ordered) item],
+                  actualBlocks: widget.actualBlocks,
+                ),
                 if (showsPlan || draft.agendaItems.isEmpty && !hasPlan)
-                  SizedBox(height: tokens.spacing.sectionGap),
-                if (showsPlan)
-                  DaySectionHeader(
-                    label: context.messages.dailyOsNextTimelinePlanned,
-                    summary: context.messages.dailyOsNextAgendaLeftOf(
-                      open.length,
-                      ordered.length,
-                    ),
-                  ),
+                  SizedBox(height: tokens.spacing.step4),
+                // The plan has no label of its own: the head above speaks of it.
                 if (showsPlan)
                   DsRowsCard(
                     rows: [
-                      if (leftOnly)
+                      if (leftOnly || folds)
                         ...open.map(row)
-                      else if (folds) ...[
+                      else
+                        ...ordered.map(row),
+                      // Last, so what is on now is first.
+                      if (folds && !leftOnly) ...[
                         DayDoneFoldRow(
                           key: const ValueKey('daily_os_agenda_done_run'),
-                          count: doneRun.length,
-                          time: switch (doneRun.first.start) {
-                            final first? => formatClock(context, first),
-                            null => '—',
-                          },
+                          count: done.length,
                           expanded: _showDone,
                           onToggle: () =>
                               setState(() => _showDone = !_showDone),
                         ),
-                        if (_showDone) ...doneRun.map(row),
-                        ...ordered.skip(doneRun.length).map(row),
-                      ] else
-                        ...ordered.map(row),
+                        if (_showDone) ...done.map(row),
+                      ],
                     ],
                   ),
                 // "No plan yet" copy only when there genuinely is no plan;
                 // a real plan with zero agenda items keeps just the strip.
                 if (draft.agendaItems.isEmpty && !hasPlan) ...[
-                  // The same header as a planned day, so the empty row sits
-                  // in the page's label-then-card rhythm.
-                  DaySectionHeader(
-                    label: context.messages.dailyOsNextTimelinePlanned,
-                  ),
                   _AgendaEmptyState(onTap: widget.onStartCheckIn),
                 ],
                 // The day's events, and which are still to be completed.
@@ -202,6 +194,15 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
                 DayTaskTotalsCard(
                   date: draft.dayDate,
                   blocks: widget.actualBlocks,
+                ),
+                // What the planner wants confirmed is no errand for the start
+                // of the day's lists.
+                Padding(
+                  padding: EdgeInsets.only(top: tokens.spacing.step4),
+                  child: const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: KnowledgeNudge(),
+                  ),
                 ),
               ],
             ),

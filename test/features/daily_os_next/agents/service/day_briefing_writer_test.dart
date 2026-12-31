@@ -84,19 +84,18 @@ void main() {
   group('parseDayBriefingToolCall', () {
     DayBriefingData parse(List<ToolCall> calls) => parseDayBriefingToolCall(
       calls,
-      facts: facts,
       mayNamePrivate: true,
     );
 
-    test('puts each line and hour back to its goal, trimmed', () {
+    test('reads the words, trimmed, and nothing else an answer holds', () {
       final briefing = parse([
         _call(
           dayBriefingToolName,
           _args({
             'lead': '  Two tasks left.  ',
+            // What an earlier version of the tool asked for.
             'goals': [
               {'goal': 1, 'line': 'Before lunch.', 'from': '00:00'},
-              {'goal': 2, 'line': 'Lights out by ten.', 'from': '20:30'},
             ],
           }),
         ),
@@ -104,52 +103,8 @@ void main() {
 
       expect(
         briefing,
-        const DayBriefingData(
-          lead: 'Two tasks left.',
-          mayNamePrivate: true,
-          goalLines: {'swim': 'Before lunch.', 'sleep': 'Lights out by ten.'},
-          goalsFrom: {'swim': 0, 'sleep': 20 * 60 + 30},
-        ),
+        const DayBriefingData(lead: 'Two tasks left.', mayNamePrivate: true),
       );
-    });
-
-    test('leaves out a line on nothing it was told of, an empty one, and '
-        'an hour that is none', () {
-      final briefing = parse([
-        _call(
-          dayBriefingToolName,
-          _args({
-            'lead': 'Two tasks left.',
-            'goals': [
-              {'goal': 0, 'line': 'Below.'},
-              {'goal': 3, 'line': 'Above.'},
-              {'goal': 'swim', 'line': 'By id.'},
-              {'goal': 1, 'line': 'Before lunch.', 'from': 'evening'},
-              {'goal': 2, 'line': 'Lights out.', 'from': '24:10'},
-              {'goal': 1, 'line': '  '},
-              {'goal': 2, 'line': 7},
-              'words',
-            ],
-          }),
-        ),
-      ]);
-
-      expect(briefing.goalLines, {
-        'swim': 'Before lunch.',
-        'sleep': 'Lights out.',
-      });
-      expect(briefing.goalsFrom, isEmpty);
-    });
-
-    test('the lead alone is a briefing', () {
-      final briefing = parse([
-        _call(
-          dayBriefingToolName,
-          _args({'lead': 'A quiet day.', 'goals': 7}),
-        ),
-      ]);
-      expect(briefing.lead, 'A quiet day.');
-      expect(briefing.goalLines, isEmpty);
     });
 
     for (final (name, calls) in [
@@ -208,9 +163,6 @@ void main() {
                         name: dayBriefingToolName,
                         arguments: _args({
                           'lead': 'The feeding is still open.',
-                          'goals': [
-                            {'goal': 1, 'line': 'Before lunch.'},
-                          ],
                         }),
                       ),
                     ),
@@ -236,7 +188,6 @@ void main() {
       );
 
       expect(report.lead, 'The feeding is still open.');
-      expect(report.goalLines, {'swim': 'Before lunch.'});
       expect(report.mayNamePrivate, isFalse);
       final sent = verify(
         () => inference.generate(
@@ -264,9 +215,9 @@ void main() {
         expect(payload, isNot(contains('cough')));
       }
       expect(system, contains('"de"'));
-      // The count stands beside her line on a goal; a task has its own words.
-      expect(system, contains('do not repeat that'));
-      expect(system, isNot(contains('every task')));
+      // The lists stand right below the words.
+      expect(system, contains('do not recount it'));
+      expect(jsonEncode(dayBriefingTool), contains('never list them'));
     });
   });
 

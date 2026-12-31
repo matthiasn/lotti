@@ -15,11 +15,14 @@ import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamedOverride;
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../goals/helpers/goal_home_fixtures.dart';
 
@@ -123,6 +126,12 @@ void main() {
       open: [_goal('read', 'Read nightly'), _goal('swim', 'Swim twice a week')],
       achieved: const <DayGoal>[],
     );
+    final settings = MockSettingsDb();
+    setUp(
+      () => when(
+        () => settings.itemByKey(any<String>()),
+      ).thenAnswer((_) async => null),
+    );
     List<Override> today({required bool resolved}) => [
       habitsNowProvider.overrideWithValue(() => now),
       goalHomeEntriesProvider.overrideWithValue((
@@ -135,6 +144,7 @@ void main() {
           goalTestHomeEntry(read, GoalHomeRow.none),
         ],
       )),
+      settingsDbProvider.overrideWithValue(settings),
     ];
 
     testWidgets('a goal that still needs the user leads the others', (
@@ -147,6 +157,48 @@ void main() {
         tester.getTopLeft(find.text('Swim twice a week')).dy,
         lessThan(tester.getTopLeft(find.text('Read nightly')).dy),
       );
+    });
+
+    testWidgets('going through today starts under the list of goals, today '
+        'only', (tester) async {
+      final start = find.byKey(const ValueKey('goal-today-session-open'));
+      await _pump(tester, goals, extra: today(resolved: true));
+      // The day it was last gone through is read once the list shows.
+      await tester.pump();
+      await tester.pump();
+      expect(
+        tester.getTopLeft(start).dy,
+        greaterThan(tester.getBottomLeft(find.text('Read nightly')).dy),
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(
+        tester,
+        goals,
+        extra: [
+          habitsNowProvider.overrideWithValue(() => DateTime(2026, 6, 9, 9)),
+          ...today(resolved: true).skip(1),
+        ],
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(start, findsNothing);
+    });
+
+    testWidgets('goals that cannot be read still leave going through today', (
+      tester,
+    ) async {
+      await _pump(tester, null, extra: today(resolved: true));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump();
+      }
+      expect(
+        find.byKey(const ValueKey('goal-today-session-open')),
+        findsOneWidget,
+      );
+      expect(find.byType(DaySectionHeader), findsNothing);
+      // The provider's retry.
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('nothing is listed until it is known who needs the user, so '

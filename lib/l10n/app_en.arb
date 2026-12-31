@@ -3791,22 +3791,9 @@
       }
     }
   },
-  "dailyOsBriefingGoalsNow": "Goals for now",
-  "@dailyOsBriefingGoalsNow": {
-    "description": "Heading in the day briefing over the goals worth thinking of at this hour."
-  },
   "dailyOsBriefingIntro": "Where the day stands and what remains, written when you ask.",
   "@dailyOsBriefingIntro": {
     "description": "Day briefing card before any briefing was written: what the card does when asked."
-  },
-  "dailyOsBriefingLaterToday": "Later today: {goals}",
-  "@dailyOsBriefingLaterToday": {
-    "description": "Under the goals of the day briefing: those it raises later in the day, by name, separated by commas.",
-    "placeholders": {
-      "goals": {
-        "type": "String"
-      }
-    }
   },
   "dailyOsBriefingNoModel": "Set up a model for Daily OS to write the briefing.",
   "@dailyOsBriefingNoModel": {
@@ -3815,10 +3802,6 @@
   "dailyOsBriefingOpen": "Briefing",
   "@dailyOsBriefingOpen": {
     "description": "Button on the Agenda's top card that unfolds the day briefing."
-  },
-  "dailyOsBriefingOpenGoal": "Open goal",
-  "@dailyOsBriefingOpenGoal": {
-    "description": "Button under a goal of the day briefing that opens the goal's page."
   },
   "dailyOsBriefingOutdated": "Written: {time}. The day has moved on.",
   "@dailyOsBriefingOutdated": {

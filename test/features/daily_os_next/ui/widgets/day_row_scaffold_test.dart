@@ -378,19 +378,25 @@ void main() {
       );
     });
 
-    testWidgets('an overline sits under the time in high emphasis', (
-      tester,
-    ) async {
-      await _pump(tester, overline: 'Now');
-      final tokens = _tokens(tester);
+    testWidgets(
+      'an overline sits under the time, in the teal of the edge of a row '
+      'under way',
+      (
+        tester,
+      ) async {
+        Color? ink() => tester.widget<Text>(find.text('Now')).style!.color;
+        await _pump(tester, overline: 'Now');
+        final colors = _tokens(tester).colors;
+        expect(ink(), colors.text.mediumEmphasis);
 
-      final overline = tester.widget<Text>(find.text('Now'));
-      expect(overline.style!.color, tokens.colors.text.highEmphasis);
-      expect(
-        tester.getTopLeft(find.text('Now')).dy,
-        greaterThan(tester.getTopLeft(find.text('9:00 AM')).dy),
-      );
-    });
+        await _pump(tester, overline: 'Now', active: true);
+        expect(ink(), colors.interactive.enabled);
+        expect(
+          tester.getTopLeft(find.text('Now')).dy,
+          greaterThan(tester.getTopLeft(find.text('9:00 AM')).dy),
+        );
+      },
+    );
 
     testWidgets('without an overline the time stands alone', (tester) async {
       await _pump(tester);
@@ -491,7 +497,10 @@ void main() {
         expect(
           tester.getSize(find.byType(DayRowTrailing).last).width -
               tester.getSize(find.text('45m').last).width,
-          closeTo(DayRowTrailing.slotWidth(tokens), 0.01),
+          closeTo(
+            tokens.spacing.step2 + tokens.typography.size.subtitle2,
+            0.01,
+          ),
         );
       },
     );

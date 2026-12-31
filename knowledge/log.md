@@ -1,6 +1,10 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-31
+* **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the week
+  strip follows the finger, the tabs fill a phone's row, the count and the switch head
+  the lists, finished items fold last, and the written briefing holds only what the lists
+  cannot say (ADR 0248).
 * **Update**: [Navigation](architecture/navigation.md),
   [Events](features/events.md) and
   [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — back from a task

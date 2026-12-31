@@ -1,4 +1,5 @@
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
+import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,16 +23,23 @@ class PlanViewToggle extends StatelessWidget {
   final PlanView selected;
   final ValueChanged<PlanView> onChanged;
 
+  /// The largest text the four words fit side by side with on a phone.
+  static const double maxTextScale = 1.5;
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        // On a phone it has a row of its own, and fills it.
+        final fills = !isDesktopLayout(context);
         // Words say what each view is; glyphs stand in only where large text
-        // or a 320 pt phone's slot leaves no room for all the labels.
+        // or a narrow pane leaves no room for all the labels.
         final useIcons =
-            MediaQuery.textScalerOf(context).scale(1) > 1.3 ||
-            constraints.maxWidth < 340;
+            !fills &&
+            (MediaQuery.textScalerOf(context).scale(1) > 1.3 ||
+                constraints.maxWidth < 340);
         final toggle = DsSegmentedToggle<PlanView>(
+          expand: fills,
           selected: selected,
           onChanged: onChanged,
           segments: [
@@ -63,6 +71,13 @@ class PlanViewToggle extends StatelessWidget {
             ),
           ],
         );
+        if (fills) {
+          // The four words grow as far as they fit side by side.
+          return MediaQuery.withClampedTextScaling(
+            maxScaleFactor: maxTextScale,
+            child: toggle,
+          );
+        }
         // A little smaller where the words of a language are a few pixels too wide.
         return FittedBox(fit: BoxFit.scaleDown, child: toggle);
       },

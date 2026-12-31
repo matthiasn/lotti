@@ -46,6 +46,7 @@ Future<void> _pump(
   ValueChanged<String>? onRename,
   double textScale = 1,
   bool focus = false,
+  Size size = const Size(1200, 800),
 }) async {
   await tester.pumpWidget(
     makeTestableWidgetNoScroll(
@@ -64,7 +65,7 @@ Future<void> _pump(
         ),
       ),
       mediaQueryData: MediaQueryData(
-        size: const Size(1200, 800),
+        size: size,
         textScaler: TextScaler.linear(textScale),
       ),
     ),
@@ -124,8 +125,9 @@ void main() {
                 tester.element(find.byType(DayRowScaffold)),
               ) +
               tokens.spacing.step2 +
-              // The dot is centred in a mark slot one caption glyph wide.
-              (tokens.typography.size.caption - tokens.spacing.step2) / 2,
+              // The dot, as large as the text, is centred in a mark slot one
+              // caption glyph wide.
+              (tokens.typography.size.caption - tokens.spacing.step2 * 1.5) / 2,
           0.5,
         ),
       );
@@ -329,7 +331,7 @@ void main() {
               )
               .style!
               .color,
-          tokens.colors.interactive.enabled,
+          tokens.colors.text.mediumEmphasis,
         );
         expect(spans.last.style!.color, tokens.colors.alert.error.ink);
         expect(
@@ -340,6 +342,64 @@ void main() {
         );
       },
     );
+
+    testWidgets('on a phone how long and "Focus" stand after the time, and '
+        '"Now" before "Focus"', (tester) async {
+      const phone = Size(390, 844);
+      await _pump(tester, _item(), start: _ten, focus: true, size: phone);
+      final messages = tester.element(find.byType(DayAgendaRow)).messages;
+      final time = find.text('10:00 AM · 2h');
+      final focus = find.text(
+        messages.dailyOsNextAgendaFocus,
+        findRichText: true,
+      );
+      expect(
+        tester.getCenter(focus).dy,
+        closeTo(tester.getCenter(time).dy, 1),
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('day_row_overline'))).data,
+        messages.dailyOsNextAgendaFocus,
+      );
+
+      await _pump(
+        tester,
+        _item(state: AgendaItemState.inProgress),
+        start: _ten,
+        focus: true,
+        size: phone,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('day_row_overline'))).data,
+        messages.dailyOsNextAgendaNow,
+      );
+      expect(
+        tester.getTopLeft(focus).dy,
+        greaterThan(tester.getBottomLeft(time).dy),
+      );
+    });
+
+    testWidgets('how long is never cut on a phone, however large the text', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _item(),
+        start: _ten,
+        size: const Size(320, 2000),
+        // Wraps in the test font and in the app's narrower one.
+        textScale: 5,
+      );
+      final time = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('10:00 AM · 2h'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(time.size.width, lessThanOrEqualTo(320));
+      expect(time.didExceedMaxLines, isFalse);
+      expect(time.size.height, greaterThan(time.getMaxIntrinsicHeight(1000)));
+    });
 
     testWidgets('a focus with nothing else to say still gets its line', (
       tester,

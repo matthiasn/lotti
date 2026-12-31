@@ -44,15 +44,16 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   did not get to: the goal's count, and where its habit or next step would fit.
   Yes puts it on the plan card; "Not today" holds for the day
   ([ADR 0233](../../../docs/adr/0233-the-planner-offers-a-goal-that-is-behind.md)).
-- **Opens on how the day stands.** The Agenda's first card says how much of
-  the plan is done and the time spent so far. Its switch shows everything or
-  only what is left, over the plan, events, due tasks and goals alike, and
-  *Go through today* is there today while a goal still needs you, until you
-  have gone through it once; the Goals tab opens it again.
-- **Briefs the day when asked.** *Briefing* in the Agenda's first card
-  unfolds where the day stands, then each task in one row that opens it, with
-  its own one-liner, and the goals worth raising at this hour. The first opening writes it, *Update* writes it again at any
-  hour, with the planner profile's model. It is kept with the day, on every
+- **Opens on how the day stands.** Over the Agenda's lists it says how much of
+  the plan is done and the time spent so far. The switch beside it shows
+  everything or only what is left, over the plan, events, due tasks and goals
+  alike. *Go through today* is under the goals while one still needs you today,
+  until you have gone through it once; the Goals tab opens it again.
+- **Briefs the day when asked.** *Briefing* at the top of the Agenda unfolds
+  two or three sentences on what the lists below cannot say
+  ([ADR 0248](../../../docs/adr/0248-the-briefing-says-only-what-the-lists-cannot.md)).
+  The first opening writes it, *Update* writes it again at
+  any hour, with the planner profile's model. It is kept with the day, on every
   device. No recording, transcript or note is sent
   ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md),
   [ADR 0241](../../../docs/adr/0241-the-day-briefing-is-kept-with-the-day.md)).

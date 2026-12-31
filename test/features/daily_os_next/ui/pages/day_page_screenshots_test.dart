@@ -58,7 +58,6 @@ import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controll
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
-import 'package:lotti/features/daily_os_next/state/day_briefing_task_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
@@ -1056,19 +1055,16 @@ DayBriefingEntity _writtenBriefing(DateTime writtenAt) =>
       dayId: dayAgentIdForDate(_day),
       data: DayBriefingData(
         lead: _t(
-          'Record the feeder demo now, and Legal still fits at 4:15 PM.',
-          'Nimm jetzt die Futterautomaten-Demo auf, dann passt die '
-              'Rechtsabteilung noch um 16:15 Uhr.',
+          'Record the feeder demo now: it is the last thing holding up the '
+              'launch, and Legal still fits at 4:15 PM. The reply to the '
+              'harbour has no time yet. There is room for a stretch right '
+              'after the demo.',
+          'Nimm jetzt die Demo vom Futterautomaten auf: Nur sie hält den '
+              'Start noch auf, und die Rechtsabteilung passt dann um 16:15 '
+              'Uhr. Für die Antwort an den Hafen fehlt noch die Zeit. Gleich '
+              'nach der Demo ist Platz zum Dehnen.',
         ),
         mayNamePrivate: false,
-        goalLines: {
-          'goal-stretch': _t(
-            'There is a gap right after the demo.',
-            'Gleich nach der Demo ist eine Lücke.',
-          ),
-        },
-        // The walk waits for the evening.
-        goalsFrom: const {'goal-stretch': 0, 'goal-walk': 18 * 60},
       ),
       createdAt: writtenAt,
       updatedAt: writtenAt,
@@ -1090,12 +1086,6 @@ final Map<String, String> _oneLiners = {
     'Legal has the ticket rules; one question is still open.',
     'Die Rechtsabteilung hat die Ticketregeln, eine Frage ist noch offen.',
   ),
-};
-
-final Set<String> _dueIds = {
-  manualPenguinPassengerTaskId,
-  manualSardineCargoTaskId,
-  manualLaunchReviewTaskId,
 };
 
 class _OpenPlannerChat extends DayPlannerChatOpen {
@@ -1294,6 +1284,9 @@ Future<void> _pumpDayPage(
 
   /// Whether the stretch goal is behind.
   bool goalBehind = false,
+
+  /// The time it is, [_now] unless given.
+  DateTime? now,
 }) async {
   final stretch = goalBehind ? _stretchBehind : _stretchToday;
   applyScreenshotDevice(tester, device);
@@ -1306,7 +1299,7 @@ Future<void> _pumpDayPage(
   // entities cache holds it.
   final categories = _categoryCache();
   if (chat != null) getIt.registerSingleton<EntitiesCacheService>(categories);
-  await withClock(Clock.fixed(drafting ? _at(8, 10) : _now), () async {
+  await withClock(Clock.fixed(now ?? (drafting ? _at(8, 10) : _now)), () async {
     final draft = !hasPlan ? DraftPlan.emptyForDay(_day) : plan ?? _plan();
     await primeManualDemoCoverArt(
       tester,
@@ -1524,15 +1517,6 @@ Future<void> _pumpDayPage(
               (ref, day) async => _writtenBriefing(briefingWrittenAt),
             ),
           taskOneLinerProvider.overrideWith((ref, id) => _oneLiners[id]),
-          dayBriefingTaskProvider.overrideWith(
-            (ref, id) async => switch (_manualWorld.entityById(id)) {
-              final Task task =>
-                _dueIds.contains(id)
-                    ? task.copyWith(data: task.data.copyWith(due: _day))
-                    : task,
-              _ => null,
-            },
-          ),
           // The companion in the header, with her flag and read-aloud on
           // and a device voice; idle, so the capture shows her at rest. The
           // planning chat's captures have read-aloud on for its replies.
@@ -1640,7 +1624,13 @@ Future<void> _enableArrangeMode(WidgetTester tester) async {
 /// frame, producing a duplicate shot).
 Future<void> _showRecordedLane(WidgetTester tester) async {
   await withClock(Clock.fixed(_now), () async {
-    final pageView = tester.widget<PageView>(find.byType(PageView));
+    // The week strip pages too.
+    final pageView = tester.widget<PageView>(
+      find.descendant(
+        of: find.byType(DayTimeline),
+        matching: find.byType(PageView),
+      ),
+    );
     pageView.controller!.jumpToPage(1);
     await settleFrames(tester);
   });
@@ -1898,7 +1888,7 @@ void main() {
     (proDevice, Brightness.dark),
     (proDevice, Brightness.light),
   ]) {
-    for (final state in ['written', 'outdated', 'left', 'unfolded', 'large']) {
+    for (final state in ['written', 'outdated', 'left', 'large']) {
       testWidgets('${device.name} day briefing $state — ${brightness.name}', (
         tester,
       ) async {
@@ -1924,20 +1914,6 @@ void main() {
             find.byKey(const ValueKey('day_briefing_outdated')),
             state == 'outdated' ? findsOne : findsNothing,
           );
-          if (state == 'unfolded') {
-            final chevron = find.descendant(
-              of: find.byKey(const ValueKey('day_briefing_goal_goal-stretch')),
-              matching: find.byIcon(LottiIcons.chevronDown),
-            );
-            await tester.ensureVisible(chevron);
-            await tester.tap(chevron);
-            await settleFrames(tester);
-            await Scrollable.ensureVisible(
-              tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
-              alignment: 0.5,
-            );
-            await settleFrames(tester);
-          }
           if (state == 'large') {
             await Scrollable.ensureVisible(
               tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
@@ -1946,18 +1922,6 @@ void main() {
           }
           final name = '${device.name}_briefing_${state}_${brightness.name}';
           await captureScreenshot(tester, 'day_$name');
-          for (final part in [
-            'later',
-            // Above the words then, so out of the way of the goals.
-            if (state != 'outdated') 'update',
-          ]) {
-            await Scrollable.ensureVisible(
-              tester.element(find.byKey(ValueKey('day_briefing_$part'))),
-              alignment: 0.8,
-            );
-          }
-          await settleFrames(tester);
-          await captureScreenshot(tester, 'day_${name}_goals');
         });
       });
     }
@@ -2732,4 +2696,51 @@ void main() {
     await _showRecordedLane(tester);
     await captureScreenshot(tester, 'day_mini_09_timeline_recorded_ts20');
   });
+
+  // The week row, on today and, two days later, on a day that is not today.
+  for (final (device, scale) in [
+    (proDevice, 1.0),
+    (proDevice, 2.0),
+    (desktopDevice, 1.0),
+  ]) {
+    for (final brightness in Brightness.values) {
+      for (final day in ['today', 'other']) {
+        final name = '${device.name}_${brightness.name}_${scale}x_$day';
+        testWidgets('week row — $name', (tester) async {
+          await _pumpDayPage(
+            tester,
+            device: device,
+            brightness: brightness,
+            textScale: scale,
+            showPlannerReview: false,
+            proposesChanges: false,
+            now: day == 'today' ? _now : _now.add(const Duration(days: 2)),
+          );
+          final strip = find.byType(DayWeekStrip);
+          final selected = tester.widget<DayWeekStrip>(strip).selected;
+          expect(DateUtils.isSameDay(selected, _now), isTrue);
+          expect(
+            find.byKey(const Key('daily_os_week_strip_today_dot')),
+            day == 'today' ? findsNothing : findsOneWidget,
+          );
+          await captureScreenshot(tester, 'day_week_$name');
+          if (device != proDevice || day != 'today') return;
+          // Halfway to the next week, the finger still down.
+          final swipe = await tester.startGesture(tester.getCenter(strip));
+          for (var i = 0; i < 10; i++) {
+            await swipe.moveBy(const Offset(-20, 0));
+            await tester.pump(const Duration(milliseconds: 20));
+          }
+          final pager = tester.widget<PageView>(
+            find.descendant(of: strip, matching: find.byType(PageView)),
+          );
+          expect(pager.controller!.page! % 1, inExclusiveRange(0.2, 0.8));
+          expect(tester.widget<DayWeekStrip>(strip).selected, selected);
+          await captureScreenshot(tester, 'day_week_${name}_swipe');
+          await swipe.cancel();
+          await settleFrames(tester);
+        });
+      }
+    }
+  }
 }

@@ -130,7 +130,10 @@ class DayHeader extends StatelessWidget {
           onToday: navigation?.onToday,
         ),
         toggle: Padding(
-          padding: EdgeInsets.only(left: tokens.spacing.step3),
+          padding: EdgeInsets.only(
+            left: tokens.spacing.step3,
+            right: isDesktopLayout(context) ? 0 : tokens.spacing.step3,
+          ),
           child: PlanViewToggle(
             selected: selectedView,
             onChanged: onViewChanged,
@@ -148,9 +151,7 @@ class DayHeader extends StatelessWidget {
                 child: DesignSystemButton(
                   key: const Key('daily_os_day_today'),
                   label: context.messages.dailyOsTodayButton,
-                  leadingIcon: LottiIcons.today,
-                  variant: DesignSystemButtonVariant.outlined,
-                  size: DesignSystemButtonSize.dense,
+                  variant: DesignSystemButtonVariant.secondary,
                   tapTargetSize: MaterialTapTargetSize.padded,
                   onPressed: navigation.onToday,
                 ),
@@ -227,8 +228,10 @@ class DayHeader extends StatelessWidget {
         ),
         weekStrip: switch (navigation) {
           null => const SizedBox.shrink(),
+          // step2, not step3: the strip keeps step2 beside each highlight, so
+          // Monday's and Sunday's land on the page's rails.
           final navigation => Padding(
-            padding: EdgeInsets.only(left: tokens.spacing.step3),
+            padding: EdgeInsets.symmetric(horizontal: tokens.spacing.step2),
             child: DayWeekStrip(
               selected: date,
               today: navigation.today,
@@ -282,6 +285,7 @@ class _DayMasthead extends StatelessWidget {
             DateFormat.y(locale).format(date),
           )
         : weekday;
+    final onPick = this.onPick;
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,20 +297,36 @@ class _DayMasthead extends StatelessWidget {
           style: calmEyebrowStyle(tokens).copyWith(fontFeatures: dayFigures),
         ),
         SizedBox(height: tokens.spacing.step1),
-        Text(
-          DateFormat.MMMMd(locale).format(date),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: tokens.typography.styles.heading.heading2.copyWith(
-            color: tokens.colors.text.highEmphasis,
-            fontFeatures: dayFigures,
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: tokens.spacing.step2,
+          children: [
+            Flexible(
+              child: Text(
+                DateFormat.MMMMd(locale).format(date),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tokens.typography.styles.heading.heading2.copyWith(
+                  color: tokens.colors.text.highEmphasis,
+                  fontFeatures: dayFigures,
+                ),
+              ),
+            ),
+            // Says that the date opens something.
+            if (onPick != null)
+              Icon(
+                LottiIcons.chevronDown,
+                size: MediaQuery.textScalerOf(
+                  context,
+                ).scale(tokens.typography.size.subtitle1),
+                color: tokens.colors.text.lowEmphasis,
+              ),
+          ],
         ),
       ],
     );
     // Apple large-title anatomy: the title sits on the page's left rail
     // (header padding step3 + step3 lead = step5, same as content).
-    final onPick = this.onPick;
     return Padding(
       padding: EdgeInsets.only(left: tokens.spacing.step3),
       child: onPick == null

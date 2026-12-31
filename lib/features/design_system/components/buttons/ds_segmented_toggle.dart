@@ -38,6 +38,7 @@ class DsSegmentedToggle<T> extends StatelessWidget {
     required this.onChanged,
     this.expand = false,
     this.touch = false,
+    this.quiet = false,
     super.key,
   });
 
@@ -56,6 +57,10 @@ class DsSegmentedToggle<T> extends StatelessWidget {
   /// Makes the control as high as a touch target. For one that stands alone
   /// at the edge of a phone's screen, such as the switch between two views.
   final bool touch;
+
+  /// Marks the selected segment in neutral instead of teal: for a filter on a
+  /// page whose views are switched by a control like this one.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +86,7 @@ class DsSegmentedToggle<T> extends StatelessWidget {
                   onTap: () => onChanged(segment.value),
                   dense: true,
                   touch: touch,
+                  quiet: quiet,
                 ),
               )
             else
@@ -91,6 +97,7 @@ class DsSegmentedToggle<T> extends StatelessWidget {
                 isSelected: segment.value == selected,
                 onTap: () => onChanged(segment.value),
                 touch: touch,
+                quiet: quiet,
               ),
         ],
       ),
@@ -103,6 +110,7 @@ class _DsSegmentItem extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    required this.quiet,
     this.icon,
     this.activeIcon,
     this.dense = false,
@@ -122,12 +130,16 @@ class _DsSegmentItem extends StatelessWidget {
   /// As high as a touch target, without the frame around it.
   final bool touch;
 
+  /// Neutral instead of teal while selected.
+  final bool quiet;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final teal = tokens.colors.interactive.enabled;
+    final selectedInk = quiet ? tokens.colors.text.highEmphasis : teal;
     final selectedStyle = tokens.typography.styles.body.bodySmall.copyWith(
-      color: teal,
+      color: selectedInk,
       fontWeight: FontWeight.w600,
     );
     final unselectedStyle = tokens.typography.styles.body.bodySmall.copyWith(
@@ -143,7 +155,7 @@ class _DsSegmentItem extends StatelessWidget {
       content = Icon(
         isSelected ? (activeIcon ?? icon!) : icon!,
         size: tokens.spacing.step6,
-        color: isSelected ? teal : tokens.colors.text.mediumEmphasis,
+        color: isSelected ? selectedInk : tokens.colors.text.mediumEmphasis,
       );
     } else {
       final labelStack = Stack(
@@ -205,9 +217,11 @@ class _DsSegmentItem extends StatelessWidget {
               vertical: tokens.spacing.step2,
             ),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? teal.withValues(alpha: 0.18)
-                  : Colors.transparent,
+              color: !isSelected
+                  ? Colors.transparent
+                  : quiet
+                  ? tokens.colors.surface.focusPressed
+                  : teal.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(tokens.radii.badgesPills),
             ),
             child: touch

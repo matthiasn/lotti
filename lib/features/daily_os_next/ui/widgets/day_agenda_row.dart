@@ -119,8 +119,15 @@ class DayAgendaRow extends StatelessWidget {
     // Under the name, which shares its line with nothing: the one-liner, then
     // one line of the planned time and what stands out.
     final estimate = plannedMinutes ?? item.totalEstimateMinutes;
+    final start = this.start;
+    final clock = start == null ? '—' : formatClock(context, start);
+    // On a phone the first line has room for how long, too.
+    final stacked = DayRowScaffold.isStacked(context);
+    final beside = estimate != null && stacked;
+    // And for the one mark that is a word: "Now", else "Focus".
+    final leadsFocus = focus && stacked && !inProgress;
     final marks = [
-      if (estimate != null)
+      if (estimate != null && !beside)
         TextSpan(
           text: formatMinutesCompact(estimate),
           style: caption.copyWith(
@@ -128,7 +135,7 @@ class DayAgendaRow extends StatelessWidget {
             fontFeatures: dayFigures,
           ),
         ),
-      if (focus) dayFocusLabel(context),
+      if (focus && !leadsFocus) dayFocusLabel(context),
       if (status != null) TextSpan(text: status),
       if (untouched)
         TextSpan(
@@ -174,10 +181,13 @@ class DayAgendaRow extends StatelessWidget {
             ),
           );
 
-    final start = this.start;
     final row = DayRowScaffold(
-      time: start == null ? '—' : formatClock(context, start),
-      timeOverline: inProgress ? messages.dailyOsNextAgendaNow : null,
+      time: beside ? '$clock · ${formatMinutesCompact(estimate)}' : clock,
+      timeOverline: inProgress
+          ? messages.dailyOsNextAgendaNow
+          : leadsFocus
+          ? messages.dailyOsNextAgendaFocus
+          : null,
       active: inProgress,
       // The check in the time's own ink: green would read as a category.
       leading: done
@@ -217,14 +227,13 @@ class DayAgendaRow extends StatelessWidget {
 }
 
 /// "Focus" on the meta line of the row whose task is the day's focus, in
-/// the interactive ink of the page's "Now" edge, so it reads as a mark and
-/// not as one more fact about the task.
+/// semibold: a mark, but a quieter one than the teal "Now".
 TextSpan dayFocusLabel(BuildContext context) {
   final tokens = context.designTokens;
   return TextSpan(
     text: context.messages.dailyOsNextAgendaFocus,
     style: tokens.typography.styles.others.caption.copyWith(
-      color: tokens.colors.interactive.enabled,
+      color: tokens.colors.text.mediumEmphasis,
       fontWeight: tokens.typography.weight.semiBold,
     ),
   );

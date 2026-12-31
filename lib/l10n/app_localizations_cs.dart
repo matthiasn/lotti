@@ -5249,16 +5249,8 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingGoalsNow => 'Cíle pro tuto chvíli';
-
-  @override
   String get dailyOsBriefingIntro =>
       'Jak si den stojí a co zbývá, napsané, když o to požádáš.';
-
-  @override
-  String dailyOsBriefingLaterToday(String goals) {
-    return 'Později dnes: $goals';
-  }
 
   @override
   String get dailyOsBriefingNoModel =>
@@ -5266,9 +5258,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsBriefingOpen => 'Přehled';
-
-  @override
-  String get dailyOsBriefingOpenGoal => 'Otevřít cíl';
 
   @override
   String dailyOsBriefingOutdated(String time) {
