@@ -119,15 +119,15 @@ WHERE type = 'Task'
   AND deleted = FALSE
   AND task_status NOT IN ('DONE', 'REJECTED');
 
-CREATE INDEX idx_journal_place_unnamed ON journal(id ASC)
-WHERE latitude IS NOT NULL
-  AND country IS NULL;
-
 CREATE INDEX idx_journal_tasks_due ON journal(due_at ASC)
 WHERE type = 'Task'
   AND task = 1
   AND deleted = FALSE
   AND due_at IS NOT NULL;
+
+CREATE INDEX idx_journal_place_unnamed ON journal(id ASC)
+WHERE latitude IS NOT NULL
+  AND country IS NULL;
 
 CREATE INDEX idx_journal_task_status_private ON journal(
   task_status COLLATE BINARY ASC,

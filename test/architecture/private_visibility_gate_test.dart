@@ -79,6 +79,8 @@ const _ungatedDeclarations = <String, String>{
       'the items of checklists the caller holds, found by their back-link '
       '(ADR 0105) — the same rows the checklist read already resolves by id '
       'through journalEntitiesByIdsUnorderedAllPrivate',
+  'lib/database/database_entity_ops.dart:watchPlace':
+      'the place of the one entry whose detail page is open',
   'lib/database/database_task_queries.dart:getTaskEstimatesByIds':
       'estimates for task ids the caller holds',
   'lib/database/database_task_document_queries.dart:getTaskDocumentVersions':
@@ -105,6 +107,9 @@ const _ungatedDeclarations = <String, String>{
       'outbound sync payloads, tombstones included',
   'lib/database/database_journal_queries.dart:streamEntriesWithVectorClock':
       'sequence-log population walks every row for sync',
+  'lib/database/database_entity_ops.dart:entriesWithoutPlace':
+      'every entry with coordinates gets its place names, on this device; '
+      'nothing is shown, and only their count is logged',
   'lib/features/sync/deep_backfill/deep_backfill_stores.dart:mediaSizes':
       'a deep-backfill round sizes the file of every image and audio entry '
       'it advertises, private ones included; only lengths leave the device',

@@ -600,6 +600,11 @@ SQLite rejects the pin.
 no `country`; it is what [naming places](device-location.md#the-name-of-the-place)
 asks for after every write, and is empty most of the time.
 
+SQLite's cost estimate counts the declared width of the row, so **a new column
+on `journal` can change the plan of a query that never mentions it**. The third
+of v55's columns made `checklistItemsNaming` leave
+`idx_journal_checklist_item_home` for `idx_journal_browse`; it is pinned now.
+
 They also cost: every journal upsert rewrites the row, so each index is paid
 for on every write. v46 dropped nine that duplicated an index SQLite already
 had — the single-column DESC twins of the `date_from`/`date_to` indexes (an
