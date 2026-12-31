@@ -13524,6 +13524,24 @@ abstract class AppLocalizations {
   /// **'± 1 week'**
   String get eventsFromPostWeek;
 
+  /// A proposed change: say with a photo what is on it
+  ///
+  /// In en, this message translates to:
+  /// **'Add the description'**
+  String get eventShareAddCaption;
+
+  /// No description provided for @eventShareAddPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 photo} other{Add {count} photos}}'**
+  String eventShareAddPhotos(int count);
+
+  /// Texts of the event that go into what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 text} other{Add {count} texts}}'**
+  String eventShareAddTexts(int count);
+
   /// Heading over entries recorded once the event was over
   ///
   /// In en, this message translates to:
@@ -13536,11 +13554,107 @@ abstract class AppLocalizations {
   /// **'All'**
   String get eventShareAll;
 
+  /// The same once a frame is drawn
+  ///
+  /// In en, this message translates to:
+  /// **'Change the spot'**
+  String get eventShareChangeSpot;
+
+  /// Button that opens a photo to draw a frame on it
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the spot'**
+  String get eventShareChooseSpot;
+
   /// Small line at the foot of what is shared
   ///
   /// In en, this message translates to:
   /// **'Generated with Lotti'**
   String get eventShareCredit;
+
+  /// No description provided for @eventShareCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get eventShareCrop;
+
+  /// A proposed change; spot is what the user called it
+  ///
+  /// In en, this message translates to:
+  /// **'Crop: {spot}'**
+  String eventShareCropTo(String spot);
+
+  /// No description provided for @eventShareFrameBlurred.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is not sharp enough to go closer.'**
+  String get eventShareFrameBlurred;
+
+  /// Makes that frame larger
+  ///
+  /// In en, this message translates to:
+  /// **'Larger'**
+  String get eventShareFrameLarger;
+
+  /// Button on a photo that opens that page
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in or crop'**
+  String get eventShareFramePhoto;
+
+  /// Makes that frame smaller
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller'**
+  String get eventShareFrameSmaller;
+
+  /// Title of the page to draw a frame on a photo
+  ///
+  /// In en, this message translates to:
+  /// **'What should be seen?'**
+  String get eventShareFrameTitle;
+
+  /// No description provided for @eventShareGets.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} gets your words, stop names and times. No photos.'**
+  String eventShareGets(Object provider);
+
+  /// No description provided for @eventShareHideMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the map'**
+  String get eventShareHideMap;
+
+  /// No description provided for @eventShareHidePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out who was there'**
+  String get eventShareHidePeople;
+
+  /// No description provided for @eventShareHideReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide your report'**
+  String get eventShareHideReport;
+
+  /// A proposed change: the stop comes before the other one
+  ///
+  /// In en, this message translates to:
+  /// **'Move {stop} before {other}'**
+  String eventShareMoveBefore(String stop, String other);
+
+  /// No description provided for @eventShareMoveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {stop} to the start'**
+  String eventShareMoveFirst(Object stop);
+
+  /// A proposed change: the stop comes last
+  ///
+  /// In en, this message translates to:
+  /// **'Move {stop} to the end'**
+  String eventShareMoveLast(String stop);
 
   /// Hint in the empty name field of a stop
   ///
@@ -13565,6 +13679,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'None'**
   String get eventShareNone;
+
+  /// Under words that the user did not write, so has to add by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Said or imported'**
+  String get eventShareNotWritten;
 
   /// No description provided for @eventSharePageNumber.
   ///
@@ -13602,6 +13722,36 @@ abstract class AppLocalizations {
   /// **'Play'**
   String get eventSharePlay;
 
+  /// No description provided for @eventSharePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get eventSharePreview;
+
+  /// Heading over the proposed changes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String eventShareProposal(int count);
+
+  /// No description provided for @eventShareRemoveCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the description'**
+  String get eventShareRemoveCaption;
+
+  /// No description provided for @eventShareRemovePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 photo} other{Remove {count} photos}}'**
+  String eventShareRemovePhotos(int count);
+
+  /// No description provided for @eventShareRemoveTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 text} other{Remove {count} texts}}'**
+  String eventShareRemoveTexts(int count);
+
   /// Switch that puts the report on the event into what is shared
   ///
   /// In en, this message translates to:
@@ -13620,11 +13770,47 @@ abstract class AppLocalizations {
   /// **'Saved: {name}'**
   String eventShareSaved(String name);
 
+  /// Hint in the field where the user types or says what to change in a shared event
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get eventShareSayHint;
+
+  /// In place of the field, without a model
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an AI model for this event\'s category to say what should change.'**
+  String get eventShareSayNoModel;
+
+  /// When what the user said changes nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No change came out of that. Say it another way.'**
+  String get eventShareSayNothing;
+
   /// Button that opens the share sheet of the phone
   ///
   /// In en, this message translates to:
   /// **'Share…'**
   String get eventShareShare;
+
+  /// No description provided for @eventShareShowMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the map'**
+  String get eventShareShowMap;
+
+  /// No description provided for @eventShareShowPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Say who was there'**
+  String get eventShareShowPeople;
+
+  /// No description provided for @eventShareShowReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your report'**
+  String get eventShareShowReport;
 
   /// No description provided for @eventShareSlideNumber.
   ///
@@ -13638,17 +13824,47 @@ abstract class AppLocalizations {
   /// **'Story'**
   String get eventShareStory;
 
+  /// While a model works out what the user asked to change
+  ///
+  /// In en, this message translates to:
+  /// **'Working it out…'**
+  String get eventShareThinking;
+
   /// Menu item and title of the sheet that makes a PDF or story images from an event
   ///
   /// In en, this message translates to:
   /// **'Share summary'**
   String get eventShareTitle;
 
+  /// Asked when it is not clear which photo is meant
+  ///
+  /// In en, this message translates to:
+  /// **'Which photo?'**
+  String get eventShareWhichPhoto;
+
+  /// No description provided for @eventShareWholePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole photo'**
+  String get eventShareWholePhoto;
+
   /// Follows the date of the event in what is shared
   ///
   /// In en, this message translates to:
   /// **'with {people}'**
   String eventShareWith(String people);
+
+  /// No description provided for @eventShareZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get eventShareZoomIn;
+
+  /// A proposed change; spot is what the user called it
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in: {spot}'**
+  String eventShareZoomInOn(String spot);
 
   /// Answer to how strongly an event was felt: the middle one.
   ///

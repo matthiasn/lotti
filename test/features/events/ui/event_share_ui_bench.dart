@@ -3,10 +3,12 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/service/event_share_exporter.dart';
 import 'package:lotti/features/events/state/event_share_controller.dart';
+import 'package:lotti/features/events/state/event_share_director.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_sheet.dart';
 import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -30,6 +32,10 @@ class EventShareBench {
 
   /// Whether whoever made the last file was told to stop.
   bool wasCancelled = false;
+
+  /// Whoever acts on what the user says, and who gets it.
+  final instructor = FakeEventShareInstructor();
+  EventShareListeners listeners = (canAct: true, outside: ['Iceberg AI']);
   EventShareOutcome outcome = (isDone: true, name: 'Gala.pdf');
 
   /// Holds the making of the files until completed, or fails it.
@@ -41,6 +47,7 @@ class EventShareBench {
     EventShareSource? source,
     Future<Uint8List> Function(String url)? tiles,
     Future<ui.Image?> Function()? read,
+    List<Override> overrides = const [],
   }) async {
     tester.view
       ..physicalSize = size
@@ -62,6 +69,9 @@ class EventShareBench {
           eventPhotoReaderProvider.overrideWithValue(
             (_, _) => read == null ? Future.syncValue(photo.clone()) : read(),
           ),
+          eventShareInstructorProvider.overrideWithValue(instructor),
+          eventShareListenersProvider.overrideWith((ref, _) async => listeners),
+          ...overrides,
           eventShareFileProvider.overrideWithValue((
             pages, {
             required format,

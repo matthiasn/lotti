@@ -45,6 +45,39 @@ Future<ui.Image?> readEventPhoto(String path, int longest) async {
   }
 }
 
+/// More of a photo than this is not read. A flight into it takes that much from
+/// the start, for all its frames to be made of the same picture.
+const _longestRead = 4096;
+
+/// Reads through [read], and keeps the photos that are flown into: a flight is
+/// made of hundreds of frames, and reading takes longer than drawing one.
+class EventPhotosInFlight {
+  new(this._read);
+
+  final EventPhotoReader _read;
+  final Map<String, Future<ui.Image?>> _kept = {};
+
+  /// As many as slides are flown over at a time.
+  static final int _most = isMobile ? 2 : 4;
+
+  Future<ui.Image?> read(String path, int longest) async {
+    if (longest < _longestRead) return _read(path, longest);
+    // The one asked for last is the last to go.
+    final photo = _kept.remove(path) ?? _read(path, longest);
+    _kept[path] = photo;
+    if (_kept.length > _most) _forget(_kept.remove(_kept.keys.first)!);
+    return (await photo)?.clone();
+  }
+
+  void dispose() {
+    _kept.values.forEach(_forget);
+    _kept.clear();
+  }
+
+  static void _forget(Future<ui.Image?> photo) =>
+      photo.then((it) => it?.dispose()).ignore();
+}
+
 /// How wide a page is as a picture: A4 at 300 dots to an inch.
 const _paperWidth = 2480;
 
@@ -69,12 +102,22 @@ Future<ui.Image> drawEventPage(
   );
   final photos = <String, ui.Image>{};
   try {
-    for (final PhotoMark(:id, :box) in page.photos) {
-      final path = paths[id];
-      if (path == null || photos.containsKey(id)) continue;
+    // One can be on a page twice, all of it and a detail.
+    final wanted = <String, int>{};
+    for (final PhotoMark(:id, :box, :part, :isFlown) in page.photos) {
       // Where it is cut to fill the box, it is larger than the box.
-      final photo = await read(path, (box.longestSide * scale * 1.5).ceil());
-      if (photo != null) photos[id] = photo;
+      final longest = isFlown
+          ? _longestRead
+          : math.min(
+              _longestRead,
+              (box.longestSide * scale * 1.5 / part.shortestSide).ceil(),
+            );
+      wanted[id] = math.max(longest, wanted[id] ?? 0);
+    }
+    for (final MapEntry(key: id, value: longest) in wanted.entries) {
+      final path = paths[id];
+      if (path == null) continue;
+      if (await read(path, longest) case final photo?) photos[id] = photo;
     }
     final recorder = ui.PictureRecorder();
     EventSummaryPainter(

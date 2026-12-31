@@ -1,8 +1,10 @@
+import 'package:flutter/painting.dart' show Rect;
 import 'package:flutter/painting.dart' show Alignment;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/logic/event_share_slides.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 
 import '../event_share_fixtures.dart';
 
@@ -235,5 +237,65 @@ void main() {
     );
     expect(wordsOn([slides[1]]), isNot(contains('at 1')));
     expect(slides[1].marks.whereType<NumberMark>(), hasLength(11));
+  });
+
+  test('goes into a detail and out again before the photo moves past', () {
+    const detail = Rect.fromLTWH(0.7, 0.1, 0.2, 0.2);
+    final choice = EventShareChoice.opening(shareSource);
+    List<EventSummaryPage> slides(EventShareChoice choice) =>
+        eventSummarySlides(shareSummary(choice), credit: 'Lotti');
+    EventSummaryPage of(EventShareChoice choice, String id) =>
+        slides(choice).lastWhere((it) => it.photos.firstOrNull?.id == id);
+
+    // The cover too: it has no other slide.
+    for (final id in ['quay-1', 'hall-1']) {
+      final before = of(choice, id);
+      final slide = of(choice.zoomed(id, detail), id);
+      final (:seconds, :at) = slide.flight!;
+      expect(slide.seconds, closeTo(before.seconds + seconds, 1e-6));
+      expect(slide.spare, before.spare);
+      // What it stands with goes on where the way ends, and began.
+      final start = at(0).photos.single;
+      expect(start.part, at(seconds).photos.single.part);
+      final whole = partInBox(
+        wholePhoto,
+        aspect: 1.5,
+        box: slide.back.size,
+      );
+      expect(
+        slide.isLeftwards ? start.part.right : start.part.left,
+        closeTo(slide.isLeftwards ? whole.right : whole.left, 1e-6),
+      );
+      // The words make room for the detail.
+      final close = at(seconds / 2);
+      expect(isWindowIn(detail, close.photos.single.part), isTrue);
+      expect(close.marks.whereType<WordsMark>().map((it) => it.shown), [
+        for (final _ in slide.marks.whereType<WordsMark>()) 0,
+      ]);
+      expect(
+        at(0).marks.whereType<WordsMark>().every((it) => it.shown == 1),
+        isTrue,
+      );
+    }
+  });
+
+  test('a crop is all there is, also on the way into it', () {
+    const crop = Rect.fromLTWH(0.5, 0, 0.5, 1);
+    final slides = eventSummarySlides(
+      shareSummary(
+        EventShareChoice.opening(shareSource)
+            .cropped('hall-1', crop)
+            .zoomed('hall-1', const Rect.fromLTWH(0.5, 0.1, 0.2, 0.2)),
+      ),
+      credit: '',
+    );
+    final slide = slides.last;
+    expect(slide.photos.single.part, crop);
+    for (var time = 0.0; time < slide.flight!.seconds; time += 0.1) {
+      expect(
+        isWindowIn(slide.flight!.at(time).photos.single.part, crop),
+        isTrue,
+      );
+    }
   });
 }

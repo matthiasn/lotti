@@ -8444,13 +8444,99 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsFromPostWeek => '± 1 săptămână';
 
   @override
+  String get eventShareAddCaption => 'Adăugați descrierea';
+
+  @override
+  String eventShareAddPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adăugați $count de fotografii',
+      few: 'Adăugați $count fotografii',
+      one: 'Adăugați 1 fotografie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareAddTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adăugați $count de texte',
+      few: 'Adăugați $count texte',
+      one: 'Adăugați 1 text',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventShareAfterEvent => 'Înregistrat după eveniment';
 
   @override
   String get eventShareAll => 'Toate';
 
   @override
+  String get eventShareChangeSpot => 'Schimbați locul';
+
+  @override
+  String get eventShareChooseSpot => 'Alegeți locul';
+
+  @override
   String get eventShareCredit => 'Creat cu Lotti';
+
+  @override
+  String get eventShareCrop => 'Decupați';
+
+  @override
+  String eventShareCropTo(String spot) {
+    return 'Decupați: $spot';
+  }
+
+  @override
+  String get eventShareFrameBlurred =>
+      'Fotografia nu este destul de clară pentru a apropia mai mult.';
+
+  @override
+  String get eventShareFrameLarger => 'Mai mare';
+
+  @override
+  String get eventShareFramePhoto => 'Măriți sau decupați';
+
+  @override
+  String get eventShareFrameSmaller => 'Mai mic';
+
+  @override
+  String get eventShareFrameTitle => 'Ce ar trebui să se vadă?';
+
+  @override
+  String eventShareGets(Object provider) {
+    return '$provider primește cuvintele dumneavoastră, numele opririlor și orele. Nicio fotografie.';
+  }
+
+  @override
+  String get eventShareHideMap => 'Ascundeți harta';
+
+  @override
+  String get eventShareHidePeople => 'Nu spuneți cine a fost acolo';
+
+  @override
+  String get eventShareHideReport => 'Ascundeți raportul dvs.';
+
+  @override
+  String eventShareMoveBefore(String stop, String other) {
+    return 'Mutați $stop înainte de $other';
+  }
+
+  @override
+  String eventShareMoveFirst(Object stop) {
+    return 'Mutați $stop la început';
+  }
+
+  @override
+  String eventShareMoveLast(String stop) {
+    return 'Mutați $stop la sfârșit';
+  }
 
   @override
   String get eventShareNameStop => 'Denumiți această oprire';
@@ -8465,6 +8551,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get eventShareNone => 'Niciuna';
+
+  @override
+  String get eventShareNotWritten => 'Spus sau importat';
 
   @override
   String eventSharePageNumber(int page, int pages) {
@@ -8498,6 +8587,48 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventSharePlay => 'Redați';
 
   @override
+  String get eventSharePreview => 'Previzualizare';
+
+  @override
+  String eventShareProposal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de modificări',
+      few: '$count modificări',
+      one: '1 modificare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareRemoveCaption => 'Eliminați descrierea';
+
+  @override
+  String eventShareRemovePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminați $count de fotografii',
+      few: 'Eliminați $count fotografii',
+      one: 'Eliminați 1 fotografie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareRemoveTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Eliminați $count de texte',
+      few: 'Eliminați $count texte',
+      one: 'Eliminați 1 text',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventShareReport => 'Raportul dvs.';
 
   @override
@@ -8509,7 +8640,27 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get eventShareSayHint => 'Ce ar trebui să se schimbe?';
+
+  @override
+  String get eventShareSayNoModel =>
+      'Configurați un model AI pentru categoria acestui eveniment ca să spuneți ce ar trebui să se schimbe.';
+
+  @override
+  String get eventShareSayNothing =>
+      'Nu a rezultat nicio modificare. Spuneți altfel.';
+
+  @override
   String get eventShareShare => 'Distribuiți…';
+
+  @override
+  String get eventShareShowMap => 'Afișați harta';
+
+  @override
+  String get eventShareShowPeople => 'Spuneți cine a fost acolo';
+
+  @override
+  String get eventShareShowReport => 'Afișați raportul dvs.';
 
   @override
   String eventShareSlideNumber(int page, int pages) {
@@ -8520,11 +8671,28 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventShareStory => 'Story';
 
   @override
+  String get eventShareThinking => 'Se analizează…';
+
+  @override
   String get eventShareTitle => 'Distribuiți rezumatul';
+
+  @override
+  String get eventShareWhichPhoto => 'Care fotografie?';
+
+  @override
+  String get eventShareWholePhoto => 'Afișați toată fotografia';
 
   @override
   String eventShareWith(String people) {
     return 'cu $people';
+  }
+
+  @override
+  String get eventShareZoomIn => 'Măriți';
+
+  @override
+  String eventShareZoomInOn(String spot) {
+    return 'Măriți: $spot';
   }
 
   @override

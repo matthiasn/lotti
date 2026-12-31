@@ -104,6 +104,9 @@ class EventSharePreview extends ChangeNotifier {
   /// Enough for the preview. The files are drawn from the photos themselves.
   static const _longest = 640;
 
+  /// Of a photo that is looked at closely more has to be there.
+  static const _longestFramed = 2048;
+
   /// With more photos than this each is small on its page.
   static const _many = 40;
 
@@ -128,6 +131,11 @@ class EventSharePreview extends ChangeNotifier {
 
   Map<String, ui.Image> get photos => _photos;
   Map<String, ui.Image> _photos = const {};
+
+  /// Those that are there large, and the small ones they came in for, which can
+  /// still be on the screen.
+  final Set<String> _framed = {};
+  final List<ui.Image> _outgrown = [];
   final Set<String> _unreadable = {};
 
   /// [choice] without the photos that turned out to be unreadable.
@@ -176,26 +184,35 @@ class EventSharePreview extends ChangeNotifier {
     required bool Function() isStale,
   }) async {
     final longest = choice.photos.length > _many ? _longest ~/ 2 : _longest;
+    bool isFramed(String id) =>
+        choice.crops.containsKey(id) || choice.details.containsKey(id);
+    bool isThere(String id) =>
+        isFramed(id) ? _framed.contains(id) : _photos.containsKey(id);
     final missing = source.items.where(
       (item) =>
           item.photoPath != null &&
           choice.photos.contains(item.id) &&
-          !_photos.containsKey(item.id) &&
+          !isThere(item.id) &&
           !_unreadable.contains(item.id),
     );
     for (final some in missing.toList().slices(4)) {
       if (isStale()) return;
       final found = await Future.wait([
         for (final item in some)
-          read(item.photoPath!, longest).then((photo) => (item.id, photo)),
+          read(
+            item.photoPath!,
+            isFramed(item.id) ? _longestFramed : longest,
+          ).then((photo) => (item.id, photo)),
       ]);
       for (final (id, photo) in found) {
         if (photo == null) {
           _unreadable.add(id);
-        } else if (_isDisposed || _photos.containsKey(id)) {
+        } else if (_isDisposed || isThere(id)) {
           // Another change can have read the same one in the meantime.
           photo.dispose();
         } else {
+          if (_photos[id] case final small?) _outgrown.add(small);
+          if (isFramed(id)) _framed.add(id);
           _photos = {..._photos, id: photo};
         }
       }
@@ -235,7 +252,7 @@ class EventSharePreview extends ChangeNotifier {
     for (final format in EventShareFormat.values) {
       tilesFor(format).leave(this);
     }
-    for (final photo in _photos.values) {
+    for (final photo in [..._photos.values, ..._outgrown]) {
       photo.dispose();
     }
     super.dispose();

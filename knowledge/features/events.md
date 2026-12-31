@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-31T01:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T12:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -31,6 +31,10 @@ sources:
   - id: story-video
     resource: ../../lib/logic/video/slide_video.dart
     title: encodeSlide — slides that move past and fade, as H.264 in Dart
+    last_modified: 2026-12-31
+  - id: share-director
+    resource: ../../lib/features/events/state/event_share_director.dart
+    title: EventShareDirector — changes to what is shared, proposed from what the user says
     last_modified: 2026-12-31
   - id: timeline
     resource: ../../lib/features/events/ui/widgets/event_timeline.dart
@@ -1022,6 +1026,8 @@ Go back to reach the overview and its launcher, as on a task or an entry.
 story ([ADR 0243](../../docs/adr/0243-only-what-was-ticked-leaves-an-event.md),
 [ADR 0245](../../docs/adr/0245-a-story-of-an-event-is-a-video-made-in-dart.md)). It is
 there once the event holds something. `showEventShareSheet` is the one sheet for both.
+What goes out is picked by ticks, by framing a photo, or by saying what should change
+([ADR 0246](../../docs/adr/0246-a-summary-is-changed-by-saying-so-and-agreeing.md)).
 
 ![Shown to somebody else](diagrams/events-10.svg)
 
@@ -1031,7 +1037,13 @@ there once the event holds something. `showEventShareSheet` is the one sheet for
 ```mermaid
 stateDiagram-v2
   [*] --> Choosing: Share summary
-  Choosing --> Choosing: tick, name a stop, PDF or story
+  Choosing --> Choosing: tick, name a stop, frame a photo, undo, PDF or story
+  Choosing --> Thinking: said or typed what should change
+  Thinking --> Choosing: stopped, failed, or nothing to change
+  Thinking --> Deciding: changes proposed
+  Deciding --> Deciding: take one off, pick a photo, draw its frame
+  Deciding --> Choosing: Apply or Cancel
+  Thinking --> Making: Share or Save, the answer is dropped
   Choosing --> Making: Share or Save
   Making --> [*]: closed, nothing handed over
   Making --> HandingOver: file made
@@ -1073,6 +1085,26 @@ stateDiagram-v2
   page itself. The first frame and the last must be what the slides before and after
   fade with. Street names come only once the ground stands, and `mapLevelBlend` takes
   the tiles from one level to the next without a jump.
+- **What is said becomes a proposal, never a change.** `EventShareInstructor` turns it into
+  `EventShareEdit`s, `eventShareRows` into the rows to decide on, and `applied` makes them.
+  `EventShareDirector` holds the rows, and the choices to go back to. The preview shows
+  `EventShareDirection.over`, the same function *Apply* uses. The sheet's footer has either
+  *Apply* or *Share*, never both.
+- **The prompt holds stop names, times and handles** (`P1`, `T1`, `S1`), and no id, photo,
+  text, caption, title or place. Private entries are left out of it altogether, so no handle can
+  mean one. An unknown handle is dropped.
+- **`EventShareCaution` is why a row starts off**: what is said or imported, from after
+  the event, or people. A new kind of entry that starts unticked needs one too.
+- **The voice is `ChatRecorderController` without `onTake`**, which drops the
+  recording. `EventShareInstruction` takes only what it started itself (`_isOwn`), for the
+  recorder is shared by the whole app. The words land in the field, and wait there to be sent.
+- **What is seen of a photo is `PhotoMark.part`**, from 0 to 1 of its width and height
+  (`photo_window.dart`). A crop, the detail in a PDF and each frame of a way into a photo are
+  such a part, and the painter draws nothing else. `EventPhotoFrame` lets the user
+  draw one, no closer than the photo is sharp.
+- **`PhotoWay` says what is seen at a moment of the way into a detail and back.** It is a
+  `flight` like the one over the map, and ends where the photo then stands or moves past.
+  `EventPhotosInFlight` keeps the photo for it: reading one takes longer than drawing a frame.
 - **The preview keeps its pages** while the photos of the next are read, four at a time.
   Tiles that do not come within 15 seconds, or not at all, mean a page without a map, and
   the *Map* switch says why.

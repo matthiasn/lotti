@@ -132,8 +132,11 @@ extension _EventShareRows on EventSummaryPaper {
         photo.id,
         box,
         radius: isWide ? 0 : _tokens.radii.xs,
-        // Rather the ground than a roof or a head.
-        alignment: const Alignment(0, -0.6),
+        part: photo.part,
+        // Rather the ground than a roof or a head, unless the user says what.
+        alignment: photo.part == wholePhoto
+            ? const Alignment(0, -0.6)
+            : Alignment.center,
       ),
       if (words != null)
         WordsMark(
@@ -311,6 +314,25 @@ extension _EventShareRows on EventSummaryPaper {
     required bool isLeadLeft,
   }) {
     if (photos.isEmpty) return (const [], 0);
+    final (whole, closely) = (
+      photos.where((it) => it.detail == null).toList(),
+      [
+        for (final photo in photos)
+          if (photo.detail != null) _closely(photo, wanted, time),
+      ],
+    );
+    if (closely.isNotEmpty) {
+      final (rows, cost) = _photosOf(
+        whole,
+        wanted,
+        time,
+        isLeadLeft: isLeadLeft,
+      );
+      return (
+        [...closely, ...rows],
+        math.max(cost, closely.map((it) => it.cost).max),
+      );
+    }
     final small = wanted * 0.5;
     // Two alike can also share a row.
     final (rows, cost) = _rowsOf(photos, wanted * 0.75, time);
@@ -339,6 +361,46 @@ extension _EventShareRows on EventSummaryPaper {
       }
     }
     return best;
+  }
+
+  /// A [photo], and beside it, smaller, the detail of it that is looked at
+  /// closely, with as much around it as there is room for.
+  _Row _closely(EventSummaryPhoto photo, double wanted, String time) {
+    final wide = (_width - _gap) * 0.62;
+    final narrow = _width - _gap - wide;
+    final height = wide / photo.aspect;
+    return _Row(
+      height: height,
+      after: _heightUnder(photo, wide, time),
+      cost: _costOf(photo, wide, height, wanted, time),
+      draw: (at, height) {
+        Rect? around(double height) => windowInBox(
+          photo.detail!,
+          aspect: photo.wholeAspect,
+          box: Size(narrow, height),
+          bounds: photo.part,
+        );
+        // A long one is as wide as there is room for, and lower.
+        var high = height;
+        while (high > narrow / 6 && around(high) == null) {
+          high *= 0.98;
+        }
+        return [
+          ..._photo(photo, at & Size(wide, height), time),
+          PhotoMark(
+            photo.id,
+            Rect.fromLTWH(
+              at.dx + wide + _gap,
+              at.dy + height - high,
+              narrow,
+              high,
+            ),
+            radius: _tokens.radii.xs,
+            part: around(high) ?? photo.detail!,
+          ),
+        ];
+      },
+    );
   }
 
   /// The photo of a [stop], and beside it its words.
@@ -428,12 +490,14 @@ extension _EventShareRows on EventSummaryPaper {
     );
   }
 
-  /// The ones on the front and at the end are not shown twice.
+  /// The ones on the front and at the end are not shown twice, unless there is
+  /// more to see of them.
   List<EventSummaryPhoto> _photosIn(EventSummaryStop stop) => [
     for (final photo in stop.photos)
-      if (photo.id != summary.cover?.id &&
-          photo.id != _closing?.id &&
-          !_withClosing.contains(photo))
+      if (photo.detail != null ||
+          photo.id != summary.cover?.id &&
+              photo.id != _closing?.id &&
+              !_withClosing.contains(photo))
         photo,
   ];
 
@@ -461,7 +525,9 @@ extension _EventShareRows on EventSummaryPaper {
       width: _measure,
       height: _mostText,
     );
-    if (photos.length == 1 && parts.length == 1) {
+    if (photos.length == 1 &&
+        photos.single.detail == null &&
+        parts.length == 1) {
       final beside = _beside(stop, wanted, isLeadLeft: isLeadLeft);
       if (beside != null && beside.cost < cost) {
         return ([beside..stop = stop], beside.cost);

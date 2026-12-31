@@ -1,12 +1,15 @@
 import 'package:flutter/painting.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
+import 'package:lotti/features/events/logic/event_share_edit.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/logic/event_share_pages.dart';
+import 'package:lotti/features/events/service/event_share_instructor.dart';
 
 import '../../test_data/test_data.dart';
 
@@ -173,3 +176,20 @@ List<Rect> boxesOn(EventSummaryPage page) => [
   for (final mark in page.marks)
     if (mark case PhotoMark(:final box) || WordsMark(:final box)) box,
 ];
+
+/// Answers what the user says about a summary with [answer].
+class FakeEventShareInstructor extends Fake implements EventShareInstructor {
+  Future<List<EventShareEdit>?> Function() answer = () async => null;
+  final said = <String>[];
+
+  @override
+  Future<List<EventShareEdit>?> editsFor(
+    String said, {
+    required String eventId,
+    required EventShareSource source,
+    required EventShareChoice choice,
+  }) {
+    this.said.add(said);
+    return answer();
+  }
+}

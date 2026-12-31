@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
@@ -27,8 +28,8 @@ class EventStoryView extends StatefulWidget {
   final int first;
   final EventPageDrawer draw;
 
-  /// Paints a moment of the flight over a map, for which there is no time to draw
-  /// it before.
+  /// Paints a moment of the way over a map or into a photo, for which there is
+  /// no time to draw it before.
   final CustomPainter Function(EventSummaryPage page) painterOf;
 
   @override
@@ -280,22 +281,23 @@ class _EventStoryViewState extends State<EventStoryView>
     final page = widget.slides[slide];
     final spare = (page.spare * eventSlideScale).round();
     final frame = _frame - _starts[slide];
+    final flown = storyFlightFrames(page);
+    // It moves past once it is there.
     final moved = videoOffset(
-      frame,
-      _frames[slide],
+      math.max(0, frame - flown),
+      _frames[slide] - flown,
       spare,
     );
     return (
       layers: layers,
       offset: page.isLeftwards ? spare - moved : moved,
-      flight: frame < storyFlightFrames(page)
-          ? storyFlightAt(page, frame)
-          : null,
+      flight: frame < flown ? storyFlightAt(page, frame) : null,
     );
   }
 }
 
-/// The `flight` is what is seen in place of the layers while the map is flown over.
+/// The `flight` is what is seen in place of the layers on the way over the map or
+/// into the photo.
 typedef _Shown = ({_Layers layers, int offset, EventSummaryPage? flight});
 
 class _StoryPainter extends CustomPainter {

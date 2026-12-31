@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 import 'package:lotti/features/events/service/event_story_video.dart';
 import 'package:lotti/logic/video/slide_video.dart';
 
@@ -218,5 +219,30 @@ void main() {
       ),
       throwsStateError,
     );
+  });
+
+  test('a photo is flown into like a map, by its part', () async {
+    EventSummaryPage photo(Rect part, {EventSlideFlight? flight}) =>
+        EventSummaryPage(
+          size: _size,
+          ground: const Color(0xFF203040),
+          marks: [PhotoMark('a', Offset.zero & _size, part: part)],
+          seconds: 2,
+          flight: flight,
+        );
+    final bytes = await eventStoryVideo([
+      photo(
+        wholePhoto,
+        flight: (
+          seconds: 1.0,
+          at: (time) => photo(
+            Rect.fromLTWH(time / 4, time / 4, 1 - time / 2, 1 - time / 2),
+          ),
+        ),
+      ),
+    ], draw: _draw);
+    final video = readMp4(bytes!);
+    expect(video.samples, hasLength(60));
+    expect(video.whole.first, 1);
   });
 }

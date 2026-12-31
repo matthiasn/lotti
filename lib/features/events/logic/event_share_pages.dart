@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 
 part 'event_share_rows_part.dart';
 
@@ -146,7 +147,9 @@ class EventSummaryPaper {
           if (photo.id != summary.cover?.id) photo,
     ];
     return others.length > 1 &&
-            others.last == summary.stops.last.photos.lastOrNull
+            others.last == summary.stops.last.photos.lastOrNull &&
+            // There is no room for a detail beside it.
+            others.last.detail == null
         ? others.last
         : null;
   }();
@@ -160,7 +163,9 @@ class EventSummaryPaper {
         for (final photo in summary.stops.last.photos)
           if (photo.id != last.id && photo.id != summary.cover?.id) photo,
     ];
-    return others.length > 1 && others.length < 5
+    return others.length > 1 &&
+            others.length < 5 &&
+            others.every((it) => it.detail == null)
         ? others
         : const <EventSummaryPhoto>[];
   }();
@@ -240,6 +245,7 @@ class EventSummaryPaper {
         PhotoMark(
           photo.id,
           Rect.fromLTWH(0, 0, size.width, cover),
+          part: photo.part,
           alignment: Alignment(summary.coverCropX * 2 - 1, -0.6),
         ),
       if (said != null)
@@ -271,6 +277,7 @@ class EventSummaryPaper {
               photo.id,
               Rect.fromLTWH(left, top, width, _teaserHeight),
               radius: _tokens.radii.xs,
+              part: photo.part,
             ),
             for (final (line, text) in [stop.time, ?stop.name].indexed)
               WordsMark(
@@ -298,11 +305,16 @@ class EventSummaryPaper {
         if (_textIn(stop).isNotEmpty ||
             _photosIn(stop).isNotEmpty ||
             // The map has its number, so it has to be said when that was.
-            summary.hasMap && stop.number != null)
+            summary.hasMap &&
+                stop.number != null &&
+                // The last page says it.
+                (_closing == null || !identical(stop, summary.stops.last)))
           stop,
     ];
     bool isSmall(EventSummaryStop stop) =>
-        _photosIn(stop).length == 1 && _textIn(stop).length < _few;
+        _photosIn(stop).length == 1 &&
+        _photosIn(stop).single.detail == null &&
+        _textIn(stop).length < _few;
     final report = _isReportOnFront ? null : summary.report;
     final best = <(List<_Row>, double)>[
       (
