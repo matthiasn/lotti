@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -64,6 +65,12 @@ void main() {
     final both = await Future.wait([one.load(), one.load()]);
     expect(both.map((data) => data.towns), everyElement(towns));
     expect(asked, hasLength(2));
+  });
+
+  test('everybody in the app is given the same one to ask', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(placeFilesProvider), same(placeFiles));
   });
 
   test('after a failure it can be asked again', () async {
