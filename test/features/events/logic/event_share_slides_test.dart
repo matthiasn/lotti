@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show Alignment;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
@@ -55,6 +56,12 @@ void main() {
     expect(
       wide.photos.single.box.width + wide.spare,
       closeTo(eventSlideSize.height, 1),
+    );
+    // Also of a photo as wide as a phone takes them.
+    final widest = slides(16 / 9).single;
+    expect(
+      widest.photos.single.box.width + widest.spare,
+      closeTo(eventSlideSize.height * 16 / 9, 1),
     );
     expect(slides(9 / 16).single.spare, 0);
     // One to the left, the next to the right.
@@ -160,6 +167,24 @@ void main() {
         if (mark.shown > 0) expect(mark.centre.dy, lessThan(list));
       }
     }
+  });
+
+  test('a panorama is cut where the user cut the cover', () {
+    const cover = EventSummaryPhoto('a', aspect: 4);
+    final slide = eventSummarySlides(
+      const EventSummary(
+        title: 'Gala',
+        when: 'Thu',
+        cover: cover,
+        coverCropX: 0.2,
+        stops: [
+          EventSummaryStop(photos: [cover]),
+        ],
+      ),
+      credit: '',
+    ).first;
+    expect(slide.spare, greaterThan(0));
+    expect(slide.back.photos.single.alignment, const Alignment(-0.6, 0));
   });
 
   test('words are apart from what they stand on, also where nothing moves', () {

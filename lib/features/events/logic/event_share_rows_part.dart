@@ -111,10 +111,13 @@ extension _EventShareRows on EventSummaryPaper {
   }
 
   double _heightUnder(EventSummaryPhoto photo, double width, String time) =>
-      switch (_under(photo, width, time)) {
+      switch (_under(photo, _underWidth(width), time)) {
         final words? => words.height + _spacing.step2,
         null => 0,
       };
+
+  /// One that goes to the edges of the paper is wider than its words can be.
+  double _underWidth(double width) => width > _width + 1 ? _measure : width;
 
   /// A [photo] in a [box], and under it its words.
   List<EventSummaryMark> _photo(
@@ -123,7 +126,7 @@ extension _EventShareRows on EventSummaryPaper {
     String time,
   ) {
     final isWide = box.width > _width + 1;
-    final words = _under(photo, isWide ? _measure : box.width, time);
+    final words = _under(photo, _underWidth(box.width), time);
     return [
       PhotoMark(
         photo.id,

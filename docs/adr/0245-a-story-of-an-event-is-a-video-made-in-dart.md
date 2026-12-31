@@ -23,8 +23,8 @@ bring one library and one licence question for each of the five systems.
 ## Decision
 
 - **A story is one MP4 file without sound.** A photo that is wider than the screen
-  moves past, so that all of it is seen, while the words stand still. Slides fade
-  into each other. How long one is up depends on how much there is to read.
+  moves past, so that all of it is seen, while the words stand still. Only what is
+  wider than 16:9 is still cut at the sides. Slides fade into each other. How long one is up depends on how much there is to read.
 - **The map is flown over.** The camera comes in from further out, rests at each stop
   while the way grows along with it, and ends where all of them are seen. Between two
   sights it takes the way of van Wijk and Nuij (2003), which goes up first on a long

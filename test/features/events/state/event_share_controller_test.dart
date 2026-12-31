@@ -152,6 +152,8 @@ void main() {
       await preview.show(_opened.copyWith(hasCredit: false));
 
       expect(photosOn(preview.pages!), ['quay-1']);
+      expect(preview.drawable(_opened).photos, isNot(contains('hall-1')));
+      expect(preview.drawable(_opened).photos, contains('quay-1'));
       expect(read, [('/photos/quay-1.jpg', 640), ('/photos/hall-1.jpg', 640)]);
     });
 

@@ -25,7 +25,7 @@ class _Slides {
 
   /// A photo moves past by at most this many times the width of a slide. What is
   /// still wider is cut.
-  static const _mostSpare = 2.0;
+  static const _mostSpare = 2.2;
 
   /// By so much of its width a photo moves in a second, unless there are so many
   /// that nobody would watch to the end.

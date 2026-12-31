@@ -11,12 +11,14 @@ import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/logic/event_share_pages.dart';
 import 'package:lotti/features/events/service/event_share_exporter.dart';
+import 'package:lotti/logic/video/slide_video.dart';
 import 'package:lotti/services/share_service.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../logic/video/mp4_reader.dart';
 import '../../../mocks/mocks.dart';
 
 class _MockSharePlus extends Mock implements SharePlus;
@@ -133,6 +135,7 @@ void main() {
 
       expect(name, 'Gala.mp4');
       expect(latin1.decode(bytes.sublist(4, 12)), 'ftypisom');
+      expect(readMp4(bytes).samples, hasLength(videoFramesPerSecond));
       expect(latin1.decode(bytes), isNot(contains('IceCam')));
       expect(seen, [1]);
     });
@@ -154,6 +157,24 @@ void main() {
         expect(drawn, lessThan(6));
       }
     });
+
+    test(
+      'of a PDF is not put together once the last page is not wanted',
+      () async {
+        var drawn = 0;
+        final file = await eventShareFile(
+          [for (var i = 0; i < 2; i++) _page(const Size(20, 30))],
+          format: EventShareFormat.pdf,
+          title: 'Gala',
+          draw: (page) {
+            drawn++;
+            return draw(page);
+          },
+          isCancelled: () => drawn == 2,
+        );
+        expect(file, isNull);
+      },
+    );
 
     test('of a PDF says nothing of where the photos are from', () async {
       expect(

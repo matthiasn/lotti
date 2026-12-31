@@ -64,7 +64,13 @@ class EventSummaryPaper {
           ground: _tokens.colors.background.level01,
           marks: [
             ...marks,
-            if (index > 0) ..._foot(index + 1, all.length),
+            if (index > 0)
+              ..._foot(index + 1, all.length)
+            else if (all.length == 1 && summary.hasCredit)
+              WordsMark(
+                _words(labels.credit, _ink(_styles.others.caption)),
+                Offset(_margin, size.height - _top + _spacing.step3),
+              ),
           ],
         ),
     ];
@@ -289,7 +295,11 @@ class EventSummaryPaper {
   (List<_Row>, double) _sections(double wanted) {
     final stops = [
       for (final stop in summary.stops)
-        if (_textIn(stop).isNotEmpty || _photosIn(stop).isNotEmpty) stop,
+        if (_textIn(stop).isNotEmpty ||
+            _photosIn(stop).isNotEmpty ||
+            // The map has its number, so it has to be said when that was.
+            summary.hasMap && stop.number != null)
+          stop,
     ];
     bool isSmall(EventSummaryStop stop) =>
         _photosIn(stop).length == 1 && _textIn(stop).length < _few;

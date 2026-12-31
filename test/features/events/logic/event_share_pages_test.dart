@@ -115,6 +115,76 @@ void main() {
     });
   });
 
+  test('a front that is all there is says who made it', () {
+    List<String> words({required bool hasCredit}) => wordsOn(
+      EventSummaryPaper(
+        _summary([
+          EventSummaryStop(photos: _photos('a', 1)),
+        ], hasCredit: hasCredit),
+        shareLabels,
+      ).pages,
+    );
+    expect(words(hasCredit: true), contains('Generated with Lotti'));
+    expect(words(hasCredit: false), isNot(contains('Generated with Lotti')));
+  });
+
+  test('a stop whose only photo is the cover still says when it was', () {
+    List<String> inside({required bool hasMap}) => wordsOn(
+      EventSummaryPaper(
+        _summary([
+          for (final (index, place) in [quay, square].indexed)
+            EventSummaryStop(
+              time: '1$index:05',
+              number: index + 1,
+              photos: _photos('$index', 1),
+              place: hasMap ? place : null,
+            ),
+        ]),
+        shareLabels,
+      ).pages.skip(1),
+    );
+    expect(inside(hasMap: true), containsAllInOrder(['10:05', '11:05']));
+    expect(inside(hasMap: false), isNot(contains('10:05')));
+  });
+
+  test('a long caption of a photo by itself ends before what comes next', () {
+    final pages = EventSummaryPaper(
+      _summary([
+        EventSummaryStop(
+          time: '16:05',
+          photos: [
+            const EventSummaryPhoto('cover', aspect: 1.5),
+            EventSummaryPhoto(
+              'wide',
+              aspect: 2.2,
+              caption: 'A band on a floe, ' * 13,
+            ),
+          ],
+        ),
+        const EventSummaryStop(
+          time: '17:30',
+          name: 'The square',
+          texts: ['Two cakes.'],
+        ),
+      ]),
+      shareLabels,
+    ).pages;
+    final page = pages
+        .skip(1)
+        .firstWhere((it) => it.photos.any((it) => it.id == 'wide'));
+    final photo = page.photos.firstWhere((it) => it.id == 'wide').box;
+    expect(photo.width, EventSummaryPaper.size.width);
+    final words = page.marks.whereType<WordsMark>().toList();
+    final caption = words
+        .firstWhere((it) => it.words.plainText.startsWith('A band'))
+        .box;
+    final next = words
+        .firstWhere((it) => it.words.plainText == 'The square')
+        .box;
+    expect(caption.top, greaterThan(photo.bottom));
+    expect(next.top, greaterThan(caption.bottom));
+  });
+
   test('a caption is under its photo and no wider', () {
     final pages = EventSummaryPaper(
       _summary([

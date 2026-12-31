@@ -218,6 +218,87 @@ void main() {
     expect(late.debugDisposed, isTrue);
   });
 
+  testWidgets('shows one that is drawn while the next is not', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final slow = Completer<ui.Image>();
+    var asked = 0;
+    await pump(
+      tester,
+      draw: (_) => ++asked == 2 ? slow.future : Future.syncValue(image.clone()),
+    );
+    expect(find.byType(DesignSystemSpinner), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
+    // It waits where it would go over into the next.
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(at(1), findsOneWidget);
+    expect(find.byType(DesignSystemSpinner), findsNothing);
+    expect(find.byTooltip('Pause'), findsOneWidget);
+
+    slow.complete(image.clone());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(at(2), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('one that cannot be drawn is the only one, and tried again', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final broken = find.byIcon(LottiIcons.imageBroken);
+    var asked = 0;
+    await pump(
+      tester,
+      draw: (_) => ++asked == 2
+          ? Future.error(StateError('no'))
+          : Future.syncValue(image.clone()),
+    );
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(broken, findsNothing);
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // It does not go on without it, nor pretend to.
+    expect(at(1), findsOneWidget);
+    expect(find.byTooltip('Play'), findsOneWidget);
+
+    Future<void> tap(String button) async {
+      await tester.tap(find.byTooltip(button));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await tap('Next image');
+    expect(broken, findsOneWidget);
+    await tap('Next image');
+    expect(at(3), findsOneWidget);
+    expect(broken, findsNothing);
+    await tap('Previous image');
+    expect(at(2), findsOneWidget);
+    expect(broken, findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('plays at its own speed where no movement is wanted', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
+    final semantics = tester.ensureSemantics();
+    await pump(tester, isCalm: true);
+    await tester.tap(find.byTooltip('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(at(1), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('says so if one cannot be drawn', (tester) async {
     await pump(tester, draw: (_) => Future.error(StateError('no')));
     expect(find.byIcon(LottiIcons.imageBroken), findsOneWidget);

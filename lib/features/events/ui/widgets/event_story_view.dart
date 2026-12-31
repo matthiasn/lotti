@@ -52,11 +52,13 @@ class _EventStoryViewState extends State<EventStoryView>
   late final AnimationController _time = AnimationController(
     vsync: this,
     duration: storyLength(widget.slides),
+    // Who wants no movement and still plays it wants it at its own speed.
+    animationBehavior: AnimationBehavior.preserve,
   );
   final Map<int, _Layers> _drawn = {};
   final Set<int> _asked = {};
+  final Set<int> _failed = {};
   bool _isPlaying = false;
-  bool _hasFailed = false;
 
   int get _frame => (_time.value * (videoLength(_frames) - 1)).round();
 
@@ -69,11 +71,17 @@ class _EventStoryViewState extends State<EventStoryView>
     return slide;
   }
 
-  /// Whether what is seen now, and what it goes over to, is drawn.
+  /// For how many frames [slide] goes over into the next, or less than none.
+  int _fadeOf(int slide) =>
+      _frame - (_starts[slide] + _frames[slide] - videoFade);
+
+  /// Whether what is seen now, and what it goes over into, is drawn.
   bool get _isReady {
     final slide = _slideAt(_frame);
     return _drawn.containsKey(slide) &&
-        (slide + 1 == _frames.length || _drawn.containsKey(slide + 1));
+        (slide + 1 == _frames.length ||
+            _fadeOf(slide) < 0 ||
+            _drawn.containsKey(slide + 1));
   }
 
   @override
@@ -118,21 +126,32 @@ class _EventStoryViewState extends State<EventStoryView>
   /// Draws what comes next, forgets what is over, and waits if it has to.
   void _follow() {
     final slide = _slideAt(_frame);
-    for (var i = slide; i < _frames.length && i < slide + 2; i++) {
+    bool isOver(int i) => i < slide || i > slide + 1;
+    for (var i = slide; i < _frames.length && !isOver(i); i++) {
       // It shows itself what goes wrong.
       if (_asked.add(i)) _draw(i).ignore();
     }
     for (final i in _drawn.keys.toList()) {
-      if (i >= slide && i < slide + 2) continue;
+      if (!isOver(i)) continue;
       _forget(_drawn.remove(i)!);
       _asked.remove(i);
     }
+    _again(_failed.where(isOver).toSet());
     if (_isPlaying && _isReady) {
       if (!_time.isAnimating) _time.forward();
     } else if (_time.isAnimating) {
       _time.stop();
       setState(() {});
     }
+    if (_isPlaying && !_isReady && _failed.isNotEmpty) {
+      setState(() => _isPlaying = false);
+    }
+  }
+
+  /// Lets [slides] that could not be drawn be tried once more.
+  void _again(Set<int> slides) {
+    _asked.removeAll(slides);
+    _failed.removeAll(slides);
   }
 
   Future<void> _draw(int slide) async {
@@ -148,13 +167,18 @@ class _EventStoryViewState extends State<EventStoryView>
       setState(() => _drawn[slide] = layers);
       _follow();
     } on Object {
-      if (mounted) setState(() => _hasFailed = true);
+      if (!mounted) return;
+      setState(() => _failed.add(slide));
+      _follow();
     }
   }
 
   void _toggle() {
     if (!_isPlaying && _time.isCompleted) _seek(0);
-    setState(() => _isPlaying = !_isPlaying);
+    setState(() {
+      _isPlaying = !_isPlaying;
+      if (_isPlaying) _again(_failed.toSet());
+    });
     _follow();
   }
 
@@ -179,8 +203,7 @@ class _EventStoryViewState extends State<EventStoryView>
                 animation: _time,
                 builder: (context, _) {
                   final slide = _slideAt(_frame);
-                  final fade =
-                      _frame - (_starts[slide] + _frames[slide] - videoFade);
+                  final fade = _fadeOf(slide);
                   return Semantics(
                     image: true,
                     label: messages.eventShareSlideNumber(
@@ -191,15 +214,15 @@ class _EventStoryViewState extends State<EventStoryView>
                       behavior: HitTestBehavior.opaque,
                       excludeFromSemantics: true,
                       onTap: _toggle,
-                      child: _hasFailed
+                      child: _failed.contains(slide)
                           ? const Icon(LottiIcons.imageBroken)
-                          : _isReady
+                          : _drawn.containsKey(slide)
                           ? CustomPaint(
                               size: Size.infinite,
                               painter: _StoryPainter(
                                 painterOf: widget.painterOf,
                                 now: _shown(slide),
-                                next: fade >= 0 && slide + 1 < _frames.length
+                                next: fade >= 0 && _drawn.containsKey(slide + 1)
                                     ? _shown(slide + 1)
                                     : null,
                                 fade: fade,

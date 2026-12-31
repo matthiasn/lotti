@@ -3140,7 +3140,7 @@
   "eventSharePageNumber": "Page {page} sur {pages}",
   "eventSharePageOf": "{page} sur {pages}",
   "eventSharePages": "{count, plural, =1{1 page} other{{count} pages}}",
-  "eventSharePause": "Pause",
+  "eventSharePause": "Mettre en pause",
   "eventSharePdf": "PDF",
   "eventSharePlay": "Lire",
   "eventShareReport": "Ton compte rendu",

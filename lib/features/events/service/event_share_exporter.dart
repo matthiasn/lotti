@@ -154,6 +154,7 @@ Future<EventShareFile?> eventShareFile(
     jpegs.add(await _jpegOf(image));
     onProgress?.call(jpegs.length / pages.length);
   }
+  if (isCancelled?.call() ?? false) return null;
   return (
     name: '$name.pdf',
     bytes: picturesToPdf(

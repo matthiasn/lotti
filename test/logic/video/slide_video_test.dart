@@ -165,4 +165,27 @@ void main() {
     ).first.nal.length;
     expect(bytes(words), greaterThan(bytes(null)));
   });
+
+  test('words have their colour on every line', () {
+    // As light as what is under them, so only their colour is seen.
+    Uint8List onLine(int line) {
+      final words = Uint8List(32 * 32 * 4);
+      for (var x = 4; x < 28; x++) {
+        words.setAll((32 * line + x) * 4, const [250, 60, 60, 255]);
+      }
+      return words;
+    }
+
+    int bytes(Uint8List? words) => encodeSlide(
+      _slide(const [100, 100, 100, 255], words: words),
+      null,
+      from: 0,
+      id: 0,
+      width: 32,
+      height: 32,
+    ).first.nal.length;
+    final colour = bytes(onLine(16)) - bytes(null);
+    expect(colour, greaterThan(0));
+    expect(bytes(onLine(17)) - bytes(null), closeTo(colour, 2));
+  });
 }

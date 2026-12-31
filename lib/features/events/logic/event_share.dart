@@ -390,14 +390,19 @@ class EventSummary {
     required String Function(String people) withPeople,
     bool canMap = true,
   }) {
-    final numbers = eventStopNumbers(
-      source.stops,
-      // One that cannot be drawn is not in.
-      choice.copyWith(
-        photos: choice.photos.where(aspects.containsKey).toSet(),
-      ),
-      canMap: canMap,
+    final drawable = choice.copyWith(
+      photos: choice.photos.where(aspects.containsKey).toSet(),
     );
+    final numbers = eventStopNumbers(source.stops, drawable, canMap: canMap);
+    String? captionOf(EventShareItem item, {required bool isLong}) =>
+        switch (item.caption) {
+          final caption?
+              when drawable.photos.contains(item.id) &&
+                  choice.captions.contains(item.id) &&
+                  caption.length > _mostCaption == isLong =>
+            caption,
+          _ => null,
+        };
     final stops = <EventSummaryStop>[];
     for (final stop in source.stops) {
       final photos = [
@@ -408,14 +413,14 @@ class EventSummary {
                 item.id,
                 aspect: aspect,
                 time: item.timeLabel,
-                caption: choice.captions.contains(item.id)
-                    ? item.caption
-                    : null,
+                caption: captionOf(item, isLong: false),
               ),
       ];
       final texts = [
-        for (final item in stop.items)
+        for (final item in stop.items) ...[
           if (choice.texts.contains(item.id)) ?item.text,
+          ?captionOf(item, isLong: true),
+        ],
       ];
       if (photos.isEmpty && texts.isEmpty) continue;
       final name = choice.names[stop.id]?.trim();
@@ -426,13 +431,10 @@ class EventSummary {
           name: name == null || name.isEmpty ? null : name,
           texts: texts,
           photos: photos,
-          place: _tickedOf(stop, choice)
-              .where(
-                (item) => item.text != null || aspects.containsKey(item.id),
-              )
-              .map((item) => item.place)
-              .nonNulls
-              .firstOrNull,
+          place: _tickedOf(
+            stop,
+            drawable,
+          ).map((item) => item.place).nonNulls.firstOrNull,
         ),
       );
     }
@@ -455,6 +457,9 @@ class EventSummary {
       hasCredit: choice.hasCredit,
     );
   }
+
+  /// What is longer than this is no caption: it goes with what was said.
+  static const _mostCaption = 240;
 
   final String title;
 

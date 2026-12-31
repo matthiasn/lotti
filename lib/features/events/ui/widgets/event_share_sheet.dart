@@ -341,7 +341,7 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
     final stops = widget.source.stops;
     final numbers = eventStopNumbers(
       stops,
-      choice,
+      _preview!.drawable(choice),
       canMap: _preview!.canMap,
     );
     final firstAfter = stops.indexWhere((stop) => stop.isAfterEvent);

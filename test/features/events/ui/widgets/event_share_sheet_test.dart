@@ -14,6 +14,7 @@ import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../event_share_fixtures.dart';
 import '../event_share_ui_bench.dart';
 
 final Finder _button = find.byType(DesignSystemButton).last;
@@ -153,6 +154,34 @@ void main() {
       find.byType(EventShareSwitches),
     );
     expect(switches.choice.hasReport, isFalse);
+  });
+
+  testWidgets('numbers its stops as the pages do, without what is unreadable', (
+    tester,
+  ) async {
+    final source = EventShareSource(
+      title: 'Gala',
+      when: 'Thu',
+      stops: [
+        for (final (name, place) in [('a', quay), ('b', hall)])
+          EventShareStop([shareItem(name, photo: true, place: place)]),
+      ],
+    );
+    for (final (isTorn, second) in [
+      (false, findsOneWidget),
+      (true, findsNothing),
+    ]) {
+      final bench = EventShareBench(tester);
+      var count = 0;
+      await bench.open(
+        source: source,
+        size: const Size(400, 1600),
+        read: () async => isTorn && count++ == 0 ? null : bench.photo.clone(),
+      );
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('2'), second);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('with nothing in it there is nothing to share', (tester) async {

@@ -18,12 +18,15 @@ EventSummaryPage _slide(double seconds, {double spare = 0}) => EventSummaryPage(
   spare: spare,
 );
 
-Future<ui.Image> _draw(EventSummaryPage page) {
+Future<ui.Image> _draw(EventSummaryPage page, {double scale = 1}) {
   final recorder = ui.PictureRecorder();
   Canvas(recorder).drawColor(page.ground, BlendMode.src);
   final picture = recorder.endRecording();
   try {
-    return picture.toImage(page.size.width.toInt(), page.size.height.toInt());
+    return picture.toImage(
+      page.size.width * scale ~/ 1,
+      page.size.height * scale ~/ 1,
+    );
   } finally {
     picture.dispose();
   }
@@ -136,6 +139,28 @@ void main() {
       hasLength(videoLength(List.filled(9, 18))),
     );
   });
+
+  test(
+    'one that cannot be encoded says why, also while others are drawn',
+    () async {
+      var drawn = 0;
+      await expectLater(
+        eventStoryVideo(
+          [for (var i = 0; i < 4; i++) _slide(1)],
+          draw: (page) async {
+            // Smaller than the others, which no video can have.
+            if (++drawn == 1) return _draw(page, scale: 0.5);
+            // Long enough for the first to have failed in the meantime.
+            for (var i = 0; drawn == 3 && i < 400; i++) {
+              (await _draw(page)).dispose();
+            }
+            return _draw(page);
+          },
+        ),
+        throwsA(isNot(isA<TypeError>())),
+      );
+    },
+  );
 
   test('a slide that cannot be drawn is an error, not a gap', () async {
     var drawn = 0;

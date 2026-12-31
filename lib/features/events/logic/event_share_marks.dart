@@ -53,8 +53,14 @@ class EventSummaryPage {
     ground: ground,
     marks: [
       for (final mark in marks)
-        if (mark case PhotoMark(:final id, :final box) when spare > 0)
-          PhotoMark(id, _wider(box))
+        if (mark
+            case PhotoMark(
+              :final id,
+              :final box,
+              :final alignment,
+            )
+            when spare > 0)
+          PhotoMark(id, _wider(box), alignment: alignment)
         else if (mark case ShadeMark(:final box, :final gradient))
           ShadeMark(_wider(box), gradient)
         else if (_isBehind(mark))

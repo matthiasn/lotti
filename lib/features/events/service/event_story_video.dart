@@ -113,7 +113,9 @@ Future<Uint8List?> eventStoryVideo(
         }
         // One is drawn while the one before is encoded, and no more than that.
         if (samples.lastOrNull case final last?) await last;
-        samples.add(isolate.add(pixels, _shift(before ?? page, page)));
+        samples.add(
+          isolate.add(pixels, _shift(before ?? page, page))..ignore(),
+        );
         before = page;
         report(1);
       }
@@ -145,6 +147,7 @@ Future<Uint8List?> eventStoryVideo(
     final standing = _sent(now);
     final after = coming == null ? null : _sent(next);
     late final Future<void> job;
+    // One that fails stays, for whoever waits next to hear of it.
     job = () async {
       final before = flight == 0
           ? const <VideoSample>[]
@@ -163,8 +166,8 @@ Future<Uint8List?> eventStoryVideo(
       );
       parts[i] = [...before, ...rest];
       report(storyFrames(slide) - math.max(0, flight - from));
-    }().whenComplete(() => running.remove(job));
-    running.add(job);
+    }().then((_) => running.remove(job));
+    running.add(job..ignore());
   }
   await Future.wait(running.toList());
   if (isCancelled?.call() ?? false) return null;

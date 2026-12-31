@@ -130,6 +130,10 @@ class EventSharePreview extends ChangeNotifier {
   Map<String, ui.Image> _photos = const {};
   final Set<String> _unreadable = {};
 
+  /// [choice] without the photos that turned out to be unreadable.
+  EventShareChoice drawable(EventShareChoice choice) =>
+      choice.copyWith(photos: choice.photos.difference(_unreadable));
+
   /// Ends when what was picked last is laid out, with its map.
   Future<void> get settled => _settled;
   Future<void> _settled = Future.value();

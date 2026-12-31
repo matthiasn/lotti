@@ -8447,7 +8447,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get eventSharePause => 'Pause';
+  String get eventSharePause => 'Mettre en pause';
 
   @override
   String get eventSharePdf => 'PDF';

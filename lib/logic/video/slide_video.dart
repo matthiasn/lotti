@@ -368,12 +368,19 @@ class _Layer {
             (y[from + i] * strength >> 8) +
             (picture.y[to + i] * (255 - alpha) + 127) ~/ 255;
       }
-      if (line.isOdd) continue;
+    }
+    // One of colour for four of light, so what is on either line counts.
+    for (var line = 0; line < height; line += 2) {
+      final (one, other) = (_lines[line], _lines[line + 1]);
+      final first = one ?? other;
+      if (first == null) continue;
+      final second = other ?? first;
+      final from = line * width;
       final chromaFrom = (line >> 1) * chromaWidth;
       final chromaTo = (line >> 1) * picture.chromaStride;
       for (
-        var i = span.from >> 1;
-        i < math.min(chromaWidth, (span.to >> 1) + 1);
+        var i = math.min(first.from, second.from) >> 1;
+        i < math.min(chromaWidth, (math.max(first.to, second.to) >> 1) + 1);
         i++
       ) {
         final at = from + i * 2;
