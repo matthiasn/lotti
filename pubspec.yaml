@@ -1,7 +1,7 @@
 name: lotti
 description: Achieve your goals and keep your data private with Lotti.
 publish_to: 'none'
-version: 1.1.160+4551
+version: 1.1.161+4552
 
 msix_config:
   display_name: LottiApp
