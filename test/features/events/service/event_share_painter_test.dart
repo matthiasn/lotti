@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/features/events/logic/event_share_slides.dart';
 import 'package:lotti/features/events/service/event_share_painter.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 
@@ -149,6 +150,46 @@ void main() {
     expect(tiles, isNotEmpty);
     expect(tiles.map((it) => it.z).toSet(), hasLength(1));
   });
+
+  test('the tiles of a flight are those of its whole way', () {
+    final slides = eventSummarySlides(
+      shareSummary(EventShareChoice.opening(shareSource)),
+      credit: '',
+    );
+    final flown = eventSummaryTiles([slides[1]]);
+    final standing = eventSummaryTiles([slides[1].back]);
+    expect(flown, containsAll(standing));
+    expect(flown.length, greaterThan(standing.length));
+    // From further out to closer up.
+    expect(flown.map((it) => it.z).toSet().length, greaterThan(1));
+  });
+
+  test(
+    'a number that is not reached is not painted, one half is small',
+    () async {
+      Future<Color> at(double shown, int x) async => (await drawn(
+        painter(
+          EventSummaryPage(
+            size: const Size(100, 200),
+            ground: const Color(0xFFFFFFFF),
+            marks: [
+              NumberMark(
+                EventSummaryWords(dsTokensLight)('', const TextStyle()),
+                const Offset(50, 100),
+                const Color(0xFF00FF00),
+                shown: shown,
+              ),
+            ],
+          ),
+        ),
+      ))(x, 100);
+
+      expect(await at(1, 41), const Color(0xFF00FF00));
+      expect(await at(0.5, 41), const Color(0xFFFFFFFF));
+      expect(await at(0.5, 50), const Color(0xFF00FF00));
+      expect(await at(0, 50), const Color(0xFFFFFFFF));
+    },
+  );
 
   test('it is painted again for another page or other photos', () async {
     final photo = await tallPhoto();

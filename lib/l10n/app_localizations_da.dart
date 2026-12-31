@@ -8290,11 +8290,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventShareCredit => 'Lavet med Lotti';
 
   @override
-  String eventShareFewerPhotos(int count) {
-    return 'én side med $count færre';
-  }
-
-  @override
   String get eventShareNameStop => 'Giv dette stop et navn';
 
   @override
@@ -8330,7 +8325,13 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get eventSharePause => 'Pause';
+
+  @override
   String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventSharePlay => 'Afspil';
 
   @override
   String get eventShareReport => 'Din rapport';
@@ -8349,17 +8350,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String eventShareSlideNumber(int page, int pages) {
     return 'Billede $page af $pages';
-  }
-
-  @override
-  String eventShareSlides(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count billeder',
-      one: '1 billede',
-    );
-    return '$_temp0';
   }
 
   @override

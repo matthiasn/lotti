@@ -25,6 +25,7 @@ EventShareSource _source({
   formatTime: (time) => '${time.hour}h',
   photoPath: (photo) => '/photos/${photo.meta.id}.jpg',
   said: (_) => 'Said.',
+  captionOf: (photo) => 'On ${photo.meta.id}.',
 );
 
 void main() {
@@ -97,6 +98,11 @@ void main() {
         'It was loud.',
       );
     });
+  });
+
+  test('a photo knows what is on it', () {
+    final source = _source(linked: [sharePhoto('a', galaTime(17))]);
+    expect(source.items.single.caption, 'On a.');
   });
 
   test('people are named one after the other', () {

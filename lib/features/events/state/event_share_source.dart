@@ -6,7 +6,7 @@ import 'package:lotti/logic/event_cover.dart';
 
 /// Everything of an [event] that its page shows and that can be shared.
 ///
-/// [said] answers what a recording says, and [reportText] is what the [report]
+/// [said] answers what a recording says, [captionOf] what is on a photo, and [reportText] is what the [report]
 /// says now.
 EventShareSource eventShareSourceOf({
   required JournalEvent event,
@@ -19,6 +19,7 @@ EventShareSource eventShareSourceOf({
   required String Function(DateTime time) formatTime,
   required String Function(JournalImage photo) photoPath,
   required String? Function(JournalAudio recording) said,
+  required String? Function(JournalImage photo) captionOf,
   Map<String, DateTime> linkedAt = const {},
 }) {
   final photos = linked.whereType<JournalImage>();
@@ -41,6 +42,7 @@ EventShareSource eventShareSourceOf({
       ),
       photoPath: photoPath,
       said: said,
+      captionOf: captionOf,
     ),
     coverId: hasChosen
         ? chosen

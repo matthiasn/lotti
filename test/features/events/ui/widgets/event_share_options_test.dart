@@ -154,13 +154,35 @@ void main() {
 
     testWidgets('All ticks its photos and turns into None', (tester) async {
       final choice = await pump(tester, shareSource.stops.first);
-      await tester.tap(find.text('All'));
-      await tester.pump();
-      expect(choice().photos, containsAll(['quay-1', 'quay-2']));
       await tester.tap(find.text('None'));
       await tester.pump();
       expect(choice().photos, isNot(contains('quay-1')));
-      expect(find.text('All'), findsOneWidget);
+      await tester.tap(find.text('All'));
+      await tester.pump();
+      expect(choice().photos, containsAll(['quay-1', 'quay-2']));
+      expect(find.text('None'), findsOneWidget);
+    });
+
+    testWidgets('offers what is on a photo once that is ticked', (
+      tester,
+    ) async {
+      final choice = await pump(
+        tester,
+        EventShareStop([
+          shareItem('hall-1', photo: true, caption: 'A band on a floe.'),
+        ]),
+      );
+      final caption = find.text('A band on a floe.');
+      expect(caption, findsOneWidget);
+      expect(choice().captions, isEmpty, reason: 'nobody asked for it yet');
+
+      await tester.tap(caption);
+      await tester.pump();
+      expect(choice().captions, {'hall-1'});
+
+      await tester.tap(find.byType(EventPhotoTickTile));
+      await tester.pump();
+      expect(caption, findsNothing);
     });
 
     testWidgets('is not offered for a single photo', (tester) async {

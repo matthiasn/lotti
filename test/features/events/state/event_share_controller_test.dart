@@ -44,7 +44,7 @@ void main() {
         ..open(shareSource)
         ..togglePhoto('quay-1')
         ..open(shareSource);
-      expect(choice().photos, {'square-2', 'hall-1'});
+      expect(choice().photos, {'quay-2', 'square-2', 'hall-1'});
     });
 
     test('ticks and unticks one at a time', () {
@@ -80,9 +80,9 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     expect(container.read(eventPhotoReaderProvider), readEventPhoto);
-    expect(container.read(eventShareFilesProvider), eventShareFiles);
+    expect(container.read(eventShareFileProvider), eventShareFile);
     // Tests run on a computer.
-    expect(container.read(eventShareHandoverProvider), saveEventFiles);
+    expect(container.read(eventShareHandoverProvider), saveEventFile);
     expect(ShareService.instance, isNotNull);
   });
 
@@ -129,8 +129,8 @@ void main() {
       await preview.show(_opened);
 
       expect(photosOn(preview.pages!), ['quay-1', 'hall-1']);
-      expect(preview.pages!.single.maps, hasLength(1));
-      expect((preview.photoCount, preview.photosTooMany), (2, null));
+      expect(preview.pages!.expand((it) => it.maps), hasLength(1));
+      expect(preview.photoCount, 2);
       expect(preview.canMap, isTrue);
       expect(preview.isEmpty, isFalse);
 
@@ -152,6 +152,8 @@ void main() {
       await preview.show(_opened.copyWith(hasCredit: false));
 
       expect(photosOn(preview.pages!), ['quay-1']);
+      expect(preview.drawable(_opened).photos, isNot(contains('hall-1')));
+      expect(preview.drawable(_opened).photos, contains('quay-1'));
       expect(read, [('/photos/quay-1.jpg', 640), ('/photos/hall-1.jpg', 640)]);
     });
 
@@ -200,7 +202,7 @@ void main() {
       addTearDown(preview.dispose);
       await preview.show(_opened);
       expect(preview.canMap, isFalse);
-      expect(preview.pages!.single.maps, isEmpty);
+      expect(preview.pages!.expand((it) => it.maps), isEmpty);
       expect(photosOn(preview.pages!), ['quay-1', 'hall-1']);
 
       isOnline = true;
@@ -209,7 +211,7 @@ void main() {
         const EventShareChoice(photos: {'square-1', 'hall-1'}),
       );
       expect(preview.canMap, isTrue);
-      expect(preview.pages!.single.maps, hasLength(1));
+      expect(preview.pages!.expand((it) => it.maps), hasLength(1));
     });
 
     test('changed while the tiles are on their way, the map stays', () async {
@@ -228,7 +230,7 @@ void main() {
       online.complete();
       await last;
       expect(preview.canMap, isTrue);
-      expect(preview.pages!.single.maps, hasLength(1));
+      expect(preview.pages!.expand((it) => it.maps), hasLength(1));
     });
 
     test('does not wait for ever for a map', () {
@@ -240,13 +242,13 @@ void main() {
         unawaited(preview.show(_opened).then((_) => isSettled = true));
         async.flushMicrotasks();
         // It is there from the start, and fills up while the tiles come in.
-        expect(preview.pages!.single.maps, hasLength(1));
+        expect(preview.pages!.expand((it) => it.maps), hasLength(1));
         expect(isSettled, isFalse);
 
         async.elapse(EventSharePreview.patience);
         expect(isSettled, isTrue);
         expect(preview.canMap, isFalse);
-        expect(preview.pages!.single.maps, isEmpty);
+        expect(preview.pages!.expand((it) => it.maps), isEmpty);
         preview.dispose();
       });
     });

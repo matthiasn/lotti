@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/progress_bars/design_system_progress_bar.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_options.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_preview.dart';
@@ -13,6 +14,7 @@ import 'package:lotti/utils/platform.dart' as platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../event_share_fixtures.dart';
 import '../event_share_ui_bench.dart';
 
 final Finder _button = find.byType(DesignSystemButton).last;
@@ -27,7 +29,7 @@ void main() {
     final bench = EventShareBench(tester);
     await bench.open();
     expect(find.text('Share summary'), findsOneWidget);
-    expect(find.text('1 page · 3 photos'), findsOneWidget);
+    expect(find.textContaining('pages · 4 photos'), findsOneWidget);
     expect(bench.made, isEmpty);
     expect(bench.origins, isEmpty);
 
@@ -35,7 +37,12 @@ void main() {
 
     expect(bench.made.single.format, EventShareFormat.pdf);
     expect(bench.made.single.title, 'Waddle Launch Gala');
-    expect(bench.made.single.photos, ['quay-1', 'square-2', 'hall-1']);
+    expect(bench.made.single.photos.toSet(), {
+      'quay-1',
+      'quay-2',
+      'square-2',
+      'hall-1',
+    });
     expect(bench.origins.single!.width, greaterThan(100));
     // It has closed and says where the file is.
     expect(find.byType(EventShareSheet), findsNothing);
@@ -46,7 +53,7 @@ void main() {
     final bench = EventShareBench(tester);
     await bench.open();
     await bench.tap(find.text('Story').last);
-    expect(find.textContaining('slides · 3 photos'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^0:\d\d · 4 photos$')), findsOneWidget);
     await bench.tap(_button);
     expect(bench.made.single.format, EventShareFormat.story);
   });
@@ -84,6 +91,12 @@ void main() {
     await bench.open();
     await bench.tap(_button);
     expect(_canShare(tester), isFalse, reason: 'it is busy');
+    expect(
+      tester
+          .widget<DesignSystemProgressBar>(find.byType(DesignSystemProgressBar))
+          .value,
+      0.5,
+    );
 
     bench.hold!.completeError(const FileSystemException('disk full'));
     await bench.settle();
@@ -124,6 +137,7 @@ void main() {
 
     bench.hold!.complete();
     await bench.settle();
+    expect(bench.wasCancelled, isTrue);
     expect(bench.origins, isEmpty);
   });
 
@@ -140,6 +154,34 @@ void main() {
       find.byType(EventShareSwitches),
     );
     expect(switches.choice.hasReport, isFalse);
+  });
+
+  testWidgets('numbers its stops as the pages do, without what is unreadable', (
+    tester,
+  ) async {
+    final source = EventShareSource(
+      title: 'Gala',
+      when: 'Thu',
+      stops: [
+        for (final (name, place) in [('a', quay), ('b', hall)])
+          EventShareStop([shareItem(name, photo: true, place: place)]),
+      ],
+    );
+    for (final (isTorn, second) in [
+      (false, findsOneWidget),
+      (true, findsNothing),
+    ]) {
+      final bench = EventShareBench(tester);
+      var count = 0;
+      await bench.open(
+        source: source,
+        size: const Size(400, 1600),
+        read: () async => isTorn && count++ == 0 ? null : bench.photo.clone(),
+      );
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('2'), second);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('with nothing in it there is nothing to share', (tester) async {

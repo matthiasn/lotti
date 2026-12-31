@@ -8,6 +8,7 @@ import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/service/event_share_painter.dart';
 import 'package:lotti/features/events/state/event_share_controller.dart';
+import 'package:lotti/features/events/ui/widgets/event_story_view.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_image_widget.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/map/world_outline.dart';
@@ -39,18 +40,18 @@ class EventSharePages extends ConsumerWidget {
     final outline = ref.watch(worldOutlineProvider).value;
     final gap = tokens.spacing.step5;
 
+    CustomPainter painterOf(EventSummaryPage page) => EventSummaryPainter(
+      page: page,
+      photos: preview.photos,
+      tiles: preview.tilesFor(preview.format),
+      outline: outline,
+    );
+
     Widget page(int index) => _PageButton(
       label: _pageLabel(context, preview.format, index, pages.length),
       isSlide: preview.format == EventShareFormat.story,
-      onTap: () => _open(context, index),
-      page: CustomPaint(
-        painter: EventSummaryPainter(
-          page: pages[index],
-          photos: preview.photos,
-          tiles: preview.tilesFor(preview.format),
-          outline: outline,
-        ),
-      ),
+      onTap: () => _open(context, index, painterOf),
+      page: CustomPaint(painter: painterOf(pages[index])),
       shape: pages[index].size.aspectRatio,
     );
 
@@ -96,18 +97,28 @@ class EventSharePages extends ConsumerWidget {
   static const double _widestPage = 520;
   static const double _slideWidth = 184;
 
-  void _open(BuildContext context, int index) =>
-      Navigator.of(context, rootNavigator: true).push(
-        MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => EventSharePageView(
-            pages: preview.pages!,
-            format: preview.format,
-            first: index,
-            draw: draw,
-          ),
+  void _open(
+    BuildContext context,
+    int index,
+    CustomPainter Function(EventSummaryPage page) painterOf,
+  ) => Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => switch (preview.format) {
+        EventShareFormat.pdf => EventSharePageView(
+          pages: preview.pages!,
+          first: index,
+          draw: draw,
         ),
-      );
+        EventShareFormat.story => EventStoryView(
+          slides: preview.pages!,
+          first: index,
+          draw: draw,
+          painterOf: painterOf,
+        ),
+      },
+    ),
+  );
 }
 
 String _pageLabel(
@@ -178,14 +189,12 @@ class _PageButton extends StatelessWidget {
 class EventSharePageView extends StatefulWidget {
   const new({
     required this.pages,
-    required this.format,
     required this.first,
     required this.draw,
     super.key,
   });
 
   final List<EventSummaryPage> pages;
-  final EventShareFormat format;
   final int first;
   final Future<ui.Image> Function(EventSummaryPage page) draw;
 
@@ -230,10 +239,8 @@ class _EventSharePageViewState extends State<EventSharePageView> {
                   maxScale: PhotoViewComputedScale.covered * 3,
                   child: Semantics(
                     image: true,
-                    label: _pageLabel(
-                      context,
-                      widget.format,
-                      index,
+                    label: messages.eventSharePageNumber(
+                      index + 1,
                       pages.length,
                     ),
                     child: _DrawnPage(page: pages[index], draw: widget.draw),

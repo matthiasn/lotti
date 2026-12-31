@@ -8411,11 +8411,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventShareCredit => 'Vytvořeno v Lotti';
 
   @override
-  String eventShareFewerPhotos(int count) {
-    return 'jedna strana bez $count fotek';
-  }
-
-  @override
   String get eventShareNameStop => 'Pojmenuj tuto zastávku';
 
   @override
@@ -8452,7 +8447,13 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get eventSharePause => 'Pozastavit';
+
+  @override
   String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventSharePlay => 'Přehrát';
 
   @override
   String get eventShareReport => 'Tvá zpráva';
@@ -8471,18 +8472,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String eventShareSlideNumber(int page, int pages) {
     return 'Snímek $page z $pages';
-  }
-
-  @override
-  String eventShareSlides(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count snímků',
-      few: '$count snímky',
-      one: '1 snímek',
-    );
-    return '$_temp0';
   }
 
   @override

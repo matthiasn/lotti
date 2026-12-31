@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show Brightness;
 
@@ -45,6 +46,30 @@ void main() {
         final side = size.shortestSide / view.span / (1 << level);
         expect(side, inInclusiveRange(256, 512));
       }
+    });
+
+    test('go over into the next ones before the scale changes', () {
+      expect(mapLevelBlend(berlin(4), size), inInclusiveRange(0, 1));
+      // From one level to the next: nothing for half of it, and then all.
+      final view = berlin(40);
+      final level = mapLevel(view, size)!;
+      final blends = [
+        for (var i = 0; i < 40; i++)
+          if ((
+                centre: view.centre,
+                span:
+                    size.shortestSide /
+                    256 /
+                    (1 << level) /
+                    math.pow(2, i / 40),
+              )
+              case final closer)
+            mapLevelBlend(closer, size),
+      ];
+      expect(blends.take(20), everyElement(0));
+      expect(blends, [...blends]..sort());
+      expect(blends.last, greaterThan(0.99));
+      expect(mapLevelBlend(berlin(0.01), size), 0);
     });
 
     test('stop where the server has none closer up, and where the outline of '

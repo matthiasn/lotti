@@ -3,9 +3,18 @@ import 'dart:math' as math;
 import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
+
+part 'event_share_rows_part.dart';
+
+/// Texts of fewer letters than this are short.
+const _few = 160;
+
+/// Longer texts can go on on the next page.
+const double _mostText = 420;
+const double _leastMap = 190;
+const double _mostMap = 300;
 
 /// What the app itself writes on a page.
 typedef EventSummaryLabels = ({
@@ -13,619 +22,505 @@ typedef EventSummaryLabels = ({
   String Function(int page, int pages) pageOf,
 });
 
-/// Lays an [EventSummary] out on A4 paper: on one page if it can be, and on as
-/// few as it takes if not.
+/// Lays an [EventSummary] out on A4 paper: a front page, and then the event from
+/// stop to stop with its map, its photos and what is said about them.
 ///
 /// A page is 1.4 units to a point, which makes the app's own text sizes those
-/// of a printed page: its body text is 10 pt. Stops are read down the first
-/// column and then the second.
+/// of a printed page: its body text is 10 pt.
 class EventSummaryPaper {
-  new(this.summary, this.labels, {EventSummaryWords? words})
-    : _words = words ?? EventSummaryWords(dsTokensLight) {
-    final report = summary.report;
-    if (report == null) return;
-    // A long report would push everything else off the page, so it is set in
-    // the columns like the stops.
-    _isReportLong =
-        _words(report, _lead, width: _width).height > _mostReportHeight;
-  }
+  new(this.summary, this.labels);
 
   final EventSummary summary;
   final EventSummaryLabels labels;
-  final EventSummaryWords _words;
-  bool _isReportLong = false;
+  final _words = EventSummaryWords(dsTokensLight);
 
   static const Size size = Size(833, 1178);
 
-  // How high a photo can get, and the parts of the head, for each of the three
-  // sizes a page is tried in.
-  static const List<double> _tallestPhoto = [364, 280, 238];
-  static const List<double> _lowestLimit = [210, 148, 106];
-  static const List<double> _coverHeight = [378, 308, 245];
-  static const List<double> _mapHeight = [196, 170, 140];
-  static const List<double> _mapHeightAlone = [322, 252, 190];
-  static const double _step = 7;
-
-  /// Below this a photo in a row shows nothing any more.
-  static const double _leastRow = 70;
-  static const double _mostReportHeight = 300;
-
-  /// Six fill two rows of a column, or three.
-  static const int _photosToAPart = 6;
-
   DsTokens get _tokens => _words.tokens;
   DsSpacing get _spacing => _tokens.spacing;
-  double get _margin => _spacing.step9;
-  double get _gutter => _spacing.step6;
-  double get _stopGap => _spacing.step6;
-  double get _photoGap => _spacing.step2;
+  DsTypographyStyles get _styles => _tokens.typography.styles;
+  double get _margin => _spacing.step10;
+  double get _top => _spacing.step9;
+  double get _gap => _spacing.step3;
   double get _width => size.width - 2 * _margin;
-  double get _column => (_width - _gutter) / 2;
-
-  /// Where the stops end, over the foot.
-  double get _bottom => size.height - _margin - _spacing.step6;
+  double get _bottom => size.height - _top - _spacing.step7;
 
   TextStyle _ink(TextStyle style, [Color? color]) =>
       style.copyWith(color: color ?? _tokens.colors.text.highEmphasis);
-  TextStyle get _lead => _ink(_tokens.typography.styles.body.bodyMedium);
-  TextStyle get _body => _ink(_tokens.typography.styles.body.bodySmall);
-  TextStyle get _name => _ink(_tokens.typography.styles.subtitle.subtitle1);
-  TextStyle get _quiet => _ink(
-    _tokens.typography.styles.others.caption,
-    _tokens.colors.text.mediumEmphasis,
-  );
-
-  /// What is under the head. The cover is not shown twice, but a stop that has
-  /// nothing else keeps its line while its dot is on the map.
-  late final List<EventSummaryStop> _stops = [
-    if (_isReportLong)
-      EventSummaryStop(
-        texts: summary.report!.split(RegExp(r'\n\s*\n')),
-        isContinued: true,
-      ),
-    for (final stop in summary.stops)
-      if (stop.copyWith(
-            photos: [
-              for (final photo in stop.photos)
-                if (photo.id != summary.cover?.id) photo,
-            ],
-          )
-          case final rest
-          when summary.hasMap && rest.place != null ||
-              rest.photos.isNotEmpty ||
-              rest.texts.isNotEmpty)
-        rest,
-  ];
+  Color get _quietInk => _tokens.colors.text.mediumEmphasis;
 
   late final List<EventSummaryPage> pages = _pages();
 
-  /// How many photos fewer would fit on one page, taken from the stops with
-  /// the most of them. Null when it fits, or cannot be made to.
-  late final int? photosTooMany = _photosTooMany();
-
   List<EventSummaryPage> _pages() {
-    final fit = _fitOnePage();
-    final marks = fit == null ? _flow() : [_onePage(fit)];
+    final all = [
+      _front(),
+      ..._inner(),
+      if (_closing case final photo?) _end(photo),
+    ];
     return [
-      for (final (index, page) in marks.indexed)
+      for (final (index, marks) in all.indexed)
         EventSummaryPage(
           size: size,
           ground: _tokens.colors.background.level01,
-          marks: [...page, ..._foot(index + 1, marks.length)],
+          marks: [
+            ...marks,
+            if (index > 0)
+              ..._foot(index + 1, all.length)
+            else if (all.length == 1 && summary.hasCredit)
+              WordsMark(
+                _words(labels.credit, _ink(_styles.others.caption)),
+                Offset(_margin, size.height - _top + _spacing.step3),
+              ),
+          ],
         ),
     ];
   }
 
   List<EventSummaryMark> _foot(int page, int pages) {
-    final top = _bottom + _spacing.step4;
-    final number = _words(labels.pageOf(page, pages), _quiet);
+    final top = _bottom + _spacing.step6;
+    final style = _ink(_styles.others.caption);
+    final number = _words(labels.pageOf(page, pages), style);
     return [
-      if (summary.hasCredit)
-        WordsMark(_words(labels.credit, _quiet), Offset(_margin, top)),
-      if (pages > 1)
-        WordsMark(number, Offset(size.width - _margin - number.width, top)),
+      WordsMark(
+        _words(
+          [
+            summary.title,
+            summary.when,
+            if (summary.hasCredit && page == pages) labels.credit,
+          ].join(' · '),
+          style,
+          width: _width * 0.85,
+          maxLines: 1,
+        ),
+        Offset(_margin, top),
+      ),
+      WordsMark(number, Offset(size.width - _margin - number.width, top)),
     ];
   }
 
-  // The head.
+  // The front.
 
-  _Head _head(int size, {double grow = 0}) {
-    final marks = <EventSummaryMark>[];
-    final report = _isReportLong ? null : summary.report;
-    final cover = summary.cover;
-    final double top;
-    if (cover != null) {
-      final box =
-          Offset.zero &
-          Size(EventSummaryPaper.size.width, _coverHeight[size] + grow);
-      marks.addAll([
-        PhotoMark(
-          cover.id,
-          box,
-          // People and roofs are rather at the top of a photo.
-          alignment: Alignment(summary.coverCropX * 2 - 1, -0.8),
-        ),
-        ShadeMark(box, _coverShade),
-        ..._title(
-          (height) => box.bottom - _spacing.step6 - height,
-          PhotoNeutralGlass.glyph,
-          PhotoNeutralGlass.glyph,
-        ).marks,
-      ]);
-      top = box.bottom + _spacing.step6;
-    } else {
-      final title = _title(
-        (_) => _margin,
-        _tokens.colors.text.highEmphasis,
-        _tokens.colors.text.mediumEmphasis,
-      );
-      marks.addAll(title.marks);
-      top = _margin + title.height + _spacing.step5;
+  TextPainter _title(double width, Color color) {
+    for (final style in [_styles.display.display2, _styles.heading.heading1]) {
+      final title = _words(summary.title, _ink(style, color), width: width);
+      if (title.computeLineMetrics().length <= 3 &&
+          title.minIntrinsicWidth <= width) {
+        return title;
+      }
     }
-    if (report != null && summary.hasMap && cover != null) {
-      final words = _words(report, _lead, width: _column);
-      final height = math.max(_mapHeight[size], words.height);
-      marks
-        ..add(WordsMark(words, Offset(_margin, top)))
-        ..addAll(
-          _map(
-            Rect.fromLTWH(_margin + _column + _gutter, top, _column, height),
-          ),
-        );
-      return (marks: marks, bottom: top + height + _stopGap);
-    }
-    var bottom = top;
-    if (report != null) {
-      final words = _words(report, _lead, width: _width);
-      marks.add(WordsMark(words, Offset(_margin, bottom)));
-      bottom += words.height + _stopGap;
-    }
-    if (summary.hasMap) {
-      final height = cover == null
-          ? _mapHeightAlone[size] + grow
-          : _mapHeight[size];
-      marks.addAll(_map(Rect.fromLTWH(_margin, bottom, _width, height)));
-      bottom += height + _stopGap;
-    }
-    return (marks: marks, bottom: bottom);
+    return _words(
+      summary.title,
+      _ink(_styles.heading.heading2, color),
+      width: width,
+      maxLines: 8,
+    );
   }
 
-  List<EventSummaryMark> _map(Rect box) => eventSummaryMap(
+  /// The stops with a photo of each, for the front:
+  /// what it was in one look.
+  late final List<(EventSummaryStop, EventSummaryPhoto)> _teasers = () {
+    final all = [
+      for (final stop in summary.stops)
+        if (stop.photos.firstWhereOrNull((it) => it.id != summary.cover?.id)
+            case final photo?)
+          (stop, photo),
+    ];
+    // With words alone somewhere a list of names says more.
+    if (all.length < 3 || all.length < summary.stops.length) {
+      return all.take(0).toList();
+    }
+    final step = math.max(1, (all.length - 1) / (_mostTeasers - 1));
+    return [
+      for (var at = 0.0; at.round() < all.length; at += step) all[at.round()],
+    ];
+  }();
+
+  static const _mostTeasers = 6;
+
+  /// The photo that closes the document, as large as the one that opens it. With
+  /// a single one after the front there is nothing to close.
+  late final EventSummaryPhoto? _closing = () {
+    final others = [
+      for (final stop in summary.stops)
+        for (final photo in stop.photos)
+          if (photo.id != summary.cover?.id) photo,
+    ];
+    return others.length > 1 &&
+            others.last == summary.stops.last.photos.lastOrNull
+        ? others.last
+        : null;
+  }();
+
+  /// What stands under it: what was said there, if that is not much.
+  /// The others of the last stop, if there is room for them under it. Its name
+  /// is said only once then.
+  late final List<EventSummaryPhoto> _withClosing = () {
+    final others = [
+      if (_closing case final last?)
+        for (final photo in summary.stops.last.photos)
+          if (photo.id != last.id && photo.id != summary.cover?.id) photo,
+    ];
+    return others.length > 1 && others.length < 5
+        ? others
+        : const <EventSummaryPhoto>[];
+  }();
+
+  late final String? _closingWords = () {
+    final text = summary.stops.last.texts.join('\n\n');
+    return _closing != null && text.isNotEmpty && text.length < _few
+        ? text
+        : null;
+  }();
+
+  TextPainter? get _report => summary.report == null
+      ? null
+      : _words(summary.report!, _ink(_styles.body.bodyLarge), width: _width);
+
+  /// A report longer than this takes too much of the photo on the front. It
+  /// opens the next page instead.
+  static const double _mostReport = 260;
+  bool get _isReportOnFront => (_report?.height ?? 0) <= _mostReport;
+
+  List<EventSummaryMark> _front() {
+    // Without photos to look forward to, where it went.
+    final stops = [
+      if (_teasers.isEmpty && summary.stops.length <= _mostListed)
+        if (summary.stops.any((it) => it.name != null))
+          for (final EventSummaryStop(:time, :name) in summary.stops)
+            _words(
+              [time, ?name].join('  '),
+              _ink(_styles.body.bodyLarge),
+              width: _width / 2 - _spacing.step5,
+              maxLines: 1,
+            ),
+    ];
+    final lineHeight = stops.isEmpty
+        ? 0.0
+        : stops.first.height + _spacing.step2;
+    // Two columns can be read in two ways, so one if there is room for it.
+    final half = stops.length > 6 ? (stops.length / 2).ceil() : stops.length;
+    final lines = [
+      (_title(_width, _tokens.colors.text.highEmphasis), 0.0),
+      (
+        _words(
+          summary.when,
+          _ink(_styles.body.bodyLarge, _quietInk),
+          width: _width,
+        ),
+        _spacing.step3,
+      ),
+      if (_isReportOnFront)
+        if (_report case final report?) (report, _spacing.step6),
+    ];
+    final low = [
+      if (_teasers.isNotEmpty) _teaserHeight + _spacing.step9 + _spacing.step6,
+      if (stops.isNotEmpty) half * lineHeight + _spacing.step6,
+    ].sum;
+    final said = switch (summary.cover?.caption) {
+      final caption? => _words(
+        caption,
+        _ink(_styles.body.bodySmall, _quietInk),
+        width: _measure,
+      ),
+      null => null,
+    };
+    final saidHeight = said == null ? 0.0 : said.height + _spacing.step2;
+    final cover =
+        size.height -
+        _top -
+        low -
+        saidHeight -
+        lines.map((it) => it.$1.height + it.$2).sum -
+        _spacing.step6;
+    var top = summary.cover == null
+        ? size.height * 0.3
+        : cover + saidHeight + _spacing.step6;
+    final marks = <EventSummaryMark>[
+      if (summary.cover case final photo?)
+        PhotoMark(
+          photo.id,
+          Rect.fromLTWH(0, 0, size.width, cover),
+          alignment: Alignment(summary.coverCropX * 2 - 1, -0.6),
+        ),
+      if (said != null)
+        WordsMark(said, Offset(_margin, cover + _spacing.step2)),
+    ];
+    for (final (line, gap) in lines) {
+      top += gap;
+      marks.add(WordsMark(line, Offset(_margin, top)));
+      top += line.height;
+    }
+    top += _spacing.step6;
+    final width = (_width - _gap * 2 * (_teasers.length - 1)) / _teasers.length;
+    return [
+      ...marks,
+      for (final (index, line) in stops.indexed)
+        WordsMark(
+          line,
+          Offset(
+            index < half ? _margin : size.width / 2,
+            top + index % half * lineHeight,
+          ),
+        ),
+      for (final (index, (stop, photo)) in _teasers.indexed)
+        ...() {
+          final left = _margin + index * (width + _gap * 2);
+          final style = _ink(_styles.body.bodySmall);
+          return [
+            PhotoMark(
+              photo.id,
+              Rect.fromLTWH(left, top, width, _teaserHeight),
+              radius: _tokens.radii.xs,
+            ),
+            for (final (line, text) in [stop.time, ?stop.name].indexed)
+              WordsMark(
+                _words(text, style, width: width, maxLines: 1),
+                Offset(
+                  left,
+                  top +
+                      _teaserHeight +
+                      _spacing.step2 +
+                      line * _words(text, style).height,
+                ),
+              ),
+          ];
+        }(),
+    ];
+  }
+
+  static const _mostListed = 10;
+  static const double _teaserHeight = 100;
+
+  /// All stops one after the other. Those of a single photo can share a row.
+  (List<_Row>, double) _sections(double wanted) {
+    final stops = [
+      for (final stop in summary.stops)
+        if (_textIn(stop).isNotEmpty ||
+            _photosIn(stop).isNotEmpty ||
+            // The map has its number, so it has to be said when that was.
+            summary.hasMap && stop.number != null)
+          stop,
+    ];
+    bool isSmall(EventSummaryStop stop) =>
+        _photosIn(stop).length == 1 && _textIn(stop).length < _few;
+    final report = _isReportOnFront ? null : summary.report;
+    final best = <(List<_Row>, double)>[
+      (
+        [
+          if (report != null)
+            for (final part in _words.parts(
+              report,
+              _said,
+              width: _measure,
+              height: _mostText,
+            ))
+              _Row.words(_textOf(part, _width)),
+        ],
+        0,
+      ),
+    ];
+    for (final (index, stop) in stops.indexed) {
+      final (rows, cost) = _section(stop, wanted, isLeadLeft: index.isEven);
+      var found = ([...best[index].$1, ...rows], best[index].$2 + cost);
+      if (index > 0 && isSmall(stop) && isSmall(stops[index - 1])) {
+        final row = _together([stops[index - 1], stop], wanted);
+        final sum = best[index - 1].$2 + row.cost * 2;
+        if (sum < found.$2) found = ([...best[index - 1].$1, row], sum);
+      }
+      best.add(found);
+    }
+    return best.last;
+  }
+
+  /// Where a stop goes on, its name is said again.
+  _Words? _again(_Row row) =>
+      row.isFirst || row.stop == null ? null : _againOf(row.stop!);
+
+  double _gapOver(_Row row, {required bool isTop}) => isTop
+      ? 0
+      : row.isFirst
+      ? _spacing.step8
+      : _spacing.step3;
+
+  /// How much higher the photos of a page get for it to be full, and how much
+  /// of a pity that is.
+  _Fit _fit(List<_Row> rows, {required bool hasMap, required bool isEnd}) {
+    final again = _again(rows.first);
+    final said =
+        rows.map((row) => row.before + row.after).sum +
+        rows.indexed
+            .map((it) => _gapOver(it.$2, isTop: it.$1 == 0 && !hasMap))
+            .sum +
+        (again == null ? 0 : again.height + _spacing.step3) +
+        // Words need some air over the foot.
+        (rows.last.height == 0 ? _spacing.step7 : 0);
+    final photos = rows.map((row) => row.height).sum;
+    var best = (scale: 1.0, map: 0.0, cost: double.infinity);
+    for (
+      var map = hasMap ? _leastMap : 0.0;
+      map <= (hasMap ? _mostMap : 0);
+      map += 10
+    ) {
+      final left = _bottom - _top - said - map;
+      final scale = photos == 0 ? (left < 0 ? 0.0 : 1.0) : left / photos;
+      final most = rows.length == 1 ? _mostScale * 1.15 : _mostScale;
+      final empty = left - photos * math.min(scale, most);
+      final off = math.log(math.max(0.01, scale));
+      var cost = off * off * 6 + (hasMap ? (map - 230).abs() / 600 : 0);
+      final needed = rows
+          .map((row) => math.max(row.least, row.height * math.min(scale, most)))
+          .sum;
+      if (scale < 0.6 || needed > left + 1) cost += 100;
+      if (empty > 0) cost += empty / _bottom * 9;
+      if (cost < best.cost) {
+        best = (scale: math.min(scale, most), map: map, cost: cost);
+      }
+    }
+    return best;
+  }
+
+  /// More than this and too much of a photo is cut off.
+  static const double _mostScale = 1.3;
+
+  List<List<EventSummaryMark>> _inner() {
+    final hasMap = summary.hasMap;
+    var least = double.infinity;
+    var pages = <(List<_Row>, _Fit)>[];
+    for (var wanted = 230.0; wanted <= 580; wanted *= 1.05) {
+      final (rows, pity) = _sections(wanted);
+      if (rows.isEmpty) break;
+      final best = <(List<(List<_Row>, _Fit)>, double)>[(const [], 0)];
+      for (var to = 1; to <= rows.length; to++) {
+        (List<(List<_Row>, _Fit)>, double)? found;
+        for (var from = to - 1; from >= 0; from--) {
+          final some = rows.sublist(from, to);
+          final fit = _fit(
+            some,
+            hasMap: hasMap && from == 0,
+            isEnd: to == rows.length,
+          );
+          if (fit.scale < 0.4 && from < to - 1) break;
+          final cost = best[from].$2 + fit.cost + (some.first.isFirst ? 0 : 3);
+          if (found == null || cost < found.$2) {
+            found = ([...best[from].$1, (some, fit)], cost);
+          }
+        }
+        best.add(found!);
+      }
+      final off = math.log(wanted / 400);
+      final cost =
+          best.last.$2 / best.last.$1.length * 3 +
+          best.last.$1.length * 0.3 +
+          pity / math.max(1, summary.stops.length) * 2 +
+          off * off;
+      if (cost < least) {
+        least = cost;
+        pages = best.last.$1;
+      }
+    }
+    if (pages.isEmpty) return [if (hasMap) _day(_wholeMap)];
+    return [
+      for (final (index, (rows, fit)) in pages.indexed)
+        _page(
+          rows,
+          fit,
+          hasMap: hasMap && index == 0,
+          // Every other page, for them not to be all alike.
+          isTurned: index.isOdd,
+        ),
+    ];
+  }
+
+  Rect get _wholeMap => Rect.fromLTWH(_margin, _top, _width, _mostMap * 2);
+
+  List<EventSummaryMark> _page(
+    List<_Row> rows,
+    _Fit fit, {
+    required bool hasMap,
+    required bool isTurned,
+  }) {
+    var top = _top;
+    final marks = <EventSummaryMark>[];
+    if (hasMap) {
+      marks.addAll(_day(Rect.fromLTWH(_margin, top, _width, fit.map)));
+      top += fit.map;
+    }
+    if (_again(rows.first) case final again?) {
+      marks.addAll(again.marks.map((it) => it.moved(Offset(_margin, top))));
+      top += again.height + _spacing.step3;
+    }
+    for (final (index, row) in rows.indexed) {
+      top += _gapOver(row, isTop: index == 0 && !hasMap);
+      final height = math.max(row.least, row.height * fit.scale);
+      if (row.turned case final turned?
+          when isTurned && rows.every((it) => it.stop == row.stop)) {
+        // Up to the edge above as well.
+        marks.addAll(turned(Offset(_margin, 0), top + height - _spacing.step3));
+        top += row.before + height + row.after;
+        continue;
+      }
+      marks.addAll(row.draw(Offset(_margin, top), height));
+      top += row.before + height + row.after;
+    }
+    return marks;
+  }
+
+  /// The last page: the last photo as large as the first, and what was said
+  /// there.
+  List<EventSummaryMark> _end(EventSummaryPhoto photo) {
+    final stop = summary.stops.last;
+    final head = _headingOf(stop, _width);
+    final said = _textOf(
+      _closingWords ?? '',
+      _width,
+      _large,
+    );
+    final words =
+        head.height + (said.height == 0 ? 0 : said.height + _spacing.step4);
+    final gap = _gap * (_withClosing.length - 1);
+    final width = (_width - gap) / math.max(1, _withClosing.length);
+    final height = math.min(width / 1.5, _teaserHeight * 1.8);
+    final low = [
+      0.0,
+      for (final it in _withClosing) _heightUnder(it, width, stop.time),
+    ].max;
+    final others = _withClosing.isEmpty ? 0.0 : height + low + _spacing.step6;
+    final top = _bottom - _spacing.step5 - words - others;
+    return [
+      ..._photo(
+        photo,
+        Rect.fromLTRB(
+          0,
+          0,
+          size.width,
+          top - _spacing.step7 - _heightUnder(photo, _measure, stop.time),
+        ),
+        stop.time,
+      ),
+      ...head.marks.map((it) => it.moved(Offset(_margin, top))),
+      ...said.marks.map(
+        (it) => it.moved(Offset(_margin, top + head.height + _spacing.step4)),
+      ),
+      for (final (index, it) in _withClosing.indexed)
+        ..._photo(
+          it,
+          Rect.fromLTWH(
+            _margin + index * (width + _gap),
+            top + words + _spacing.step6,
+            width,
+            height,
+          ),
+          stop.time,
+        ),
+    ];
+  }
+
+  List<EventSummaryMark> _day(Rect box) => eventSummaryMap(
     summary.placed,
     box: box,
     words: _words,
     brightness: Brightness.light,
     radius: _tokens.radii.s,
+    hasNames: true,
   );
-
-  _Block _title(
-    double Function(double height) top,
-    Color color,
-    Color whenColor,
-  ) {
-    final title = _words(
-      summary.title,
-      _ink(_tokens.typography.styles.heading.heading1, color),
-      width: _width,
-      maxLines: 3,
-    );
-    final when = _words(
-      summary.when,
-      _ink(_tokens.typography.styles.body.bodySmall, whenColor),
-      width: _width,
-      maxLines: 2,
-    );
-    final height = title.height + _spacing.step2 + when.height;
-    final at = Offset(_margin, top(height));
-    return (
-      height: height,
-      gap: 0,
-      marks: [
-        WordsMark(title, at),
-        WordsMark(when, at.translate(0, title.height + _spacing.step2)),
-      ],
-    );
-  }
-
-  // The stops.
-
-  /// The heading and the words of a [stop]. In a [narrow] one the time is under
-  /// the name rather than beside it.
-  _Block _wordsOf(EventSummaryStop stop, double width, {bool narrow = false}) {
-    final marks = <EventSummaryMark>[];
-    var height = 0.0;
-    if (!stop.isContinued) {
-      final number = stop.number;
-      final indent = number == null
-          ? 0.0
-          : NumberMark.least.width + _spacing.step3;
-      if (number != null) {
-        marks.add(
-          NumberMark(
-            _words('$number', eventSummaryNumberStyle(_tokens)),
-            NumberMark.least.center(Offset.zero),
-            _tokens.colors.interactive.enabled,
-          ),
-        );
-      }
-      final time = stop.name == null ? null : _words(stop.time, _quiet);
-      final isBeside = time != null && !narrow;
-      final name = _words(
-        stop.name ?? stop.time,
-        _name,
-        width: width - indent - (isBeside ? time.width + _spacing.step3 : 0),
-      );
-      marks.add(WordsMark(name, Offset(indent, 0)));
-      height = name.height;
-      if (isBeside) {
-        marks.add(
-          WordsMark(
-            time,
-            Offset(
-              width - time.width,
-              name.computeDistanceToActualBaseline(TextBaseline.alphabetic) -
-                  time.computeDistanceToActualBaseline(TextBaseline.alphabetic),
-            ),
-          ),
-        );
-      } else if (time != null) {
-        marks.add(WordsMark(time, Offset(indent, height)));
-        height += time.height;
-      }
-    }
-    for (final text in stop.texts) {
-      if (height > 0) height += _spacing.step2;
-      final words = _words(text, _body, width: width);
-      marks.add(WordsMark(words, Offset(0, height)));
-      height += words.height;
-    }
-    return (height: height, gap: _gapOver(stop), marks: marks);
-  }
-
-  final Map<EventSummaryStop, List<List<List<EventSummaryPhoto>>>> _rows = {};
-
-  static double _aspects(List<EventSummaryPhoto> photos) =>
-      photos.map((photo) => photo.aspect).sum;
-
-  double _heightOf(List<EventSummaryPhoto> row, double width) =>
-      (width - _photoGap * (row.length - 1)) / _aspects(row);
-
-  /// A [stop] that is [width] wide, with no photo higher than [limit] unless a
-  /// row would get lower than [_leastRow].
-  _Block _block(EventSummaryStop stop, double limit, double width) {
-    final photos = stop.photos;
-    final words = _wordsOf(stop, width);
-    if (photos.isEmpty) return words;
-    final gap = words.height == 0 ? 0.0 : _spacing.step3;
-    final arrangements = _rows[stop] ??= photoRows(photos);
-    for (var count = photos.length; count > 0; count--) {
-      var rows = arrangements[count - 1];
-      if (rows.any((row) => _heightOf(row, width) > limit)) continue;
-      if (count < photos.length &&
-          rows.any((row) => _heightOf(row, width) < _leastRow)) {
-        rows = arrangements[count];
-      }
-      final marks = [...words.marks];
-      var top = words.height + gap;
-      for (final row in rows) {
-        final height = _heightOf(row, width);
-        marks.addAll(_row(row, Offset(0, top), height));
-        top += height + _photoGap;
-      }
-      return (height: top - _photoGap, gap: words.gap, marks: marks);
-    }
-    // Too high across the whole column: they go beside the words.
-    final gaps = _photoGap * (photos.length - 1);
-    final share = words.height == 0 ? 1 : 0.54;
-    final height = math.min(limit, (width * share - gaps) / _aspects(photos));
-    final taken = height * _aspects(photos) + gaps;
-    final beside = _wordsOf(
-      stop,
-      width - taken - _spacing.step4,
-      narrow: true,
-    );
-    return (
-      height: math.max(height, beside.height),
-      gap: words.gap,
-      marks: [
-        ...beside.marks,
-        ..._row(photos, Offset(width - taken, 0), height),
-      ],
-    );
-  }
-
-  Iterable<EventSummaryMark> _row(
-    List<EventSummaryPhoto> row,
-    Offset at,
-    double height,
-  ) sync* {
-    var left = at.dx;
-    for (final (:id, :aspect) in row) {
-      yield PhotoMark(
-        id,
-        Rect.fromLTWH(left, at.dy, aspect * height, height),
-        radius: _tokens.radii.xs,
-      );
-      left += aspect * height + _photoGap;
-    }
-  }
-
-  double _tall(List<_Block> blocks) =>
-      blocks.map((block) => block.height).sum +
-      blocks.skip(1).map((block) => block.gap).sum;
-
-  double _gapOver(EventSummaryStop stop) =>
-      stop.isContinued ? _spacing.step2 : _stopGap;
-
-  /// Where the second column begins so that both are about as long.
-  int _cut(List<_Block> blocks) {
-    var best = blocks.length;
-    var least = _tall(blocks);
-    for (var i = 1; i < blocks.length; i++) {
-      final height = math.max(
-        _tall(blocks.sublist(0, i)),
-        _tall(blocks.sublist(i)),
-      );
-      if (height < least) {
-        least = height;
-        best = i;
-      }
-    }
-    return best;
-  }
-
-  _Fit? _fitOnePage() {
-    final width = _stops.length > 1 ? _column : _width;
-    for (var size = 0; size < _tallestPhoto.length; size++) {
-      final top = _head(size).bottom;
-      for (
-        var limit = _tallestPhoto[size];
-        limit >= _lowestLimit[size];
-        limit -= _step
-      ) {
-        final blocks = [for (final stop in _stops) _block(stop, limit, width)];
-        final cut = _cut(blocks);
-        final columns = [blocks.sublist(0, cut), blocks.sublist(cut)];
-        final used = columns.map(_tall).max;
-        if (top + used > _bottom) continue;
-        final stops = [_stops.sublist(0, cut), _stops.sublist(cut)];
-        return (
-          size: size,
-          // The shorter column can have larger photos.
-          columns: [
-            for (final (index, column) in columns.indexed)
-              _grown(column, stops[index], limit, width, used),
-          ],
-          left: _bottom - top - used,
-        );
-      }
-    }
-    return null;
-  }
-
-  List<_Block> _grown(
-    List<_Block> column,
-    List<EventSummaryStop> stops,
-    double from,
-    double width,
-    double room,
-  ) {
-    var best = column;
-    for (var limit = from; limit <= _tallestPhoto.first; limit += _step) {
-      final next = [for (final stop in stops) _block(stop, limit, width)];
-      final height = _tall(next);
-      if (height <= room && height > _tall(best)) best = next;
-    }
-    return best;
-  }
-
-  List<EventSummaryMark> _onePage(_Fit fit) {
-    // What is left over goes to the head first, then between the stops.
-    final head = _head(fit.size, grow: math.min(fit.left * 0.7, 98));
-    return [
-      ...head.marks,
-      ..._columns(fit.columns, head.bottom, _bottom - head.bottom),
-    ];
-  }
-
-  /// The [columns] from [top] on, spread a little over the [room] they have.
-  Iterable<EventSummaryMark> _columns(
-    List<List<_Block>> columns,
-    double top,
-    double room,
-  ) sync* {
-    for (final (index, column) in columns.indexed) {
-      final stops = column.skip(1).where((it) => it.gap == _stopGap).length;
-      final spare = (room - _tall(column)) / math.max(1, stops);
-      final wider = spare.clamp(0, _stopGap);
-      var at = Offset(_margin + index * (_column + _gutter), top);
-      for (final (place, (:height, :gap, :marks)) in column.indexed) {
-        if (place > 0) {
-          at = at.translate(0, gap == _stopGap ? gap + wider : gap);
-        }
-        yield* marks.map((mark) => mark.moved(at));
-        at = at.translate(0, height);
-      }
-    }
-  }
-
-  // More than one page.
-
-  /// Over as few pages as it takes, and on those the photos as large as they
-  /// can be.
-  List<List<EventSummaryMark>> _flow() {
-    List<List<EventSummaryMark>>? best;
-    for (var limit = 280.0; limit >= 112; limit -= 2 * _step) {
-      final pages = _flowWith(limit);
-      if (best == null || pages.length < best.length) best = pages;
-    }
-    return best!;
-  }
-
-  List<List<EventSummaryMark>> _flowWith(double limit) {
-    final head = _head(1);
-    final blocks = [
-      for (final stop in _stops)
-        for (final part in _parts(stop, limit)) _block(part, limit, _column),
-    ];
-    final pages = <List<EventSummaryMark>>[];
-    var next = 0;
-    while (next < blocks.length) {
-      final top = pages.isEmpty ? head.bottom : _margin;
-      final columns = <List<_Block>>[[], []];
-      for (final column in columns) {
-        while (next < blocks.length &&
-            (top + _tall([...column, blocks[next]]) <= _bottom ||
-                column.isEmpty && pages.isNotEmpty)) {
-          column.add(blocks[next++]);
-        }
-      }
-      final isLast = next == blocks.length;
-      final all = columns.flattened.toList();
-      final cut = isLast ? _cut(all) : columns.first.length;
-      pages.add([
-        if (pages.isEmpty) ...head.marks,
-        ..._columns(
-          [all.sublist(0, cut), all.sublist(cut)],
-          top,
-          isLast ? 0 : _bottom - top,
-        ),
-      ]);
-    }
-    return pages;
-  }
-
-  /// A [stop] in pieces that go on from one column to the next. Only one that is
-  /// longer than a whole column is divided, and a long report, which fills up
-  /// the first page.
-  Iterable<EventSummaryStop> _parts(
-    EventSummaryStop stop,
-    double limit,
-  ) sync* {
-    final room = _bottom - _margin;
-    final isReport = stop.isContinued && stop.photos.isEmpty;
-    if (!isReport && _block(stop, limit, _column).height <= room) {
-      yield stop;
-      return;
-    }
-    var isContinued = stop.isContinued;
-    EventSummaryStop next({
-      List<String> texts = const [],
-      List<EventSummaryPhoto> photos = const [],
-    }) {
-      final part = stop.copyWith(
-        texts: texts,
-        photos: photos,
-        isContinued: isContinued,
-      );
-      isContinued = true;
-      return part;
-    }
-
-    for (final text in stop.texts) {
-      yield* _words
-          .parts(text, _body, width: _column, height: room / 5)
-          .map((part) => next(texts: [part]));
-    }
-    for (final photos in stop.photos.slices(_photosToAPart)) {
-      yield next(photos: photos);
-    }
-  }
-
-  int? _photosTooMany() {
-    if (pages.length == 1) return null;
-    final fewer = <EventSummary>[];
-    var stops = summary.stops;
-    while (true) {
-      final most = stops
-          .where((stop) => stop.photos.any((it) => it.id != summary.cover?.id))
-          .sorted((a, b) => b.photos.length.compareTo(a.photos.length))
-          .firstOrNull;
-      if (most == null) break;
-      final last = most.photos.lastWhere((it) => it.id != summary.cover?.id);
-      stops = [
-        for (final stop in stops)
-          if (stop == most)
-            stop.copyWith(
-              photos: stop.photos.where((it) => it != last).toList(),
-            )
-          else
-            stop,
-      ];
-      fewer.add(summary.withStops(stops));
-    }
-    // The fewer there are the better they fit, so not every number is tried.
-    final least = lowerBound<EventSummary?>(
-      [...fewer, null],
-      null,
-      compare: (it, _) =>
-          it == null ||
-              EventSummaryPaper(it, labels, words: _words)._fitOnePage() != null
-          ? 0
-          : -1,
-    );
-    return least == fewer.length ? null : least + 1;
-  }
-
-  static final Gradient _coverShade = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    stops: const [0.3, 1],
-    colors: [
-      PhotoScrim.color.withValues(alpha: 0),
-      PhotoScrim.color.withValues(alpha: 0.72),
-    ],
-  );
-}
-
-typedef _Head = ({List<EventSummaryMark> marks, double bottom});
-
-/// The marks are from its own corner on, and `gap` is what is left free over it.
-typedef _Block = ({double height, double gap, List<EventSummaryMark> marks});
-
-typedef _Fit = ({int size, List<List<_Block>> columns, double left});
-
-/// The [photos] in one row, in two and so on up to one for each of them, always
-/// with rows that get about as high as each other when they are as wide.
-///
-/// That is where the squares of what the rows hold add up to the least.
-List<List<List<EventSummaryPhoto>>> photoRows(List<EventSummaryPhoto> photos) {
-  final sums = [0.0];
-  for (final photo in photos) {
-    sums.add(sums.last + photo.aspect);
-  }
-  double square(int from, int to) =>
-      (sums[to] - sums[from]) * (sums[to] - sums[from]);
-  final count = photos.length;
-  // By rows and photos: the least they add up to, and where the last row starts.
-  var least = [for (var to = 0; to <= count; to++) square(0, to)];
-  final starts = [List.filled(count + 1, 0)];
-  for (var rows = 2; rows <= count; rows++) {
-    final next = List.filled(count + 1, double.infinity);
-    final start = List.filled(count + 1, 0);
-    for (var to = rows; to <= count; to++) {
-      for (var from = rows - 1; from < to; from++) {
-        final cost = least[from] + square(from, to);
-        if (cost < next[to]) {
-          next[to] = cost;
-          start[to] = from;
-        }
-      }
-    }
-    least = next;
-    starts.add(start);
-  }
-  return [
-    for (var rows = 1; rows <= count; rows++)
-      () {
-        final found = <List<EventSummaryPhoto>>[];
-        var to = count;
-        for (var row = rows - 1; row >= 0; row--) {
-          final from = starts[row][to];
-          found.insert(0, photos.sublist(from, to));
-          to = from;
-        }
-        return found;
-      }(),
-  ];
 }

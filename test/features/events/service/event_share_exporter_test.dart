@@ -11,12 +11,14 @@ import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/logic/event_share_pages.dart';
 import 'package:lotti/features/events/service/event_share_exporter.dart';
+import 'package:lotti/logic/video/slide_video.dart';
 import 'package:lotti/services/share_service.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../logic/video/mp4_reader.dart';
 import '../../../mocks/mocks.dart';
 
 class _MockSharePlus extends Mock implements SharePlus;
@@ -38,6 +40,7 @@ EventSummaryPage _page(Size size, {String id = 'a'}) => EventSummaryPage(
   size: size,
   ground: const Color(0xFFFFFFFF),
   marks: [PhotoMark(id, Rect.fromLTWH(0, 0, size.width, size.height / 2))],
+  seconds: 1,
 );
 
 void main() {
@@ -109,42 +112,88 @@ void main() {
     expect(at(1200, 3000), const Color(0xFFFFFFFF));
   });
 
-  group('the files', () {
-    test('of a story are pictures without where the photos are from', () async {
+  group('the file', () {
+    test('of a story is a video', () async {
+      final seen = <double>[];
+      final (:name, :bytes) = (await eventShareFile(
+        [_page(eventSlideSize)],
+        format: EventShareFormat.story,
+        title: 'Gala',
+        draw: (page) => drawEventPage(
+          // Small, for it to be quick.
+          EventSummaryPage(
+            size: const Size(20, 30),
+            ground: page.ground,
+            marks: page.marks,
+          ),
+          paths: {'a': photo},
+          tiles: tiles,
+          outline: null,
+        ),
+        onProgress: seen.add,
+      ))!;
+
+      expect(name, 'Gala.mp4');
+      expect(latin1.decode(bytes.sublist(4, 12)), 'ftypisom');
+      expect(readMp4(bytes).samples, hasLength(videoFramesPerSecond));
+      expect(latin1.decode(bytes), isNot(contains('IceCam')));
+      expect(seen, [1]);
+    });
+
+    test('is not made to the end if nobody wants it any more', () async {
+      for (final format in EventShareFormat.values) {
+        var drawn = 0;
+        final file = await eventShareFile(
+          [for (var i = 0; i < 4; i++) _page(const Size(20, 30))],
+          format: format,
+          title: 'Gala',
+          draw: (page) {
+            drawn++;
+            return draw(page);
+          },
+          isCancelled: () => true,
+        );
+        expect(file, isNull);
+        expect(drawn, lessThan(6));
+      }
+    });
+
+    test(
+      'of a PDF is not put together once the last page is not wanted',
+      () async {
+        var drawn = 0;
+        final file = await eventShareFile(
+          [for (var i = 0; i < 2; i++) _page(const Size(20, 30))],
+          format: EventShareFormat.pdf,
+          title: 'Gala',
+          draw: (page) {
+            drawn++;
+            return draw(page);
+          },
+          isCancelled: () => drawn == 2,
+        );
+        expect(file, isNull);
+      },
+    );
+
+    test('of a PDF says nothing of where the photos are from', () async {
       expect(
         img.decodeJpg(File(photo).readAsBytesSync())!.exif.gpsIfd.gpsLatitude,
         isNotNull,
         reason: 'the photo itself says where it was taken',
       );
 
-      final files = await eventShareFiles(
-        [_page(eventSlideSize), _page(eventSlideSize)],
-        format: EventShareFormat.story,
-        title: 'Gala',
-        draw: draw,
-      );
-
-      expect(
-        [for (final file in files) file.name],
-        ['Gala 1.jpg', 'Gala 2.jpg'],
-      );
-      for (final (name: _, :bytes) in files) {
-        final slide = img.decodeJpg(bytes)!;
-        expect((slide.width, slide.height), (1080, 1920));
-        expect(slide.exif.isEmpty, isTrue);
-        expect(latin1.decode(bytes), isNot(contains('IceCam')));
-      }
-    });
-
-    test('of a PDF are one, without it as well', () async {
-      final files = await eventShareFiles(
+      final seen = <double>[];
+      final file = await eventShareFile(
         [_page(EventSummaryPaper.size), _page(EventSummaryPaper.size)],
         format: EventShareFormat.pdf,
         title: 'Gala: 1/2',
+        onProgress: seen.add,
         draw: draw,
       );
+      expect(seen.last, 1);
 
-      final (:name, :bytes) = files.single;
+      final (:name, :bytes) = file!;
       expect(name, 'Gala 1 2.pdf');
       final text = latin1.decode(bytes);
       expect(text, startsWith('%PDF'));
@@ -186,7 +235,7 @@ void main() {
       addTearDown(() => ShareService.instance = before);
     });
 
-    test('they are shared from a folder that only holds the last', () async {
+    test('it is shared from a folder that only holds the last', () async {
       final shared = <List<String>>[];
       when(() => share.share(any())).thenAnswer((invocation) async {
         final params = invocation.positionalArguments.single as ShareParams;
@@ -194,18 +243,14 @@ void main() {
         return const ShareResult('', ShareResultStatus.success);
       });
 
-      await shareEventFiles([(name: 'Old.pdf', bytes: Uint8List(3))]);
-      final outcome = await shareEventFiles([
-        (name: 'A 1.jpg', bytes: Uint8List.fromList([1])),
-        (name: 'A 2.jpg', bytes: Uint8List.fromList([2])),
-      ]);
+      await shareEventFile((name: 'Old.pdf', bytes: Uint8List(3)));
+      final outcome = await shareEventFile(
+        (name: 'A.mp4', bytes: Uint8List.fromList([2])),
+      );
 
       expect(outcome, (isDone: true, name: null));
-      expect(shared.last.map((it) => it.split('/').last), [
-        'A 1.jpg',
-        'A 2.jpg',
-      ]);
-      expect(File(shared.last.last).readAsBytesSync(), [2]);
+      expect(shared.last.single, endsWith('/A.mp4'));
+      expect(File(shared.last.single).readAsBytesSync(), [2]);
       expect(File(shared.first.single).existsSync(), isFalse);
     });
 
@@ -214,7 +259,7 @@ void main() {
         (_) async => const ShareResult('', ShareResultStatus.dismissed),
       );
       expect(
-        (await shareEventFiles([(name: 'A.pdf', bytes: Uint8List(1))])).isDone,
+        (await shareEventFile((name: 'A.pdf', bytes: Uint8List(1)))).isDone,
         isFalse,
       );
     });
@@ -230,13 +275,13 @@ void main() {
       addTearDown(() => FileSelectorPlatform.instance = real);
     });
 
-    test('one file is saved where the user says', () async {
+    test('it is saved where the user says', () async {
       dialogs.saveLocationToReturn = FileSaveLocation(
         '${folder.path}/Mine.pdf',
       );
-      final outcome = await saveEventFiles([
+      final outcome = await saveEventFile(
         (name: 'Gala.pdf', bytes: Uint8List.fromList([1, 2])),
-      ]);
+      );
 
       expect(outcome, (isDone: true, name: 'Mine.pdf'));
       expect(dialogs.lastSuggestedName, 'Gala.pdf');
@@ -244,26 +289,10 @@ void main() {
       expect(File('${folder.path}/Mine.pdf').readAsBytesSync(), [1, 2]);
     });
 
-    test('several go into a folder and replace nothing there', () async {
-      final mine = File('${folder.path}/Gala 1.jpg')..writeAsBytesSync([9]);
-      dialogs.directoryToReturn = folder.path;
-
-      final outcome = await saveEventFiles([
-        (name: 'Gala 1.jpg', bytes: Uint8List.fromList([1])),
-        (name: 'Gala 2.jpg', bytes: Uint8List.fromList([2])),
-      ]);
-
-      expect(outcome, (isDone: true, name: folder.path.split('/').last));
-      expect(mine.readAsBytesSync(), [9]);
-      expect(File('${folder.path}/Gala 1 (2).jpg').readAsBytesSync(), [1]);
-      expect(File('${folder.path}/Gala 2.jpg').readAsBytesSync(), [2]);
-    });
-
     test('nothing is written when the dialog is closed', () async {
       final before = folder.listSync().length;
       final file = (name: 'Gala.pdf', bytes: Uint8List(1));
-      expect((await saveEventFiles([file])).isDone, isFalse);
-      expect((await saveEventFiles([file, file])).isDone, isFalse);
+      expect((await saveEventFile(file)).isDone, isFalse);
       expect(folder.listSync(), hasLength(before));
     });
   });

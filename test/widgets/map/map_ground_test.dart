@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,6 +86,37 @@ void main() {
     String name = 'Allee',
     String kind = 'primary',
   }) => (name: name, kind: kind, from: from, to: to);
+
+  test('a way ends where one is who has not come to its end yet', () {
+    const trail = [Offset(10, 100), Offset(110, 100), Offset(110, 300)];
+    (Rect, int) painted(double reached) {
+      var way = Rect.zero;
+      final dots = <Offset>{};
+      expect(
+        (Canvas canvas) => MapGround(
+          tiles: MapTiles((_) async => Uint8List(0), MockDomainLogger()),
+          outline: null,
+          textScaler: TextScaler.noScaling,
+        ).paintTrail(canvas, trail, reached: reached),
+        paints..everything((method, arguments) {
+          if (method == #drawPath) way = (arguments[0] as Path).getBounds();
+          if (method == #drawCircle) dots.add(arguments[0] as Offset);
+          return true;
+        }),
+      );
+      return (way, dots.length);
+    }
+
+    final (start, first) = painted(0);
+    expect((start.width, first), (0.0, 1));
+    final (half, one) = painted(0.5);
+    expect((half.right, one), (60, 1));
+    final (more, two) = painted(1.5);
+    expect(more.right, greaterThanOrEqualTo(110));
+    expect((more.bottom, two), (180, 2));
+    final (whole, all) = painted(double.infinity);
+    expect((whole.bottom, all), (300, 3));
+  });
 
   group('the name of a street', () {
     test(

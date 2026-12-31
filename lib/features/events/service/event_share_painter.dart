@@ -41,12 +41,18 @@ class EventSummaryPainter extends CustomPainter {
           words.paint(canvas, at);
         case ShadeMark(:final box, :final gradient):
           canvas.drawRect(box, Paint()..shader = gradient.createShader(box));
-        case NumberMark(:final words, :final box, :final color):
+        case NumberMark(shown: 0):
+          break;
+        case NumberMark(:final words, :final box, :final color, :final shown):
           final pill = RRect.fromRectAndRadius(
             box,
             Radius.circular(box.height / 2),
           );
           canvas
+            ..save()
+            ..translate(box.center.dx, box.center.dy)
+            ..scale(shown)
+            ..translate(-box.center.dx, -box.center.dy)
             // Off the one it may be next to on the map.
             ..drawRRect(pill.inflate(1.5), Paint()..color = page.ground)
             ..drawRRect(pill, Paint()..color = color);
@@ -54,6 +60,7 @@ class EventSummaryPainter extends CustomPainter {
             canvas,
             box.center - words.size.center(Offset.zero),
           );
+          canvas.restore();
       }
     }
     canvas.restore();
@@ -89,13 +96,20 @@ class EventSummaryPainter extends CustomPainter {
       ..clipRRect(RRect.fromRectAndRadius(box, Radius.circular(mark.radius)))
       ..translate(box.left, box.top);
     ground
-      ..paint(canvas, box.size, view)
-      ..paintTrail(canvas, [for (final at in trail) at - box.topLeft])
+      ..paint(canvas, box.size, view, isSmooth: mark.isFlown)
+      ..paintTrail(
+        canvas,
+        [for (final at in trail) at - box.topLeft],
+        reached: mark.reached,
+        // On the way a number can be hidden, and its dot would stay behind.
+        dot: mark.reached.isFinite ? 0 : 1,
+      )
       ..paintNames(
         canvas,
         box.size,
         view,
         taken: [for (final rect in taken) rect.shift(-box.topLeft)],
+        shown: mark.names,
       );
     canvas.restore();
   }
@@ -105,9 +119,21 @@ class EventSummaryPainter extends CustomPainter {
       old.page != page || old.photos != photos || old.outline != outline;
 }
 
-/// The tiles the maps of a page are made of.
+/// The tiles the maps of a page are made of, with those of a flight over them.
 Set<MapTile> eventSummaryTiles(Iterable<EventSummaryPage> pages) => {
-  for (final MapMark(:box, :view) in pages.expand((page) => page.maps))
-    if (mapLevel(view, box.size) case final level?)
-      for (final (:tile, turn: _) in mapTilesIn(view, box.size, level)) tile,
+  for (final page in pages) ...[
+    ..._tilesOf(page),
+    if (page.flight case (:final seconds, :final at))
+      for (var time = 0.0; time < seconds; time += 0.1) ..._tilesOf(at(time)),
+  ],
 };
+
+Iterable<MapTile> _tilesOf(EventSummaryPage page) => [
+  for (final MapMark(:box, :view, :isFlown) in page.maps)
+    if (mapLevel(view, box.size) case final level?)
+      for (final level in [
+        level,
+        if (isFlown && mapLevelBlend(view, box.size) > 0) level + 1,
+      ])
+        for (final (:tile, turn: _) in mapTilesIn(view, box.size, level)) tile,
+];

@@ -118,10 +118,11 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   the header's menu. The gallery badges the chosen cover, and the header says
   **Set cover** while the cover is only the default.
 - **Can be shown to somebody without Lotti.** *Share summary* in the header's
-  menu makes an A4 page of the event, or 9:16 pictures for a story. The user
-  ticks what is on them and sees them change; private entries, words that were
-  said, people, and what was recorded afterwards start unticked. Phones open the
-  share sheet, computers ask where to save.
+  menu makes a PDF with a front page, the map and the stops, or a 9:16 video for
+  a story. The user ticks what is in it and sees it change; private entries, words
+  that were said, the descriptions of photos, people, and what was recorded
+  afterwards start unticked. Phones open the share sheet, computers ask where to
+  save.
 - **Reads in the user's language.** Statuses and relative dates are rendered in
   the active language, so switching language changes the wording immediately.
 

@@ -504,6 +504,7 @@ class EventDetailPage extends ConsumerWidget {
           said: (recording) =>
               audioSummaries[recording.meta.id] ??
               recording.entryText?.plainText,
+          captionOf: (photo) => imageSummaries[photo.meta.id],
         ),
       );
     }

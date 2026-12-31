@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T17:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T01:30:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -28,6 +28,10 @@ sources:
     resource: ../../lib/logic/photo_library.dart
     title: PhotoLibrary — the photos of the device, asked by date
     last_modified: 2026-12-29
+  - id: story-video
+    resource: ../../lib/logic/video/slide_video.dart
+    title: encodeSlide — slides that move past and fade, as H.264 in Dart
+    last_modified: 2026-12-31
   - id: timeline
     resource: ../../lib/features/events/ui/widgets/event_timeline.dart
     title: EventTimeline — the event's rows on DesignSystemTimelineRow, its photo thumbnail and the unlink menu
@@ -1014,8 +1018,9 @@ Go back to reach the overview and its launcher, as on a task or an entry.
 
 # Shown to somebody else
 
-*Share summary* in the header's menu makes a PDF of the event, or 9:16 pictures for a
-story ([ADR 0243](../../docs/adr/0243-only-what-was-ticked-leaves-an-event.md)). It is
+*Share summary* in the header's menu makes a PDF of the event, or a 9:16 video for a
+story ([ADR 0243](../../docs/adr/0243-only-what-was-ticked-leaves-an-event.md),
+[ADR 0245](../../docs/adr/0245-a-story-of-an-event-is-a-video-made-in-dart.md)). It is
 there once the event holds something. `showEventShareSheet` is the one sheet for both.
 
 ![Shown to somebody else](diagrams/events-10.svg)
@@ -1029,7 +1034,7 @@ stateDiagram-v2
   Choosing --> Choosing: tick, name a stop, PDF or story
   Choosing --> Making: Share or Save
   Making --> [*]: closed, nothing handed over
-  Making --> HandingOver: files made
+  Making --> HandingOver: file made
   Making --> Choosing: failed, and says so
   HandingOver --> Choosing: dialog dismissed
   HandingOver --> [*]: shared or saved
@@ -1045,23 +1050,41 @@ stateDiagram-v2
   formats are laid out from the summary, which holds nothing that was not ticked. The
   choice is kept until the app ends (`eventShareChoiceProvider`, one per event).
 - **What starts unticked is a rule, not a taste**: private entries, words that were said
-  or imported, people, a report that is not closed, and what was recorded after the
-  event. *All* leaves private photos out.
+  or imported, what a model wrote about a photo, people, a report that is not closed, and
+  what was recorded after the event. *All* leaves private photos out.
+- **A photo's description is ticked by itself, and goes only with its photo**
+  (`EventShareChoice.captions`). `EventSummary` drops it with the photo.
+- **With a map, only the stops on it have a number** (`eventStopNumbers`). Without one,
+  all stops of the event do.
 - **A dot needs something ticked that was recorded there**, by the rule of
   [the places](#where-it-was) and without its fallback. A place with a `reach` gets none.
 - **A page is a list of marks** (`EventSummaryPage`), painted by `EventSummaryPainter` on the
   screen and into the file. The page is 1.4 units to a point, so the app's own text styles
   print at 8 to 25 pt.
-- **`EventSummaryPaper` tries one page first**, with ever smaller photos, and goes on to
-  more only when the smallest do not fit. `photosTooMany` says how many fewer would.
+- **`EventSummaryPaper` lays out a front, pages and a close.** Rows of a stop stay
+  together: the pages are cut where the rows come closest to the size they want to
+  have, and a row is only cut in two when a stop is longer than a page. A photo on the
+  front is on its page too, but for the cover.
+- **A slide is two pages one over the other**: `back` holds the photo or map, as wide as
+  it is, and `front` the words. `EventStoryView` plays them on the screen,
+  `eventStoryVideo` in the file, both by `videoOffset`, `videoShare` and `videoWords`.
+- **`EventMapFlight` says where the camera over the map is at a moment.** The slide of the
+  map has a `flight`, which gives a whole page for each frame, and then stands as the
+  page itself. The first frame and the last must be what the slides before and after
+  fade with. Street names come only once the ground stands, and `mapLevelBlend` takes
+  the tiles from one level to the next without a jump.
 - **The preview keeps its pages** while the photos of the next are read, four at a time.
   Tiles that do not come within 15 seconds, or not at all, mean a page without a map, and
   the *Map* switch says why.
 - **`drawEventPage` reads each photo again**, as large as its box needs at 300 dpi, and
   only pixels go on: the camera's metadata does not. `picturesToPdf` wraps a JPEG per page.
+- **A video is encoded slide by slide**, each in an isolate and with the start of the next
+  one for the fade, two at a time on phones and four on computers. `mp4Of` puts the
+  parts together. The frames of a flight are drawn one by one and go to a `FrameIsolate`,
+  never more than two at a time. `H264Encoder` is told the motion of each place, in even
+  steps, and searches for none. Filmed scenes would come out large.
 - **Phones share from a folder that is emptied before the next time**, not after: the
-  app that gets the files may still be reading. Computers save through a dialog, several
-  pictures into a folder in which nothing is replaced.
+  app that gets the files may still be reading. Computers save through a dialog.
 
 # Related
 

@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show Alignment;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
@@ -35,43 +36,167 @@ void main() {
     }
   });
 
-  test('up to three photos share a slide, and none is left alone', () {
-    List<int> perSlide(int count) => [
-      for (final slide in _slides(
-        _one(
-          EventSummaryStop(
-            time: '16:05',
-            photos: [
-              for (var i = 0; i < count; i++) (id: '$i', aspect: 1.0),
-            ],
-          ),
+  test('each photo has a slide, which moves past as far as it is wide', () {
+    List<EventSummaryPage> slides(double aspect, [int count = 1]) => _slides(
+      _one(
+        EventSummaryStop(
+          time: '16:05',
+          photos: [
+            for (var i = 0; i < count; i++)
+              EventSummaryPhoto('$i', aspect: aspect),
+          ],
         ),
-      ).skip(1))
-        slide.photos.length,
-    ];
+      ),
+    ).skip(1).toList();
 
-    expect(perSlide(1), [1]);
-    expect(perSlide(2), [2]);
-    expect(perSlide(4), [2, 2]);
-    expect(perSlide(7), [3, 2, 2]);
+    expect([for (final it in slides(1, 4)) it.photos.length], [1, 1, 1, 1]);
+    // As high as the slide, and all of its width is seen.
+    final wide = slides(1).single;
+    expect(wide.photos.single.box.height, eventSlideSize.height);
+    expect(
+      wide.photos.single.box.width + wide.spare,
+      closeTo(eventSlideSize.height, 1),
+    );
+    // Also of a photo as wide as a phone takes them.
+    final widest = slides(16 / 9).single;
+    expect(
+      widest.photos.single.box.width + widest.spare,
+      closeTo(eventSlideSize.height * 16 / 9, 1),
+    );
+    expect(slides(9 / 16).single.spare, 0);
+    // One to the left, the next to the right.
+    expect(
+      {for (final it in slides(1, 2)) it.isLeftwards},
+      {true, false},
+    );
   });
 
-  test('the photos of a slide cover it without lying over each other', () {
-    for (final count in [1, 2, 3]) {
-      final boxes = _slides(
-        _one(
-          EventSummaryStop(
-            photos: [for (var i = 0; i < count; i++) (id: '$i', aspect: 1.0)],
-          ),
+  test('a slide is up long enough to be read, and shorter among many', () {
+    double seconds(String text, [int photos = 1]) => _slides(
+      _one(
+        EventSummaryStop(
+          texts: [text],
+          photos: [
+            for (var i = 0; i < photos; i++)
+              EventSummaryPhoto('$i', aspect: 1.5),
+          ],
         ),
-      ).last.photos.map((it) => it.box).toList();
-      expect(
-        boxes.reduce((a, b) => a.expandToInclude(b)),
-        Offset.zero & eventSlideSize,
-      );
-      for (final (index, box) in boxes.indexed) {
-        expect(boxes.skip(index + 1).any(box.overlaps), isFalse);
+      ),
+    )[1].seconds;
+
+    expect(seconds('Loud. ' * 30), greaterThan(seconds('Loud.')));
+    expect(seconds('Loud.', 30), lessThan(seconds('Loud.')));
+  });
+
+  test('what is on a photo stands under what was said', () {
+    final slide = _slides(
+      _one(
+        const EventSummaryStop(
+          name: 'Quay',
+          time: '16:05',
+          texts: ['Late.'],
+          photos: [
+            EventSummaryPhoto('a', aspect: 1, caption: 'Crates on a quay.'),
+          ],
+        ),
+      ),
+    ).last;
+    expect(
+      wordsOn([slide]),
+      containsAllInOrder(['Quay', '16:05', 'Late.', 'Crates on a quay.']),
+    );
+  });
+
+  test('what is on the cover stands on its slide, over nothing', () {
+    const caption = 'Crates of fish on a snowy quay.';
+    const cover = EventSummaryPhoto('a', aspect: 1.5, caption: caption);
+    final slide = _slides(
+      _one(
+        const EventSummaryStop(time: '16:05', photos: [cover]),
+        cover: cover,
+      ),
+    ).first;
+
+    expect(wordsOn([slide]), contains(caption));
+    final boxes = [
+      for (final mark in slide.marks)
+        if (mark is WordsMark) mark.box,
+    ];
+    for (final (index, box) in boxes.indexed) {
+      for (final other in boxes.skip(index + 1)) {
+        expect(box.overlaps(other), isFalse);
       }
+    }
+  });
+
+  test('the map is flown over, from stop to stop', () {
+    final slide = _slides(
+      shareSummary(EventShareChoice.opening(shareSource)),
+    )[1];
+    final (:seconds, :at) = slide.flight!;
+    // And then it stands for long enough to be looked at.
+    expect(slide.seconds, greaterThan(seconds + 2));
+
+    Iterable<double> numbers(EventSummaryPage page) => [
+      for (final mark in page.marks)
+        if (mark is NumberMark) mark.shown,
+    ];
+    final first = at(0);
+    // Three on the map that are not there yet, and three in the list.
+    expect(numbers(first), [0, 0, 0, 1, 1, 1]);
+    expect(first.maps.single.names, 0);
+    expect(
+      first.maps.single.view.span,
+      greaterThan(slide.maps.single.view.span),
+    );
+
+    // It ends as the slide then stands, or that would be a jump.
+    final last = at(seconds);
+    expect(numbers(last), numbers(slide));
+    expect(last.maps.single.names, 1);
+    final (view, end) = (last.maps.single.view, slide.maps.single.view);
+    expect((view.centre - end.centre).distance, lessThan(1e-12));
+    expect(view.span, closeTo(end.span, 1e-12));
+    expect(wordsOn([last]), wordsOn([slide]));
+
+    // On the way no number lies over the list.
+    for (var time = 0.0; time < seconds; time += 0.1) {
+      final marks = at(time).marks;
+      final list = marks.whereType<NumberMark>().skip(3).first.box.top;
+      for (final mark in marks.whereType<NumberMark>().take(3)) {
+        if (mark.shown > 0) expect(mark.centre.dy, lessThan(list));
+      }
+    }
+  });
+
+  test('a panorama is cut where the user cut the cover', () {
+    const cover = EventSummaryPhoto('a', aspect: 4);
+    final slide = eventSummarySlides(
+      const EventSummary(
+        title: 'Gala',
+        when: 'Thu',
+        cover: cover,
+        coverCropX: 0.2,
+        stops: [
+          EventSummaryStop(photos: [cover]),
+        ],
+      ),
+      credit: '',
+    ).first;
+    expect(slide.spare, greaterThan(0));
+    expect(slide.back.photos.single.alignment, const Alignment(-0.6, 0));
+  });
+
+  test('words are apart from what they stand on, also where nothing moves', () {
+    final slides = _slides(
+      shareSummary(EventShareChoice.opening(shareSource)),
+    );
+    for (final slide in slides) {
+      expect(wordsOn([slide.back]), isEmpty);
+      expect(slide.back.photos.length, slide.photos.length);
+      expect(slide.back.maps.length, slide.maps.length);
+      expect(wordsOn([slide.front!]), wordsOn([slide]));
+      expect(slide.front!.ground.a, 0);
     }
   });
 

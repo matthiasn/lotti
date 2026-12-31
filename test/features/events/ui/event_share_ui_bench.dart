@@ -27,6 +27,9 @@ class EventShareBench {
   final List<({EventShareFormat format, String title, List<String> photos})>
   made = [];
   final List<Rect?> origins = [];
+
+  /// Whether whoever made the last file was told to stop.
+  bool wasCancelled = false;
   EventShareOutcome outcome = (isDone: true, name: 'Gala.pdf');
 
   /// Holds the making of the files until completed, or fails it.
@@ -59,17 +62,21 @@ class EventShareBench {
           eventPhotoReaderProvider.overrideWithValue(
             (_, _) => read == null ? Future.syncValue(photo.clone()) : read(),
           ),
-          eventShareFilesProvider.overrideWithValue((
+          eventShareFileProvider.overrideWithValue((
             pages, {
             required format,
             required title,
             required draw,
+            onProgress,
+            isCancelled,
           }) async {
+            onProgress?.call(0.5);
             await hold?.future;
+            wasCancelled = isCancelled!();
             made.add((format: format, title: title, photos: photosOn(pages)));
-            return [(name: '$title.pdf', bytes: Uint8List(1))];
+            return (name: '$title.pdf', bytes: Uint8List(1));
           }),
-          eventShareHandoverProvider.overrideWithValue((files, {origin}) async {
+          eventShareHandoverProvider.overrideWithValue((file, {origin}) async {
             origins.add(origin);
             return outcome;
           }),

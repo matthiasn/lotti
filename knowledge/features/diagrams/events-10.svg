@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 396" width="756" height="396" role="img" aria-labelledby="events-10-title events-10-desc" data-source-hash="35f0a15ecddbf2d7">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 396" width="756" height="396" role="img" aria-labelledby="events-10-title events-10-desc" data-source-hash="31c6441b9d1da3c7">
 <title id="events-10-title">Shown to somebody else</title>
 <desc id="events-10-desc">State machine covering Choosing, Making, HandingOver.</desc>
 <defs><style>
@@ -96,7 +96,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <rect class="mask" x="355" y="332" width="144" height="36" rx="3"/><text class="label" x="427" y="345.2" text-anchor="middle">tick, name a stop, PDF</text><text class="label" x="427" y="361.2" text-anchor="middle">or story</text>
 <rect class="mask" x="486" y="192" width="96" height="20" rx="3"/><text class="label" x="534" y="205.2" text-anchor="middle">Share or Save</text>
 <rect class="mask" x="24" y="184" width="148" height="36" rx="3"/><text class="label" x="98" y="197.2" text-anchor="middle">closed, nothing handed</text><text class="label" x="98" y="213.2" text-anchor="middle">over</text>
-<rect class="mask" x="280" y="118" width="72" height="20" rx="3"/><text class="label" x="316" y="131.2" text-anchor="middle">files made</text>
+<rect class="mask" x="284" y="118" width="68" height="20" rx="3"/><text class="label" x="318" y="131.2" text-anchor="middle">file made</text>
 <rect class="mask" x="610" y="192" width="120" height="20" rx="3"/><text class="label" x="670" y="205.2" text-anchor="middle">failed, and says so</text>
 <rect class="mask" x="324" y="266" width="112" height="20" rx="3"/><text class="label" x="380" y="279.2" text-anchor="middle">dialog dismissed</text>
 <rect class="mask" x="199" y="266" width="104" height="20" rx="3"/><text class="label" x="251" y="279.2" text-anchor="middle">shared or saved</text>
