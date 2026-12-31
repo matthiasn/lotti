@@ -145,9 +145,16 @@ class FakeAudioRecorderController extends AudioRecorderController {
   /// The `origin` of every `record`, in order.
   final recordOrigins = <RecordingOrigin?>[];
 
+  /// The `checkInDay` of every `record`, in order.
+  final recordDays = <DateTime?>[];
+
   final inlineHostVisibleLog = <bool>[];
   final categoryIds = <String?>[];
   int stopCalls = 0;
+
+  /// Holds a stopped take between its end and its entry, where the real
+  /// controller writes the entry.
+  Completer<void>? saveGate;
   int cancelCalls = 0;
   int pauseCalls = 0;
   int resumeCalls = 0;
@@ -169,7 +176,9 @@ class FakeAudioRecorderController extends AudioRecorderController {
     bool transcriptionHandledByCaller = false,
     bool Function()? shouldCancel,
     RecordingOrigin? origin,
+    DateTime? checkInDay,
   }) async {
+    recordDays.add(checkInDay);
     recordCalls.add((
       linkedId: linkedId,
       handledByCaller: transcriptionHandledByCaller,
@@ -184,6 +193,7 @@ class FakeAudioRecorderController extends AudioRecorderController {
       status: AudioRecorderStatus.recording,
       linkedId: linkedId,
       origin: origin,
+      checkInDay: checkInDay,
     );
     return null;
   }
@@ -200,6 +210,7 @@ class FakeAudioRecorderController extends AudioRecorderController {
         progress: Duration.zero,
         origin: null,
       );
+      await saveGate?.future;
       reportTakeEnded(stopResult);
       return stopResult;
     } finally {

@@ -9938,7 +9938,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalCheckInClose => 'Zavřít';
 
   @override
-  String get goalCheckInDayAction => 'Změnit den';
+  String get goalCheckInDayAction => 'Přesunout nahrávku';
 
   @override
   String get goalCheckInDayChange => 'Změnit den, o kterém toto hlášení je';
@@ -9947,7 +9947,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalCheckInDayRecorded => 'Den nahrávky';
 
   @override
-  String get goalCheckInDayTitle => 'O který den jde?';
+  String get goalCheckInDayTitle => 'Který den?';
 
   @override
   String goalCheckInDimensionsRated(int count) {
@@ -11025,6 +11025,193 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalPageLoadFailed => 'Stránka tohoto cíle se nenačetla.';
+
+  @override
+  String goalPanelAddTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Přidat k dnešku',
+        'yesterday': 'Přidat ke včerejšku',
+        'other': 'Přidat: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelAlreadyCounted => 'Už se počítá';
+
+  @override
+  String goalPanelAnotherFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Další nahrávka za dnešek',
+        'yesterday': 'Další nahrávka za včerejšek',
+        'other': 'Další nahrávka: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelConfirmFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Potvrdit za dnešek',
+        'yesterday': 'Potvrdit za včerejšek',
+        'other': 'Potvrdit: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCounted => 'Počítá se';
+
+  @override
+  String goalPanelCountedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Počítá se za dnešek',
+        'yesterday': 'Počítá se za včerejšek',
+        'other': 'Počítá se: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCountedWithout => 'Označeno jako splněné bez záznamu.';
+
+  @override
+  String goalPanelDiscardBody(String length) {
+    return 'Nahráno $length. Nejde to vrátit.';
+  }
+
+  @override
+  String get goalPanelDontCount => 'Nepočítat';
+
+  @override
+  String get goalPanelFullRecording => 'Celá nahrávka';
+
+  @override
+  String get goalPanelHereNow => 'Nahrávka je teď tady';
+
+  @override
+  String get goalPanelKeep => 'Ponechat';
+
+  @override
+  String goalPanelLastDays(int done, int days) {
+    return '$done z posledních $days dnů';
+  }
+
+  @override
+  String get goalPanelListen => 'Poslechnout';
+
+  @override
+  String get goalPanelMoveAfterStop => 'Po zastavení ji můžeš přesunout.';
+
+  @override
+  String get goalPanelMoveCounted =>
+      'Nic se nepřepíše. Počítá se za den, který vybereš.';
+
+  @override
+  String goalPanelMoveTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Přesunout na dnešek',
+        'yesterday': 'Přesunout na včerejšek',
+        'other': 'Přesunout: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelMoveWaiting => 'Nic se nepřepíše. Potvrdíš ji potom.';
+
+  @override
+  String get goalPanelNothingYet => 'Zatím nic';
+
+  @override
+  String get goalPanelOpenNote => 'Otevřít poznámku';
+
+  @override
+  String get goalPanelOwnWords => 'Tvými slovy';
+
+  @override
+  String goalPanelPausedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Pozastaveno za dnešek',
+        'yesterday': 'Pozastaveno za včerejšek',
+        'other': 'Pozastaveno: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Nahrát za dnešek',
+        'yesterday': 'Nahrát za včerejšek',
+        'other': 'Nahrát: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Nahrává se za dnešek',
+        'yesterday': 'Nahrává se za včerejšek',
+        'other': 'Nahrává se: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingWaiting(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Zkontrolovat nahrávku za dnešek',
+        'yesterday': 'Zkontrolovat nahrávku za včerejšek',
+        'other': 'Zkontrolovat nahrávku: $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelSavedAdd => 'Uloženo, ale zatím nepřidáno.';
+
+  @override
+  String get goalPanelSavedConfirm => 'Uloženo. Potvrď, aby se počítala.';
+
+  @override
+  String goalPanelSavedConfirmFirst(int count) {
+    return 'Uloženo. K potvrzení: 1 z $count.';
+  }
+
+  @override
+  String get goalPanelSummary => 'Shrnutí';
+
+  @override
+  String get goalPanelSummaryComing => 'Tvými slovy. Shrnutí je na cestě.';
 
   @override
   String goalPatternBusiestHour(String hour) {

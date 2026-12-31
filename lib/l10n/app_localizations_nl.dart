@@ -3096,7 +3096,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get audioRecordingDiscardDialogCancel => 'Blijf opnemen';
 
   @override
-  String get audioRecordingDiscardDialogConfirm => 'Gooien';
+  String get audioRecordingDiscardDialogConfirm => 'Weggooien';
 
   @override
   String get audioRecordingDiscardDialogTitle => 'Opname weggooien?';
@@ -9830,7 +9830,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalCheckInClose => 'Sluiten';
 
   @override
-  String get goalCheckInDayAction => 'Dag wijzigen';
+  String get goalCheckInDayAction => 'Opname verplaatsen';
 
   @override
   String get goalCheckInDayChange =>
@@ -9840,7 +9840,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalCheckInDayRecorded => 'De dag van de opname';
 
   @override
-  String get goalCheckInDayTitle => 'Over welke dag gaat dit?';
+  String get goalCheckInDayTitle => 'Welke dag?';
 
   @override
   String goalCheckInDimensionsRated(int count) {
@@ -10895,6 +10895,197 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalPageLoadFailed => 'De pagina van dit doel is niet geladen.';
+
+  @override
+  String goalPanelAddTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Toevoegen aan vandaag',
+        'yesterday': 'Toevoegen aan gisteren',
+        'other': 'Toevoegen aan $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelAlreadyCounted => 'Telt al mee';
+
+  @override
+  String goalPanelAnotherFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Nog een opname voor vandaag',
+        'yesterday': 'Nog een opname voor gisteren',
+        'other': 'Nog een opname voor $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelConfirmFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Bevestigen voor vandaag',
+        'yesterday': 'Bevestigen voor gisteren',
+        'other': 'Bevestigen voor $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCounted => 'Telt mee';
+
+  @override
+  String goalPanelCountedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Telt mee voor vandaag',
+        'yesterday': 'Telt mee voor gisteren',
+        'other': 'Telt mee voor $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCountedWithout =>
+      'Als gedaan gemarkeerd zonder check-in.';
+
+  @override
+  String goalPanelDiscardBody(String length) {
+    return '$length opgenomen. Dit is niet terug te halen.';
+  }
+
+  @override
+  String get goalPanelDontCount => 'Niet meetellen';
+
+  @override
+  String get goalPanelFullRecording => 'Hele opname';
+
+  @override
+  String get goalPanelHereNow => 'De opname staat nu hier';
+
+  @override
+  String get goalPanelKeep => 'Bewaren';
+
+  @override
+  String goalPanelLastDays(int done, int days) {
+    return '$done van de laatste $days dagen';
+  }
+
+  @override
+  String get goalPanelListen => 'Luisteren';
+
+  @override
+  String get goalPanelMoveAfterStop =>
+      'Je kunt hem verplaatsen na het stoppen.';
+
+  @override
+  String get goalPanelMoveCounted =>
+      'Er wordt niets vervangen. Hij telt voor de dag die je kiest.';
+
+  @override
+  String goalPanelMoveTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Verplaats naar vandaag',
+        'yesterday': 'Verplaats naar gisteren',
+        'other': 'Verplaats naar $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelMoveWaiting =>
+      'Er wordt niets vervangen. Je bevestigt daarna.';
+
+  @override
+  String get goalPanelNothingYet => 'Nog niets';
+
+  @override
+  String get goalPanelOpenNote => 'Notitie openen';
+
+  @override
+  String get goalPanelOwnWords => 'In jouw woorden';
+
+  @override
+  String goalPanelPausedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Gepauzeerd voor vandaag',
+        'yesterday': 'Gepauzeerd voor gisteren',
+        'other': 'Gepauzeerd voor $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Opnemen voor vandaag',
+        'yesterday': 'Opnemen voor gisteren',
+        'other': 'Opnemen voor $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Bezig met opnemen voor vandaag',
+        'yesterday': 'Bezig met opnemen voor gisteren',
+        'other': 'Bezig met opnemen voor $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingWaiting(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Bekijk de opname voor vandaag',
+        'yesterday': 'Bekijk de opname voor gisteren',
+        'other': 'Bekijk de opname voor $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelSavedAdd => 'Bewaard, maar nog niet toegevoegd.';
+
+  @override
+  String get goalPanelSavedConfirm => 'Bewaard. Bevestig om mee te tellen.';
+
+  @override
+  String goalPanelSavedConfirmFirst(int count) {
+    return 'Bewaard. 1 van $count te bevestigen.';
+  }
+
+  @override
+  String get goalPanelSummary => 'Samenvatting';
+
+  @override
+  String get goalPanelSummaryComing =>
+      'In jouw woorden. Er komt een samenvatting aan.';
 
   @override
   String goalPatternBusiestHour(String hour) {

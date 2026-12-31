@@ -19,7 +19,13 @@ import 'package:material_ui/material_ui.dart';
 /// and has not finished; when it finishes, or another recording starts, it
 /// folds back. One player for the app, so only one row is ever open.
 class RecordingPlayback extends ConsumerWidget {
-  const new(this.audio, {this.label, this.trailing, super.key});
+  const new(
+    this.audio, {
+    this.label,
+    this.trailing,
+    this.alignment = WrapAlignment.start,
+    super.key,
+  });
 
   final JournalAudio audio;
 
@@ -30,6 +36,9 @@ class RecordingPlayback extends ConsumerWidget {
   /// room, under it on a narrow row or at large text, and under the open
   /// player.
   final Widget? trailing;
+
+  /// Where the two sit on the line they share.
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,6 +75,7 @@ class RecordingPlayback extends ConsumerWidget {
           // A Wrap, so each action keeps its own width and the second
           // drops to a line of its own rather than squeezing the first.
           Wrap(
+            alignment: alignment,
             spacing: tokens.spacing.step4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [

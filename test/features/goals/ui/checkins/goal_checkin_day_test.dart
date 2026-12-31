@@ -2,9 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_checkin_panel.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_day.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +18,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
+import '../../helpers/goal_check_in_fixtures.dart';
 
 void main() {
   final recordedAt = DateTime(2027, 3, 4, 8, 30);
@@ -44,8 +50,12 @@ void main() {
   Future<void> pump(WidgetTester tester, GoalAudioCheckIn shown) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        GoalCheckInDayAction(checkIn: shown),
-        overrides: [journalRepositoryProvider.overrideWithValue(journal)],
+        GoalCheckInDayAction(agentId: 'agent-1', checkIn: shown),
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(journal),
+          // A goal without the check-in panel.
+          goalCheckInDaysProvider('agent-1').overrideWithValue(null),
+        ],
       ),
     );
     await tester.pump();
@@ -81,7 +91,7 @@ void main() {
     await pump(tester, checkIn());
 
     // A short label to read, the whole sentence for a screen reader.
-    expect(find.text('Change day'), findsOneWidget);
+    expect(find.text('Move recording'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Change the day this check-in is about'),
       findsOneWidget,
@@ -93,7 +103,7 @@ void main() {
     await pump(tester, checkIn());
     await open(tester);
 
-    expect(find.text('Which day is this about?'), findsOneWidget);
+    expect(find.text('Which day?'), findsOneWidget);
     for (final date in [
       'Thursday, March 4',
       'Wednesday, March 3',
@@ -132,7 +142,7 @@ void main() {
         onlyIf: any(named: 'onlyIf'),
       ),
     ).called(1);
-    expect(find.text('Which day is this about?'), findsNothing);
+    expect(find.text('Which day?'), findsNothing);
   });
 
   testWidgets('a recording filed under an earlier day marks that day, and '
@@ -201,7 +211,7 @@ void main() {
     expect(find.textContaining('try again'), findsNothing);
 
     await open(tester);
-    Navigator.of(tester.element(find.text('Which day is this about?'))).pop();
+    Navigator.of(tester.element(find.text('Which day?'))).pop();
     await tester.pumpAndSettle();
 
     verifyNever(
@@ -244,10 +254,15 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         GoalCheckInDayAction(
+          agentId: 'agent-1',
           checkIn: checkIn(),
           pickDay: ({required context, required checkIn}) => picked.future,
         ),
-        overrides: [journalRepositoryProvider.overrideWithValue(journal)],
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(journal),
+          // A goal without the check-in panel.
+          goalCheckInDaysProvider('agent-1').overrideWithValue(null),
+        ],
       ),
     );
     await tester.tap(find.byKey(const ValueKey('goal-checkin-day-a1')));
@@ -257,7 +272,11 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         const SizedBox.shrink(),
-        overrides: [journalRepositoryProvider.overrideWithValue(journal)],
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(journal),
+          // A goal without the check-in panel.
+          goalCheckInDaysProvider('agent-1').overrideWithValue(null),
+        ],
       ),
     );
     picked.complete(DateTime(2027, 3, 2));
@@ -312,5 +331,115 @@ void main() {
 
     expect(find.textContaining('try again'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  group('on a goal with the check-in panel', () {
+    late GoalRecordingStore store;
+    late GoalHabitDays habits;
+
+    final week = [
+      for (var day = 10; day <= 16; day++)
+        GoalCheckInDay(day: DateTime(2026, 8, day)),
+    ];
+    Finder pick(int day) => find.byKey(
+      ValueKey('goal-panel-pick-${DateTime(2026, 8, day).toIso8601String()}'),
+    );
+
+    Future<void> openPicker(WidgetTester tester) async {
+      store = GoalRecordingStore([
+        goalRecording('a1', DateTime(2026, 8, 13, 19), words: 'The ridge.'),
+      ]);
+      habits = GoalHabitDays({13});
+      final orchestrator = MockWakeOrchestrator();
+      when(
+        () => orchestrator.requestContentWake(
+          agentId: any(named: 'agentId'),
+          reason: any(named: 'reason'),
+          triggerTokens: any(named: 'triggerTokens'),
+        ),
+      ).thenReturn(true);
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          GoalCheckInDayAction(
+            agentId: kJournalAgentId,
+            checkIn: GoalAudioCheckIn(store.recording('a1')),
+          ),
+          overrides: [
+            journalRepositoryProvider.overrideWithValue(store),
+            goalHabitCompletionServiceProvider.overrideWithValue(habits),
+            wakeOrchestratorProvider.overrideWithValue(orchestrator),
+            goalCheckInEntriesProvider(
+              kJournalAgentId,
+            ).overrideWithValue(store.entries.value),
+            goalJournalProvider(
+              kJournalAgentId,
+            ).overrideWithValue((habitId: kJournalHabitId)),
+            goalCheckInDaysProvider(
+              kJournalAgentId,
+            ).overrideWithValue((week: week, older: const [])),
+          ],
+        ),
+      );
+      await tester.pump();
+      await open(tester);
+    }
+
+    testWidgets("offers the panel's days, and the count moves along", (
+      tester,
+    ) async {
+      await openPicker(tester);
+      expect(pick(10), findsOneWidget);
+      await tester.tap(pick(11));
+      await tester.pumpAndSettle();
+      expect(
+        GoalAudioCheckIn(store.recording('a1')).day,
+        DateTime(2026, 8, 11),
+      );
+      expect(habits.done, {11});
+    });
+
+    testWidgets('its own day keeps the count where it is', (tester) async {
+      await openPicker(tester);
+      await tester.tap(pick(13));
+      await tester.pumpAndSettle();
+      expect(
+        GoalAudioCheckIn(store.recording('a1')).day,
+        DateTime(2026, 8, 13),
+      );
+      expect(habits.done, {13});
+    });
+
+    testWidgets('the day still shown is picked again after another synced '
+        'in', (tester) async {
+      await openPicker(tester);
+      store.put(
+        goalRecording(
+          'a1',
+          DateTime(2026, 8, 13, 19),
+          day: DateTime(2026, 8, 11),
+          words: 'The ridge.',
+        ),
+      );
+      habits.done
+        ..clear()
+        ..add(11);
+      await tester.tap(pick(13));
+      await tester.pumpAndSettle();
+      expect(
+        GoalAudioCheckIn(store.recording('a1')).day,
+        DateTime(2026, 8, 13),
+      );
+      expect(habits.done, {13});
+    });
+
+    testWidgets('a move that could not be stored says so', (tester) async {
+      await openPicker(tester);
+      store.fails = true;
+      await tester.tap(pick(11));
+      await tester.pumpAndSettle();
+      expect(habits.done, {13});
+      expect(find.textContaining('try again'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 }

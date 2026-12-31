@@ -24,7 +24,7 @@ void main() {
     when(() => goals.goalIdForAgent('agent-2')).thenReturn('goal-2');
     when(() => agents.markReportStale(any())).thenAnswer((_) async {});
     when(
-      () => goals.onlyPhotosWritten(any(), any()),
+      () => goals.onlyUncounted(any(), any()),
     ).thenAnswer((_) async => false);
 
     notifier = GoalCheckInNotifier(
@@ -60,7 +60,7 @@ void main() {
     notifier.start(['agent-1', 'agent-2']);
     const batch = {'goal-1', 'goal-2', 'photo-1', 'recording-2'};
     when(
-      () => goals.onlyPhotosWritten('goal-1', batch),
+      () => goals.onlyUncounted('goal-1', batch),
     ).thenAnswer((_) async => true);
 
     await emit(batch);
@@ -68,7 +68,7 @@ void main() {
     verify(() => agents.markReportStale('agent-2')).called(1);
 
     when(
-      () => goals.onlyPhotosWritten('goal-1', any()),
+      () => goals.onlyUncounted('goal-1', any()),
     ).thenThrow(StateError('journal closed'));
     await emit({'goal-1', 'photo-1'});
     verify(() => agents.markReportStale('agent-1')).called(1);

@@ -6,6 +6,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
@@ -115,7 +116,8 @@ Future<({String goalId, String? categoryId})?> _goalCaptureTarget(
 ///   recording row ([ActionBarRecording]): beside the buttons when the bar
 ///   has the room, under them when not. The take is linked to the goal row
 ///   from [goalCaptureTargetProvider], never to the derived id, so it always
-///   lands on the goal's timeline.
+///   lands on the goal's timeline. Absent for a goal with the check-in
+///   panel, which records in place.
 /// * **Write a check-in** — opens the writing sheet ([onWrite]).
 /// * **Add** — the rest ([onAdd]): log today, reflect on today. Absent when
 ///   there is nothing else to add.
@@ -186,6 +188,7 @@ class _GoalActionBarState extends ConsumerState<GoalActionBar> {
     // pressed: the tap then starts at once.
     ref.watch(goalCaptureTargetProvider(widget.agentId));
     final goalEntryId = ref.watch(goalEntryIdProvider(widget.agentId));
+    final hasPanel = ref.watch(goalJournalProvider(widget.agentId)) != null;
     final question = ref.watch(goalOpenQuestionProvider(widget.agentId));
     final showQuestion =
         question != null &&
@@ -245,8 +248,9 @@ class _GoalActionBarState extends ConsumerState<GoalActionBar> {
               spacing.step4 + safeBottomInset,
             ),
             // No goal row reachable (the journal stack is down): nothing a
-            // take could be linked to, so no mic.
-            child: goalEntryId == null
+            // take could be linked to, so no mic. Nor for a goal whose
+            // check-in panel records, under the name of the day.
+            child: goalEntryId == null || hasPanel
                 ? actions(context, null)
                 : ActionBarRecording(
                     linkedId: goalEntryId,

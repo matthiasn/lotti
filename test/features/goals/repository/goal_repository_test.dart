@@ -234,8 +234,8 @@ void main() {
     });
   });
 
-  test('only photos written: every linked entry the batch names is a photo; '
-      'nothing named, or an entry that is gone, counts as news', () async {
+  test('nothing that counts was written: every linked entry the batch names '
+      'is a photo or waits to be confirmed; nothing named, or an entry that is gone, counts as news', () async {
     LinkedDbEntry link(String toId) => LinkedDbEntry(
       id: 'link-$toId',
       fromId: 'goal-1',
@@ -248,12 +248,17 @@ void main() {
       (_) => MockSelectable<LinkedDbEntry>([
         link('photo'),
         link('recording'),
+        link('unconfirmed'),
         link('gone'),
       ]),
     );
+    final waiting = audio('unconfirmed');
     final entries = {
       'photo': testImageEntry.copyWith(meta: meta('photo')),
       'recording': audio('recording'),
+      'unconfirmed': waiting.copyWith(
+        data: waiting.data.copyWith(unconfirmed: true),
+      ),
     };
     when(() => mockDb.getJournalEntitiesForIds(any())).thenAnswer(
       (call) async => [
@@ -262,9 +267,12 @@ void main() {
       ],
     );
     Future<bool> only(Set<String> batch) =>
-        repository.onlyPhotosWritten('goal-1', {'goal-1', ...batch});
+        repository.onlyUncounted('goal-1', {'goal-1', ...batch});
 
     expect(await only({'photo'}), isTrue);
+    expect(await only({'unconfirmed'}), isTrue);
+    expect(await only({'photo', 'unconfirmed'}), isTrue);
+    expect(await only({'recording', 'unconfirmed'}), isFalse);
     // Somebody else's photo beside a check-in, or beside a removed link.
     expect(await only({'photo', 'recording'}), isFalse);
     expect(await only({'unrelated-photo', 'recording'}), isFalse);

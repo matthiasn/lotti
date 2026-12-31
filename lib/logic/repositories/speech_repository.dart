@@ -61,6 +61,11 @@ class SpeechRepository {
         dateTo: audioNote.createdAt.add(audioNote.duration),
         dateFrom: audioNote.createdAt,
         dayContext: audioNote.dayContext,
+        referencedDay: switch (audioNote.checkInDay) {
+          final day? => DateTime.utc(day.year, day.month, day.day),
+          null => null,
+        },
+        unconfirmed: audioNote.checkInDay == null ? null : true,
       );
 
       final dateFrom = audioData.dateFrom;

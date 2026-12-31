@@ -244,6 +244,11 @@ abstract class AudioData with _$AudioData {
     /// keeps. Null for a recording nobody filed, which reads as its own day.
     @JsonKey(includeIfNull: false) DateTime? referencedDay,
 
+    /// True while a goal check-in recorded for [referencedDay] waits for the
+    /// user to confirm it (ADR 0251): it is kept, synced and transcribed, and
+    /// counts for nothing. Null for every other recording.
+    @JsonKey(includeIfNull: false) bool? unconfirmed,
+
     /// The passage worth hearing again, chosen by an agent or the user. Null
     /// while nobody has looked for one.
     @JsonKey(includeIfNull: false) AudioHighlight? highlight,
@@ -507,6 +512,16 @@ extension JournalEntityExtension on JournalEntity {
   /// leaves it out.
   bool get hasOwnTaskSection =>
       this is Task || this is PullRequestEntry || this is TaskDocumentEntry;
+
+  /// What a write of this entry tells [parentId], an entry it is linked to,
+  /// when it is nothing that counts there: a photo, or a recording not
+  /// confirmed yet.
+  String? uncountedNotification(String parentId) => switch (this) {
+    JournalImage() => linkedPhotoNotification(parentId),
+    JournalAudio(:final data) when data.unconfirmed ?? false =>
+      linkedUnconfirmedNotification(parentId),
+    _ => null,
+  };
 
   Set<String> get affectedIds {
     final ids = <String>{id};

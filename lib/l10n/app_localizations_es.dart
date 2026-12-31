@@ -9893,7 +9893,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goalCheckInClose => 'Cerrar';
 
   @override
-  String get goalCheckInDayAction => 'Cambiar día';
+  String get goalCheckInDayAction => 'Mover grabación';
 
   @override
   String get goalCheckInDayChange =>
@@ -9903,7 +9903,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goalCheckInDayRecorded => 'El día de la grabación';
 
   @override
-  String get goalCheckInDayTitle => '¿De qué día se trata?';
+  String get goalCheckInDayTitle => '¿Qué día?';
 
   @override
   String goalCheckInDimensionsRated(int count) {
@@ -10978,6 +10978,194 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalPageLoadFailed => 'La página de este objetivo no se cargó.';
+
+  @override
+  String goalPanelAddTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Añadir a hoy',
+        'yesterday': 'Añadir a ayer',
+        'other': 'Añadir al $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelAlreadyCounted => 'Ya cuenta';
+
+  @override
+  String goalPanelAnotherFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Otra grabación para hoy',
+        'yesterday': 'Otra grabación para ayer',
+        'other': 'Otra grabación para el $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelConfirmFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Confirmar para hoy',
+        'yesterday': 'Confirmar para ayer',
+        'other': 'Confirmar para el $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCounted => 'Cuenta';
+
+  @override
+  String goalPanelCountedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Cuenta para hoy',
+        'yesterday': 'Cuenta para ayer',
+        'other': 'Cuenta para el $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCountedWithout => 'Marcado como hecho sin registro.';
+
+  @override
+  String goalPanelDiscardBody(String length) {
+    return '$length grabados. No se pueden recuperar.';
+  }
+
+  @override
+  String get goalPanelDontCount => 'No contar';
+
+  @override
+  String get goalPanelFullRecording => 'Grabación completa';
+
+  @override
+  String get goalPanelHereNow => 'La grabación está aquí ahora';
+
+  @override
+  String get goalPanelKeep => 'Conservarla';
+
+  @override
+  String goalPanelLastDays(int done, int days) {
+    return '$done de los últimos $days días';
+  }
+
+  @override
+  String get goalPanelListen => 'Escuchar';
+
+  @override
+  String get goalPanelMoveAfterStop => 'Podrás moverla cuando pares.';
+
+  @override
+  String get goalPanelMoveCounted =>
+      'No se reemplaza nada. Cuenta para el día que elijas.';
+
+  @override
+  String goalPanelMoveTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Pasarla a hoy',
+        'yesterday': 'Pasarla a ayer',
+        'other': 'Pasarla al $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelMoveWaiting =>
+      'No se reemplaza nada. Luego la confirmas.';
+
+  @override
+  String get goalPanelNothingYet => 'Nada todavía';
+
+  @override
+  String get goalPanelOpenNote => 'Abrir nota';
+
+  @override
+  String get goalPanelOwnWords => 'En tus palabras';
+
+  @override
+  String goalPanelPausedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'En pausa para hoy',
+        'yesterday': 'En pausa para ayer',
+        'other': 'En pausa para el $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Grabar para hoy',
+        'yesterday': 'Grabar para ayer',
+        'other': 'Grabar para el $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Grabando para hoy',
+        'yesterday': 'Grabando para ayer',
+        'other': 'Grabando para el $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingWaiting(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Revisa la grabación para hoy',
+        'yesterday': 'Revisa la grabación para ayer',
+        'other': 'Revisa la grabación para el $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelSavedAdd => 'Guardada, pero aún sin añadir.';
+
+  @override
+  String get goalPanelSavedConfirm => 'Guardada. Confirma para que cuente.';
+
+  @override
+  String goalPanelSavedConfirmFirst(int count) {
+    return 'Guardada. 1 de $count por confirmar.';
+  }
+
+  @override
+  String get goalPanelSummary => 'Resumen';
+
+  @override
+  String get goalPanelSummaryComing => 'En tus palabras. Llega un resumen.';
 
   @override
   String goalPatternBusiestHour(String hour) {

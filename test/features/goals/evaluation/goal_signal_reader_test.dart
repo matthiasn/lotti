@@ -1553,6 +1553,39 @@ void main() {
           ),
         );
 
+    test('a recording filed under an earlier day counts there, and one the '
+        'user has not confirmed counts nowhere', () async {
+      final today = DateTime(2026, 8, 8, 9);
+      JournalEntity filed(String id, {bool? unconfirmed}) {
+        final made =
+            recording(id, today, const Duration(minutes: 2)) as JournalAudio;
+        return made.copyWith(
+          data: made.data.copyWith(
+            referencedDay: DateTime.utc(2026, 8, 7),
+            unconfirmed: unconfirmed,
+          ),
+        );
+      }
+
+      final entities = [filed('counts'), filed('waits', unconfirmed: true)];
+      when(() => journalDb.linksFromIds([goalId])).thenReturn(
+        MockSelectable<LinkedDbEntry>([
+          for (final entity in entities) link(entity.meta.id),
+        ]),
+      );
+      when(
+        () => journalDb.getJournalEntitiesForIds(any()),
+      ).thenAnswer((_) async => entities);
+
+      final window = await reader.read(
+        criteria: criterion,
+        reference: reference,
+        goalEntryId: goalId,
+      );
+
+      expect(window.checkInDailyMinutes, {DateTime.utc(2026, 8, 7): 2});
+    });
+
     test("sums each day's check-ins into minutes, counting only what the "
         'rail shows as a check-in', () async {
       final today = DateTime(2026, 8, 8, 9);
@@ -1719,10 +1752,10 @@ void main() {
       linkedPhotoNotification('goal-row'),
     };
 
-    expect(goalRowWrittenByPhoto(photo, 'goal-row'), isTrue);
+    expect(goalRowOnlyUncounted(photo, 'goal-row'), isTrue);
     // A link to the goal changed while an unrelated photo was written.
     expect(
-      goalRowWrittenByPhoto({
+      goalRowOnlyUncounted({
         'goal-row',
         'recording-1',
         linkNotification,
@@ -1732,7 +1765,7 @@ void main() {
       isFalse,
     );
     for (final checkIn in [audioNotification, textEntryNotification]) {
-      expect(goalRowWrittenByPhoto({...photo, checkIn}, 'goal-row'), isFalse);
+      expect(goalRowOnlyUncounted({...photo, checkIn}, 'goal-row'), isFalse);
     }
   });
 }

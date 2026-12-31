@@ -110,8 +110,11 @@ class AutomaticPromptTrigger {
       final recording = await ref
           .read(journalDbProvider)
           .journalEntityById(entryId);
+      // A goal check-in the user has not confirmed is no news to the coach
+      // yet; confirming it wakes the coach.
       if (recording is JournalAudio &&
-          recording.pendingCorrections.isNotEmpty) {
+          (recording.pendingCorrections.isNotEmpty ||
+              (recording.data.unconfirmed ?? false))) {
         return;
       }
 

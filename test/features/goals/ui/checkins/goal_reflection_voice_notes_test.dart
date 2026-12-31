@@ -3,12 +3,17 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_checkin_panel.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_reflection_voice_notes.dart';
+import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
+import '../../../relationships/helpers/check_in_speech_fakes.dart';
 
 void main() {
   final today = DateTime(2026, 8, 18, 9);
@@ -35,13 +40,9 @@ void main() {
         ),
       );
 
-  late List<String> recorded;
-  late List<String?> recordedCategories;
+  late FakeAudioRecorderController recorder;
 
-  setUp(() {
-    recorded = [];
-    recordedCategories = [];
-  });
+  setUp(() => recorder = FakeAudioRecorderController());
 
   Future<void> pump(
     WidgetTester tester, {
@@ -50,6 +51,7 @@ void main() {
     String? captureTarget = 'goal-1',
     String? goalCategoryId,
     bool enabled = true,
+    GoalJournal? journal,
   }) => withClock(
     Clock.fixed(today.add(const Duration(hours: 2))),
     // The settle pump belongs INSIDE the fixed clock, not after it. The
@@ -64,11 +66,6 @@ void main() {
             agentId: 'agent-1',
             day: day,
             enabled: enabled,
-            openRecorder: (context, {required goalEntryId, categoryId}) async {
-              recorded.add(goalEntryId);
-              recordedCategories.add(categoryId);
-              return 'audio-1';
-            },
           ),
           overrides: [
             goalCheckInEntriesProvider('agent-1').overrideWithValue(entries),
@@ -78,6 +75,8 @@ void main() {
             goalCategoryIdProvider(
               'agent-1',
             ).overrideWith((ref) async => goalCategoryId),
+            goalJournalProvider('agent-1').overrideWithValue(journal),
+            audioRecorderControllerProvider.overrideWith(() => recorder),
           ],
         ),
       );
@@ -164,37 +163,59 @@ void main() {
     expect(find.text('Add a voice note'), findsNothing);
   });
 
-  testWidgets('adding a voice note links it to the goal', (tester) async {
-    await pump(tester, day: today);
-    await tester.pump();
+  /// Starts a voice note from the sheet, on the reflected morning.
+  Future<void> record(WidgetTester tester) => withClock(
+    Clock.fixed(today.add(const Duration(hours: 2))),
+    () async {
+      await tester.tap(
+        find.byKey(const ValueKey('goal-reflection-add-voice-note')),
+      );
+      await tester.pump();
+      await tester.pump();
+    },
+  );
 
-    await tester.tap(
-      find.byKey(const ValueKey('goal-reflection-add-voice-note')),
-    );
-    await tester.pump();
-
-    // Linked immediately, so a dismissed sheet cannot orphan the recording —
-    // and the link is what makes the recorder's stop path transcribe it as a
-    // check-in.
-    expect(recorded, ['goal-1']);
-    // A goal in no category files its voice note in none.
-    expect(recordedCategories, [null]);
-  });
-
-  // The reflection's voice note used to open the recorder with no category,
-  // so it was filed uncategorized even when the goal had one — unlike every
-  // check-in recorded from the composer.
-  testWidgets("a voice note is filed in the goal's category", (tester) async {
+  testWidgets('a voice note records in the sheet, linked to the goal and in '
+      "the goal's category, until it is stopped", (tester) async {
     await pump(tester, day: today, goalCategoryId: 'cat-fitness');
     await tester.pump();
+    await record(tester);
 
-    await tester.tap(
-      find.byKey(const ValueKey('goal-reflection-add-voice-note')),
-    );
+    expect(recorder.recordCalls.single.linkedId, 'goal-1');
+    // The app writes the words down, as for every check-in.
+    expect(recorder.recordCalls.single.handledByCaller, isFalse);
+    expect(recorder.categoryIds, ['cat-fitness']);
+    // It used to run in the strip under the sheet, where nothing showed it.
+    expect(find.byType(InlineRecorder), findsOneWidget);
+    expect(find.text('Recording'), findsOneWidget);
+    expect(find.text('Add a voice note'), findsNothing);
+
+    await withClock(Clock.fixed(today.add(const Duration(hours: 2))), () async {
+      await tester.tap(find.byIcon(LottiIconsFilled.square));
+      await tester.pump();
+      await tester.pump();
+    });
+    expect(recorder.stopCalls, 1);
+    expect(find.text('Add a voice note'), findsOneWidget);
+  });
+
+  testWidgets('a take that could not start is told and leaves the sheet '
+      'ready for another', (tester) async {
+    recorder.recordFailure = AudioRecordingFailure.permissionDenied;
+    await pump(tester, day: today);
     await tester.pump();
+    await record(tester);
+    await tester.pump(const Duration(seconds: 1));
 
-    expect(recorded, ['goal-1']);
-    expect(recordedCategories, ['cat-fitness']);
+    expect(find.byType(InlineRecorder), findsNothing);
+    expect(find.text('Open settings'), findsOneWidget);
+  });
+
+  testWidgets('a goal with the check-in panel records there, not '
+      'here', (tester) async {
+    await pump(tester, day: today, journal: (habitId: 'habit-1'));
+    await tester.pump();
+    expect(find.text('Add a voice note'), findsNothing);
   });
 
   testWidgets('a disabled sheet offers no capture', (tester) async {
@@ -230,5 +251,23 @@ void main() {
     expect(label().style?.color, tokens.colors.interactive.hover);
     await gesture.moveTo(Offset.zero);
     await tester.pump();
+  });
+
+  testWidgets('a take that runs past midnight keeps its controls', (
+    tester,
+  ) async {
+    await pump(tester, day: today);
+    await tester.tap(
+      find.byKey(const ValueKey('goal-reflection-add-voice-note')),
+    );
+    await tester.pump();
+    expect(find.byType(InlineRecorder), findsOneWidget);
+
+    await withClock(Clock.fixed(today.add(const Duration(days: 1))), () async {
+      tester.element(find.byType(GoalReflectionVoiceNotes)).markNeedsBuild();
+      await tester.pump();
+    });
+    expect(find.byType(InlineRecorder), findsOneWidget);
+    expect(recorder.stopCalls, 0);
   });
 }

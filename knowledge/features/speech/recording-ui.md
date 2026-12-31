@@ -5,7 +5,7 @@ description: "The one recorder every surface wears — a level line over a timed
 resource: ../../../lib/features/speech/ui/widgets/recording
 tags: [speech, ui, recorder, recording-strip, visualization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-26T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T14:45:00Z }
 stale_after: 2027-04-02
 sources:
   - id: src
@@ -382,7 +382,8 @@ swells once (`GlassRecordButton.arrivalDuration`), not under reduced motion.
 
 [`InlineRecorder`](../../../lib/features/speech/ui/widgets/recording/inline_recorder.dart)
 is the recorder a check-in draws in place — a person's check-in composer and
-page. It starts the app-wide
+page, a goal's daily check-in panel and the voice notes of its reflection sheet.
+It starts the app-wide
 `AudioRecorderController` on mount — the user already pressed a mic or
 *Dictate*, so no surface asks for a second tap — with the subject as
 `linkedId`, captures the take's origin as the strip does, marks the take as
@@ -430,9 +431,14 @@ start; there is no host flag that skips it. A recorder mounted on a host that
 is already on its way out (a popped route is mounted until its exit
 animation ends) does nothing at all: it neither hides the strip nor starts a
 take behind a sheet that is gone. Dismissing the host mid-take does not stop
-it — the host hands the take to the strip
-(`setInlineHostVisible(visible: false)`) and it is stopped from there, with
-the strip's Stop.
+it. The recorder hands a take it drew to the strip
+(`setInlineHostVisible(visible: false)`) when it is disposed or when its page
+goes behind another tab (`TickerMode`), and draws it again when the page is
+back. The strip's Stop ends it meanwhile.
+
+*Discard* pauses the take while its question stands, and *Keep recording*
+resumes it. `checkInDay` files the take under a day and leaves it unconfirmed
+([Goal agents](../goals.md#the-daily-check-in-panel)).
 
 `spokenClockLabel` reads a take's length to assistive technology in words.
 `appSettingsOpenerProvider` (`speech/state/app_settings_opener.dart`) is the
@@ -447,6 +453,7 @@ settings* goes through, on every surface.
 | Task, entry, project, goal and person action bars (tasks, logbook entries, events, projects, goals and their check-in history, people) | The mic becomes the round Stop at the end of a recording row beside the actions when the bar has the room, under them when not — the live dot, the level, the time as words, pause, Stop — flying there when the take starts and back when it ends; the bar never moves for the save |
 | Desktop sidebar activity | A red mic metric with the time, folded; unfolded, the recording card — subject, time, discard ✕, Stop — whose body takes the user back. Not on Flatpak |
 | Check-in page dock | The stage embedded in place by `CheckInInlineRecorder` (the person's wrapper over `InlineRecorder`), with its own status line in the stage's notice slot (`showStatus`: `● Recording` / `Paused` in the composer header's grammar, a live region), since no header above it says so |
+| Goal check-in panel | The stage in place, under the day and the line *Recording for …* or *Paused for …*; the day's tile in the week above turns to the alert colour |
 | Check-in composer and *Speak about …* sheet from a People row | The stage, under the composer's header and its status line, or under the sheet's title |
 | Chat and dictation fields | The same bars in the field's own row: ✕, a red dot, the time, the bars, ✓ Done — the take becomes words in the field, not an entry, so Done is a check rather than Stop |
 | Task, entry, event, project, goal and person action bars | `GlassRecordButton`: the accent-ringed mic takes the alert fill while a session linked to *that* subject is recording or paused, and swells once when the strip brings the user back to it — **no level, no time** |

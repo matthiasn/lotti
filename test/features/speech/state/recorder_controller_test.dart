@@ -355,6 +355,38 @@ void main() {
             as String?;
       }
 
+      test('a take recorded for a day is saved as a check-in for it, waiting '
+          'to be confirmed; the next take is ordinary again', () async {
+        final controller = container.read(
+          audioRecorderControllerProvider.notifier,
+        );
+        AudioData saved() =>
+            (verify(
+                      () => mockPersistence.createDbEntity(
+                        captureAny(),
+                        linkedId: any(named: 'linkedId'),
+                      ),
+                    ).captured.single
+                    as JournalAudio)
+                .data;
+
+        await controller.record(checkInDay: DateTime(2024, 3, 14));
+        expect(
+          container.read(audioRecorderControllerProvider).checkInDay,
+          DateTime(2024, 3, 14),
+        );
+        await controller.stop();
+        final checkIn = saved();
+        expect(checkIn.referencedDay, DateTime.utc(2024, 3, 14));
+        expect(checkIn.unconfirmed, isTrue);
+
+        await controller.record();
+        await controller.stop();
+        final ordinary = saved();
+        expect(ordinary.referencedDay, isNull);
+        expect(ordinary.unconfirmed, isNull);
+      });
+
       test(
         'category set before stop is persisted on the created entry',
         () async {

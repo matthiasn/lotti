@@ -140,6 +140,7 @@ _AudioData _$AudioDataFromJson(Map<String, dynamic> json) => _AudioData(
   referencedDay: json['referencedDay'] == null
       ? null
       : DateTime.parse(json['referencedDay'] as String),
+  unconfirmed: json['unconfirmed'] as bool?,
   highlight: json['highlight'] == null
       ? null
       : AudioHighlight.fromJson(json['highlight'] as Map<String, dynamic>),
@@ -158,6 +159,7 @@ Map<String, dynamic> _$AudioDataToJson(_AudioData instance) =>
       'transcriptTimings': instance.transcriptTimings,
       'dayContext': instance.dayContext,
       'referencedDay': ?instance.referencedDay?.toIso8601String(),
+      'unconfirmed': ?instance.unconfirmed,
       'highlight': ?instance.highlight,
     };
 

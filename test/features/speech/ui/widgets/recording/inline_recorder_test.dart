@@ -458,8 +458,12 @@ void main() {
       findsOneWidget,
     );
 
+    // Nothing is recorded while the question stands.
+    expect((recorder.pauseCalls, recorder.resumeCalls), (1, 0));
+
     await tester.tap(find.text('Keep recording'));
     await settleModal(tester);
+    expect((recorder.pauseCalls, recorder.resumeCalls), (1, 1));
     expect(recorder.cancelCalls, 0);
     expect(discarded, 0);
 
@@ -642,12 +646,91 @@ void main() {
 
   // The sheet brings the indicator back once it has closed; the recorder
   // itself leaves the recording running, the recording sheet's own rule.
-  testWidgets('leaving neither stops nor discards the recording', (
+  testWidgets('leaving neither stops nor discards the recording: the strip '
+      'has it', (
     tester,
   ) async {
     await pump(tester);
     await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
     expect(recorder.stopCalls, 0);
     expect(recorder.cancelCalls, 0);
+    // The strip shows it from here on: no take runs unseen.
+    expect(recorder.inlineHostVisibleLog, [true, false]);
+  });
+
+  testWidgets('behind another tab the strip has the take; back on screen it is '
+      'drawn here again', (tester) async {
+    final onScreen = ValueNotifier(true);
+    addTearDown(onScreen.dispose);
+    recorder = FakeAudioRecorderController();
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        ValueListenableBuilder(
+          valueListenable: onScreen,
+          builder: (context, enabled, child) =>
+              TickerMode(enabled: enabled, child: child!),
+          child: InlineRecorder(
+            linkedId: 'person-1',
+            categoryId: 'category-7',
+            checkInDay: DateTime(2026, 8, 15),
+            onRecorded: (_, _) {},
+            onDiscarded: () {},
+            onFailed: failed.add,
+          ),
+        ),
+        overrides: [
+          audioRecorderControllerProvider.overrideWith(() => recorder),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(recorder.recordDays, [DateTime(2026, 8, 15)]);
+
+    onScreen.value = false;
+    await tester.pump();
+    onScreen.value = true;
+    await tester.pump();
+    expect(recorder.inlineHostVisibleLog, [true, false, true]);
+    expect(recorder.stopCalls, 0);
+  });
+
+  testWidgets('a take that starts once the page went behind another tab is the '
+      "strip's until the page is back", (tester) async {
+    final onScreen = ValueNotifier(true);
+    addTearDown(onScreen.dispose);
+    recorder = FakeAudioRecorderController()..recordGate = Completer<void>();
+    await tester.pumpWidget(
+      makeTestableWidgetWithScaffold(
+        ValueListenableBuilder(
+          valueListenable: onScreen,
+          builder: (context, enabled, child) =>
+              TickerMode(enabled: enabled, child: child!),
+          child: InlineRecorder(
+            linkedId: 'person-1',
+            categoryId: 'category-7',
+            checkInDay: DateTime(2026, 8, 15),
+            onRecorded: (_, _) {},
+            onDiscarded: () {},
+            onFailed: failed.add,
+          ),
+        ),
+        overrides: [
+          audioRecorderControllerProvider.overrideWith(() => recorder),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(recorder.recordDays, [DateTime(2026, 8, 15)]);
+
+    onScreen.value = false;
+    await tester.pump();
+    recorder.recordGate!.complete();
+    await tester.pump();
+    expect(recorder.inlineHostVisibleLog, [true, false]);
+    onScreen.value = true;
+    await tester.pump();
+    expect(recorder.inlineHostVisibleLog, [true, false, true]);
+    expect(recorder.stopCalls, 0);
   });
 }

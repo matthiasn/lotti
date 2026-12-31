@@ -107,11 +107,12 @@ class GoalCheckInNotifier {
     }
   }
 
-  /// A photo linked to the goal is no news to its coach. A failed read counts
+  /// A photo linked to the goal, or a recording not confirmed yet, is no news
+  /// to its coach. A failed read counts
   /// as news.
-  Future<bool> _onlyPhotos(String goalId, Set<String> affectedIds) async {
+  Future<bool> _onlyUncounted(String goalId, Set<String> affectedIds) async {
     try {
-      return await _goals.onlyPhotosWritten(goalId, affectedIds);
+      return await _goals.onlyUncounted(goalId, affectedIds);
     } on Object {
       return false;
     }
@@ -128,7 +129,7 @@ class GoalCheckInNotifier {
         ..forEach(_readTasks);
       final stale = {
         for (final goalId in written)
-          if (!await _onlyPhotos(goalId, affectedIds)) goalId,
+          if (!await _onlyUncounted(goalId, affectedIds)) goalId,
         for (final MapEntry(key: goalId, value: taskIds)
             in _taskIdsByGoalId.entries)
           if (taskIds.any(affectedIds.contains)) goalId,

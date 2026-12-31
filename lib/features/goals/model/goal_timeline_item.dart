@@ -49,10 +49,11 @@ sealed class GoalCheckIn extends GoalTimelineItem {
 /// timeline and the check-in time criterion, so what the rail shows is what
 /// the goal counts. A deleted entry stays linked (links are not tombstoned
 /// with their entry), so it is dropped here; a written entry needs words,
-/// while a recording counts from the moment it is saved, before any
-/// transcript lands.
+/// while a recording counts before any transcript lands: from the moment it
+/// is saved, or, recorded for a day on the goal's panel, from the moment the
+/// user confirms it (ADR 0251).
 GoalCheckIn? goalCheckInFrom(JournalEntity entity) {
-  if (entity.isDeleted) return null;
+  if (entity.isDeleted || isUnconfirmedCheckIn(entity)) return null;
   return switch (entity) {
     final JournalAudio audio => GoalAudioCheckIn(audio),
     final JournalEntry entry
@@ -61,6 +62,10 @@ GoalCheckIn? goalCheckInFrom(JournalEntity entity) {
     _ => null,
   };
 }
+
+/// Whether [entity] is a recording still waiting for the user to confirm it.
+bool isUnconfirmedCheckIn(JournalEntity entity) =>
+    entity is JournalAudio && (entity.data.unconfirmed ?? false);
 
 /// The time a check-in entry stands for, read from its own span.
 ///

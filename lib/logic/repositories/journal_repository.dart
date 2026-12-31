@@ -404,37 +404,38 @@ class JournalRepository {
     DateTime day, {
     bool onlyIfUnset = false,
     bool Function(JournalAudio stored)? onlyIf,
-  }) async {
-    try {
-      // Reset per run: the update can call this again on a newer version.
-      var taken = false;
-      final written = await _services.persistenceLogic().updateEntity(
-        journalEntityId,
-        (stored) {
-          taken = false;
-          if (stored is! JournalAudio ||
-              (onlyIfUnset && stored.data.referencedDay != null) ||
-              !(onlyIf?.call(stored) ?? true)) {
-            return null;
-          }
-          taken = true;
-          return stored.copyWith(
-            data: stored.data.copyWith(
+  }) {
+    return updateAudioData(
+      journalEntityId,
+      (stored) =>
+          (onlyIfUnset && stored.data.referencedDay != null) ||
+              !(onlyIf?.call(stored) ?? true)
+          ? null
+          : stored.data.copyWith(
               referencedDay: DateTime.utc(day.year, day.month, day.day),
             ),
-          );
-        },
-      );
-      return taken && written;
-    } catch (exception, stackTrace) {
-      _services.domainLogger().error(
-        LogDomain.persistence,
-        exception,
-        stackTrace: stackTrace,
-        subDomain: 'setAudioReferencedDay',
-      );
-      return false;
-    }
+      subDomain: 'setAudioReferencedDay',
+    );
+  }
+
+  /// Applies [change] to the data of the recording [journalEntityId] as it is
+  /// stored; null leaves it. Returns whether the change is now stored: false
+  /// for no recording, a declined or a failed write.
+  Future<bool> updateAudioData(
+    String journalEntityId,
+    AudioData? Function(JournalAudio stored) change, {
+    String subDomain = 'updateAudioData',
+  }) async {
+    // Reset per run: the update can call this again on a newer version.
+    var taken = false;
+    final written = await _update(journalEntityId, (stored) {
+      final data = stored is JournalAudio ? change(stored) : null;
+      taken = data != null;
+      return data == null
+          ? null
+          : (stored as JournalAudio).copyWith(data: data);
+    }, subDomain: subDomain);
+    return taken && written;
   }
 
   /// Creates a new text journal entry from `entryText`, optionally linked to

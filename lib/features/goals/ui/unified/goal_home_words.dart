@@ -10,6 +10,9 @@ String goalHomeCountLabel(AppLocalizations messages, GoalHomeCount count) =>
         count.done,
         count.target,
       ),
+      // Asked for every day, the days are the target: said once.
+      GoalWindowRollingDays(count: final days) when days == count.target =>
+        messages.goalPanelLastDays(count.done, days),
       GoalWindowRollingDays(count: final days) => messages.goalHomeCountDays(
         count.done,
         count.target,

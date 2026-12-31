@@ -456,6 +456,24 @@ void main() {
       verifyNever(() => mockSubjectAgentResolver(subjectId));
     });
 
+    test('does not tell the coach about a check-in the user has not '
+        'confirmed', () async {
+      const subjectId = 'goal-unconfirmed';
+      await stubHandledTranscription(subjectId, entity: testTask);
+      when(() => mockJournalDb.journalEntityById(entryId)).thenAnswer(
+        (_) async => testAudioEntry.copyWith(
+          data: testAudioEntry.data.copyWith(unconfirmed: true),
+        ),
+      );
+
+      await trigger().triggerAutomaticPrompts(
+        entryId,
+        linkedSubjectId: subjectId,
+      );
+
+      verifyNever(() => mockSubjectAgentResolver(subjectId));
+    });
+
     // A run that reports an error saved no transcript: waking the agent
     // spends an inference on a subject that has nothing new to read.
     test('does not wake when the transcription run failed', () async {

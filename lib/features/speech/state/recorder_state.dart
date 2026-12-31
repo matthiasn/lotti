@@ -42,6 +42,10 @@ abstract class AudioRecorderState with _$AudioRecorderState {
 
     /// Where the running take was started; null while nothing records.
     RecordingOrigin? origin,
+
+    /// The day the running take is a goal check-in for; null for every other
+    /// take.
+    DateTime? checkInDay,
   }) = _AudioRecorderState;
 }
 

@@ -1,13 +1,10 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/ai_response_type.dart';
-import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
-import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
@@ -262,19 +259,6 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
     ),
   );
 
-  void _retry(String entryId) => unawaited(
-    ref.read(
-      triggerSkillProvider((
-        entityId: entryId,
-        skillId: skillTranscribeContextId,
-        linkedTaskId: null,
-        referenceImages: null,
-        overrideModelId: null,
-        geminiThinkingMode: null,
-      )).future,
-    ),
-  );
-
   Widget _row(
     BuildContext context,
     GoalTimelineItem item,
@@ -347,7 +331,10 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
                 // The day it is about, for a recording made a day or two
                 // late. On the play line, so it takes no width from the
                 // words.
-                trailing: GoalCheckInDayAction(checkIn: checkIn),
+                trailing: GoalCheckInDayAction(
+                  agentId: widget.agentId,
+                  checkIn: checkIn,
+                ),
               ),
               RecordingTranscript(
                 id: checkIn.id,
@@ -361,7 +348,7 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
                   now: clock.now(),
                 ),
                 transcript: checkIn.transcript,
-                onRetry: () => _retry(checkIn.id),
+                onRetry: () => retryGoalTranscription(ref, checkIn.id),
               ),
               RecordingCorrections(checkIn.audio),
             ],

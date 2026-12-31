@@ -133,6 +133,32 @@ void main() {
         // Assert
         expect(result, isA<JournalAudio>());
         expect(result?.data.autoTranscribeWasActive, isFalse);
+        // An ordinary recording is about its own day and waits for nobody.
+        expect(result?.data.referencedDay, isNull);
+        expect(result?.data.unconfirmed, isNull);
+      });
+
+      test('a goal check-in is filed under its day by the date, waiting to be '
+          'confirmed', () async {
+        _stubCreateMetadata(mockPersistenceLogic, returns: testMetadata);
+        _stubCreateDbEntity(mockPersistenceLogic);
+
+        final result = await repository.createAudioEntry(
+          testAudioNote.copyWith(checkInDay: DateTime(2022, 12, 31)),
+        );
+
+        expect(result?.data.referencedDay, DateTime.utc(2022, 12, 31));
+        expect(result?.data.unconfirmed, isTrue);
+        // Made when it was made, whatever day it is about.
+        verify(
+          () => mockPersistenceLogic.createMetadata(
+            dateFrom: testAudioNote.createdAt,
+            dateTo: any(named: 'dateTo'),
+            uuidV5Input: any(named: 'uuidV5Input'),
+            flag: any(named: 'flag'),
+            categoryId: any(named: 'categoryId'),
+          ),
+        ).called(1);
       });
 
       test(

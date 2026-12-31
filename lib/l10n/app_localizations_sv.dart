@@ -9829,7 +9829,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalCheckInClose => 'Stäng';
 
   @override
-  String get goalCheckInDayAction => 'Ändra dag';
+  String get goalCheckInDayAction => 'Flytta inspelning';
 
   @override
   String get goalCheckInDayChange => 'Ändra vilken dag avstämningen gäller';
@@ -9838,7 +9838,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalCheckInDayRecorded => 'Dagen då det spelades in';
 
   @override
-  String get goalCheckInDayTitle => 'Vilken dag gäller det?';
+  String get goalCheckInDayTitle => 'Vilken dag?';
 
   @override
   String goalCheckInDimensionsRated(int count) {
@@ -10902,6 +10902,194 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalPageLoadFailed => 'Sidan för det här målet kunde inte laddas.';
+
+  @override
+  String goalPanelAddTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Lägg till för idag',
+        'yesterday': 'Lägg till för igår',
+        'other': 'Lägg till för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelAlreadyCounted => 'Räknas redan';
+
+  @override
+  String goalPanelAnotherFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'En inspelning till för idag',
+        'yesterday': 'En inspelning till för igår',
+        'other': 'En inspelning till för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelConfirmFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Bekräfta för idag',
+        'yesterday': 'Bekräfta för igår',
+        'other': 'Bekräfta för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCounted => 'Räknas';
+
+  @override
+  String goalPanelCountedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Räknas för idag',
+        'yesterday': 'Räknas för igår',
+        'other': 'Räknas för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCountedWithout => 'Markerad som klar utan avstämning.';
+
+  @override
+  String goalPanelDiscardBody(String length) {
+    return '$length inspelat. Det går inte att få tillbaka.';
+  }
+
+  @override
+  String get goalPanelDontCount => 'Räkna inte';
+
+  @override
+  String get goalPanelFullRecording => 'Hela inspelningen';
+
+  @override
+  String get goalPanelHereNow => 'Inspelningen finns här nu';
+
+  @override
+  String get goalPanelKeep => 'Behåll den';
+
+  @override
+  String goalPanelLastDays(int done, int days) {
+    return '$done av de senaste $days dagarna';
+  }
+
+  @override
+  String get goalPanelListen => 'Lyssna';
+
+  @override
+  String get goalPanelMoveAfterStop => 'Du kan flytta den när du har stoppat.';
+
+  @override
+  String get goalPanelMoveCounted =>
+      'Inget ersätts. Den räknas för dagen du väljer.';
+
+  @override
+  String goalPanelMoveTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Flytta till idag',
+        'yesterday': 'Flytta till igår',
+        'other': 'Flytta till $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelMoveWaiting => 'Inget ersätts. Du bekräftar efteråt.';
+
+  @override
+  String get goalPanelNothingYet => 'Inget än';
+
+  @override
+  String get goalPanelOpenNote => 'Öppna anteckning';
+
+  @override
+  String get goalPanelOwnWords => 'Med dina ord';
+
+  @override
+  String goalPanelPausedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Pausad för idag',
+        'yesterday': 'Pausad för igår',
+        'other': 'Pausad för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Spela in för idag',
+        'yesterday': 'Spela in för igår',
+        'other': 'Spela in för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Spelar in för idag',
+        'yesterday': 'Spelar in för igår',
+        'other': 'Spelar in för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingWaiting(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Granska inspelningen för idag',
+        'yesterday': 'Granska inspelningen för igår',
+        'other': 'Granska inspelningen för $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelSavedAdd => 'Sparad, men inte tillagd än.';
+
+  @override
+  String get goalPanelSavedConfirm => 'Sparad. Bekräfta så räknas den.';
+
+  @override
+  String goalPanelSavedConfirmFirst(int count) {
+    return 'Sparad. 1 av $count att bekräfta.';
+  }
+
+  @override
+  String get goalPanelSummary => 'Sammanfattning';
+
+  @override
+  String get goalPanelSummaryComing =>
+      'Med dina ord. En sammanfattning är på väg.';
 
   @override
   String goalPatternBusiestHour(String hour) {
