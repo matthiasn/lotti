@@ -42,7 +42,7 @@
   <releases>
     <release version="1.1.163" date="2026-12-31">
       <description>
-        <p>Added: tinyASR speaks 78 languages. It only wrote down English before. Under "Settings → AI → TinyASR" you can now download the languages you speak, from Afrikaans to Vietnamese, each around 40 MB, and pick one in your inference profile. When you set Lotti up, it starts with the language of your device.</p>
+        <p>Added: TinyASR speaks 78 languages. It only wrote down English before. Under "Settings → AI → TinyASR" you can now download the languages you speak, from Afrikaans to Vietnamese, each around 40 MB, and pick one in your inference profile. When you set Lotti up, it starts with the language of your device.</p>
         <p>Changed: on a phone, the lists in Daily OS use the full width. The time stands above each title now and no longer beside it, so titles and summaries need fewer lines, and long titles are no longer cut. With large text the "Briefing" button and the total beside "Time spent today" make room too.</p>
         <p>Changed: the day page starts with what is on now. Finished items fold into one row after the open ones, how much is done and "All" / "What's left" stand right above the lists they are about, and "Go through today" is under your goals. On a phone each planned item's length stands beside its time.</p>
         <p>Changed: the "Briefing" only says what the lists do not. It is two or three sentences on the day now and no longer repeats every task and goal. Press "Update" to have an older one written again.</p>
