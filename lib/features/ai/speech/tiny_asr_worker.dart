@@ -4,18 +4,27 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:lotti/features/ai/speech/audio_resampler.dart';
+import 'package:lotti/features/ai/speech/speech_text_spacing.dart';
 import 'package:lotti/features/ai/speech/speech_worker.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_model.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_pauses.dart';
 import 'package:lotti/features/ai/speech/wav_reader.dart';
 import 'package:path/path.dart' as p;
 import 'package:tinyasr/tinyasr.dart';
 
 /// File-only input sent to the worker; model pointers never cross isolates.
 class TinyAsrWorkerRequest {
-  const new({required this.wavPath, required this.modelDirectory});
+  const new({
+    required this.wavPath,
+    required this.modelDirectory,
+    required this.model,
+  });
 
   final String wavPath;
   final String modelDirectory;
+
+  /// The language to recognize, with its recognizer file.
+  final TinyAsrModel model;
 }
 
 /// Decodes [request] in a worker isolate, one piece at a time.
@@ -36,7 +45,7 @@ Future<void> tinyAsrWorkerEntry(
 abstract interface class TinyAsrRecognition {
   void push(Float32List samples);
   void finish();
-  List<String>? next();
+  List<TinyAsrWord>? next();
   void close();
 }
 
@@ -48,16 +57,17 @@ typedef TinyAsrModelLoader = TinyAsrModels Function({
   int threads,
 });
 
-/// Loads the downloaded model files in [directory].
+/// Loads the downloaded files of [model] in [directory].
 TinyAsrModels openTinyAsrModels(
-  String directory, {
+  String directory,
+  TinyAsrModel model, {
   TinyAsrModelLoader load = TinyAsrModels.load,
 }) {
   Uint8List unpack(String name) => Uint8List.fromList(
     gzip.decode(File(p.join(directory, name)).readAsBytesSync()),
   );
   return load(
-    recognizer: unpack(TinyAsrModel.recognizerFile),
+    recognizer: unpack(model.recognizerFile),
     vad: unpack(TinyAsrModel.vadFile),
     paragraphs: unpack(TinyAsrModel.paragraphsFile),
     threads: 2,
@@ -68,14 +78,15 @@ TinyAsrModels openTinyAsrModels(
 /// a `load` of their own, as the engine needs real models to run.
 class NativeTinyAsrRecognition implements TinyAsrRecognition {
   factory(
-    String directory, {
+    String directory,
+    TinyAsrModel model, {
     TinyAsrModelLoader load = TinyAsrModels.load,
   }) {
-    final models = openTinyAsrModels(directory, load: load);
+    final models = openTinyAsrModels(directory, model, load: load);
     try {
       return NativeTinyAsrRecognition._(
         models,
-        models.transcribe(language: TinyAsrModel.language),
+        models.transcribe(language: model.code),
       );
     } catch (_) {
       models.close();
@@ -95,7 +106,7 @@ class NativeTinyAsrRecognition implements TinyAsrRecognition {
   void finish() => _transcription.finish();
 
   @override
-  List<String>? next() => _transcription.next();
+  List<TinyAsrWord>? next() => _transcription.next();
 
   @override
   void close() {
@@ -108,7 +119,7 @@ class NativeTinyAsrRecognition implements TinyAsrRecognition {
 /// text of the next stretch of audio, which is empty where nothing is ready.
 Future<void> decodeTinyAsrPieces(
   (SendPort, TinyAsrWorkerRequest) input, {
-  TinyAsrRecognition Function(String directory) open =
+  TinyAsrRecognition Function(String directory, TinyAsrModel model) open =
       NativeTinyAsrRecognition.new,
 }) async {
   final (output, request) = input;
@@ -117,8 +128,12 @@ Future<void> decodeTinyAsrPieces(
   TinyAsrRecognition? recognition;
   try {
     wav = WavReader.open(request.wavPath);
-    recognition = open(request.modelDirectory);
-    final texts = tinyAsrTexts(wav, recognition).iterator;
+    recognition = open(request.modelDirectory, request.model);
+    final texts = tinyAsrTexts(
+      wav,
+      recognition,
+      shortenPauses: !request.model.pack.hearsSentenceEnds,
+    ).iterator;
     output.send(commands.sendPort);
     await for (final next in commands) {
       if (next != true || !texts.moveNext()) break;
@@ -144,14 +159,16 @@ const tinyAsrLeadIn = Duration(milliseconds: 500);
 int _frames(Duration duration, int sampleRate) =>
     duration.inMilliseconds * sampleRate ~/ 1000;
 
-/// Reads [wav] through [recognition], one text per [_stretch] of audio.
+/// Reads [wav] through [recognition], one text per [_stretch] of audio, with
+/// its pauses made short if the recognizer needs that ([TinyAsrPauses]).
 Iterable<String> tinyAsrTexts(
   WavReader wav,
-  TinyAsrRecognition recognition,
-) sync* {
+  TinyAsrRecognition recognition, {
+  bool shortenPauses = false,
+}) sync* {
   final joiner = TinyAsrTextJoiner();
   String drain() {
-    final words = <String>[];
+    final words = <TinyAsrWord>[];
     for (var piece = recognition.next(); piece != null;) {
       words.addAll(piece);
       piece = recognition.next();
@@ -163,16 +180,19 @@ Iterable<String> tinyAsrTexts(
     from: wav.sampleRate,
     to: tinyAsrSampleRate,
   );
+  final pauses = shortenPauses ? TinyAsrPauses() : null;
   recognition.push(Float32List(_frames(tinyAsrLeadIn, tinyAsrSampleRate)));
   final frames = _frames(_stretch, wav.sampleRate);
   for (var block = wav.read(frames); block != null;) {
-    recognition.push(resampler.add(block));
+    final samples = resampler.add(block);
+    recognition.push(pauses?.add(samples) ?? samples);
     yield drain();
     block = wav.read(frames);
   }
-  recognition
-    ..push(resampler.finish())
-    ..finish();
+  final last = resampler.finish();
+  recognition.push(pauses?.add(last) ?? last);
+  if (pauses != null) recognition.push(pauses.finish());
+  recognition.finish();
   yield drain();
 }
 
@@ -181,21 +201,33 @@ Iterable<String> tinyAsrTexts(
 class TinyAsrTextJoiner {
   String _break = '';
 
-  String add(List<String> words) {
+  String add(List<TinyAsrWord> words) {
     final text = StringBuffer();
+    var before = '';
     for (final word in words) {
-      if (word.trim().isEmpty) {
-        _break = word;
+      if (word.text.trim().isEmpty) {
+        _break = word.text;
         continue;
       }
       if (_break.isNotEmpty) {
         text.write(_break);
         _break = '';
       } else if (text.isNotEmpty) {
-        text.write(' ');
+        text.write(tinyAsrGap(before, word));
       }
-      text.write(word);
+      before = _withoutSpareStop(word.text);
+      text.write(before);
     }
     return text.toString();
   }
 }
+
+/// What goes between the text [before] and the [word] after it: nothing where
+/// the engine says so, or between two sentences of a script without spaces.
+String tinyAsrGap(String before, TinyAsrWord word) =>
+    word.joined ? '' : speechTextGap(before, word.text);
+
+/// The engine ends a sentence with a dot unless it has one, and does not count
+/// the Japanese and Cantonese full stop.
+String _withoutSpareStop(String word) => word.replaceFirst(_spareStop, '');
+final _spareStop = RegExp(r'(?<=[。！？])\.$');

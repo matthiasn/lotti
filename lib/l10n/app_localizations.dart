@@ -23627,7 +23627,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConnectTinyAsrTagline.
   ///
   /// In en, this message translates to:
-  /// **'On this device · speech to text, English'**
+  /// **'On this device · speech to text'**
   String get onboardingConnectTinyAsrTagline;
 
   /// No description provided for @onboardingFirstTaskCreatedTitle.
@@ -23696,10 +23696,16 @@ abstract class AppLocalizations {
   /// **'yes'**
   String get onboardingMetricsYes;
 
+  /// Label of the picker for the language TinyASR transcribes, in onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Language you speak'**
+  String get onboardingSpeechModelLanguage;
+
   /// No description provided for @onboardingSpeechModelText.
   ///
   /// In en, this message translates to:
-  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
+  /// **'With TinyASR I write down what you say, on this device and in one language. For everything else I do with AI, add another provider later in Settings.'**
   String get onboardingSpeechModelText;
 
   /// No description provided for @onboardingSpeechModelTitle.
@@ -31086,6 +31092,264 @@ abstract class AppLocalizations {
   /// **'with {names}'**
   String socialPostWith(String names);
 
+  /// Name of a spoken language: Afrikaans
+  ///
+  /// In en, this message translates to:
+  /// **'Afrikaans'**
+  String get speechLanguageAfrikaans;
+
+  /// Name of a spoken language: Albanian
+  ///
+  /// In en, this message translates to:
+  /// **'Albanian'**
+  String get speechLanguageAlbanian;
+
+  /// Name of a spoken language: Amharic
+  ///
+  /// In en, this message translates to:
+  /// **'Amharic'**
+  String get speechLanguageAmharic;
+
+  /// Name of a spoken language: Armenian
+  ///
+  /// In en, this message translates to:
+  /// **'Armenian'**
+  String get speechLanguageArmenian;
+
+  /// Name of a spoken language: Assamese
+  ///
+  /// In en, this message translates to:
+  /// **'Assamese'**
+  String get speechLanguageAssamese;
+
+  /// Name of a spoken language: Azerbaijani
+  ///
+  /// In en, this message translates to:
+  /// **'Azerbaijani'**
+  String get speechLanguageAzerbaijani;
+
+  /// Name of a spoken language: Bashkir
+  ///
+  /// In en, this message translates to:
+  /// **'Bashkir'**
+  String get speechLanguageBashkir;
+
+  /// Name of a spoken language: Belarusian
+  ///
+  /// In en, this message translates to:
+  /// **'Belarusian'**
+  String get speechLanguageBelarusian;
+
+  /// Name of a spoken language: Bosnian
+  ///
+  /// In en, this message translates to:
+  /// **'Bosnian'**
+  String get speechLanguageBosnian;
+
+  /// Name of a spoken language: Burmese
+  ///
+  /// In en, this message translates to:
+  /// **'Burmese'**
+  String get speechLanguageBurmese;
+
+  /// Name of a spoken language: Chinese (Simplified)
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese (Simplified)'**
+  String get speechLanguageChineseSimplified;
+
+  /// Name of a spoken language: Chinese (Traditional)
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese (Traditional)'**
+  String get speechLanguageChineseTraditional;
+
+  /// Name of a spoken language: Georgian
+  ///
+  /// In en, this message translates to:
+  /// **'Georgian'**
+  String get speechLanguageGeorgian;
+
+  /// Name of a spoken language: Gujarati
+  ///
+  /// In en, this message translates to:
+  /// **'Gujarati'**
+  String get speechLanguageGujarati;
+
+  /// Name of a spoken language: Icelandic
+  ///
+  /// In en, this message translates to:
+  /// **'Icelandic'**
+  String get speechLanguageIcelandic;
+
+  /// Name of a spoken language: Kannada
+  ///
+  /// In en, this message translates to:
+  /// **'Kannada'**
+  String get speechLanguageKannada;
+
+  /// Name of a spoken language: Kazakh
+  ///
+  /// In en, this message translates to:
+  /// **'Kazakh'**
+  String get speechLanguageKazakh;
+
+  /// Name of a spoken language: Khmer
+  ///
+  /// In en, this message translates to:
+  /// **'Khmer'**
+  String get speechLanguageKhmer;
+
+  /// Name of a spoken language: Kurdish (Kurmanji)
+  ///
+  /// In en, this message translates to:
+  /// **'Kurdish (Kurmanji)'**
+  String get speechLanguageKurdishKurmanji;
+
+  /// Name of a spoken language: Kurdish (Sorani)
+  ///
+  /// In en, this message translates to:
+  /// **'Kurdish (Sorani)'**
+  String get speechLanguageKurdishSorani;
+
+  /// Name of a spoken language: Kyrgyz
+  ///
+  /// In en, this message translates to:
+  /// **'Kyrgyz'**
+  String get speechLanguageKyrgyz;
+
+  /// Name of a spoken language: Lao
+  ///
+  /// In en, this message translates to:
+  /// **'Lao'**
+  String get speechLanguageLao;
+
+  /// Name of a spoken language: Macedonian
+  ///
+  /// In en, this message translates to:
+  /// **'Macedonian'**
+  String get speechLanguageMacedonian;
+
+  /// Name of a spoken language: Malay
+  ///
+  /// In en, this message translates to:
+  /// **'Malay'**
+  String get speechLanguageMalay;
+
+  /// Name of a spoken language: Malayalam
+  ///
+  /// In en, this message translates to:
+  /// **'Malayalam'**
+  String get speechLanguageMalayalam;
+
+  /// Name of a spoken language: Marathi
+  ///
+  /// In en, this message translates to:
+  /// **'Marathi'**
+  String get speechLanguageMarathi;
+
+  /// Name of a spoken language: Mongolian
+  ///
+  /// In en, this message translates to:
+  /// **'Mongolian'**
+  String get speechLanguageMongolian;
+
+  /// Name of a spoken language: Norwegian Bokmål
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian Bokmål'**
+  String get speechLanguageNorwegianBokmal;
+
+  /// Name of a spoken language: Norwegian Nynorsk
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian Nynorsk'**
+  String get speechLanguageNorwegianNynorsk;
+
+  /// Name of a spoken language: Odia
+  ///
+  /// In en, this message translates to:
+  /// **'Odia'**
+  String get speechLanguageOdia;
+
+  /// Name of a spoken language: Persian
+  ///
+  /// In en, this message translates to:
+  /// **'Persian'**
+  String get speechLanguagePersian;
+
+  /// Name of a spoken language: Punjabi
+  ///
+  /// In en, this message translates to:
+  /// **'Punjabi'**
+  String get speechLanguagePunjabi;
+
+  /// Name of a spoken language: Serbian (Cyrillic)
+  ///
+  /// In en, this message translates to:
+  /// **'Serbian (Cyrillic)'**
+  String get speechLanguageSerbianCyrillic;
+
+  /// Name of a spoken language: Serbian (Latin)
+  ///
+  /// In en, this message translates to:
+  /// **'Serbian (Latin)'**
+  String get speechLanguageSerbianLatin;
+
+  /// Name of a spoken language: Sinhala
+  ///
+  /// In en, this message translates to:
+  /// **'Sinhala'**
+  String get speechLanguageSinhala;
+
+  /// Name of a spoken language: Tajik
+  ///
+  /// In en, this message translates to:
+  /// **'Tajik'**
+  String get speechLanguageTajik;
+
+  /// Name of a spoken language: Tamil
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil'**
+  String get speechLanguageTamil;
+
+  /// Name of a spoken language: Tatar
+  ///
+  /// In en, this message translates to:
+  /// **'Tatar'**
+  String get speechLanguageTatar;
+
+  /// Name of a spoken language: Telugu
+  ///
+  /// In en, this message translates to:
+  /// **'Telugu'**
+  String get speechLanguageTelugu;
+
+  /// Name of a spoken language: Turkmen
+  ///
+  /// In en, this message translates to:
+  /// **'Turkmen'**
+  String get speechLanguageTurkmen;
+
+  /// Name of a spoken language: Urdu
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get speechLanguageUrdu;
+
+  /// Name of a spoken language: Uzbek (Cyrillic)
+  ///
+  /// In en, this message translates to:
+  /// **'Uzbek (Cyrillic)'**
+  String get speechLanguageUzbekCyrillic;
+
+  /// Name of a spoken language: Uzbek (Latin)
+  ///
+  /// In en, this message translates to:
+  /// **'Uzbek (Latin)'**
+  String get speechLanguageUzbekLatin;
+
   /// No description provided for @speechModalSelectLanguage.
   ///
   /// In en, this message translates to:
@@ -35540,14 +35804,20 @@ abstract class AppLocalizations {
   /// No description provided for @tinyAsrModelSize.
   ///
   /// In en, this message translates to:
-  /// **'{size} MB · English'**
+  /// **'{size} MB'**
   String tinyAsrModelSize(String size);
 
   /// No description provided for @tinyAsrProviderDescription.
   ///
   /// In en, this message translates to:
-  /// **'Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.'**
+  /// **'Transcribe speech on this device without a server. Download the languages you speak, then select one in your inference profile.'**
   String get tinyAsrProviderDescription;
+
+  /// Hint of the search field over the languages TinyASR can be downloaded in.
+  ///
+  /// In en, this message translates to:
+  /// **'Search languages'**
+  String get tinyAsrSearchHint;
 
   /// Error toast when accepting or rejecting a transcript correction could not be stored.
   ///

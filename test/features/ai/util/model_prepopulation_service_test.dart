@@ -701,6 +701,37 @@ void main() {
     });
   });
 
+  test('names the old English TinyASR row after its language, and leaves a '
+      'name the user gave', () async {
+    final repository = MockAiConfigRepository();
+    AiConfigModel row(String id, String name, String modelId) => AiConfigModel(
+      id: id,
+      name: name,
+      providerModelId: modelId,
+      inferenceProviderId: 'tiny',
+      createdAt: DateTime(2026, 3, 15),
+      inputModalities: const [Modality.audio],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    );
+    when(() => repository.getConfigsByType(AiConfigType.model)).thenAnswer(
+      (_) async => [
+        row('old', 'TinyASR', 'tinyasr'),
+        row('named', 'My English', 'tinyasr'),
+        row('other', 'TinyASR', 'something-else'),
+      ],
+    );
+    when(() => repository.saveConfig(any())).thenAnswer((_) async {});
+    await ModelPrepopulationService(
+      repository: repository,
+      domainLogger: MockDomainLogger(),
+    ).nameEnglishTinyAsr();
+    expect(
+      verify(() => repository.saveConfig(captureAny())).captured,
+      [row('old', 'TinyASR English', 'tinyasr')],
+    );
+  });
+
   group('backfillNewModels', () {
     late MockAiConfigRepository mockRepository;
     late ModelPrepopulationService service;

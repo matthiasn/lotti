@@ -8,6 +8,7 @@ library;
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -220,6 +221,18 @@ class ModelPrepopulationService {
       );
     }
     return migrated;
+  }
+
+  /// Names the TinyASR row from when English was its only language after the
+  /// language, like the ones beside it. A name the user gave stays.
+  Future<void> nameEnglishTinyAsr() async {
+    final models = await _repository.getConfigsByType(AiConfigType.model);
+    for (final model in models.whereType<AiConfigModel>()) {
+      if (model.providerModelId == tinyAsrEnglish.id &&
+          model.name == TinyAsrModel.provider) {
+        await _repository.saveConfig(model.copyWith(name: tinyAsrEnglish.name));
+      }
+    }
   }
 
   Future<void> backfillNewModels() async {

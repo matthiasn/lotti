@@ -14834,7 +14834,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get onboardingConnectTinyAsrTagline =>
-      'Pe acest dispozitiv · voce în text, engleză';
+      'Pe acest dispozitiv · voce în text';
 
   @override
   String get onboardingFirstTaskCreatedTitle => 'Prima dvs. sarcină este gata';
@@ -14874,8 +14874,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingMetricsYes => 'da';
 
   @override
+  String get onboardingSpeechModelLanguage => 'Limba pe care o vorbiți';
+
+  @override
   String get onboardingSpeechModelText =>
-      'Cu TinyASR transcriu engleza vorbită pe acest dispozitiv. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
+      'Cu TinyASR transcriu ce spuneți, pe acest dispozitiv și într-o singură limbă. Pentru tot ce mai fac cu AI, adăugați mai târziu un alt furnizor în Setări.';
 
   @override
   String get onboardingSpeechModelTitle => 'Fără cheie, doar o descărcare.';
@@ -19794,6 +19797,135 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get speechLanguageAfrikaans => 'Afrikaans';
+
+  @override
+  String get speechLanguageAlbanian => 'Albaneză';
+
+  @override
+  String get speechLanguageAmharic => 'Amharică';
+
+  @override
+  String get speechLanguageArmenian => 'Armeană';
+
+  @override
+  String get speechLanguageAssamese => 'Asameză';
+
+  @override
+  String get speechLanguageAzerbaijani => 'Azeră';
+
+  @override
+  String get speechLanguageBashkir => 'Bașkiră';
+
+  @override
+  String get speechLanguageBelarusian => 'Belarusă';
+
+  @override
+  String get speechLanguageBosnian => 'Bosniacă';
+
+  @override
+  String get speechLanguageBurmese => 'Birmană';
+
+  @override
+  String get speechLanguageChineseSimplified => 'Chineză simplificată';
+
+  @override
+  String get speechLanguageChineseTraditional => 'Chineză tradițională';
+
+  @override
+  String get speechLanguageGeorgian => 'Georgiană';
+
+  @override
+  String get speechLanguageGujarati => 'Gujarati';
+
+  @override
+  String get speechLanguageIcelandic => 'Islandeză';
+
+  @override
+  String get speechLanguageKannada => 'Kannada';
+
+  @override
+  String get speechLanguageKazakh => 'Kazahă';
+
+  @override
+  String get speechLanguageKhmer => 'Khmeră';
+
+  @override
+  String get speechLanguageKurdishKurmanji => 'Kurdă (Kurmancî)';
+
+  @override
+  String get speechLanguageKurdishSorani => 'Kurdă (Soranî)';
+
+  @override
+  String get speechLanguageKyrgyz => 'Kârgâză';
+
+  @override
+  String get speechLanguageLao => 'Laoțiană';
+
+  @override
+  String get speechLanguageMacedonian => 'Macedoneană';
+
+  @override
+  String get speechLanguageMalay => 'Malaeză';
+
+  @override
+  String get speechLanguageMalayalam => 'Malayalam';
+
+  @override
+  String get speechLanguageMarathi => 'Marathi';
+
+  @override
+  String get speechLanguageMongolian => 'Mongolă';
+
+  @override
+  String get speechLanguageNorwegianBokmal => 'Norvegiană bokmål';
+
+  @override
+  String get speechLanguageNorwegianNynorsk => 'Norvegiană nynorsk';
+
+  @override
+  String get speechLanguageOdia => 'Odia';
+
+  @override
+  String get speechLanguagePersian => 'Persană';
+
+  @override
+  String get speechLanguagePunjabi => 'Punjabi';
+
+  @override
+  String get speechLanguageSerbianCyrillic => 'Sârbă (chirilică)';
+
+  @override
+  String get speechLanguageSerbianLatin => 'Sârbă (latină)';
+
+  @override
+  String get speechLanguageSinhala => 'Singhaleză';
+
+  @override
+  String get speechLanguageTajik => 'Tadjică';
+
+  @override
+  String get speechLanguageTamil => 'Tamilă';
+
+  @override
+  String get speechLanguageTatar => 'Tătară';
+
+  @override
+  String get speechLanguageTelugu => 'Telugu';
+
+  @override
+  String get speechLanguageTurkmen => 'Turkmenă';
+
+  @override
+  String get speechLanguageUrdu => 'Urdu';
+
+  @override
+  String get speechLanguageUzbekCyrillic => 'Uzbecă (chirilică)';
+
+  @override
+  String get speechLanguageUzbekLatin => 'Uzbecă (latină)';
+
+  @override
   String get speechModalSelectLanguage => 'Selectați limba';
 
   @override
@@ -22649,12 +22781,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String tinyAsrModelSize(String size) {
-    return '$size MB · Engleză';
+    return '$size MB';
   }
 
   @override
   String get tinyAsrProviderDescription =>
-      'Transcrieți engleza vorbită pe acest dispozitiv fără un server. Descărcați modelul, apoi selectați-l în profilul dumneavoastră de inferență.';
+      'Transcrieți vorbirea pe acest dispozitiv fără un server. Descărcați limbile pe care le vorbiți, apoi selectați una în profilul dumneavoastră de inferență.';
+
+  @override
+  String get tinyAsrSearchHint => 'Căutați o limbă';
 
   @override
   String get transcriptCorrectionNotSaved =>

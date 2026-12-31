@@ -5,7 +5,7 @@ description: Which profile drives a run, the optional Chat, audio post-processin
 resource: ../../../lib/features/ai/util/profile_resolver.dart
 tags: [ai, profiles, resolution, pinning, privacy]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-11-14T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-31T09:28:00Z }
 stale_after: 2027-02-14
 sources:
   - id: device-default
@@ -497,7 +497,7 @@ prefers installed sherpa models, then Mistral contextual Voxtral and a Mistral b
 the seeded Melious Whisper Large v3 default, other Melious transcription models,
 and contextual Melious Voxtral. Gemini Flash follows, then the first remaining
 audio-capable model. An installed TinyASR model is used only when no other audio
-model exists, because it hears everything as English. Realtime-only Mistral models are excluded because they
+model exists, because it hears everything as one language. Realtime-only Mistral models are excluded because they
 require a WebSocket pipeline. Explicit profile targets bypass this discovery.
 
 # Profile pinning

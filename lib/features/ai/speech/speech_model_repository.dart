@@ -49,3 +49,19 @@ abstract class SpeechModelRepository<M extends PinnedModel> {
 
   void close() => _files.close();
 }
+
+extension SpeechModelAvailability on SpeechModelRepository {
+  /// Whether any model is ready to use on this device.
+  Future<bool> anyAvailable() async {
+    for (final PinnedModel(:id) in models) {
+      if (await isAvailable(id)) return true;
+    }
+    return false;
+  }
+
+  /// The ids of the models ready to use on this device.
+  Future<Set<String>> availableIds() async => {
+    for (final PinnedModel(:id) in models)
+      if (await isAvailable(id)) id,
+  };
+}

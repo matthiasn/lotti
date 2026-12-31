@@ -11,10 +11,10 @@ import 'package:path/path.dart' as p;
 
 /// A model of two files, the second in a subdirectory.
 class _Model implements PinnedModel {
-  new(this.files);
+  new(this.files, {this.id = 'model'});
 
   @override
-  String get id => 'model';
+  final String id;
 
   @override
   String get revision => 'pinned';
@@ -157,6 +157,51 @@ void main() {
     expect(progress.last, 1);
     expect(progress, orderedEquals([...progress]..sort()));
   });
+
+  test('takes a file another model has instead of downloading it, and each '
+      'model keeps its own', () async {
+    final other = _Model([_file('tokenizer.json', vocabulary)], id: 'other');
+    final requested = <String>[];
+    final store = files(
+      MockClient((request) async {
+        requested.add(p.basename(request.url.path));
+        return http.Response.bytes(
+          request.url.path.endsWith('model.onnx') ? weights : vocabulary,
+          200,
+        );
+      }),
+    );
+    await store.install(other);
+    await store.install(model);
+    expect(requested, ['tokenizer.json', 'model.onnx']);
+
+    await store.remove(other);
+    expect(await store.isInstalled(other), isFalse);
+    expect(await store.isInstalled(model), isTrue);
+  });
+
+  for (final broken in ['damaged', 'unreadable']) {
+    test('downloads a file when the other copy is $broken', () async {
+      final other = _Model([_file('tokenizer.json', vocabulary)], id: 'other');
+      final store = files(
+        serving({'onnx/model.onnx': weights, 'tokenizer.json': vocabulary}),
+      );
+      final copy = File(
+        p.join(await store.directory(other), 'tokenizer.json'),
+      );
+      await copy.create(recursive: true);
+      await copy.writeAsString('vocaX');
+      if (broken == 'unreadable') {
+        await Process.run('chmod', ['000', copy.path]);
+      }
+      final root = await store.install(model);
+      expect(
+        await File(p.join(root, 'tokenizer.json')).readAsBytes(),
+        vocabulary,
+      );
+      expect(File(p.join(root, 'tokenizer.json.part')).existsSync(), isFalse);
+    });
+  }
 
   test('refuses a file whose checksum does not match', () async {
     final store = files(

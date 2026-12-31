@@ -3,6 +3,7 @@ import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/ai_settings_search_bar.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/speech_model_download_tile.dart';
+import 'package:lotti/features/ai/ui/speech_language_name.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_grouped_list.dart';
@@ -41,7 +42,7 @@ class _SherpaModelsSectionState extends State<SherpaModelsSection> {
       for (final code in model.languageCodes) ...[
         code,
         SupportedLanguage.fromCode(code)?.name ?? code,
-        _languageName(context, code),
+        speechLanguageName(context, code),
       ],
     ].join(' ').toLowerCase();
     return _query
@@ -125,7 +126,7 @@ class _SherpaModelsSectionState extends State<SherpaModelsSection> {
                 languages: model.languageCodes.length <= 5
                     ? [
                         for (final code in model.languageCodes)
-                          _languageName(context, code),
+                          speechLanguageName(context, code),
                       ]
                     : const [],
                 matchesQuery: _matches(model),
@@ -152,7 +153,3 @@ String _size(BuildContext context, SherpaModel model) {
           ).format((model.bytes / 1000000).ceil()),
         );
 }
-
-String _languageName(BuildContext context, String code) => code == 'yue'
-    ? context.messages.sherpaLanguageCantonese
-    : SupportedLanguage.fromCode(code)?.localizedName(context) ?? code;

@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/sync/sync_node_profile.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
-import 'package:lotti/features/ai/model_files/pinned_model_files.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/speech/speech_model_repository.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
@@ -176,10 +175,7 @@ Future<bool> probeSpeechModelAvailability(
 ) async {
   final repository = createRepository();
   try {
-    for (final PinnedModel(:id) in repository.models) {
-      if (await repository.isAvailable(id)) return true;
-    }
-    return false;
+    return await repository.anyAvailable();
   } catch (_) {
     return false;
   } finally {

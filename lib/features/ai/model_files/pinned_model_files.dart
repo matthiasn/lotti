@@ -108,8 +108,8 @@ class PinnedModelFiles {
       await file.length() == artifact.bytes &&
       (await sha256.bind(file.openRead()).first).toString() == artifact.sha256;
 
-  /// Downloads whatever of [model] is missing or wrong, and returns its
-  /// directory. Downloading requires an explicit user action; inference only
+  /// Downloads whatever of [model] is missing or wrong and no other model has,
+  /// and returns its directory. Downloading requires an explicit user action; inference only
   /// reads files. [onProgress] receives the share of the model's bytes done;
   /// a call that joins a running download hears from it as well, first with
   /// how far it has got.
@@ -150,7 +150,8 @@ class PinnedModelFiles {
     var completed = 0;
     for (final artifact in model.files) {
       final file = File(p.join(root, artifact.name));
-      if (!await _matches(file, artifact)) {
+      if (!await _matches(file, artifact) &&
+          !await _copyFromAnotherModel(model, file, artifact)) {
         await _download(model.uri(artifact), file, artifact, (received) {
           onProgress?.call((completed + received) / total);
         });
@@ -164,6 +165,40 @@ class PinnedModelFiles {
       onProgress?.call(completed / total);
     }
     return root;
+  }
+
+  /// Copies [artifact] from another model that has it: models can share
+  /// files, and each keeps its own, so removing one leaves the others whole.
+  Future<bool> _copyFromAnotherModel(
+    PinnedModel model,
+    File destination,
+    PinnedModelFile artifact,
+  ) async {
+    final support = await _supportDirectory();
+    final models = Directory(p.join(support.path, folder));
+    final part = File('${destination.path}.part');
+    await destination.parent.create(recursive: true);
+    await for (final other in models.list()) {
+      final file = File(p.join(other.path, model.revision, artifact.name));
+      if (file.path == destination.path) continue;
+      try {
+        final stat = file.statSync();
+        if (stat.type != FileSystemEntityType.file ||
+            stat.size != artifact.bytes) {
+          continue;
+        }
+        await file.copy(part.path);
+        if (await _matches(part, artifact)) {
+          await part.rename(destination.path);
+          return true;
+        }
+      } on FileSystemException {
+        // The other model may be removed meanwhile; downloading still works.
+      } finally {
+        if (part.existsSync()) await part.delete();
+      }
+    }
+    return false;
   }
 
   Future<void> _download(

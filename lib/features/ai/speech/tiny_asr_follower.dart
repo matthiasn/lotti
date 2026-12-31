@@ -12,11 +12,13 @@ import 'package:tinyasr/tinyasr.dart';
 class TinyAsrLiveRequest {
   const new({
     required this.modelDirectory,
+    required this.model,
     required this.sampleRate,
     required this.channels,
   });
 
   final String modelDirectory;
+  final TinyAsrModel model;
   final int sampleRate;
   final int channels;
 }
@@ -121,12 +123,16 @@ abstract interface class TinyAsrListener {
 
 /// [TinyAsrListener] by the engine, on downloaded model files.
 class NativeTinyAsrListener implements TinyAsrListener {
-  factory(String directory, {TinyAsrModelLoader load = TinyAsrModels.load}) {
-    final models = openTinyAsrModels(directory, load: load);
+  factory(
+    String directory,
+    TinyAsrModel model, {
+    TinyAsrModelLoader load = TinyAsrModels.load,
+  }) {
+    final models = openTinyAsrModels(directory, model, load: load);
     try {
       return NativeTinyAsrListener._(
         models,
-        models.listen(language: TinyAsrModel.language),
+        models.listen(language: model.code),
       );
     } catch (_) {
       models.close();
@@ -153,13 +159,14 @@ class NativeTinyAsrListener implements TinyAsrListener {
 /// each piece of audio with the text heard so far, and ends on null.
 Future<void> followTinyAsrSpeech(
   (SendPort, TinyAsrLiveRequest) input, {
-  TinyAsrListener Function(String directory) open = NativeTinyAsrListener.new,
+  TinyAsrListener Function(String directory, TinyAsrModel model) open =
+      NativeTinyAsrListener.new,
 }) async {
   final (output, request) = input;
   final sound = ReceivePort();
   TinyAsrListener? listener;
   try {
-    listener = open(request.modelDirectory);
+    listener = open(request.modelDirectory, request.model);
     // On its own, so a listener that fails here is still closed.
     final leadIn = tinyAsrLeadIn.inMilliseconds * tinyAsrSampleRate ~/ 1000;
     listener.push(Float32List(leadIn));
@@ -186,15 +193,25 @@ Future<void> followTinyAsrSpeech(
 class TinyAsrLiveText {
   final _joiner = TinyAsrTextJoiner();
   String _settled = '';
-  String _open = '';
+  List<TinyAsrWord> _open = const [];
 
   String add(TinyAsrHeard heard) {
-    final settled = _joiner.add(heard.settled);
-    if (settled.isNotEmpty) {
-      final joined = _settled.isEmpty || settled.startsWith('\n') ? '' : ' ';
-      _settled = '$_settled$joined$settled';
-    }
-    if (heard.open case final open?) _open = open.join(' ');
-    return '$_settled $_open'.trim();
+    _settled = _after(_settled, heard.settled, _joiner);
+    _open = heard.open ?? _open;
+    return _after(_settled, _open, TinyAsrTextJoiner()).trim();
+  }
+
+  /// [text] with [words] after it.
+  static String _after(
+    String text,
+    List<TinyAsrWord> words,
+    TinyAsrTextJoiner joiner,
+  ) {
+    final added = joiner.add(words);
+    if (added.isEmpty) return text;
+    final gap = text.isEmpty || added.startsWith('\n')
+        ? ''
+        : tinyAsrGap(text, (text: added, joined: words.first.joined));
+    return '$text$gap$added';
   }
 }

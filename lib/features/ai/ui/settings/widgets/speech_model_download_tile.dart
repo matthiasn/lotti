@@ -23,6 +23,7 @@ class SpeechModelDownloadTile extends ConsumerStatefulWidget {
     required this.repository,
     required this.providerId,
     required this.metadata,
+    this.title,
     this.languages = const [],
     this.matchesQuery = true,
     super.key,
@@ -37,6 +38,9 @@ class SpeechModelDownloadTile extends ConsumerStatefulWidget {
 
   /// The line under the name, such as the download size.
   final String metadata;
+
+  /// What the row is called, if not by the model's own name.
+  final String? title;
 
   /// Names of the languages the model recognizes, when worth listing.
   final List<String> languages;
@@ -113,7 +117,7 @@ class _SpeechModelDownloadTileState
         });
       }
       await announceSpeechModelsChanged(container);
-      await _saveConfiguration(configs);
+      await _saveConfiguration(configs, container);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     } finally {
@@ -130,20 +134,30 @@ class _SpeechModelDownloadTileState
   Future<void> _retryConfiguration() async {
     if (_busy) return;
     final configs = ref.read(aiConfigRepositoryProvider);
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
       _operation = _ModelOperation.configuring;
       _failed = false;
     });
-    await _saveConfiguration(configs);
+    await _saveConfiguration(configs, container);
     if (mounted) setState(() => _operation = null);
   }
 
-  Future<void> _saveConfiguration(AiConfigRepository configs) async {
+  Future<void> _saveConfiguration(
+    AiConfigRepository configs,
+    ProviderContainer container,
+  ) async {
     try {
       await ensureSpeechModelConfiguration(
         configs: configs,
         providerId: widget.providerId,
         model: widget.model,
+      );
+      await leaveRemovedTinyAsrLanguage(
+        container,
+        providerId: widget.providerId,
+        modelId: widget.model.providerModelId,
+        downloaded: true,
       );
       if (mounted) {
         setState(() {
@@ -166,6 +180,12 @@ class _SpeechModelDownloadTileState
     });
     try {
       await models.remove(widget.model.providerModelId);
+      await leaveRemovedTinyAsrLanguage(
+        container,
+        providerId: widget.providerId,
+        modelId: widget.model.providerModelId,
+        downloaded: false,
+      );
       await announceSpeechModelsChanged(container);
       if (mounted) {
         setState(() {
@@ -197,6 +217,7 @@ class _SpeechModelDownloadTileState
     });
     final tokens = context.designTokens;
     final messages = context.messages;
+    final title = widget.title ?? widget.model.name;
     return Visibility(
       visible: widget.matchesQuery || _busy || _failed || _configurationFailed,
       maintainState: true,
@@ -218,7 +239,7 @@ class _SpeechModelDownloadTileState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.model.name,
+                        title,
                         style: tokens.typography.styles.subtitle.subtitle2,
                       ),
                       if (widget.languages.isNotEmpty) ...[
@@ -266,9 +287,7 @@ class _SpeechModelDownloadTileState
                           ),
                         DesignSystemIconAction(
                           icon: LottiIcons.delete,
-                          tooltip: messages.sherpaDeleteModel(
-                            widget.model.name,
-                          ),
+                          tooltip: messages.sherpaDeleteModel(title),
                           isBusy: _operation == _ModelOperation.removing,
                           onPressed: _busy ? null : _remove,
                         ),
@@ -277,9 +296,7 @@ class _SpeechModelDownloadTileState
                   else
                     DesignSystemButton(
                       label: messages.sherpaDownloadAction,
-                      semanticsLabel: messages.sherpaDownloadModel(
-                        widget.model.name,
-                      ),
+                      semanticsLabel: messages.sherpaDownloadModel(title),
                       leadingIcon: LottiIcons.download,
                       variant: DesignSystemButtonVariant.outlined,
                       tapTargetSize: MaterialTapTargetSize.padded,
@@ -292,9 +309,7 @@ class _SpeechModelDownloadTileState
                 DesignSystemProgressBar(
                   value: _progress!,
                   label: messages.sherpaInstallingModel,
-                  semanticsLabel: messages.sherpaDownloadModel(
-                    widget.model.name,
-                  ),
+                  semanticsLabel: messages.sherpaDownloadModel(title),
                   progressText: NumberFormat.percentPattern(
                     messages.localeName,
                   ).format(_progress!.clamp(0, 1)),

@@ -14567,7 +14567,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingConnectTinyAsrTagline =>
-      'Op dit apparaat · spraak naar tekst, Engels';
+      'Op dit apparaat · spraak naar tekst';
 
   @override
   String get onboardingFirstTaskCreatedTitle => 'Je eerste taak is klaar.';
@@ -14606,8 +14606,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onboardingMetricsYes => 'ja';
 
   @override
+  String get onboardingSpeechModelLanguage => 'Taal die je spreekt';
+
+  @override
   String get onboardingSpeechModelText =>
-      'Met TinyASR schrijf ik gesproken Engels uit op dit apparaat. Voor al het andere dat ik met AI doe, voeg je later in Instellingen een andere aanbieder toe.';
+      'Met TinyASR schrijf ik uit wat je zegt, op dit apparaat en in één taal. Voor al het andere dat ik met AI doe, voeg je later in Instellingen een andere aanbieder toe.';
 
   @override
   String get onboardingSpeechModelTitle =>
@@ -19442,6 +19445,135 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get speechLanguageAfrikaans => 'Afrikaans';
+
+  @override
+  String get speechLanguageAlbanian => 'Albanees';
+
+  @override
+  String get speechLanguageAmharic => 'Amhaars';
+
+  @override
+  String get speechLanguageArmenian => 'Armeens';
+
+  @override
+  String get speechLanguageAssamese => 'Assamees';
+
+  @override
+  String get speechLanguageAzerbaijani => 'Azerbeidzjaans';
+
+  @override
+  String get speechLanguageBashkir => 'Basjkiers';
+
+  @override
+  String get speechLanguageBelarusian => 'Belarussisch';
+
+  @override
+  String get speechLanguageBosnian => 'Bosnisch';
+
+  @override
+  String get speechLanguageBurmese => 'Birmaans';
+
+  @override
+  String get speechLanguageChineseSimplified => 'Chinees (vereenvoudigd)';
+
+  @override
+  String get speechLanguageChineseTraditional => 'Chinees (traditioneel)';
+
+  @override
+  String get speechLanguageGeorgian => 'Georgisch';
+
+  @override
+  String get speechLanguageGujarati => 'Gujarati';
+
+  @override
+  String get speechLanguageIcelandic => 'IJslands';
+
+  @override
+  String get speechLanguageKannada => 'Kannada';
+
+  @override
+  String get speechLanguageKazakh => 'Kazachs';
+
+  @override
+  String get speechLanguageKhmer => 'Khmer';
+
+  @override
+  String get speechLanguageKurdishKurmanji => 'Koerdisch (Kurmancî)';
+
+  @override
+  String get speechLanguageKurdishSorani => 'Koerdisch (Soranî)';
+
+  @override
+  String get speechLanguageKyrgyz => 'Kirgizisch';
+
+  @override
+  String get speechLanguageLao => 'Laotiaans';
+
+  @override
+  String get speechLanguageMacedonian => 'Macedonisch';
+
+  @override
+  String get speechLanguageMalay => 'Maleis';
+
+  @override
+  String get speechLanguageMalayalam => 'Malayalam';
+
+  @override
+  String get speechLanguageMarathi => 'Marathi';
+
+  @override
+  String get speechLanguageMongolian => 'Mongools';
+
+  @override
+  String get speechLanguageNorwegianBokmal => 'Noors - Bokmål';
+
+  @override
+  String get speechLanguageNorwegianNynorsk => 'Noors - Nynorsk';
+
+  @override
+  String get speechLanguageOdia => 'Odia';
+
+  @override
+  String get speechLanguagePersian => 'Perzisch';
+
+  @override
+  String get speechLanguagePunjabi => 'Punjabi';
+
+  @override
+  String get speechLanguageSerbianCyrillic => 'Servisch (Cyrillisch)';
+
+  @override
+  String get speechLanguageSerbianLatin => 'Servisch (Latijns)';
+
+  @override
+  String get speechLanguageSinhala => 'Singalees';
+
+  @override
+  String get speechLanguageTajik => 'Tadzjieks';
+
+  @override
+  String get speechLanguageTamil => 'Tamil';
+
+  @override
+  String get speechLanguageTatar => 'Tataars';
+
+  @override
+  String get speechLanguageTelugu => 'Telugu';
+
+  @override
+  String get speechLanguageTurkmen => 'Turkmeens';
+
+  @override
+  String get speechLanguageUrdu => 'Urdu';
+
+  @override
+  String get speechLanguageUzbekCyrillic => 'Oezbeeks (Cyrillisch)';
+
+  @override
+  String get speechLanguageUzbekLatin => 'Oezbeeks (Latijns)';
+
+  @override
   String get speechModalSelectLanguage => 'Taal selecteren';
 
   @override
@@ -21235,7 +21367,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get taskLanguageVietnamese => 'Vietnamees';
 
   @override
-  String get taskLanguageYoruba => 'YorubaCity in Italy';
+  String get taskLanguageYoruba => 'Yoruba';
 
   @override
   String get taskMetaAiSpendLabel => 'AI-uitgaven';
@@ -22258,12 +22390,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String tinyAsrModelSize(String size) {
-    return '$size MB · Engels';
+    return '$size MB';
   }
 
   @override
   String get tinyAsrProviderDescription =>
-      'Transcribeer gesproken Engels op dit apparaat zonder server. Download het model en selecteer het vervolgens in je inferentieprofiel.';
+      'Transcribeer spraak op dit apparaat zonder server. Download de talen die je spreekt en selecteer er vervolgens een in je inferentieprofiel.';
+
+  @override
+  String get tinyAsrSearchHint => 'Talen zoeken';
 
   @override
   String get transcriptCorrectionNotSaved =>

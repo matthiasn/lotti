@@ -221,22 +221,29 @@ class TinyAsrTranscription {
   /// The words of the next piece that is ready, or null when more audio is
   /// needed or, after [finish], when everything was returned. A line or
   /// paragraph break is a word of its own: `"\n"` or `"\n\n"`.
-  List<String>? next() {
+  List<TinyAsrWord>? next() {
     final json = _fileNext(_pointer);
     if (json == nullptr) return null;
-    return [
-      for (final word in jsonDecode(json.toDartString()) as List<dynamic>)
-        (word as Map<String, dynamic>)['text'] as String,
-    ];
+    return _words(jsonDecode(json.toDartString()));
   }
 
   void close() => _fileFree(_pointer);
 }
 
+/// A recognized word. `joined` when it is written without a space before it:
+/// Chinese characters and Korean and Khmer syllables come as words of their own.
+typedef TinyAsrWord = ({String text, bool joined});
+
+List<TinyAsrWord> _words(Object? words) => [
+  for (final word in words as List<dynamic>? ?? const <dynamic>[])
+    if (word case {'text': final String text})
+      (text: text, joined: word['join'] == true),
+];
+
 /// What [TinyAsrSession.push] changed: the words that are now `settled`, to
 /// add to the ones before, and the `open` ones after them, which may still
 /// change and replace the last open ones. `open` is null when it is as it was.
-typedef TinyAsrHeard = ({List<String> settled, List<String>? open});
+typedef TinyAsrHeard = ({List<TinyAsrWord> settled, List<TinyAsrWord>? open});
 
 /// Speech recognized while it is being spoken.
 class TinyAsrSession {
@@ -258,20 +265,16 @@ class TinyAsrSession {
 
 /// Reads the events of `tinyasr_session_push`.
 TinyAsrHeard parseTinyAsrEvents(String json) {
-  final settled = <String>[];
-  List<String>? open;
-  List<String> texts(Object? words) => [
-    for (final word in words as List<dynamic>? ?? const <dynamic>[])
-      (word as Map<String, dynamic>)['text'] as String,
-  ];
+  final settled = <TinyAsrWord>[];
+  List<TinyAsrWord>? open;
   for (final event in jsonDecode(json) as List<dynamic>) {
     final fields = event as Map<String, dynamic>;
     switch (fields['type']) {
       case 'commit':
-        settled.addAll(texts(fields['words']));
+        settled.addAll(_words(fields['words']));
         open = const [];
       case 'partial':
-        open = [...texts(fields['open']), ...texts(fields['tail'])];
+        open = [..._words(fields['open']), ..._words(fields['tail'])];
     }
   }
   return (settled: settled, open: open);

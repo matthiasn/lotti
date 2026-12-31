@@ -18,7 +18,10 @@ void main() {
 
   setUp(() {
     models = MockTinyAsrModelRepository();
+    when(() => models.isAvailable(any())).thenAnswer((_) async => false);
     when(() => models.isAvailable('tinyasr')).thenAnswer((_) async => true);
+    when(() => models.models).thenReturn(tinyAsrModels);
+    when(() => models.model('tinyasr')).thenReturn(tinyAsrEnglish);
     final container = ProviderContainer(
       overrides: [tinyAsrModelRepositoryProvider.overrideWithValue(models)],
     );
@@ -39,11 +42,41 @@ void main() {
     expect(await canFollow(), isTrue);
     when(() => models.isAvailable('tinyasr')).thenAnswer((_) async => false);
     expect(await canFollow(), isFalse);
+    when(() => models.isAvailable('tinyasr-de')).thenAnswer((_) async => true);
+    expect(await canFollow(), isTrue);
   });
 
   test('TinyASR needs its model on this device', () async {
     when(() => models.isAvailable('tinyasr')).thenAnswer((_) async => false);
     expect(await lookup(InferenceProviderType.tinyAsr, 'tinyasr'), isNull);
+  });
+
+  test('a language is followed with its own recognizer', () async {
+    final directory = Directory.systemTemp.createTempSync('live-lookup-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    when(() => models.isAvailable('tinyasr-de')).thenAnswer((_) async => true);
+    when(() => models.model('tinyasr-de')).thenReturn(
+      tinyAsrModels.firstWhere((model) => model.tag == 'de'),
+    );
+    when(
+      () => models.modelDirectory('tinyasr-de'),
+    ).thenAnswer((_) async => directory.path);
+    final transcribe = await lookup(
+      InferenceProviderType.tinyAsr,
+      'tinyasr-de',
+    );
+    final sound = StreamController<Uint8List>();
+    addTearDown(sound.close);
+    await expectLater(
+      transcribe!(sound.stream, sampleRate: 48000, channels: 1).first,
+      throwsA(
+        isStateError.having(
+          (error) => error.message,
+          'message',
+          contains('fr-de.tzf.gz'),
+        ),
+      ),
+    );
   });
 
   test('TinyASR listens with the model in its directory', () async {

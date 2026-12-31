@@ -97,10 +97,12 @@ void main() {
     },
   );
 
-  testWidgets('TinyASR detail says once that it hears English only', (
+  testWidgets('TinyASR detail says once that it needs a language', (
     tester,
   ) async {
     final models = MockTinyAsrModelRepository();
+    when(() => models.models).thenReturn(tinyAsrModels);
+    when(() => models.isAvailable(any())).thenAnswer((_) async => false);
     when(() => models.isInstalled(any())).thenAnswer((_) async => false);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -133,7 +135,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('Transcribe spoken English on this device'),
+      find.textContaining('Download the languages you speak'),
       findsOneWidget,
     );
     expect(find.textContaining('on this device without'), findsOneWidget);

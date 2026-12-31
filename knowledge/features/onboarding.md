@@ -5,7 +5,7 @@ description: The first-run path to the "speak a thought, watch it become a task"
 resource: ../../lib/features/onboarding
 tags: [onboarding, ftue, metrics, activation]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-31T09:28:00Z }
 stale_after: 2027-03-04
 sources:
   - id: src
@@ -193,8 +193,8 @@ there to run the demo's agents.
 
 **TinyASR has a download where the others have a key.** It takes the same place
 in the flow (`OnboardingSpeechModelPanel`): nothing is fetched until the button
-is pressed, the 35 MB model is downloaded with its progress in the card, and
-only then are the provider, its model row and its seeded profile written. A
+is pressed, the model of the language picked (at first the device's own) is
+downloaded with its progress in the card, and only then are the provider, its model row and its seeded profile written. A
 failure says so in the card and the same button tries again. A TinyASR provider
 that already exists is kept instead of adding a second. It then sets up the
 areas and the Settings default as any provider does, with these differences, because its profile can only

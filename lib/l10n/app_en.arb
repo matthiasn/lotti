@@ -11122,7 +11122,7 @@
   "onboardingConnectQwenName": "Qwen",
   "onboardingConnectQwenTagline": "China",
   "onboardingConnectRecommended": "Recommended",
-  "onboardingConnectTinyAsrTagline": "On this device · speech to text, English",
+  "onboardingConnectTinyAsrTagline": "On this device · speech to text",
   "onboardingFirstTaskCreatedTitle": "Your first task is ready",
   "onboardingFirstTaskTitle": "Create your first task",
   "onboardingFirstWordsQuiet": "We're connected, and I'm ready to help.",
@@ -11155,7 +11155,11 @@
   "@onboardingMetricsYes": {
     "description": "Positive boolean value in the onboarding metrics debug view."
   },
-  "onboardingSpeechModelText": "With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.",
+  "onboardingSpeechModelLanguage": "Language you speak",
+  "@onboardingSpeechModelLanguage": {
+    "description": "Label of the picker for the language TinyASR transcribes, in onboarding."
+  },
+  "onboardingSpeechModelText": "With TinyASR I write down what you say, on this device and in one language. For everything else I do with AI, add another provider later in Settings.",
   "onboardingSpeechModelTitle": "No key needed, just one download.",
   "onboardingStageProgress": "Step {current} of {total}",
   "@onboardingStageProgress": {
@@ -14080,6 +14084,178 @@
       }
     }
   },
+  "speechLanguageAfrikaans": "Afrikaans",
+  "@speechLanguageAfrikaans": {
+    "description": "Name of a spoken language: Afrikaans"
+  },
+  "speechLanguageAlbanian": "Albanian",
+  "@speechLanguageAlbanian": {
+    "description": "Name of a spoken language: Albanian"
+  },
+  "speechLanguageAmharic": "Amharic",
+  "@speechLanguageAmharic": {
+    "description": "Name of a spoken language: Amharic"
+  },
+  "speechLanguageArmenian": "Armenian",
+  "@speechLanguageArmenian": {
+    "description": "Name of a spoken language: Armenian"
+  },
+  "speechLanguageAssamese": "Assamese",
+  "@speechLanguageAssamese": {
+    "description": "Name of a spoken language: Assamese"
+  },
+  "speechLanguageAzerbaijani": "Azerbaijani",
+  "@speechLanguageAzerbaijani": {
+    "description": "Name of a spoken language: Azerbaijani"
+  },
+  "speechLanguageBashkir": "Bashkir",
+  "@speechLanguageBashkir": {
+    "description": "Name of a spoken language: Bashkir"
+  },
+  "speechLanguageBelarusian": "Belarusian",
+  "@speechLanguageBelarusian": {
+    "description": "Name of a spoken language: Belarusian"
+  },
+  "speechLanguageBosnian": "Bosnian",
+  "@speechLanguageBosnian": {
+    "description": "Name of a spoken language: Bosnian"
+  },
+  "speechLanguageBurmese": "Burmese",
+  "@speechLanguageBurmese": {
+    "description": "Name of a spoken language: Burmese"
+  },
+  "speechLanguageChineseSimplified": "Chinese (Simplified)",
+  "@speechLanguageChineseSimplified": {
+    "description": "Name of a spoken language: Chinese (Simplified)"
+  },
+  "speechLanguageChineseTraditional": "Chinese (Traditional)",
+  "@speechLanguageChineseTraditional": {
+    "description": "Name of a spoken language: Chinese (Traditional)"
+  },
+  "speechLanguageGeorgian": "Georgian",
+  "@speechLanguageGeorgian": {
+    "description": "Name of a spoken language: Georgian"
+  },
+  "speechLanguageGujarati": "Gujarati",
+  "@speechLanguageGujarati": {
+    "description": "Name of a spoken language: Gujarati"
+  },
+  "speechLanguageIcelandic": "Icelandic",
+  "@speechLanguageIcelandic": {
+    "description": "Name of a spoken language: Icelandic"
+  },
+  "speechLanguageKannada": "Kannada",
+  "@speechLanguageKannada": {
+    "description": "Name of a spoken language: Kannada"
+  },
+  "speechLanguageKazakh": "Kazakh",
+  "@speechLanguageKazakh": {
+    "description": "Name of a spoken language: Kazakh"
+  },
+  "speechLanguageKhmer": "Khmer",
+  "@speechLanguageKhmer": {
+    "description": "Name of a spoken language: Khmer"
+  },
+  "speechLanguageKurdishKurmanji": "Kurdish (Kurmanji)",
+  "@speechLanguageKurdishKurmanji": {
+    "description": "Name of a spoken language: Kurdish (Kurmanji)"
+  },
+  "speechLanguageKurdishSorani": "Kurdish (Sorani)",
+  "@speechLanguageKurdishSorani": {
+    "description": "Name of a spoken language: Kurdish (Sorani)"
+  },
+  "speechLanguageKyrgyz": "Kyrgyz",
+  "@speechLanguageKyrgyz": {
+    "description": "Name of a spoken language: Kyrgyz"
+  },
+  "speechLanguageLao": "Lao",
+  "@speechLanguageLao": {
+    "description": "Name of a spoken language: Lao"
+  },
+  "speechLanguageMacedonian": "Macedonian",
+  "@speechLanguageMacedonian": {
+    "description": "Name of a spoken language: Macedonian"
+  },
+  "speechLanguageMalay": "Malay",
+  "@speechLanguageMalay": {
+    "description": "Name of a spoken language: Malay"
+  },
+  "speechLanguageMalayalam": "Malayalam",
+  "@speechLanguageMalayalam": {
+    "description": "Name of a spoken language: Malayalam"
+  },
+  "speechLanguageMarathi": "Marathi",
+  "@speechLanguageMarathi": {
+    "description": "Name of a spoken language: Marathi"
+  },
+  "speechLanguageMongolian": "Mongolian",
+  "@speechLanguageMongolian": {
+    "description": "Name of a spoken language: Mongolian"
+  },
+  "speechLanguageNorwegianBokmal": "Norwegian Bokmål",
+  "@speechLanguageNorwegianBokmal": {
+    "description": "Name of a spoken language: Norwegian Bokmål"
+  },
+  "speechLanguageNorwegianNynorsk": "Norwegian Nynorsk",
+  "@speechLanguageNorwegianNynorsk": {
+    "description": "Name of a spoken language: Norwegian Nynorsk"
+  },
+  "speechLanguageOdia": "Odia",
+  "@speechLanguageOdia": {
+    "description": "Name of a spoken language: Odia"
+  },
+  "speechLanguagePersian": "Persian",
+  "@speechLanguagePersian": {
+    "description": "Name of a spoken language: Persian"
+  },
+  "speechLanguagePunjabi": "Punjabi",
+  "@speechLanguagePunjabi": {
+    "description": "Name of a spoken language: Punjabi"
+  },
+  "speechLanguageSerbianCyrillic": "Serbian (Cyrillic)",
+  "@speechLanguageSerbianCyrillic": {
+    "description": "Name of a spoken language: Serbian (Cyrillic)"
+  },
+  "speechLanguageSerbianLatin": "Serbian (Latin)",
+  "@speechLanguageSerbianLatin": {
+    "description": "Name of a spoken language: Serbian (Latin)"
+  },
+  "speechLanguageSinhala": "Sinhala",
+  "@speechLanguageSinhala": {
+    "description": "Name of a spoken language: Sinhala"
+  },
+  "speechLanguageTajik": "Tajik",
+  "@speechLanguageTajik": {
+    "description": "Name of a spoken language: Tajik"
+  },
+  "speechLanguageTamil": "Tamil",
+  "@speechLanguageTamil": {
+    "description": "Name of a spoken language: Tamil"
+  },
+  "speechLanguageTatar": "Tatar",
+  "@speechLanguageTatar": {
+    "description": "Name of a spoken language: Tatar"
+  },
+  "speechLanguageTelugu": "Telugu",
+  "@speechLanguageTelugu": {
+    "description": "Name of a spoken language: Telugu"
+  },
+  "speechLanguageTurkmen": "Turkmen",
+  "@speechLanguageTurkmen": {
+    "description": "Name of a spoken language: Turkmen"
+  },
+  "speechLanguageUrdu": "Urdu",
+  "@speechLanguageUrdu": {
+    "description": "Name of a spoken language: Urdu"
+  },
+  "speechLanguageUzbekCyrillic": "Uzbek (Cyrillic)",
+  "@speechLanguageUzbekCyrillic": {
+    "description": "Name of a spoken language: Uzbek (Cyrillic)"
+  },
+  "speechLanguageUzbekLatin": "Uzbek (Latin)",
+  "@speechLanguageUzbekLatin": {
+    "description": "Name of a spoken language: Uzbek (Latin)"
+  },
   "speechModalSelectLanguage": "Select Language",
   "speechModalTitle": "Speech Recognition",
   "speechNoAudioRecorded": "No audio was recorded. Try again.",
@@ -16016,7 +16192,7 @@
     }
   },
   "timeTunnelYourDay": "Your day",
-  "tinyAsrModelSize": "{size} MB · English",
+  "tinyAsrModelSize": "{size} MB",
   "@tinyAsrModelSize": {
     "placeholders": {
       "size": {
@@ -16024,7 +16200,11 @@
       }
     }
   },
-  "tinyAsrProviderDescription": "Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.",
+  "tinyAsrProviderDescription": "Transcribe speech on this device without a server. Download the languages you speak, then select one in your inference profile.",
+  "tinyAsrSearchHint": "Search languages",
+  "@tinyAsrSearchHint": {
+    "description": "Hint of the search field over the languages TinyASR can be downloaded in."
+  },
   "transcriptCorrectionNotSaved": "Your answer could not be saved. Try again.",
   "@transcriptCorrectionNotSaved": {
     "description": "Error toast when accepting or rejecting a transcript correction could not be stored."
