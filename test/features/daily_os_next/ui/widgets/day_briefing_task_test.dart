@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
@@ -65,6 +66,7 @@ void main() {
     String? line,
     bool showsPrivate = false,
     DateTime? day,
+    double textScale = 1,
   }) => withClock(Clock.fixed(_now), () async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -84,7 +86,10 @@ void main() {
             (ref, name) => Stream.value(showsPrivate),
           ),
         ],
-        mediaQueryData: const MediaQueryData(size: Size(900, 900)),
+        mediaQueryData: MediaQueryData(
+          size: const Size(900, 900),
+          textScaler: TextScaler.linear(textScale),
+        ),
       ),
     );
     await tester.pump();
@@ -142,17 +147,19 @@ void main() {
     (DateTime(2026, 6, 8), 'Due today'),
     (DateTime(2026, 6, 9), null),
   ]) {
-    testWidgets('due on ${due.day} June it says ${words ?? 'nothing'} before '
-        'the line', (tester) async {
+    testWidgets('due on ${due.day} June it says ${words ?? 'nothing'}, apart '
+        'from the line', (tester) async {
       await pump(
         tester,
         task: _task(due: due),
         line: 'One screw is missing.',
       );
+      expect(find.text('One screw is missing.'), findsOneWidget);
       expect(
-        find.text([?words, 'One screw is missing.'].join(' · ')),
-        findsOneWidget,
+        find.textContaining(RegExp('^(Due|Overdue)')),
+        words == null ? findsNothing : findsOneWidget,
       );
+      if (words != null) expect(find.text(words), findsOneWidget);
       // Without a time its priority stands there.
       expect(find.byType(TaskShowcasePriorityGlyph), findsOneWidget);
     });
@@ -189,6 +196,49 @@ void main() {
       expect(find.byType(TaskShowcasePriorityGlyph), findsNWidgets(shown));
     });
   }
+
+  testWidgets('the name shares its line with no fact, and the words stay whole '
+      'at a large text size', (tester) async {
+    const line =
+        'Ask the harbour first, then tighten the one screw that is '
+        'still missing before the penguins come back from their swim.';
+    final task = _task(due: _at(0));
+    tester.view
+      ..physicalSize = const Size(402, 1800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    double nameWidth() => tester
+        .renderObject<RenderBox>(find.text('Fix the feeder'))
+        .constraints
+        .maxWidth;
+
+    await pump(tester, blocks: [_block(14, 15)], textScale: 2);
+    final alone = nameWidth();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(
+      tester,
+      task: task.copyWith(
+        data: task.data.copyWith(priority: TaskPriority.p0Urgent),
+      ),
+      blocks: [_block(14, 15)],
+      minutesToday: 35,
+      line: line,
+      textScale: 2,
+    );
+    expect(nameWidth(), alone);
+    // The planner's words on lines of their own, every one of them.
+    final words = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(line), matching: find.byType(RichText)),
+    );
+    expect(words.didExceedMaxLines, isFalse);
+    expect(words.maxLines, isNull);
+    expect(
+      tester.getTopLeft(find.textContaining('35m today')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(line)).dy),
+    );
+    expect(find.textContaining('35m today · Due today'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a done task is struck, not due any more, and opens too', (
     tester,

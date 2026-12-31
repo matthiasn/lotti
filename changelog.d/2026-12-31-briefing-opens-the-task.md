@@ -3,6 +3,9 @@
   checklist and a few buttons on the Agenda. Now it stays one row, and the tap
   goes to the task, where the checklist is. The *Plan at …* and *Tomorrow*
   buttons are gone.
+- **The briefing is easier to read.** A task's name has its line to itself, the
+  sentence under it is shown in full at any text size, and the time spent and
+  *Due today* stand below it.
 
 ### Fixed
 - **Back from a task returns to where you opened it.** On a phone, a task opened

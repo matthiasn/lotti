@@ -1895,7 +1895,7 @@ void main() {
     (proDevice, Brightness.dark),
     (proDevice, Brightness.light),
   ]) {
-    for (final state in ['written', 'outdated', 'left', 'unfolded']) {
+    for (final state in ['written', 'outdated', 'left', 'unfolded', 'large']) {
       testWidgets('${device.name} day briefing $state — ${brightness.name}', (
         tester,
       ) async {
@@ -1905,6 +1905,7 @@ void main() {
           brightness: brightness,
           companion: true,
           briefingWrittenAt: state == 'outdated' ? _at(12) : _now,
+          textScale: state == 'large' ? 2 : 1,
         );
         await _switchToAgendaView(tester);
         await withClock(Clock.fixed(_now), () async {
@@ -1931,6 +1932,12 @@ void main() {
             await Scrollable.ensureVisible(
               tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
               alignment: 0.5,
+            );
+            await settleFrames(tester);
+          }
+          if (state == 'large') {
+            await Scrollable.ensureVisible(
+              tester.element(find.byKey(const ValueKey('day_briefing_lead'))),
             );
             await settleFrames(tester);
           }

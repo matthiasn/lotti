@@ -346,9 +346,10 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
 - **One row each, and a task's tap opens the task.** Tasks and goals are
   `DayBriefingRow`s (`ui/widgets/day_briefing_row.dart`) on the Agenda's own
   grid. A task (`DayBriefingTaskItem`, `ui/widgets/day_briefing_task.dart`)
-  shows its time (or priority, unplanned), name, a high priority, the time spent
-  on the day, *Due today* or overdue, and the planner's line, cut after two
-  lines; the one under way carries the Agenda's *Now* mark. Its status, budget
+  shows its time (or priority, unplanned) and name, the planner's line, and under
+  it the facts: a high priority, the time spent on the day, *Due today* or overdue.
+  Name, line and facts never share a line and are never cut, so a large text size
+  loses nothing; the one under way carries the Agenda's *Now* mark. Its status, budget
   and checklist are on its page and are not shown a second time here. Back from
   there returns to the day
   ([where a task or event returns to](../../architecture/navigation.md#back-returns-to-where-a-task-or-event-was-opened)).

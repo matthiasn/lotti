@@ -35,6 +35,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_ic
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
@@ -88,8 +89,8 @@ class DayBriefingButton extends ConsumerWidget {
 /// day stands, then every task of the day ([DayBriefingTaskItem]) and the
 /// goals worth thinking of at this hour, each with the planner's line on it.
 ///
-/// Only the planner's words are stored (`DayBriefingEntity`); status, time,
-/// budget and checklist are read live, and [dayAgendaLeftOnlyProvider] leaves
+/// Only the planner's words are stored (`DayBriefingEntity`); the time
+/// spent and what is due are read live, and [dayAgendaLeftOnlyProvider] leaves
 /// out what is done. An hour after it was written it says so and offers
 /// Update first. A goal the hour is too early for is named under
 /// "Later today" only.
@@ -203,7 +204,9 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       showsPrivate: showsPrivate,
     );
 
-    final body = tokens.typography.styles.subtitle.subtitle1.copyWith(
+    // The rows' own lettering, one size up: the one line that leads.
+    final body = tokens.typography.styles.body.bodyMedium.copyWith(
+      fontWeight: tokens.typography.weight.semiBold,
       color: tokens.colors.text.highEmphasis,
     );
     // The words keep the card's inset, the rows bring their own.
@@ -222,8 +225,10 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
         header: true,
         child: Text(
           text,
-          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-            color: tokens.colors.text.highEmphasis,
+          // Quieter than the names under it, which it only sorts.
+          style: captionLabelStyle(
+            tokens,
+            color: tokens.colors.text.mediumEmphasis,
           ),
         ),
       ),
