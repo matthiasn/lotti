@@ -1,6 +1,10 @@
 # Knowledge Bundle Update Log
 
 ## 2026-12-31
+* **Update**: [Goal agents](features/goals.md) and
+  [Recording UI](features/speech/recording-ui.md) — a goal that is about checking in has
+  one panel for it: a take is recorded for a chosen day and counts once it is confirmed
+  (ADR 0251).
 * **Update**: [Goals](features/goals.md) and
   [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — *Go through today* is
   called *Go through goals*.

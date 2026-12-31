@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
@@ -20,6 +21,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../helpers/stub_audio_recorder_controller.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../helpers/goal_check_in_fixtures.dart';
 
 const _agentId = 'agent-1';
 const _route = '/goals/details/agent-1';
@@ -94,6 +96,7 @@ void main() {
     String? goalRowCategory,
     String? question,
     bool withAdd = true,
+    bool journals = false,
     ValueNotifier<bool>? shown,
   }) async {
     tester.view.physicalSize = Size(width, 600);
@@ -143,6 +146,10 @@ void main() {
           goalCategoryIdProvider(
             _agentId,
           ).overrideWith((ref) async => goalRowCategory),
+          if (journals)
+            goalJournalProvider(
+              _agentId,
+            ).overrideWithValue((habitId: kJournalHabitId)),
         ],
       ),
     );
@@ -263,6 +270,15 @@ void main() {
       ),
     );
     expect(find.text("This goal's page didn't load."), findsOneWidget);
+  });
+
+  testWidgets('a goal with the check-in panel records there, under the name '
+      'of the day: the bar has no mic', (tester) async {
+    await pumpBar(tester, journals: true);
+
+    expect(find.byKey(GoalActionBar.micKey), findsNothing);
+    expect(find.byKey(GoalActionBar.writeKey), findsOneWidget);
+    expect(find.byKey(GoalActionBar.addKey), findsOneWidget);
   });
 
   testWidgets('with no goal row reachable at all there is no mic', (

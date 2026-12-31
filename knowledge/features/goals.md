@@ -323,6 +323,14 @@ sources:
   - id: adr-0201
     resource: ../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md
     title: ADR 0201 — A check-in is about a day, and the agent offers to mark it
+  - id: adr-0251
+    resource: ../../docs/adr/0251-a-daily-check-in-counts-once-it-is-confirmed.md
+    title: ADR 0251 — A daily check-in counts once it is confirmed
+    last_modified: 2026-12-31
+  - id: goal-checkin-panel
+    resource: ../../lib/features/goals/logic/goal_checkin_panel.dart
+    title: The daily check-in panel — its days, its stage and what waits
+    last_modified: 2026-12-31
   - id: adr-0203
     resource: ../../docs/adr/0203-a-goal-is-behind-only-on-what-it-missed.md
     title: ADR 0203 — A goal is behind only on what it missed
@@ -2167,7 +2175,8 @@ empty.
 
 **A recording without a transcript is said to exist.**
 `GoalRepository.checkInSources` follows the timeline's rule
-(`goalCheckInFrom`): a recording counts from the moment it is saved. One
+(`goalCheckInFrom`): a recording counts from the moment it is saved, one
+made in the daily check-in panel once it is confirmed. One
 with no transcript comes back with empty text, is never compacted, recalled
 or quoted, and is counted apart in `userVoice.history` as
 `recordingsWithoutTranscript` (how many, and when the latest was made). The
@@ -2185,7 +2194,7 @@ row like a check-in, and a day's photos stand on the timeline as one
   coach's FACTS nor check-in minutes nor the time tunnel, and it does not
   answer the coach's open question.
 - Linking one notifies the goal's row as a check-in does.
-  `GoalRepository.onlyPhotosWritten` tells the two apart by reading what the
+  `GoalRepository.onlyUncountedWritten` tells the two apart by reading what the
   batch names among the goal's links, so a photo neither marks the report out
   of date (`GoalCheckInNotifier`) nor, once synced, runs Phase A
   (`GoalSignalSyncDispatcher`). The local wake decides without a read, in the
@@ -2480,11 +2489,15 @@ to right:
   turns the mic into the Stop of the bar's recording row — the live dot, the
   level, the running time, pause — beside the buttons when the bar has the
   room, under them when not ([Recording UI](speech/recording-ui.md)). With no
-  goal row reachable at all (the journal stack is down) there is no mic.
+  goal row reachable at all (the journal stack is down) there is no mic, and
+  none for a goal with the [daily check-in panel](#the-daily-check-in-panel),
+  which records for a named day.
 - **Write a check-in** — opens the written check-in sheet.
 - **+** ([`showGoalCreateMenu`](../../lib/features/goals/ui/goal_create_menu.dart))
   is the one place to add something to a goal: *Log today*, *Earlier day* and
-  *Reflect on today* when the goal has a habit or a day to judge, then a next
+  *Reflect on today* when the goal has a habit or a day to judge — for a goal
+  with the check-in panel *Record another for …* the day it shows, in place of
+  the reflection — then a next
   step, a promise while the goal has none, and words about the goal, written or
   spoken. The cards themselves carry no add buttons. The page opens the chosen
   flow once the menu is gone, so no sheet stacks on another.
@@ -2828,8 +2841,9 @@ a day" is an ordinary criterion over ordinary evidence.
   start, so the beat stays where it is.
 
 `goalCheckInFrom` (`model/goal_timeline_item.dart`) is the one rule for what
-counts as a check-in — not deleted; audio from the moment it is saved; a
-written entry only with words — shared by the timeline and the criterion, so
+counts as a check-in — not deleted; audio from the moment it is saved, or once
+confirmed when it was recorded in the daily check-in panel; a written entry only
+with words — shared by the timeline and the criterion, so
 what the rail shows is what the goal counts. `goalCheckInTimeSpent` is the
 span, never negative.
 
@@ -2844,7 +2858,7 @@ span, never negative.
 ```mermaid
 flowchart LR
   %% draw: {"focal":["EV"]}
-  CI["check-ins linked to the goal row<br/>(goalCheckInFrom)"] --> RD["GoalSignalReader.read(goalEntryId)<br/>minutes per local day,<br/>started in range, not after reference"]
+  CI["check-ins linked to the goal row<br/>(goalCheckInFrom)"] --> RD["GoalSignalReader.read(goalEntryId)<br/>minutes per day it is about,<br/>in range, not after reference"]
   RD --> W["GoalSignalWindow.checkInDailyMinutes<br/>(one series per goal)"]
   W --> EV["GoalProgressEvaluator<br/>zero-filled like tracked time"]
   EV --> REGI["register · FACTS checkInTime leaf ·<br/>progress card in min"]
@@ -2871,13 +2885,77 @@ flowchart LR
   author's language by the editor) and reads it in a localized minutes unit,
   resolved at render time because the state layer has no locale.
 
+## The daily check-in panel
+
+A goal that is about checking in has its whole daily check-in in one card,
+[`GoalCheckInPanelCard`](../../lib/features/goals/ui/checkins/goal_checkin_panel_card.dart)
+(ADR 0251). `goalJournalOf` says which goals: the check-ins are their substance
+(`GoalCheckInWeight`) and the one criterion is a habit or check-in time. For
+those the page draws no Today card, no week card and no reflect row, and the bar
+has no mic. `goalJournalProvider` is null for every other goal and for one that
+takes nothing new.
+
+`goalCheckInDays` builds the last seven days from the goal's linked entries and
+the habit's recorded days. A day is counted by the habit, or, for a goal that
+measures time, by having a check-in. A day before the week is kept only while a
+recording waits on it. `goalCheckInPanelProvider` adds the chosen day and the
+stage:
+
+![The daily check-in panel](diagrams/goals-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["review"]}
+    [*] --> record: the day is empty
+    record --> recording: Record for the day
+    recording --> record: Discard, confirmed, or the take failed
+    recording --> review: Stop
+    review --> read: Confirm
+    review --> record: Discard, confirmed
+    read --> review: Don't count
+    read --> recording: Record another
+```
+
+</details>
+
+- **The day is fixed before the take starts.** `InlineRecorder` hands
+  `checkInDay` to the recorder, and `SpeechRepository` stores it as
+  `referencedDay` with `unconfirmed: true`. While it runs the panel stays on
+  the take's day. A tap on another day is answered in words and moves nothing,
+  and the mark beside them still says whether it records or is paused.
+- **An unconfirmed recording counts for nothing.** `goalCheckInFrom` returns
+  null for it, so the timeline, the criterion, compaction and the wake facts do
+  not see it. `AutomaticPromptTrigger` transcribes it without waking the coach,
+  and `GoalRepository.onlyUncountedWritten` keeps its write from marking the
+  report stale.
+- **Confirming** (`GoalCheckInConfirmationService`) clears the flag, marks the
+  habit through `markDoneIfOpen` and requests a content wake. It reports whether
+  it marked the habit, and *Don't count* takes the habit back only then.
+- **Confirm waits a moment after Stop.** It appears where Stop was, so the
+  second tap of a double tap must not confirm what nobody has looked at.
+- **Moving** a recording (`moveGoalCheckIn`) reaches the days the panel shows,
+  and the moved one stays in front where another waits on the new day.
+  A counted one takes its habit day along. The day it leaves keeps its mark
+  while any other check-in of the goal is filed there.
+- **What waits is always reachable.** The panel opens on the day of a waiting
+  recording, every other day leads back to it, and the goal's row on the Goals
+  page names it. An empty day also offers to take the recording.
+- **The words.** The coach's compaction of the check-in is the summary. Without
+  one the panel shows how the user's words begin, or that they are being
+  transcribed, or that this failed with *Try again*. A summary is announced only
+  right after confirming, while the coach may run by itself and has a model, and
+  no longer once a run ended without one.
+
 ## The daily briefing
 
 The briefing is not a new artifact: it is the **day's first standing report**,
 written whether or not anything transitioned, with its weight on what comes
 next.
 
-![The daily briefing](diagrams/goals-10.svg)
+![The daily briefing](diagrams/goals-11.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -2955,7 +3033,7 @@ banner, a question, a chat reply — is in **one language the wake names**
 (ADR 0158). The system prompt says *FACTS language in prose*; FACTS always
 carry `language`.
 
-![The briefing language](diagrams/goals-11.svg)
+![The briefing language](diagrams/goals-12.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3017,7 +3095,7 @@ the only definition a journaling or purpose goal really has. The card sits under
 the progress, shows three lines of each entry with *Show more*, and is absent
 while there is none; the bar's **+** adds one.
 
-![The charter](diagrams/goals-12.svg)
+![The charter](diagrams/goals-13.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3150,7 +3228,7 @@ running month is digested the same way on every automatic wake that brings a
 note or a check-in it has not seen, once it holds notes the wake does not
 show verbatim; a finished month is written whether shown or not.
 
-![Recall](diagrams/goals-13.svg)
+![Recall](diagrams/goals-14.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3182,7 +3260,7 @@ day of its month. FACTS names the months left out in
 `observationDigestsNotShown` — how many, and the first and last — so the
 agent knows there is something older to recall and which period to ask for.
 
-![Recall](diagrams/goals-14.svg)
+![Recall](diagrams/goals-15.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3256,7 +3334,7 @@ said in through `remember_goal_fact` (ADR 0057 decision 1, ADR 0141). The
 facts are the shared knowledge store's entries (`PlannerKnowledgeEntity`,
 `lib/features/agents/knowledge/`) under the goal agent's id.
 
-![Durable facts](diagrams/goals-15.svg)
+![Durable facts](diagrams/goals-16.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3331,7 +3409,7 @@ brief holds the localised generic headline and call to action from
 never roast. It is a `goalNudge` whose tap route is the goal chat, and its
 lifecycle is its own:
 
-![Questions](diagrams/goals-16.svg)
+![Questions](diagrams/goals-17.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3397,7 +3475,7 @@ is stored, so a step the user added while the model ran drops it. One the user
 asked for is stored regardless, since the reply says it waits there. Its rules live in the tool description, because the system prompt is at
 its size cap.
 
-![Tasks that serve a goal](diagrams/goals-17.svg)
+![Tasks that serve a goal](diagrams/goals-18.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3479,7 +3557,7 @@ for the follower's agent, which then decides what that means for it.
   [planning chat](daily_os_next/planning-chat.md)'s evening prompt, which
   offers to plan tomorrow.
 
-![Goals that follow goals](diagrams/goals-18.svg)
+![Goals that follow goals](diagrams/goals-19.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3558,7 +3636,7 @@ The goal's agent reads it as `promise` inside the `work` facts: `when`,
 A habit is proposed, edited and written one way, wherever it comes from
 ([ADR 0215](../../docs/adr/0215-a-habit-is-proposed-one-way-everywhere.md)).
 
-![Habits the coach proposes](diagrams/goals-19.svg)
+![Habits the coach proposes](diagrams/goals-20.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3614,7 +3692,7 @@ short talk, one proposal, one acceptance. The form stays at `/goals/create` and
 is reached from the session with *Fill it in myself*, which carries the first
 answer along.
 
-![The guided setup](diagrams/goals-20.svg)
+![The guided setup](diagrams/goals-21.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -3794,7 +3872,7 @@ the user today, one at a time
 It has two doors: the coach's card on the Goals page and, on the Agenda, the
 place under the day's goals. Both draw the same `GoalTodaySessionButton`.
 
-![Go through goals](diagrams/goals-21.svg)
+![Go through goals](diagrams/goals-22.svg)
 
 <details>
 <summary>Mermaid source</summary>

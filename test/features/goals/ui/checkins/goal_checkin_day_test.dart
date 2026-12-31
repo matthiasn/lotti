@@ -5,6 +5,7 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_day.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,8 +45,12 @@ void main() {
   Future<void> pump(WidgetTester tester, GoalAudioCheckIn shown) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        GoalCheckInDayAction(checkIn: shown),
-        overrides: [journalRepositoryProvider.overrideWithValue(journal)],
+        GoalCheckInDayAction(agentId: 'agent-1', checkIn: shown),
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(journal),
+          // A goal without the check-in panel.
+          goalCheckInDaysProvider('agent-1').overrideWithValue(null),
+        ],
       ),
     );
     await tester.pump();
@@ -81,7 +86,7 @@ void main() {
     await pump(tester, checkIn());
 
     // A short label to read, the whole sentence for a screen reader.
-    expect(find.text('Change day'), findsOneWidget);
+    expect(find.text('Move recording'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Change the day this check-in is about'),
       findsOneWidget,
@@ -93,7 +98,7 @@ void main() {
     await pump(tester, checkIn());
     await open(tester);
 
-    expect(find.text('Which day is this about?'), findsOneWidget);
+    expect(find.text('Which day?'), findsOneWidget);
     for (final date in [
       'Thursday, March 4',
       'Wednesday, March 3',
@@ -132,7 +137,7 @@ void main() {
         onlyIf: any(named: 'onlyIf'),
       ),
     ).called(1);
-    expect(find.text('Which day is this about?'), findsNothing);
+    expect(find.text('Which day?'), findsNothing);
   });
 
   testWidgets('a recording filed under an earlier day marks that day, and '
@@ -201,7 +206,7 @@ void main() {
     expect(find.textContaining('try again'), findsNothing);
 
     await open(tester);
-    Navigator.of(tester.element(find.text('Which day is this about?'))).pop();
+    Navigator.of(tester.element(find.text('Which day?'))).pop();
     await tester.pumpAndSettle();
 
     verifyNever(
@@ -244,10 +249,15 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         GoalCheckInDayAction(
+          agentId: 'agent-1',
           checkIn: checkIn(),
           pickDay: ({required context, required checkIn}) => picked.future,
         ),
-        overrides: [journalRepositoryProvider.overrideWithValue(journal)],
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(journal),
+          // A goal without the check-in panel.
+          goalCheckInDaysProvider('agent-1').overrideWithValue(null),
+        ],
       ),
     );
     await tester.tap(find.byKey(const ValueKey('goal-checkin-day-a1')));
@@ -257,7 +267,11 @@ void main() {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         const SizedBox.shrink(),
-        overrides: [journalRepositoryProvider.overrideWithValue(journal)],
+        overrides: [
+          journalRepositoryProvider.overrideWithValue(journal),
+          // A goal without the check-in panel.
+          goalCheckInDaysProvider('agent-1').overrideWithValue(null),
+        ],
       ),
     );
     picked.complete(DateTime(2027, 3, 2));

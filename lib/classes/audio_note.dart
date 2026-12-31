@@ -11,5 +11,9 @@ abstract class AudioNote with _$AudioNote {
     required String audioDirectory,
     required Duration duration,
     DayAudioContext? dayContext,
+
+    /// The calendar day a goal check-in is recorded for. Saved as the entry's
+    /// `referencedDay`, waiting for the user to confirm it.
+    DateTime? checkInDay,
   }) = _AudioNote;
 }

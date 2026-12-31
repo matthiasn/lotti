@@ -177,11 +177,6 @@ class _CheckInDetailViewState extends ConsumerState<CheckInDetailView> {
     for (final id in _startedComments) {
       unawaited(_repository.discardCommentIfBlank(id));
     }
-    // The recorder hid the recording strip while it was up. A page torn
-    // down mid-take — a route change, the desktop pane swapping people —
-    // leaves the recording running, and the strip is the only way left to
-    // stop it; the composer's sheet hands it over the same way.
-    if (_recording) _recorder?.setInlineHostVisible(visible: false);
     super.dispose();
   }
 

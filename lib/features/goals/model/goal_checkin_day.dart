@@ -34,12 +34,15 @@ DateTime _localDay(DateTime instant) {
 bool goalCheckInSameDay(DateTime a, DateTime b) => _localDay(a) == _localDay(b);
 
 /// The days a check-in made at [recordedAt] may be about, newest first: the
-/// day it was made and the [goalCheckInBackfillDays] before it.
-List<DateTime> goalCheckInDayChoices(DateTime recordedAt) {
+/// day it was made and the [back] days before it.
+List<DateTime> goalCheckInDayChoices(
+  DateTime recordedAt, {
+  int back = goalCheckInBackfillDays,
+}) {
   final made = _localDay(recordedAt);
   return [
-    for (var back = 0; back <= goalCheckInBackfillDays; back++)
-      DateTime(made.year, made.month, made.day - back),
+    for (var ago = 0; ago <= back; ago++)
+      DateTime(made.year, made.month, made.day - ago),
   ];
 }
 

@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AudioNote {
 
- DateTime get createdAt; String get audioFile; String get audioDirectory; Duration get duration; DayAudioContext? get dayContext;
+ DateTime get createdAt; String get audioFile; String get audioDirectory; Duration get duration; DayAudioContext? get dayContext;/// The calendar day a goal check-in is recorded for. Saved as the entry's
+/// `referencedDay`, waiting for the user to confirm it.
+ DateTime? get checkInDay;
 /// Create a copy of AudioNote
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +29,20 @@ $AudioNoteCopyWith<AudioNote> get copyWith => _$AudioNoteCopyWithImpl<AudioNote>
 @override
 bool operator ==(Object other) {
   final _this = this as AudioNote;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioNote&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.audioFile, _this.audioFile) || other.audioFile == _this.audioFile)&&(identical(other.audioDirectory, _this.audioDirectory) || other.audioDirectory == _this.audioDirectory)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.dayContext, _this.dayContext) || other.dayContext == _this.dayContext));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AudioNote&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.audioFile, _this.audioFile) || other.audioFile == _this.audioFile)&&(identical(other.audioDirectory, _this.audioDirectory) || other.audioDirectory == _this.audioDirectory)&&(identical(other.duration, _this.duration) || other.duration == _this.duration)&&(identical(other.dayContext, _this.dayContext) || other.dayContext == _this.dayContext)&&(identical(other.checkInDay, _this.checkInDay) || other.checkInDay == _this.checkInDay));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AudioNote;
-  return Object.hash(runtimeType,_this.createdAt,_this.audioFile,_this.audioDirectory,_this.duration,_this.dayContext);
+  return Object.hash(runtimeType,_this.createdAt,_this.audioFile,_this.audioDirectory,_this.duration,_this.dayContext,_this.checkInDay);
 }
 
 @override
 String toString() {
   final _this = this as AudioNote;
-  return 'AudioNote(createdAt: ${_this.createdAt}, audioFile: ${_this.audioFile}, audioDirectory: ${_this.audioDirectory}, duration: ${_this.duration}, dayContext: ${_this.dayContext})';
+  return 'AudioNote(createdAt: ${_this.createdAt}, audioFile: ${_this.audioFile}, audioDirectory: ${_this.audioDirectory}, duration: ${_this.duration}, dayContext: ${_this.dayContext}, checkInDay: ${_this.checkInDay})';
 }
 
 
@@ -51,7 +53,7 @@ abstract mixin class $AudioNoteCopyWith<$Res>  {
   factory $AudioNoteCopyWith(AudioNote value, $Res Function(AudioNote) _then) = _$AudioNoteCopyWithImpl;
 @useResult
 $Res call({
- DateTime createdAt, String audioFile, String audioDirectory, Duration duration, DayAudioContext? dayContext
+ DateTime createdAt, String audioFile, String audioDirectory, Duration duration, DayAudioContext? dayContext, DateTime? checkInDay
 });
 
 
@@ -68,14 +70,15 @@ class _$AudioNoteCopyWithImpl<$Res>
 
 /// Create a copy of AudioNote
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? dayContext = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? dayContext = freezed,Object? checkInDay = freezed,}) {
   return _then(AudioNote(
 createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
 as String,audioDirectory: null == audioDirectory ? _self.audioDirectory : audioDirectory // ignore: cast_nullable_to_non_nullable
 as String,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as Duration,dayContext: freezed == dayContext ? _self.dayContext : dayContext // ignore: cast_nullable_to_non_nullable
-as DayAudioContext?,
+as DayAudioContext?,checkInDay: freezed == checkInDay ? _self.checkInDay : checkInDay // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of AudioNote
@@ -172,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime createdAt,  String audioFile,  String audioDirectory,  Duration duration,  DayAudioContext? dayContext)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime createdAt,  String audioFile,  String audioDirectory,  Duration duration,  DayAudioContext? dayContext,  DateTime? checkInDay)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AudioNote() when $default != null:
-return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.duration,_that.dayContext);case _:
+return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.duration,_that.dayContext,_that.checkInDay);case _:
   return orElse();
 
 }
@@ -193,10 +196,10 @@ return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.durat
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime createdAt,  String audioFile,  String audioDirectory,  Duration duration,  DayAudioContext? dayContext)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime createdAt,  String audioFile,  String audioDirectory,  Duration duration,  DayAudioContext? dayContext,  DateTime? checkInDay)  $default,) {final _that = this;
 switch (_that) {
 case _AudioNote():
-return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.duration,_that.dayContext);case _:
+return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.duration,_that.dayContext,_that.checkInDay);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +216,10 @@ return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.durat
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime createdAt,  String audioFile,  String audioDirectory,  Duration duration,  DayAudioContext? dayContext)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime createdAt,  String audioFile,  String audioDirectory,  Duration duration,  DayAudioContext? dayContext,  DateTime? checkInDay)?  $default,) {final _that = this;
 switch (_that) {
 case _AudioNote() when $default != null:
-return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.duration,_that.dayContext);case _:
+return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.duration,_that.dayContext,_that.checkInDay);case _:
   return null;
 
 }
@@ -228,7 +231,7 @@ return $default(_that.createdAt,_that.audioFile,_that.audioDirectory,_that.durat
 
 
 class _AudioNote implements AudioNote {
-  const _AudioNote({required this.createdAt, required this.audioFile, required this.audioDirectory, required this.duration, this.dayContext});
+  const _AudioNote({required this.createdAt, required this.audioFile, required this.audioDirectory, required this.duration, this.dayContext, this.checkInDay});
   
 
 @override final  DateTime createdAt;
@@ -236,6 +239,9 @@ class _AudioNote implements AudioNote {
 @override final  String audioDirectory;
 @override final  Duration duration;
 @override final  DayAudioContext? dayContext;
+/// The calendar day a goal check-in is recorded for. Saved as the entry's
+/// `referencedDay`, waiting for the user to confirm it.
+@override final  DateTime? checkInDay;
 
 /// Create a copy of AudioNote
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +253,18 @@ _$AudioNoteCopyWith<_AudioNote> get copyWith => __$AudioNoteCopyWithImpl<_AudioN
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioNote&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AudioNote&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.audioFile, audioFile) || other.audioFile == audioFile)&&(identical(other.audioDirectory, audioDirectory) || other.audioDirectory == audioDirectory)&&(identical(other.duration, duration) || other.duration == duration)&&(identical(other.dayContext, dayContext) || other.dayContext == dayContext)&&(identical(other.checkInDay, checkInDay) || other.checkInDay == checkInDay));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,createdAt,audioFile,audioDirectory,duration,dayContext);
+    return Object.hash(runtimeType,createdAt,audioFile,audioDirectory,duration,dayContext,checkInDay);
 }
 
 @override
 String toString() {
-    return 'AudioNote(createdAt: $createdAt, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, dayContext: $dayContext)';
+    return 'AudioNote(createdAt: $createdAt, audioFile: $audioFile, audioDirectory: $audioDirectory, duration: $duration, dayContext: $dayContext, checkInDay: $checkInDay)';
 }
 
 
@@ -269,7 +275,7 @@ abstract mixin class _$AudioNoteCopyWith<$Res> implements $AudioNoteCopyWith<$Re
   factory _$AudioNoteCopyWith(_AudioNote value, $Res Function(_AudioNote) _then) = __$AudioNoteCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime createdAt, String audioFile, String audioDirectory, Duration duration, DayAudioContext? dayContext
+ DateTime createdAt, String audioFile, String audioDirectory, Duration duration, DayAudioContext? dayContext, DateTime? checkInDay
 });
 
 
@@ -286,14 +292,15 @@ class __$AudioNoteCopyWithImpl<$Res>
 
 /// Create a copy of AudioNote
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? dayContext = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = null,Object? audioFile = null,Object? audioDirectory = null,Object? duration = null,Object? dayContext = freezed,Object? checkInDay = freezed,}) {
   return _then(_AudioNote(
 createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,audioFile: null == audioFile ? _self.audioFile : audioFile // ignore: cast_nullable_to_non_nullable
 as String,audioDirectory: null == audioDirectory ? _self.audioDirectory : audioDirectory // ignore: cast_nullable_to_non_nullable
 as String,duration: null == duration ? _self.duration : duration // ignore: cast_nullable_to_non_nullable
 as Duration,dayContext: freezed == dayContext ? _self.dayContext : dayContext // ignore: cast_nullable_to_non_nullable
-as DayAudioContext?,
+as DayAudioContext?,checkInDay: freezed == checkInDay ? _self.checkInDay : checkInDay // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

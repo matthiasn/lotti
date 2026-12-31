@@ -145,6 +145,9 @@ class FakeAudioRecorderController extends AudioRecorderController {
   /// The `origin` of every `record`, in order.
   final recordOrigins = <RecordingOrigin?>[];
 
+  /// The `checkInDay` of every `record`, in order.
+  final recordDays = <DateTime?>[];
+
   final inlineHostVisibleLog = <bool>[];
   final categoryIds = <String?>[];
   int stopCalls = 0;
@@ -169,7 +172,9 @@ class FakeAudioRecorderController extends AudioRecorderController {
     bool transcriptionHandledByCaller = false,
     bool Function()? shouldCancel,
     RecordingOrigin? origin,
+    DateTime? checkInDay,
   }) async {
+    recordDays.add(checkInDay);
     recordCalls.add((
       linkedId: linkedId,
       handledByCaller: transcriptionHandledByCaller,
@@ -184,6 +189,7 @@ class FakeAudioRecorderController extends AudioRecorderController {
       status: AudioRecorderStatus.recording,
       linkedId: linkedId,
       origin: origin,
+      checkInDay: checkInDay,
     );
     return null;
   }

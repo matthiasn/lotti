@@ -15969,7 +15969,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalCheckInDayAction.
   ///
   /// In en, this message translates to:
-  /// **'Change day'**
+  /// **'Move recording'**
   String get goalCheckInDayAction;
 
   /// Tooltip of the control on a goal check-in that changes the day it is filed under.
@@ -15987,7 +15987,7 @@ abstract class AppLocalizations {
   /// Title of the sheet that picks which day a goal check-in is filed under.
   ///
   /// In en, this message translates to:
-  /// **'Which day is this about?'**
+  /// **'Which day?'**
   String get goalCheckInDayTitle;
 
   /// No description provided for @goalCheckInDimensionsRated.
@@ -17550,6 +17550,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This goal\'s page didn\'t load.'**
   String get goalPageLoadFailed;
+
+  /// No description provided for @goalPanelAddTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Add to today} yesterday{Add to yesterday} other{Add to {weekday}}}'**
+  String goalPanelAddTo(String day, String weekday);
+
+  /// No description provided for @goalPanelAlreadyCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Already counted'**
+  String get goalPanelAlreadyCounted;
+
+  /// No description provided for @goalPanelAnotherFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Record another for today} yesterday{Record another for yesterday} other{Record another for {weekday}}}'**
+  String goalPanelAnotherFor(String day, String weekday);
+
+  /// No description provided for @goalPanelConfirmFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Confirm for today} yesterday{Confirm for yesterday} other{Confirm for {weekday}}}'**
+  String goalPanelConfirmFor(String day, String weekday);
+
+  /// No description provided for @goalPanelCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get goalPanelCounted;
+
+  /// No description provided for @goalPanelCountedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Counted for today} yesterday{Counted for yesterday} other{Counted for {weekday}}}'**
+  String goalPanelCountedFor(String day, String weekday);
+
+  /// No description provided for @goalPanelCountedWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked done without a check-in.'**
+  String get goalPanelCountedWithout;
+
+  /// No description provided for @goalPanelDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} recorded. It cannot be brought back.'**
+  String goalPanelDiscardBody(String length);
+
+  /// No description provided for @goalPanelDontCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t count'**
+  String get goalPanelDontCount;
+
+  /// No description provided for @goalPanelFullRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Full recording'**
+  String get goalPanelFullRecording;
+
+  /// No description provided for @goalPanelHereNow.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is here now'**
+  String get goalPanelHereNow;
+
+  /// No description provided for @goalPanelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get goalPanelKeep;
+
+  /// No description provided for @goalPanelLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of the last {days} days'**
+  String goalPanelLastDays(int done, int days);
+
+  /// No description provided for @goalPanelListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get goalPanelListen;
+
+  /// No description provided for @goalPanelMoveAfterStop.
+  ///
+  /// In en, this message translates to:
+  /// **'You can move it after you stop.'**
+  String get goalPanelMoveAfterStop;
+
+  /// No description provided for @goalPanelMoveCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is replaced. It counts for the day you pick.'**
+  String get goalPanelMoveCounted;
+
+  /// No description provided for @goalPanelMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Move it to today} yesterday{Move it to yesterday} other{Move it to {weekday}}}'**
+  String goalPanelMoveTo(String day, String weekday);
+
+  /// No description provided for @goalPanelMoveWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is replaced. You confirm it afterwards.'**
+  String get goalPanelMoveWaiting;
+
+  /// No description provided for @goalPanelNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get goalPanelNothingYet;
+
+  /// No description provided for @goalPanelOpenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Open note'**
+  String get goalPanelOpenNote;
+
+  /// No description provided for @goalPanelOwnWords.
+  ///
+  /// In en, this message translates to:
+  /// **'In your words'**
+  String get goalPanelOwnWords;
+
+  /// No description provided for @goalPanelPausedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Paused for today} yesterday{Paused for yesterday} other{Paused for {weekday}}}'**
+  String goalPanelPausedFor(String day, String weekday);
+
+  /// No description provided for @goalPanelRecordFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Record for today} yesterday{Record for yesterday} other{Record for {weekday}}}'**
+  String goalPanelRecordFor(String day, String weekday);
+
+  /// No description provided for @goalPanelRecordingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Recording for today} yesterday{Recording for yesterday} other{Recording for {weekday}}}'**
+  String goalPanelRecordingFor(String day, String weekday);
+
+  /// No description provided for @goalPanelRecordingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, select, today{Review today’s recording} yesterday{Review yesterday’s recording} other{Review {weekday}’s recording}}'**
+  String goalPanelRecordingWaiting(String day, String weekday);
+
+  /// No description provided for @goalPanelSavedAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but not added yet.'**
+  String get goalPanelSavedAdd;
+
+  /// No description provided for @goalPanelSavedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Confirm to count it.'**
+  String get goalPanelSavedConfirm;
+
+  /// No description provided for @goalPanelSavedConfirmFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. 1 of {count} to confirm.'**
+  String goalPanelSavedConfirmFirst(int count);
+
+  /// No description provided for @goalPanelSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get goalPanelSummary;
+
+  /// No description provided for @goalPanelSummaryComing.
+  ///
+  /// In en, this message translates to:
+  /// **'In your words. A summary is on its way.'**
+  String get goalPanelSummaryComing;
 
   /// No description provided for @goalPatternBusiestHour.
   ///

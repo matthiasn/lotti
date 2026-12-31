@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 584 432" width="584" height="432" role="img" aria-labelledby="goals-13-title goals-13-desc" data-source-hash="f9859edaacad702d">
-<title id="goals-13-title">Recall</title>
-<desc id="goals-13-desc">State machine covering Undigested, Digested, Outdated.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 920" width="756" height="920" role="img" aria-labelledby="goals-13-title goals-13-desc" data-source-hash="6eae76bee048fccb">
+<title id="goals-13-title">The charter</title>
+<desc id="goals-13-desc">Flowchart covering GoalEntry (goal row), JournalEntry / JournalAudio — charter entry, JournalEntry / JournalAudio — check-in, About this goal sheet, recording strip, no parent, check-in readers: and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,19 +83,28 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="584" height="432" rx="10"/>
-<path class="edge" d="M216,40 L216,148" marker-end="url(#ah)"/>
-<path class="edge" d="M216,188 L216,360" marker-end="url(#ah)"/>
-<path class="edge" d="M240,360 L240,328 Q240,320 248,320 L381,320 Q389,320 389,312 L389,216 Q389,208 381,208 L378,208 Q370,208 370,200 L370,188" marker-end="url(#ah)"/>
-<path class="edge" d="M404,188 L404,326 Q404,334 396,334 L272,334 Q264,334 264,342 L264,360" marker-end="url(#ah)"/>
-<path class="edge focal" d="M192,373.3 L180.7,373.3 Q174,373.3 174,380 L174,380 Q174,386.7 180.7,386.7 L192,386.7" marker-end="url(#ahf)"/>
-<rect class="mask" x="66" y="84" width="144" height="20" rx="3"/><text class="label" x="138" y="97.2" text-anchor="middle">first note of the month</text>
-<rect class="mask" x="58" y="232" width="152" height="68" rx="3"/><text class="label" x="134" y="245.2" text-anchor="middle">automatic wake, month</text><text class="label" x="134" y="261.2" text-anchor="middle">finished</text><text class="label" x="134" y="277.2" text-anchor="middle">or notes beyond the</text><text class="label" x="134" y="293.2" text-anchor="middle">verbatim ones</text>
-<rect class="mask" x="231" y="240" width="152" height="52" rx="3"/><text class="label" x="307" y="253.2" text-anchor="middle">a note it has not seen</text><text class="label" x="307" y="269.2" text-anchor="middle">or a check-in it was not</text><text class="label" x="307" y="285.2" text-anchor="middle">checked against</text>
-<rect class="mask" x="411" y="232" width="148" height="68" rx="3"/><text class="label" x="485" y="245.2" text-anchor="middle">automatic wake</text><text class="label" x="485" y="261.2" text-anchor="middle">rewrites it</text><text class="label" x="485" y="277.2" text-anchor="middle">from notes, earlier text</text><text class="label" x="485" y="293.2" text-anchor="middle">and the month's words</text>
-<rect class="mask" x="24" y="354" width="144" height="52" rx="3"/><text class="label" x="96" y="367.2" text-anchor="middle">notes pruned after 180</text><text class="label" x="96" y="383.2" text-anchor="middle">days</text><text class="label" x="96" y="399.2" text-anchor="middle">(text and ids stay)</text>
-<circle class="dot" cx="216" cy="32" r="7"/>
-<rect class="node" x="158" y="148" width="116" height="40" rx="6"/><text class="name" x="216" y="171.8" text-anchor="middle">Undigested</text>
-<rect class="node focal" x="192" y="360" width="96" height="40" rx="6"/><text class="name" x="240" y="383.8" text-anchor="middle">Digested</text>
-<rect class="node" x="337" y="148" width="100" height="40" rx="6"/><text class="name" x="387" y="171.8" text-anchor="middle">Outdated</text>
+<rect class="bg" x="0" y="0" width="756" height="920" rx="10"/>
+<rect class="zone l1" x="311" y="161" width="308" height="392" rx="8"/><text class="zone-label" x="325" y="185">journal database</text>
+<path class="edge" d="M464.3,281 L464.3,357" marker-end="url(#ah)"/>
+<path class="edge" d="M495,397 L495,473" marker-end="url(#ah)"/>
+<path class="edge" d="M398,112 L397.7,148 Q397.7,156 397.7,164 L397.7,201" marker-end="url(#ah)"/>
+<path class="edge" d="M624,112 L624,124 Q624,132 616,132 L472,132 Q464,132 464.1,140 L464.2,148 Q464.3,156 464.3,164 L464.3,201" marker-end="url(#ah)"/>
+<path class="edge dash" d="M433.7,397 L433.7,402 Q433.7,407 428.7,407 L388,407 Q380,407 380,415 L380,722" marker-end="url(#ah)"/>
+<path class="edge" d="M397.7,281 L397.7,286 Q397.7,291 392.7,291 L369.3,291 Q361.3,291 361.3,299 L361,550 Q361,558 361,566 L361,570 Q361,578 353,578 L166,578 Q158,578 158,586 L158,602" marker-end="url(#ah)"/>
+<path class="edge" d="M158,678 L158,732.7" marker-end="url(#ah)"/>
+<path class="edge" d="M124,788.7 L124,838" marker-end="url(#ah)"/>
+<path class="edge" d="M192,788.7 L192,806 Q192,814 200,814 L346,814 Q354,814 354,822 L354,838" marker-end="url(#ah)"/>
+<rect class="mask l1" x="467.3" y="301" width="92" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="513.3" y="314.2" text-anchor="middle">CharterLink</text><text class="label" x="513.3" y="330.2" text-anchor="middle">(entry → goal)</text>
+<rect class="mask l1" x="498" y="417" width="92" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="544" y="430.2" text-anchor="middle">BasicLink</text><text class="label" x="544" y="446.2" text-anchor="middle">(goal → entry)</text>
+<rect class="mask" x="387" y="630" width="120" height="20" rx="3"/><text class="label" x="447" y="643.2" text-anchor="middle">outgoing links only</text>
+<rect class="node" x="372.3" y="357" width="184" height="40" rx="6"/><text class="name" x="464.3" y="380.8" text-anchor="middle">GoalEntry (goal row)</text>
+<rect class="node" x="331" y="201" width="200" height="80" rx="6"/><text class="name" x="431" y="225.8" text-anchor="middle">JournalEntry /</text><text class="name" x="431" y="244.8" text-anchor="middle">JournalAudio — charter</text><text class="name" x="431" y="263.8" text-anchor="middle">entry</text>
+<rect class="node" x="391" y="473" width="208" height="60" rx="6"/><text class="name" x="495" y="497.3" text-anchor="middle">JournalEntry /</text><text class="name" x="495" y="516.3" text-anchor="middle">JournalAudio — check-in</text>
+<rect class="node" x="304" y="56" width="188" height="56" rx="6"/><text class="name" x="398" y="79.8" text-anchor="middle">About this goal sheet</text><text class="sub" x="398" y="96.7" text-anchor="middle">text or dictation</text>
+<rect class="node" x="516" y="24" width="216" height="88" rx="6"/><text class="name" x="624" y="47.8" text-anchor="middle">recording strip, no parent</text><text class="sub" x="624" y="64.7" text-anchor="middle">saved at Stop</text><text class="sub" x="624" y="80.7" text-anchor="middle">then attachCharterRecording</text><text class="sub" x="624" y="96.7" text-anchor="middle">then transcription</text>
+<rect class="node" x="284" y="722" width="192" height="72" rx="6"/><text class="name" x="380" y="745.8" text-anchor="middle">check-in readers:</text><text class="sub" x="380" y="762.7" text-anchor="middle">timeline, checkInSources,</text><text class="sub" x="380" y="778.7" text-anchor="middle">check-in minutes</text>
+<rect class="node" x="64" y="602" width="188" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="158" y="626.3" text-anchor="middle">JournalDb.</text><text class="name mono" style="font-size:13px" x="158" y="645.3" text-anchor="middle">charterLinksToGoal</text><text class="sub" x="158" y="662.2" text-anchor="middle">(to_id, type)</text>
+<rect class="node focal" x="56" y="732.7" width="204" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="158" y="756.5" text-anchor="middle">goalCharterSelection</text><text class="sub" x="158" y="773.4" text-anchor="middle">written order, 1,200 tokens</text>
+<rect class="node" x="24" y="838" width="200" height="56" rx="6"/><text class="name" x="124" y="861.8" text-anchor="middle">FACTS charter section</text><text class="sub" x="124" y="878.7" text-anchor="middle">+ interpretationPolicy</text>
+<rect class="node" x="248" y="838" width="212" height="40" rx="6"/><text class="name" x="354" y="861.8" text-anchor="middle">page: over-budget notice</text>
 </svg>

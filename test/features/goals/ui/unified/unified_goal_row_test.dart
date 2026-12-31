@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
@@ -17,10 +18,13 @@ import 'package:lotti/features/design_system/components/lists/grouped_card_row_s
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/evaluation/goal_reading_verdict.dart';
+import 'package:lotti/features/goals/logic/goal_checkin_panel.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_week.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_row.dart';
@@ -38,6 +42,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
+import '../../helpers/goal_check_in_fixtures.dart';
 import '../../helpers/goal_task_fixtures.dart';
 
 void main() {
@@ -158,6 +163,7 @@ void main() {
     ThemeData? theme,
     GoalHomeRow? home,
     bool primary = false,
+    List<Override> more = const [],
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -182,6 +188,7 @@ void main() {
                 ? throw StateError('progress read failed')
                 : progressView,
           ),
+          ...more,
         ],
       ),
     );
@@ -762,6 +769,100 @@ void main() {
       } finally {
         handle.dispose();
       }
+    });
+  });
+
+  group('a goal with the check-in panel', () {
+    /// The week as the panel has it, with a recording that waits on [waits].
+    GoalCheckInPanel panel({int? waits}) {
+      final entries = [
+        if (waits != null)
+          goalRecording(
+            'w',
+            DateTime(2026, 8, 16, 9),
+            day: DateTime(2026, 8, waits),
+            unconfirmed: true,
+          ),
+      ];
+      const journal = (habitId: kJournalHabitId);
+      final days = goalCheckInDays(
+        today: DateTime(2026, 8, 16),
+        entries: entries,
+        journal: journal,
+        progress: journalProgress(const {}),
+      );
+      return GoalCheckInPanel(
+        journal: journal,
+        week: days.week,
+        selected: days.week.last,
+        stage: GoalCheckInStage.record,
+      );
+    }
+
+    Future<void> pumpPanel(
+      WidgetTester tester, {
+      int? waits,
+      ({DateTime day, bool paused})? take,
+    }) => pump(
+      tester,
+      agentHealth: health(
+        agentId: 'goal-1',
+        trackStatus: GoalTrackStatus.onTrack,
+      ),
+      home: openRow(),
+      more: [
+        goalJournalProvider(
+          'goal-1',
+        ).overrideWithValue((habitId: kJournalHabitId)),
+        goalCheckInPanelProvider(
+          'goal-1',
+        ).overrideWithValue(panel(waits: waits)),
+        goalCheckInTakeProvider('goal-1').overrideWithValue(take),
+      ],
+    );
+
+    testWidgets('is never ticked off on the list: its day is spoken', (
+      tester,
+    ) async {
+      await pumpPanel(tester);
+      expect(find.byKey(const ValueKey('goal-today-done')), findsNothing);
+      expect(find.byType(GoalCheckInMarkIcon), findsNothing);
+    });
+
+    testWidgets('says which day a recording waits for, to the eye and to a '
+        'screen reader', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPanel(tester, waits: 15);
+      const words = 'Review yesterday’s recording';
+      expect(find.text(words), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(words)), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('never says it records while the take is paused', (
+      tester,
+    ) async {
+      await pumpPanel(tester, take: (day: DateTime(2026, 8, 15), paused: true));
+      expect(find.text('Paused for yesterday'), findsOneWidget);
+      expect(find.textContaining('Recording for'), findsNothing);
+    });
+
+    testWidgets('says which day a running take is for, before what waits', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        waits: 15,
+        take: (day: DateTime(2026, 8, 16), paused: false),
+      );
+      expect(find.text('Recording for today'), findsOneWidget);
+      expect(find.textContaining('Review '), findsNothing);
+      expect(
+        tester
+            .widget<GoalCheckInMarkIcon>(find.byType(GoalCheckInMarkIcon))
+            .mark,
+        GoalCheckInMark.recording,
+      );
     });
   });
 

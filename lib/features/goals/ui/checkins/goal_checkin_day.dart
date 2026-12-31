@@ -1,13 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_row.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_checkin_panel.dart';
 import 'package:lotti/features/goals/model/goal_checkin_day.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
+import 'package:lotti/features/goals/service/goal_checkin_confirmation.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_week.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,16 +59,203 @@ Future<DateTime?> showGoalCheckInDayPicker({
   );
 }
 
+/// Asks which day of the panel's [week] the recording [checkIn] is about.
+/// Each day wears its mark, so a day that already has a check-in is seen
+/// before it is picked; picking one adds to it.
+Future<DateTime?> showGoalPanelDayPicker({
+  required BuildContext context,
+  required List<GoalCheckInDay> week,
+  required GoalAudioCheckIn checkIn,
+}) {
+  final messages = context.messages;
+  return DsActionModal.show<DateTime>(
+    context: context,
+    title: messages.goalCheckInDayTitle,
+    builder: (sheetContext) {
+      final tokens = sheetContext.designTokens;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: tokens.spacing.step3,
+        children: [
+          Text(
+            isUnconfirmedCheckIn(checkIn.audio)
+                ? messages.goalPanelMoveWaiting
+                : messages.goalPanelMoveCounted,
+            style: tokens.typography.styles.body.bodySmall.copyWith(
+              color: tokens.colors.text.mediumEmphasis,
+            ),
+          ),
+          for (final day in week.reversed)
+            _DayChoice(
+              key: ValueKey('goal-panel-pick-${day.day.toIso8601String()}'),
+              day: day,
+              title: goalPanelDayTitle(sheetContext, day.day, week.last.day),
+              here: day.day == checkIn.day,
+              onTap: () => Navigator.of(sheetContext).pop(day.day),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class _DayChoice extends StatelessWidget {
+  const new({
+    required this.day,
+    required this.title,
+    required this.here,
+    required this.onTap,
+    super.key,
+  });
+
+  final GoalCheckInDay day;
+  final String title;
+
+  /// Whether the recording is filed under this day now.
+  final bool here;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    final mark = goalCheckInMarkOf(day);
+    final caption = here
+        ? messages.goalPanelHereNow
+        : mark == GoalCheckInMark.none
+        ? messages.goalPanelNothingYet
+        : null;
+    return Semantics(
+      button: true,
+      selected: here,
+      onTap: onTap,
+      excludeSemantics: true,
+      label: [
+        title,
+        caption ?? goalCheckInMarkWords(messages, mark),
+      ].join(', '),
+      child: DsQuietInk(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(tokens.radii.m),
+        focusRing: true,
+        builder: (context, highlighted) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: here
+                ? tokens.colors.surface.selected
+                : highlighted
+                ? tokens.colors.surface.hover
+                : null,
+            borderRadius: BorderRadius.circular(tokens.radii.m),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: TapTargets.minimum),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: tokens.spacing.step4,
+                vertical: tokens.spacing.step2,
+              ),
+              child: Row(
+                spacing: tokens.spacing.step4,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          style: tokens.typography.styles.body.bodyMedium
+                              .copyWith(
+                                color: tokens.colors.text.highEmphasis,
+                              ),
+                        ),
+                        if (caption != null)
+                          Text(
+                            caption,
+                            style: tokens.typography.styles.others.caption
+                                .copyWith(
+                                  color: tokens.colors.text.mediumEmphasis,
+                                ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  GoalCheckInMarkIcon(mark),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Files [checkIn], a recording for a goal with the check-in panel, under
+/// [day], and takes what the goal counts along when it was confirmed.
+/// Answers whether it is there now.
+Future<bool> moveGoalCheckIn(
+  WidgetRef ref, {
+  required String agentId,
+  required GoalAudioCheckIn checkIn,
+  required DateTime day,
+}) async {
+  final journal = ref.read(goalJournalProvider(agentId));
+  if (journal == null) return false;
+  // Read before the write: the move takes the row this was tapped on away,
+  // and its ref with it.
+  final container = ProviderScope.containerOf(ref.context, listen: false);
+  final saved = await ref
+      .read(goalCheckInConfirmationServiceProvider)
+      .move(
+        agentId: agentId,
+        journal: journal,
+        checkIn: checkIn,
+        day: day,
+        // Over everything said, not the panel's week: a check-in from before
+        // it can be moved too.
+        oldDayKeeps: ref
+            .read(goalCheckInEntriesProvider(agentId))
+            .map(goalCheckInFrom)
+            .any(
+              (other) =>
+                  other != null &&
+                  other.id != checkIn.id &&
+                  other.day == checkIn.day,
+            ),
+      );
+  container
+    ..invalidate(goalAgentProgressViewProvider(agentId))
+    ..invalidate(goalAgentProgressViewForSpanProvider);
+  return saved;
+}
+
+/// Asks for a recording's words again.
+Future<void> retryGoalTranscription(WidgetRef ref, String entryId) => ref.read(
+  triggerSkillProvider((
+    entityId: entryId,
+    skillId: skillTranscribeContextId,
+    linkedTaskId: null,
+    referenceImages: null,
+    overrideModelId: null,
+    geminiThinkingMode: null,
+  )).future,
+);
+
 /// The control on a spoken check-in's row that files it under the day it is
 /// about. A recording made a day or two late is still that day's check-in;
 /// when it was made stays on the row.
 class GoalCheckInDayAction extends ConsumerWidget {
   const new({
+    required this.agentId,
     required this.checkIn,
     this.pickDay = showGoalCheckInDayPicker,
     super.key,
   });
 
+  /// The agent coaching the goal.
+  final String agentId;
   final GoalAudioCheckIn checkIn;
 
   /// The picker, defaulted to the real one.
@@ -78,6 +276,8 @@ class GoalCheckInDayAction extends ConsumerWidget {
     size: DesignSystemButtonSize.dense,
     semanticsLabel: context.messages.goalCheckInDayChange,
     onPressed: () async {
+      final week = ref.read(goalCheckInDaysProvider(agentId))?.week;
+      if (week != null) return _changeOnPanel(context, ref, week);
       // Read before the picker: the coach filing this recording while the
       // picker is open moves the row to another day and disposes this ref.
       final journal = ref.read(journalRepositoryProvider);
@@ -108,4 +308,38 @@ class GoalCheckInDayAction extends ConsumerWidget {
       );
     },
   );
+
+  /// A goal with the check-in panel offers the panel's days, and what it
+  /// counts moves with the recording.
+  Future<void> _changeOnPanel(
+    BuildContext context,
+    WidgetRef ref,
+    List<GoalCheckInDay> week,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.messages.saveFailedRetry;
+    final day = await showGoalPanelDayPicker(
+      context: context,
+      week: week,
+      checkIn: checkIn,
+    );
+    if (day == null || day == checkIn.day || !context.mounted) return;
+    var saved = false;
+    try {
+      saved = await moveGoalCheckIn(
+        ref,
+        agentId: agentId,
+        checkIn: checkIn,
+        day: day,
+      );
+    } on Object {
+      saved = false;
+    }
+    if (saved) return;
+    messenger?.showDesignSystemToast(
+      tone: DesignSystemToastTone.error,
+      title: failed,
+      replaceCurrent: true,
+    );
+  }
 }

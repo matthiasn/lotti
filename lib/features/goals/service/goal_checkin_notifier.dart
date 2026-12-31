@@ -111,7 +111,7 @@ class GoalCheckInNotifier {
   /// as news.
   Future<bool> _onlyPhotos(String goalId, Set<String> affectedIds) async {
     try {
-      return await _goals.onlyPhotosWritten(goalId, affectedIds);
+      return await _goals.onlyUncountedWritten(goalId, affectedIds);
     } on Object {
       return false;
     }

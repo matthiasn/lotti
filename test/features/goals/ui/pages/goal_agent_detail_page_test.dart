@@ -67,6 +67,7 @@ import 'package:lotti/features/goals/state/goal_task_providers.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_sheet.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_panel_card.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_timeline.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
@@ -96,6 +97,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/entry_category_move.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -121,6 +123,7 @@ import '../../../ai_consumption/test_utils.dart';
 import '../../../habits/test_utils.dart';
 import '../../../relationships/helpers/check_in_speech_fakes.dart';
 import '../../../tts/test_utils.dart';
+import '../../helpers/goal_check_in_fixtures.dart';
 import '../../helpers/goal_task_fixtures.dart';
 
 void main() {
@@ -6000,6 +6003,93 @@ void main() {
 
       expect(find.byKey(const ValueKey('goal-create-nextStep')), findsOne);
       expect(find.byKey(const ValueKey('goal-create-promise')), findsNothing);
+    });
+  });
+
+  testWidgets('a journaling goal has its check-in in one card: no progress '
+      'card and no reflect row beside it, + records another for the day it '
+      'shows, and the bar steps aside for the take', (tester) async {
+    await setUpTestGetIt();
+    addTearDown(tearDownTestGetIt);
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = GoalRecordingStore([
+      goalRecording('said', DateTime(2026, 8, 16, 9), words: 'A calm day.'),
+    ]);
+    final nav = MockNavService();
+    when(() => nav.activeRoute).thenReturn('/goals/$kJournalAgentId');
+    when(
+      () => nav.activeRouteChanges,
+    ).thenReturn(ValueNotifier('/goals/$kJournalAgentId'));
+    await withClock(Clock.fixed(kJournalNow), () async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          const GoalAgentDetailPage(agentId: kJournalAgentId),
+          overrides: [
+            habitsControllerProvider.overrideWith(
+              () => FakeHabitsController(HabitsState.initial(now: kJournalNow)),
+            ),
+            habitsNowProvider.overrideWithValue(() => kJournalNow),
+            navServiceProvider.overrideWithValue(nav),
+            journalRepositoryProvider.overrideWithValue(store),
+            goalHabitCompletionServiceProvider.overrideWithValue(
+              GoalHabitDays({16}),
+            ),
+            audioRecorderControllerProvider.overrideWith(() => recorder),
+            agentIdentityProvider(
+              kJournalAgentId,
+            ).overrideWith((ref) async => journalIdentity()),
+            goalHealthWith(journalSpec()),
+            goalAgentProgressViewForSpanProvider.overrideWith(
+              (ref, request) async => journalProgress({16}),
+            ),
+            goalCheckInEntriesProvider(
+              kJournalAgentId,
+            ).overrideWithValue(store.entries.value),
+            goalEntryIdProvider(
+              kJournalAgentId,
+            ).overrideWithValue(kJournalGoalId),
+            goalCaptureTargetProvider(
+              kJournalAgentId,
+            ).overrideWith((ref) async => kJournalGoalId),
+            goalCategoryIdProvider(
+              kJournalAgentId,
+            ).overrideWith((ref) async => null),
+            goalTasksProvider(
+              kJournalAgentId,
+            ).overrideWith((ref) async => const []),
+            activeGoalNudgesProvider.overrideWith((ref) async => []),
+            selfTargetedSuggestionListProvider(kJournalAgentId).overrideWith(
+              (ref) async => const UnifiedSuggestionList.empty(),
+            ),
+            agentMessagesByThreadProvider(
+              kJournalAgentId,
+            ).overrideWith((ref) async => {}),
+            agentReportProvider(
+              kJournalAgentId,
+            ).overrideWith((ref) async => null),
+          ],
+        ),
+      );
+      await pumpFrames(tester);
+
+      expect(find.byType(GoalCheckInPanelCard), findsOneWidget);
+      expect(find.byType(GoalProgressCard), findsNothing);
+      expect(find.byKey(GoalActionBar.micKey), findsNothing);
+
+      await tester.tap(find.byKey(GoalActionBar.addKey));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('goal-create-reflectToday')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('goal-create-recordAnother')));
+      await pumpFrames(tester);
+      await pumpFrames(tester);
+
+      expect(recorder.recordDays, [DateTime(2026, 8, 16)]);
+      expect(find.byType(GoalActionBar), findsNothing);
     });
   });
 }

@@ -639,8 +639,8 @@ class GoalSignalReader {
 
   /// Minutes spent checking in on the goal at [goalEntryId], per day.
   ///
-  /// A check-in counts its stored span on the day it began — the same day
-  /// key every other leaf uses. Only check-ins that began in
+  /// A check-in counts its stored span on the day it is about: the day it
+  /// was made, or the earlier one it was filed under. Only check-ins about
   /// [rangeStart]..[notAfter] are read, so a historical period never borrows
   /// time from the live day.
   Future<Map<DateTime, num>> _checkInMinutesByDay({
@@ -656,7 +656,10 @@ class GoalSignalReader {
     for (final entity in entities) {
       final checkIn = goalCheckInFrom(entity);
       if (checkIn == null) continue;
-      final at = entity.meta.dateFrom;
+      final at = switch (checkIn) {
+        GoalAudioCheckIn(backfilled: true, :final day) => day,
+        _ => entity.meta.dateFrom,
+      };
       if (at.isBefore(rangeStart) || at.isAfter(notAfter)) continue;
       final day = GoalWindow.dayUtc(at);
       minutesByDay[day] =
@@ -729,7 +732,7 @@ bool goalCriteriaMeasureCheckInTime(GoalCriterion criteria) =>
 ///
 /// A photo is not a check-in, yet it notifies the goal like one. A check-in
 /// made in the same moment names its kind, and then the batch is not the
-/// photo's alone. Where a read is possible, `GoalRepository.onlyPhotosWritten`
+/// photo's alone. Where a read is possible, `GoalRepository.onlyUncountedWritten`
 /// answers this from the journal, synced writes included.
 bool goalRowWrittenByPhoto(Set<String> tokens, String goalEntryId) =>
     tokens.contains(linkedPhotoNotification(goalEntryId)) &&

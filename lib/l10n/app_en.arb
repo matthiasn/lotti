@@ -7490,7 +7490,7 @@
   },
   "goalCheckInAddVoiceNote": "Add a voice note",
   "goalCheckInClose": "Close",
-  "goalCheckInDayAction": "Change day",
+  "goalCheckInDayAction": "Move recording",
   "goalCheckInDayChange": "Change the day this check-in is about",
   "@goalCheckInDayChange": {
     "description": "Tooltip of the control on a goal check-in that changes the day it is filed under."
@@ -7499,7 +7499,7 @@
   "@goalCheckInDayRecorded": {
     "description": "Subtitle on the day a check-in was recorded, in the sheet that picks the day it is filed under."
   },
-  "goalCheckInDayTitle": "Which day is this about?",
+  "goalCheckInDayTitle": "Which day?",
   "@goalCheckInDayTitle": {
     "description": "Title of the sheet that picks which day a goal check-in is filed under."
   },
@@ -8654,6 +8654,150 @@
   "@goalPageLoadFailed": {
     "description": "A goal page (detail, timeline, chat): reading the goal failed."
   },
+  "goalPanelAddTo": "{day, select, today{Add to today} yesterday{Add to yesterday} other{Add to {weekday}}}",
+  "@goalPanelAddTo": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelAlreadyCounted": "Already counted",
+  "goalPanelAnotherFor": "{day, select, today{Record another for today} yesterday{Record another for yesterday} other{Record another for {weekday}}}",
+  "@goalPanelAnotherFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelConfirmFor": "{day, select, today{Confirm for today} yesterday{Confirm for yesterday} other{Confirm for {weekday}}}",
+  "@goalPanelConfirmFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelCounted": "Counted",
+  "goalPanelCountedFor": "{day, select, today{Counted for today} yesterday{Counted for yesterday} other{Counted for {weekday}}}",
+  "@goalPanelCountedFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelCountedWithout": "Marked done without a check-in.",
+  "goalPanelDiscardBody": "{length} recorded. It cannot be brought back.",
+  "@goalPanelDiscardBody": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelDontCount": "Don’t count",
+  "goalPanelFullRecording": "Full recording",
+  "goalPanelHereNow": "The recording is here now",
+  "goalPanelKeep": "Keep it",
+  "goalPanelLastDays": "{done} of the last {days} days",
+  "@goalPanelLastDays": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "goalPanelListen": "Listen",
+  "goalPanelMoveAfterStop": "You can move it after you stop.",
+  "goalPanelMoveCounted": "Nothing is replaced. It counts for the day you pick.",
+  "goalPanelMoveTo": "{day, select, today{Move it to today} yesterday{Move it to yesterday} other{Move it to {weekday}}}",
+  "@goalPanelMoveTo": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelMoveWaiting": "Nothing is replaced. You confirm it afterwards.",
+  "goalPanelNothingYet": "Nothing yet",
+  "goalPanelOpenNote": "Open note",
+  "goalPanelOwnWords": "In your words",
+  "goalPanelPausedFor": "{day, select, today{Paused for today} yesterday{Paused for yesterday} other{Paused for {weekday}}}",
+  "@goalPanelPausedFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelRecordFor": "{day, select, today{Record for today} yesterday{Record for yesterday} other{Record for {weekday}}}",
+  "@goalPanelRecordFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelRecordingFor": "{day, select, today{Recording for today} yesterday{Recording for yesterday} other{Recording for {weekday}}}",
+  "@goalPanelRecordingFor": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelRecordingWaiting": "{day, select, today{Review today’s recording} yesterday{Review yesterday’s recording} other{Review {weekday}’s recording}}",
+  "@goalPanelRecordingWaiting": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "goalPanelSavedAdd": "Saved, but not added yet.",
+  "goalPanelSavedConfirm": "Saved. Confirm to count it.",
+  "goalPanelSavedConfirmFirst": "Saved. 1 of {count} to confirm.",
+  "@goalPanelSavedConfirmFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalPanelSummary": "Summary",
+  "goalPanelSummaryComing": "In your words. A summary is on its way.",
   "goalPatternBusiestHour": "Most sessions start around {hour}:00. Open Insights for deeper analysis.",
   "@goalPatternBusiestHour": {
     "placeholders": {

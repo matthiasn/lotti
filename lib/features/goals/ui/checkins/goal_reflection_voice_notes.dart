@@ -4,19 +4,16 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/model/goal_timeline_item.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/speech/state/app_settings_opener.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
+import 'package:lotti/features/speech/state/recording_start_guard.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/inline_recorder.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/recording_failure.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Opens the recorder against a goal. Resolves with the created audio
-/// entry's id, or null when the recording was discarded.
-typedef GoalCheckInRecorderOpener = Future<String?> Function(
-  BuildContext context, {
-  required String goalEntryId,
-  String? categoryId,
-});
 
 /// The voice half of the reflection sheet's Note block.
 ///
@@ -25,21 +22,19 @@ typedef GoalCheckInRecorderOpener = Future<String?> Function(
 /// orphan audio. That is the deliberate trade: a stray recording the user can
 /// see and delete beats a saved one that silently vanished.
 ///
+/// The take runs in the sheet, in the recorder every check-in shares: the
+/// recording strip is under the sheet, where nobody would see it.
+///
 /// The recordings shown here are the goal's own check-ins from today, because
 /// that is what they are: a voice note attached to a reflection is a check-in,
 /// and giving it a second home would put the same recording on the rail twice.
-class GoalReflectionVoiceNotes extends ConsumerWidget {
+class GoalReflectionVoiceNotes extends ConsumerStatefulWidget {
   const new({
     required this.agentId,
     required this.day,
     this.enabled = true,
-    this.openRecorder = openReflectionRecorder,
     super.key,
   });
-
-  /// The recorder, defaulted to the real one and injected because the tap is
-  /// behaviour worth testing without standing up the audio stack.
-  final GoalCheckInRecorderOpener openRecorder;
 
   final String agentId;
 
@@ -52,12 +47,33 @@ class GoalReflectionVoiceNotes extends ConsumerWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GoalReflectionVoiceNotes> createState() =>
+      _GoalReflectionVoiceNotesState();
+}
+
+class _GoalReflectionVoiceNotesState
+    extends ConsumerState<GoalReflectionVoiceNotes> {
+  /// Whether a take was asked for here and has not ended.
+  bool _recording = false;
+
+  void _ended() => setState(() => _recording = false);
+
+  Future<void> _failed(InlineRecordingFailure failure) async {
+    _ended();
+    await showRecordingFailure(
+      context,
+      failure,
+      onOpenSettings: ref.read(appSettingsOpenerProvider),
+      onStopRunning: ref.read(recordingSessionProvider).stop,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final GoalReflectionVoiceNotes(:agentId, :day, :enabled) = widget;
     final tokens = context.designTokens;
     final goalEntryId = ref.watch(goalCaptureTargetProvider(agentId)).value;
-    // Watched so the goal's category is loaded, and kept, by the time the
-    // user taps record; the tap still awaits it in case it is not.
-    ref.watch(goalCategoryIdProvider(agentId));
+    final category = ref.watch(goalCategoryIdProvider(agentId));
     final reflectedDay = day.toLocal();
     final recordings = [
       for (final entity in ref.watch(goalCheckInEntriesProvider(agentId)))
@@ -75,7 +91,9 @@ class GoalReflectionVoiceNotes extends ConsumerWidget {
     final canRecord =
         enabled &&
         goalEntryId != null &&
-        DateUtils.isSameDay(reflectedDay, clock.now());
+        DateUtils.isSameDay(reflectedDay, clock.now()) &&
+        // Its check-in panel records, under the name of the day.
+        ref.watch(goalJournalProvider(agentId)) == null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +102,18 @@ class GoalReflectionVoiceNotes extends ConsumerWidget {
           AudioPlayerWidget(audio),
           SizedBox(height: tokens.spacing.step2),
         ],
-        if (canRecord)
+        if (canRecord && _recording)
+          InlineRecorder(
+            linkedId: goalEntryId,
+            // The goal's category, like the composer's check-ins.
+            categoryId: category.value,
+            showStatus: true,
+            transcriptionHandledByCaller: false,
+            onRecorded: (_, _) => _ended(),
+            onDiscarded: _ended,
+            onFailed: _failed,
+          )
+        else if (canRecord)
           Align(
             alignment: Alignment.centerLeft,
             // A text link, not a button: Material's default hover washed a
@@ -92,21 +121,11 @@ class GoalReflectionVoiceNotes extends ConsumerWidget {
             // the fine print beside it stays quiet.
             child: DsQuietInk(
               key: const ValueKey('goal-reflection-add-voice-note'),
-              // A voice note on a reflection IS a check-in: the recording is
-              // linked to the goal, filed in the goal's category like the
-              // composer's check-ins, and the recorder's stop path
-              // transcribes it like any other check-in.
-              onTap: () async {
-                final categoryId = await ref.read(
-                  goalCategoryIdProvider(agentId).future,
-                );
-                if (!context.mounted) return;
-                await openRecorder(
-                  context,
-                  goalEntryId: goalEntryId,
-                  categoryId: categoryId,
-                );
-              },
+              // Not before the category is known: the recorder files the take
+              // the moment it starts.
+              onTap: category.isLoading && !category.hasValue
+                  ? null
+                  : () => setState(() => _recording = true),
               borderRadius: BorderRadius.circular(tokens.radii.s),
               builder: (context, highlighted) {
                 final ink = highlighted
@@ -149,22 +168,3 @@ class GoalReflectionVoiceNotes extends ConsumerWidget {
     );
   }
 }
-
-/// The real recorder opener — pure delegation to the recording strip's
-/// session, which has its own tests, so it is excluded here. The take's
-/// origin is the goal page the reflection is on.
-// coverage:ignore-start
-Future<String?> openReflectionRecorder(
-  BuildContext context, {
-  required String goalEntryId,
-  String? categoryId,
-}) =>
-    ProviderScope.containerOf(
-          context,
-        )
-        .read(recordingSessionProvider)
-        .start(
-          linkedId: goalEntryId,
-          categoryId: categoryId,
-        );
-// coverage:ignore-end

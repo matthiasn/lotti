@@ -406,9 +406,9 @@ width, and reads top to bottom:
   the bar's back both run `_confirmLeaveRecording` — the recorder's own
   Discard question, since only the audio is at stake — and Discard cancels
   the take before leaving. A page torn down another way (a route change,
-  the desktop pane swapping people) hands the take to the recording strip
-  in `dispose` (`setInlineHostVisible(visible: false)`) — through the recorder held in `_recorder` since
-  Dictate was pressed, because `ref` may not be touched in `dispose` — so
+  the desktop pane swapping people) leaves the take running, and the
+  recorder hands it to the recording strip as it goes
+  ([Recording UI](speech/recording-ui.md)), so
   an escaped take can still be stopped; and the header's read-outs and its
   Edit are held while `_recording` — shown at the low ink, taking no tap —
   since an edit sheet or a

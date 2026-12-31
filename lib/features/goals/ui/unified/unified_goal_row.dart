@@ -4,7 +4,9 @@ import 'package:lotti/features/design_system/components/lists/grouped_card_row_s
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_week.dart';
 import 'package:lotti/features/goals/ui/goal_health_direction.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_reading_words.dart';
@@ -50,6 +52,42 @@ class UnifiedGoalRow extends ConsumerWidget {
 
   /// Whether this row's Done is the page's one filled button.
   final bool primary;
+
+  /// The daily check-in that runs or waits to be confirmed, for a goal with
+  /// the check-in panel: the day a take is for, or whose recording to
+  /// confirm. Null when neither does.
+  ({GoalCheckInMark mark, String label})? _checkInNote(
+    BuildContext context,
+    WidgetRef ref,
+  ) {
+    final panel = ref.watch(goalCheckInPanelProvider(identity.agentId));
+    if (panel == null) return null;
+    final messages = context.messages;
+    final today = panel.today.day;
+    final take = ref.watch(goalCheckInTakeProvider(identity.agentId));
+    if (take != null) {
+      return (
+        mark: take.paused ? GoalCheckInMark.paused : GoalCheckInMark.recording,
+        label:
+            (take.paused
+            ? messages.goalPanelPausedFor
+            : messages.goalPanelRecordingFor)(
+              goalPanelDayWord(take.day, today),
+              goalPanelWeekday(context, take.day, today),
+            ),
+      );
+    }
+    final waiting = panel.waiting.firstOrNull;
+    return waiting == null
+        ? null
+        : (
+            mark: GoalCheckInMark.waiting,
+            label: messages.goalPanelRecordingWaiting(
+              goalPanelDayWord(waiting.day, today),
+              goalPanelWeekday(context, waiting.day, today),
+            ),
+          );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -107,7 +145,12 @@ class UnifiedGoalRow extends ConsumerWidget {
     final countLabel = count == null
         ? null
         : goalHomeCountLabel(messages, count);
-    final habitLine = home == null ? null : goalHomeHabitLine(messages, home);
+    // Where the day's habit is a check-in, the goal's own panel records it:
+    // a Done here would count a day nothing was said about.
+    final hasPanel = ref.watch(goalJournalProvider(agentId)) != null;
+    final habitLine = home == null || hasPanel
+        ? null
+        : goalHomeHabitLine(messages, home);
     final stepLine = home == null || today == null
         ? null
         : goalHomeStepLine(
@@ -126,12 +169,16 @@ class UnifiedGoalRow extends ConsumerWidget {
     };
     final pending = (health?.pendingProposals ?? 0) > 0;
 
+    final checkIn = _checkInNote(context, ref);
+
     final caption = <Widget>[
       if (count != null)
         ...goalHomeSlots(
           context,
           count: count,
-          openToday: home?.openHabits.isNotEmpty ?? false,
+          // A slot is a count, not a day. Beside the panel's own dashed ring
+          // for a recording that waits, a dashed slot would read as that day.
+          openToday: !hasPanel && (home?.openHabits.isNotEmpty ?? false),
         ),
       if (showMark)
         UnifiedGoalStatusMark(
@@ -170,6 +217,7 @@ class UnifiedGoalRow extends ConsumerWidget {
         if (health?.direction case final direction?)
           goalHealthDirectionLabel(messages, direction),
       if (pending) messages.goalPendingProposalBadge,
+      ?checkIn?.label,
       ?summary,
       if (dueStep == null) ?stepLine,
     ].join(', ');
@@ -224,6 +272,23 @@ class UnifiedGoalRow extends ConsumerWidget {
                     runSpacing: tokens.spacing.step2,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: caption,
+                  ),
+                ],
+                if (checkIn != null) ...[
+                  SizedBox(height: tokens.spacing.step2),
+                  Row(
+                    key: const ValueKey('unified-goal-row-check-in'),
+                    spacing: tokens.spacing.step2,
+                    children: [
+                      GoalCheckInMarkIcon(checkIn.mark, base: IconSizes.m),
+                      Expanded(
+                        child: Text(
+                          checkIn.label,
+                          style: tokens.typography.styles.subtitle.subtitle2
+                              .copyWith(color: tokens.colors.text.highEmphasis),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
                 if (summary != null) ...[

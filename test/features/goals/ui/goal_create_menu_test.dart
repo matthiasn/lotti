@@ -24,6 +24,7 @@ void main() {
               final result = showGoalCreateMenu(
                 context: context,
                 offered: offered ?? GoalCreateChoice.values.toSet(),
+                recordAnotherLabel: 'Record another for yesterday',
               );
               chosen = () => result;
             },
@@ -54,6 +55,7 @@ void main() {
     // Writing has its own button on the goal bar.
     expect(find.text('Write a check-in'), findsNothing);
     for (final title in [
+      'Record another for yesterday',
       'Log today',
       'Earlier day',
       'Reflect on today',

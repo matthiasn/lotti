@@ -123,10 +123,11 @@ class GoalRepository {
   }
 
   /// Whether what [tokens] — one batch of update notifications — wrote to the
-  /// goal [goalId] was photos and nothing else: every entry linked to the goal
-  /// that the batch names is one. False when it names none, as when a link
-  /// was removed, so that anything unclear still counts as news.
-  Future<bool> onlyPhotosWritten(String goalId, Set<String> tokens) async {
+  /// goal [goalId] counts for nothing: every entry linked to the goal that the
+  /// batch names is a photo or a recording the user has not confirmed yet.
+  /// False when it names none, as when a link was removed, so that anything
+  /// unclear still counts as news.
+  Future<bool> onlyUncountedWritten(String goalId, Set<String> tokens) async {
     final links = await _journalDb.linksFromIds([goalId]).get();
     final written = {
       for (final link in links)
@@ -135,7 +136,9 @@ class GoalRepository {
     if (written.isEmpty) return false;
     final entities = await _journalDb.getJournalEntitiesForIds(written);
     return entities.length == written.length &&
-        entities.every((entity) => entity is JournalImage);
+        entities.every(
+          (entity) => entity is JournalImage || isUnconfirmedCheckIn(entity),
+        );
   }
 
   /// [entity] as the check-in the workflow reads: its words, when it was

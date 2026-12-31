@@ -173,11 +173,14 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
   /// [linkedId] Optional ID to link this recording to an existing journal entry.
   /// [origin] is where the take started, for the recording strip's way back;
   /// it is held for as long as the take runs.
+  /// [checkInDay] makes the take a goal check-in for that day: it is saved
+  /// waiting for the user to confirm it.
   Future<AudioRecordingFailure?> record({
     String? linkedId,
     bool transcriptionHandledByCaller = false,
     bool Function()? shouldCancel,
     RecordingOrigin? origin,
+    DateTime? checkInDay,
   }) async {
     if (_startInProgress || _terminalActionInProgress) {
       return AudioRecordingFailure.busy;
@@ -214,6 +217,7 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
               status: AudioRecorderStatus.recording,
               linkedId: linkedId,
               origin: origin,
+              checkInDay: checkInDay,
             );
           }
         }
@@ -261,6 +265,7 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
     final transcriptionHandledByCaller = _transcriptionHandledByCaller;
     final categoryId = _categoryId;
     final duration = state.progress;
+    final checkInDay = state.checkInDay;
     _audioNote = null;
     _linkedId = null;
     _transcriptionHandledByCaller = false;
@@ -279,7 +284,7 @@ class AudioRecorderController extends Notifier<AudioRecorderState> {
         final journalAudio = await ref
             .read(speechRepositoryProvider)
             .createAudioEntry(
-              note.copyWith(duration: duration),
+              note.copyWith(duration: duration, checkInDay: checkInDay),
               linkedId: linkedSubjectId,
               categoryId: categoryId,
             );

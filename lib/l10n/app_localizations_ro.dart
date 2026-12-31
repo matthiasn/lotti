@@ -9984,7 +9984,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalCheckInClose => 'Închideți';
 
   @override
-  String get goalCheckInDayAction => 'Schimbați ziua';
+  String get goalCheckInDayAction => 'Mutați înregistrarea';
 
   @override
   String get goalCheckInDayChange =>
@@ -9994,7 +9994,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalCheckInDayRecorded => 'Ziua înregistrării';
 
   @override
-  String get goalCheckInDayTitle => 'Despre ce zi este vorba?';
+  String get goalCheckInDayTitle => 'Care zi?';
 
   @override
   String goalCheckInDimensionsRated(int count) {
@@ -11088,6 +11088,195 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalPageLoadFailed => 'Pagina acestui obiectiv nu s-a încărcat.';
+
+  @override
+  String goalPanelAddTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Adăugați la azi',
+        'yesterday': 'Adăugați la ieri',
+        'other': 'Adăugați la $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelAlreadyCounted => 'Contează deja';
+
+  @override
+  String goalPanelAnotherFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Încă o înregistrare pentru azi',
+        'yesterday': 'Încă o înregistrare pentru ieri',
+        'other': 'Încă o înregistrare pentru $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelConfirmFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Confirmați pentru azi',
+        'yesterday': 'Confirmați pentru ieri',
+        'other': 'Confirmați pentru $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCounted => 'Contează';
+
+  @override
+  String goalPanelCountedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Contează pentru azi',
+        'yesterday': 'Contează pentru ieri',
+        'other': 'Contează pentru $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelCountedWithout => 'Marcat ca făcut fără check-in.';
+
+  @override
+  String goalPanelDiscardBody(String length) {
+    return '$length înregistrate. Nu pot fi recuperate.';
+  }
+
+  @override
+  String get goalPanelDontCount => 'Nu contorizați';
+
+  @override
+  String get goalPanelFullRecording => 'Înregistrarea completă';
+
+  @override
+  String get goalPanelHereNow => 'Înregistrarea este aici acum';
+
+  @override
+  String get goalPanelKeep => 'Păstrați';
+
+  @override
+  String goalPanelLastDays(int done, int days) {
+    return '$done din ultimele $days zile';
+  }
+
+  @override
+  String get goalPanelListen => 'Ascultați';
+
+  @override
+  String get goalPanelMoveAfterStop => 'O puteți muta după oprire.';
+
+  @override
+  String get goalPanelMoveCounted =>
+      'Nu se înlocuiește nimic. Contează pentru ziua aleasă.';
+
+  @override
+  String goalPanelMoveTo(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Mutați la azi',
+        'yesterday': 'Mutați la ieri',
+        'other': 'Mutați la $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelMoveWaiting =>
+      'Nu se înlocuiește nimic. Confirmați după aceea.';
+
+  @override
+  String get goalPanelNothingYet => 'Nimic încă';
+
+  @override
+  String get goalPanelOpenNote => 'Deschideți nota';
+
+  @override
+  String get goalPanelOwnWords => 'În cuvintele dumneavoastră';
+
+  @override
+  String goalPanelPausedFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'În pauză pentru azi',
+        'yesterday': 'În pauză pentru ieri',
+        'other': 'În pauză pentru $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Înregistrați pentru azi',
+        'yesterday': 'Înregistrați pentru ieri',
+        'other': 'Înregistrați pentru $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingFor(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Se înregistrează pentru azi',
+        'yesterday': 'Se înregistrează pentru ieri',
+        'other': 'Se înregistrează pentru $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String goalPanelRecordingWaiting(String day, String weekday) {
+    String _temp0 = intl.Intl.selectLogic(
+      day,
+      {
+        'today': 'Verificați înregistrarea de azi',
+        'yesterday': 'Verificați înregistrarea de ieri',
+        'other': 'Verificați înregistrarea de $weekday',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get goalPanelSavedAdd => 'Salvată, dar încă neadăugată.';
+
+  @override
+  String get goalPanelSavedConfirm => 'Salvată. Confirmați ca să conteze.';
+
+  @override
+  String goalPanelSavedConfirmFirst(int count) {
+    return 'Salvată. 1 din $count de confirmat.';
+  }
+
+  @override
+  String get goalPanelSummary => 'Rezumat';
+
+  @override
+  String get goalPanelSummaryComing =>
+      'În cuvintele dumneavoastră. Urmează un rezumat.';
 
   @override
   String goalPatternBusiestHour(String hour) {

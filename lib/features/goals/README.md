@@ -138,6 +138,17 @@ On phones a goal's own pages — detail, chat, check-in history, and the create
 and edit wizards — take the whole screen: the bottom navigation bar slides away, so the day
 sheet's record button and the wizards' Continue band dock at the bottom edge
 instead of sitting under it.
+A goal that is about checking in, such as "Audio journal every day", has its
+whole daily check-in in one card at the top of its page: the last seven days to
+pick from, yesterday included, and under them the one thing the chosen day asks
+for. The user records there with the day and the running take in view, reviews
+the recording after Stop, and confirms it. Only then does the day count, its
+habit is marked, and the coach reads it. The card then shows a summary of at
+most one paragraph, or how the user's own words begin, and opens the full
+recording. A recording can be moved to another day, taken back or discarded; one
+left unconfirmed is kept, and the Goals page names the day it waits for
+([ADR 0251](../../../docs/adr/0251-a-daily-check-in-counts-once-it-is-confirmed.md)).
+Such a goal has no Today or week card, no reflect row and no mic in the bar.
 An active goal's page docks the capture bar a task's, an event's and a
 project's page have: the round mic records a check-in right in the bar — the
 mic becomes the Stop of a recording row with the level, the running time and
@@ -383,8 +394,9 @@ the plan of record is
 **Check-ins** are the free-form counterpart to the daily reflection: the user
 telling the goal what is actually going on, in their own words, whenever it is
 worth saying. Audio first — one tap on the goal bar's mic records in place,
-in the bar's own recording row — with the bar's pencil, or a banner whose CTA
-asks for a check-in, opening the written one. A check-in is an ordinary journal entry
+in the bar's own recording row, or for a named day in the check-in card — with
+the bar's pencil, or a banner whose CTA asks for a check-in, opening the written
+one. A check-in is an ordinary journal entry
 linked to the goal, so it inherits sync, privacy, categories, export and
 transcription rather than owning any of them, and the recording is saved
 before it is transcribed so nothing is lost waiting for words. The transcript
@@ -490,6 +502,7 @@ Decisions: ADRs
 [0141](../../../docs/adr/0141-a-goal-agent-keeps-a-fact-only-from-the-users-own-turn.md),
 [0194](../../../docs/adr/0194-a-goal-link-ties-a-task-to-the-goal-it-serves.md),
 [0195](../../../docs/adr/0195-a-promise-is-a-habit-with-a-cue.md),
-[0201](../../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md).
+[0201](../../../docs/adr/0201-a-check-in-is-about-a-day-and-the-agent-offers-to-mark-it.md),
+[0251](../../../docs/adr/0251-a-daily-check-in-counts-once-it-is-confirmed.md).
 The runtime's knowledge concept is
 [knowledge/features/goals.md](../../../knowledge/features/goals.md).

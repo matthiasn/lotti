@@ -50,9 +50,10 @@ String spokenClockLabel(AppLocalizations messages, Duration length) {
 /// It drives the app-wide [AudioRecorderController] and marks the take as
 /// drawn in place, which hides the recording strip while it is on screen.
 /// Being unmounted does *not* stop the recording, so each host decides what
-/// leaving means, and hands the take to the strip if one does escape
-/// (`setInlineHostVisible(visible: false)`), so the user can stop it from
-/// there; the audio then lands in the journal linked to the subject. The
+/// leaving means. A take that escapes — the host closed, or its page muted
+/// behind another tab — is handed to the strip, so none ever runs unseen and
+/// the user can stop it from there; the audio then lands in the journal
+/// linked to the subject. Back on screen, the take is drawn here again. The
 /// take's origin — the route on screen when it started — is captured here,
 /// so the strip knows its way back.
 class InlineRecorder extends ConsumerStatefulWidget {
@@ -65,6 +66,7 @@ class InlineRecorder extends ConsumerStatefulWidget {
     this.showStatus = false,
     this.transcriptionHandledByCaller = true,
     this.discardMessage,
+    this.checkInDay,
     this.footer,
     super.key,
   });
@@ -94,6 +96,10 @@ class InlineRecorder extends ConsumerStatefulWidget {
   /// of its own for it; the recorder's otherwise.
   final String? discardMessage;
 
+  /// The day a goal check-in is recorded for: the take is saved waiting for
+  /// the user to confirm it.
+  final DateTime? checkInDay;
+
   /// An option under the controls, such as *Transcribe*.
   final Widget? footer;
 
@@ -105,6 +111,17 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
   late final AudioRecorderController _controller;
   bool _busy = false;
 
+  /// Whether the host's page is the one on screen, as the tree says it
+  /// ([TickerMode]); null before the first build.
+  bool? _onScreen;
+
+  /// Whether this host drew the take, which is then its to hand over.
+  bool _hosted = false;
+
+  /// Whether this subject's take runs, for [dispose], where no provider can
+  /// be read any more.
+  bool _takeRuns = false;
+
   @override
   void initState() {
     super.initState();
@@ -114,6 +131,36 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) await _start();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final onScreen = TickerMode.valuesOf(context).enabled;
+    final changed = _onScreen != null && _onScreen != onScreen;
+    _onScreen = onScreen;
+    if (!changed) return;
+    // After the frame: a provider may not change while the tree builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _hosted && _takeRuns) {
+        _controller.setInlineHostVisible(visible: onScreen);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    if (_hosted && _takeRuns) {
+      final controller = _controller;
+      scheduleMicrotask(() {
+        try {
+          controller.setInlineHostVisible(visible: false);
+        } on Object {
+          // The app went with the host: no strip is left to show the take.
+        }
+      });
+    }
+    super.dispose();
   }
 
   Future<void> _start() async {
@@ -134,7 +181,7 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
       widget.onFailed(InlineRecordingFailure.recorderBusy);
       return;
     }
-    _controller.setInlineHostVisible(visible: true);
+    _controller.setInlineHostVisible(visible: _hosted = true);
     if (decision == RecordingStartDecision.attach) return;
     _controller.setCategoryId(widget.categoryId);
     final failure = await _controller.record(
@@ -144,6 +191,7 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
       // Captured on start, so a take this screen hands over to the
       // recording strip when it closes still knows its way back.
       origin: captureRecordingOrigin(ref.read, subjectId: widget.linkedId),
+      checkInDay: widget.checkInDay,
     );
     // A start that failed, or that its host left before it was under way,
     // has no take drawn in place: give the flag back, or the recording
@@ -180,6 +228,13 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
   Future<void> _discard() async {
     if (_busy) return;
     final messages = context.messages;
+    // Nothing is recorded while the question stands, and an answer of no
+    // carries on where it stopped.
+    final wasLive =
+        ref.read(audioRecorderControllerProvider).status ==
+        AudioRecorderStatus.recording;
+    if (wasLive) await _controller.pause();
+    if (!mounted) return;
     final confirmed = await showConfirmationModal(
       context: context,
       title: messages.audioRecordingDiscardDialogTitle,
@@ -188,7 +243,11 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
       cancelLabel: messages.audioRecordingDiscardDialogCancel,
       confirmLabel: messages.audioRecordingDiscardDialogConfirm,
     );
-    if (!confirmed || !mounted) return;
+    if (!confirmed) {
+      if (wasLive) await _controller.resume();
+      return;
+    }
+    if (!mounted) return;
     setState(() => _busy = true);
     try {
       await _controller.cancel();
@@ -209,6 +268,7 @@ class _InlineRecorderState extends ConsumerState<InlineRecorder> {
     final state = ref.watch(audioRecorderControllerProvider);
     final paused = state.status == AudioRecorderStatus.paused;
     final live = state.status == AudioRecorderStatus.recording;
+    _takeRuns = state.isTakeActive && state.linkedId == widget.linkedId;
 
     return RecordingStage(
       key: const ValueKey('check-in-inline-recorder'),

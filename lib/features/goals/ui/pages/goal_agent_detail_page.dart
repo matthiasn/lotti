@@ -36,12 +36,14 @@ import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
+import 'package:lotti/features/goals/logic/goal_checkin_panel.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/service/goal_health_refresh_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
+import 'package:lotti/features/goals/state/goal_checkin_panel_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/state/goal_page_ready_provider.dart';
@@ -52,6 +54,8 @@ import 'package:lotti/features/goals/ui/charter/goal_charter_card.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_recording.dart';
 import 'package:lotti/features/goals/ui/charter/goal_charter_sheet.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_panel_card.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_week.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
@@ -127,6 +131,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
   final _scrollController = ViewportStableScrollController();
   final ValueNotifier<bool> _appBarTitleVisible = ValueNotifier<bool>(false);
   final GlobalKey _progressSectionKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _panelSectionKey = GlobalKey();
   final GlobalKey _headerKey = GlobalKey();
   GoalProgressView? _lastProgress;
   String? _lastProgressSpecId;
@@ -284,13 +289,25 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     required GoalSpecVersionEntity? spec,
     required GoalProgressView? progress,
     required List<GoalAssessmentRecord> assessments,
+    GoalCheckInPanel? panel,
   }) async {
     final choice = await showGoalCreateMenu(
       context: context,
       offered: offered,
+      recordAnotherLabel: panel == null
+          ? null
+          : context.messages.goalPanelAnotherFor(
+              goalPanelDayWord(panel.selected.day, panel.today.day),
+              goalPanelWeekday(context, panel.selected.day, panel.today.day),
+            ),
     );
     if (choice == null || !mounted) return;
     switch (choice) {
+      case GoalCreateChoice.recordAnother:
+        ref
+            .read(goalCheckInPanelControllerProvider(agentId).notifier)
+            .record(panel!.selected.day);
+        _scrollToPanel();
       case GoalCreateChoice.logToday:
         _logToday(progress!);
       case GoalCreateChoice.reflectToday:
@@ -342,8 +359,12 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     );
   }
 
-  void _scrollToProgress() {
-    final target = _progressSectionKey.currentContext;
+  void _scrollToProgress() => _scrollTo(_progressSectionKey);
+
+  void _scrollToPanel() => _scrollTo(_panelSectionKey);
+
+  void _scrollTo(GlobalKey section) {
+    final target = section.currentContext;
     if (target == null) return;
     Scrollable.ensureVisible(
       target,
@@ -567,6 +588,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     final goalTitle = spec?.title ?? goalIdentity.displayName;
     // Watched, not read at tap time: an unwatched lookup is still loading.
     final goalCategoryId = ref.watch(goalCategoryIdProvider(agentId)).value;
+    final panel = ref.watch(goalCheckInPanelProvider(agentId));
     void openComposer() => _openCheckInComposer(
       goalTitle: goalTitle,
       // The goal row's category, so a check-in is filed with its goal.
@@ -606,6 +628,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
       latestReport: latestReport,
       openComposer: openComposer,
       checkInsCard: checkInsCard,
+      hasPanel: panel != null,
     );
 
     final desktop = isDesktopLayout(context);
@@ -617,18 +640,23 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
     final canReflect = spec != null && progress != null;
     final promise = ref.watch(goalPromiseProvider(agentId));
     final canLogToday = progress != null && progress.habits.isNotEmpty;
-    final bar = !isActive
+    // While the panel records, or asks about a recording, nothing else on
+    // the page competes with it.
+    final bar = !isActive || (panel?.busy ?? false)
         ? null
         : GoalActionBar(
             agentId: agentId,
             onWrite: openComposer,
             onAdd: () => _addToGoal(
               offered: {
+                if (panel != null && panel.selected.checkIns.isNotEmpty)
+                  GoalCreateChoice.recordAnother,
                 if (canLogToday) ...{
                   GoalCreateChoice.logToday,
                   GoalCreateChoice.earlierDay,
                 },
-                if (canReflect) GoalCreateChoice.reflectToday,
+                // The panel is where a goal's daily check-in is, once.
+                if (canReflect && panel == null) GoalCreateChoice.reflectToday,
                 GoalCreateChoice.photos,
                 GoalCreateChoice.pastePhoto,
                 GoalCreateChoice.nextStep,
@@ -641,6 +669,7 @@ class _GoalAgentDetailPageState extends ConsumerState<GoalAgentDetailPage>
               spec: spec,
               progress: progress,
               assessments: assessments,
+              panel: panel,
             ),
             categoryId: goalCategoryId,
           );

@@ -19,6 +19,7 @@ typedef _GoalDetailInputs = ({
   AgentReportEntity? latestReport,
   VoidCallback openComposer,
   Widget Function({int? maxBeats}) checkInsCard,
+  bool hasPanel,
 });
 
 /// The goal detail page's scrolling list of cards, from one build's inputs.
@@ -46,6 +47,7 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       :latestReport,
       :openComposer,
       :checkInsCard,
+      :hasPanel,
     ) = inputs;
     final canReflect = isActive && spec != null;
     // What the goal counts was agreed only days ago: nothing in it can be
@@ -54,7 +56,8 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
         spec != null &&
         clock.now().difference(spec.createdAt) < const Duration(days: 7);
     final thisWeek =
-        progress != null &&
+        !hasPanel &&
+            progress != null &&
             !(isNew &&
                 progress.compactWindow.every(
                   (day) => day == DayMarkState.none,
@@ -137,7 +140,14 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       //
       // First what the goal asks for today, with the button that
       // records it: the page's one thing to do before anything to read.
-      if (isActive)
+      // Where that is a check-in, the panel is the whole of it: its week, its
+      // recording and what was said, in one card.
+      if (hasPanel)
+        KeyedSubtree(
+          key: _panelSectionKey,
+          child: GoalCheckInPanelCard(agentId: agentId),
+        )
+      else if (isActive)
         GoalTodayCard(
           key: const ValueKey('goal-section-today'),
           agentId: agentId,
@@ -192,7 +202,9 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
             // the check-in composer instead of doing nothing.
             onCtaPressed: () {
               final resolved = progress;
-              if (resolved != null && resolved.habits.isNotEmpty) {
+              if (hasPanel) {
+                _scrollToPanel();
+              } else if (resolved != null && resolved.habits.isNotEmpty) {
                 _logToday(resolved);
               } else if (isActive) {
                 openComposer();
@@ -207,7 +219,8 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
           _GoalBannerShellReturnCountdown(hiddenUntil: hiddenUntil),
         ],
       ],
-      if (progress != null) ...[
+      // The panel's week is that one count already.
+      if (progress != null && !hasPanel) ...[
         SizedBox(height: tokens.spacing.cardItemSpacing),
         KeyedSubtree(
           key: _progressSectionKey,
@@ -265,8 +278,9 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       // habit set the visible rows do not show.
       // Only where the goal is that one habit: a rate over several, or beside
       // readings, is a percentage of nothing the user could act on, and a
-      // medicine has none (ADR 0208).
-      if (!rangeFailed &&
+      // medicine has none (ADR 0208). The check-in panel has said it already.
+      if (!hasPanel &&
+          !rangeFailed &&
           progress != null &&
           progress.dimensionCount == 1 &&
           progress.habits.any((habit) => !habit.isMedicine) &&
