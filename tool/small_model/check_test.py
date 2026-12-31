@@ -79,6 +79,28 @@ class ProblemsTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(problems(changed("sample-en-02", transcript=text, title=[title], items=items, dueDate=day, stepDates=[day] if day else [])), [])
 
+    def test_steps_swapped_afterwards_are_not_in_order(self):
+        items = [{"title": [step], "isChecked": False} for step in ("Sweep the floor", "Wash the chairs")]
+        text = "I have to tidy the pantry, first sweep the floor, no wait, first wash the chairs and then sweep the floor"
+        note = changed("sample-en-02", transcript=text, title=["Tidy the pantry"], items=items)
+        self.assertEqual(problems(note), ["items: not in the order they are said"])
+        # "Tagebuch" ends like the "buchen" of the title and is a step all the same.
+        items = [{"title": [step], "isChecked": False} for step in ("Laufschuhe kaufen", "Tagebuch schreiben")]
+        text = "ich muss den Sehtest buchen, erst mal die Laufschuhe kaufen, nein warte, erst das Tagebuch schreiben und dann die Laufschuhe kaufen"
+        note = changed("sample-de-02", transcript=text, title=["Sehtest buchen"], items=items)
+        self.assertEqual(problems(note), ["items: not in the order they are said"])
+
+    def test_small_talk_about_today_and_a_deadline_are_no_facts(self):
+        for name, text in (
+            ("sample-en-02", "hey so today's been pretty busy, I have to cancel the old phone contract"),
+            ("sample-de-02", "so ein tag heute, ich muss noch Blumen für Oma bestellen, das muss erledigt sein"),
+            ("sample-de-02", "heute war viel los, ich muss noch Blumen für Oma bestellen, das muss erledigt werden"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(problems(changed(name, transcript=text)), [])
+        self.assertIn("dueDate: another value is said", problems(changed("sample-en-02", transcript="I have to cancel the old phone contract today")))
+        self.assertIn("items: something is said to be done", problems(changed("sample-de-02", transcript="Blumen für Oma bestellen ist schon erledigt")))
+
     def test_a_correction_may_share_words_with_the_mistake(self):
         for said, due, wrong, fine in (
             ("by tomorrow, no wait, by the day after tomorrow", "2026-04-04", "2026-04-03", True),

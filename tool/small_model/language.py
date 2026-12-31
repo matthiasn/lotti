@@ -124,7 +124,7 @@ def next_weekday(today, index):
 
 _DATES = {
     "en": {
-        "ignore": r"\b(?:last|every|each) (?:{wd})\b|\bnot today\b",
+        "ignore": r"\btoday(?:'s| has) been\b|\btoday was\b|\b(?:last|every|each) (?:{wd})\b|\bnot today\b",
         "vague": r"\bnext (?:{wd}|week|month)\b|\b(?:{wd}) week\b|\bweek on (?:{wd})\b|\bthis week\b"
         r"|\bend of (?:the |this |next )?week\b|\bweekend\b|\b(?:mid|early|late|middle of|beginning of|start of) (?:{mo})\b"
         r"|\b(?:few|couple of|couple) (?:days|weeks|months)\b|\bend of next month\b",
@@ -140,7 +140,7 @@ _DATES = {
         "today": r"\b(?:today|tonight)\b",
     },
     "de": {
-        "ignore": r"\b(?:letzte[nr]?|jede[nr]?) (?:{wd})\b|\bnicht heute\b"
+        "ignore": r"\b(?:letzte[nr]?|jede[nr]?) (?:{wd})\b|\bnicht heute\b|\btag heute\b|\bheute (?:war|lief|läuft)\b|\b(?:war|lief|läuft) heute\b"
         r"|\b(?:guten|am|heute|gestern|jeden|diesen|{wd}) morgen\b(?! (?:abend|mittag|nachmittag))",
         "vague": r"\bnächste[nrs]? (?:{wd}|woche|monats?)\b|\b(?:diese|dieser) woche\b|\b(?:{wd}) in (?:einer|\d+) wochen?\b"
         r"|\b(?:ende der|ende dieser) woche\b|\bwochenende\b|\b(?:mitte|anfang) (?:{mo})\b"
