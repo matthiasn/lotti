@@ -1379,6 +1379,28 @@ void main() {
         expect(nav.activeRoute, '/tasks');
       });
 
+      test('on desktop a task opened from the day shows itself, not a linked '
+          'task left open over it; leaving a linked one uncovers it', () {
+        nav
+          ..isDesktopMode = true
+          ..beamToNamed('/tasks/t1')
+          ..pushDesktopTaskDetail('t2')
+          ..tapIndex(nav.calendarIndex)
+          ..beamToNamed('/tasks/t1');
+        expect(nav.desktopTaskDetailStack.value, ['t1']);
+        expect(nav.desktopSelectedTaskId.value, 't1');
+
+        // As a delete of the linked task does.
+        nav
+          ..pushDesktopTaskDetail('t2')
+          ..beamBack();
+        expect(nav.activeRoute, '/tasks/t1');
+        expect(nav.desktopSelectedTaskId.value, 't1');
+
+        nav.beamBack();
+        expect(nav.index, nav.calendarIndex);
+      });
+
       test('a task’s document goes back to the task first', () {
         nav
           ..tapIndex(nav.calendarIndex)

@@ -24,9 +24,19 @@ import '../../../../../../test_data/test_data.dart';
 import '../../../../../../widget_test_utils.dart';
 
 class _TestEntryController extends EntryController {
-  new(this._entry);
+  new(this._entry, {this.deleted = true});
 
   final JournalEntity _entry;
+  final bool deleted;
+
+  /// What each delete was asked to do about the route.
+  final beamedBack = <bool>[];
+
+  @override
+  Future<bool> delete({required bool beamBack}) async {
+    beamedBack.add(beamBack);
+    return deleted;
+  }
 
   @override
   Future<EntryState?> build() async {
@@ -131,5 +141,67 @@ void main() {
         expect(find.byType(SpeechModalContent), findsNothing);
       },
     );
+
+    for (final (name, pushed, deleted, beamsBack, staysOpen) in [
+      ('pops a pushed page, back to the one beneath', true, true, false, false),
+      ('that failed keeps the pushed page', true, false, false, true),
+      ('beams back from a page with a route', false, true, true, true),
+    ]) {
+      testWidgets('a delete $name', (tester) async {
+        tester.view
+          ..physicalSize = const Size(900, 2000)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final controller = _TestEntryController(
+          testAudioEntry,
+          deleted: deleted,
+        );
+        final page = Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => ExtendedHeaderModal.show(
+                context: context,
+                entryId: testAudioEntry.meta.id,
+                linkedFromId: null,
+                link: null,
+                inLinkedEntries: false,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        );
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            pushed ? const Scaffold(body: Text('beneath')) : page,
+            overrides: withServiceOverrides([
+              entryControllerProvider(
+                testAudioEntry.meta.id,
+              ).overrideWith(() => controller),
+              labelsStreamProvider.overrideWith(
+                (ref) => Stream<List<LabelDefinition>>.value([]),
+              ),
+            ]),
+            mediaQueryData: const MediaQueryData(size: Size(900, 2000)),
+          ),
+        );
+        if (pushed) {
+          Navigator.of(
+            tester.element(find.text('beneath')),
+          ).push(MaterialPageRoute<void>(builder: (_) => page));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete entry'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Yes, delete this entry'));
+        await tester.pumpAndSettle();
+
+        expect(controller.beamedBack, [beamsBack]);
+        expect(find.byType(InitialModalPageContent), findsNothing);
+        expect(find.text('open'), staysOpen ? findsOneWidget : findsNothing);
+      });
+    }
   });
 }

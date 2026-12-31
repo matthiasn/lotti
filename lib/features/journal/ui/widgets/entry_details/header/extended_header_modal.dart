@@ -3,6 +3,7 @@ import 'package:lotti/features/design_system/components/action_modal/ds_action_m
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/initial_modal_page_content.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/speech_modal/speech_modal.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/app_bar/title_app_bar.dart' show isPushedPage;
 import 'package:lotti/widgets/modal/index.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,8 +22,12 @@ class ExtendedHeaderModal {
     required bool inLinkedEntries,
   }) async {
     final pageIndexNotifier = ValueNotifier(0);
+    // A pushed page has no route of its own to beam back from: once its entry
+    // is deleted, it is popped.
+    final navigator = Navigator.of(context);
+    final popsPage = !inLinkedEntries && isPushedPage(context);
 
-    return ModalUtils.showMultiPageModal<void>(
+    final deleted = await ModalUtils.showMultiPageModal<bool>(
       context: context,
       pageListBuilder: (modalSheetContext) {
         return [
@@ -33,6 +38,7 @@ class ExtendedHeaderModal {
               entryId: entryId,
               linkedFromId: linkedFromId,
               inLinkedEntries: inLinkedEntries,
+              popsPage: popsPage,
               link: link,
               pageIndexNotifier: pageIndexNotifier,
             ),
@@ -47,5 +53,6 @@ class ExtendedHeaderModal {
       },
       pageIndexNotifier: pageIndexNotifier,
     );
+    if (popsPage && (deleted ?? false) && navigator.mounted) navigator.pop();
   }
 }

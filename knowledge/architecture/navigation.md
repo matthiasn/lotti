@@ -5,7 +5,7 @@ description: Eleven independent Beamer stacks behind one IndexedStack, how the a
 resource: ../../lib/beamer
 tags: [architecture, navigation, beamer, routing, app-shell]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T08:20:00Z }
 stale_after: 2027-04-03
 sources:
   - id: route-mirror
@@ -384,6 +384,9 @@ event and back leads through each of them.
 - Opening another task or event inside the same tab, its root, or any tab chosen by
   hand (`setIndex`) ends it, and Back then uncovers the list.
 - On desktop a task sits beside its list without an arrow; only a delete returns.
+- A linked task has no route of its own, so leaving it uncovers the task beneath:
+  `beamBack` pops the desktop stack, and a delete on a phone pops the pushed page
+  (`ExtendedHeaderModal`).
 
 ## A pageless push is invisible to the router
 
@@ -417,10 +420,11 @@ form factor: on a phone `TasksLocation` stacks `TaskDetailsPage` above the tab
 root with a history entry behind it, on desktop it returns the root page alone
 and selects the task in the split through `resetDesktopTaskDetail`. The beam
 stacks on whatever the Tasks tab already held, like every other beam into a
-tab: back from it returns to where the bell was tapped, and a Tasks tab that was
-parked on `/tasks/A` stands on A again. That is deliberate — a notification
-tap must not discard the tab's history — and `beamBack` always has a step to
-take. To show one task **by id** as the only task in view — the task list,
+tab: back from it returns to where the bell was tapped. A Tasks tab that was
+parked on `/tasks/A` stands on A again after the arrow, which walks the history,
+and on its list after the system's back button, which pops the page. That is
+deliberate — a notification tap must not discard the tab's history — and
+`beamBack` always has a step to take. To show one task **by id** as the only task in view — the task list,
 the history page and the palette do — `NavService.openTask` resets the desktop detail stack to that id and
 then beams, so a linked task pushed above an earlier visit does not survive
 the unchanged-base guard. `openLinkedTaskDetail` remains what its name says: a linked task layered

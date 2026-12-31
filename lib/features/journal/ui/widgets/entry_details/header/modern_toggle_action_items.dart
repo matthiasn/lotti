@@ -55,7 +55,8 @@ class ModernToggleMapItem extends ConsumerWidget {
 ///
 /// The sheet's only [DsActionRowTone.destructive] row, and the only one below
 /// the list's divider. It carries no trailing glyph for the same reason the
-/// copy rows do not: the confirmation is a question, not a destination.
+/// copy rows do not: the confirmation is a question, not a destination. The
+/// sheet closes with whether the entry was deleted.
 class ModernDeleteItem extends ConsumerWidget {
   const new({
     required this.entryId,
@@ -70,7 +71,7 @@ class ModernDeleteItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = entryControllerProvider(entryId);
 
-    Future<void> onPressed() async {
+    Future<bool> onPressed() async {
       const deleteKey = 'deleteKey';
       final result = await showModalActionSheet<String>(
         context: context,
@@ -96,7 +97,9 @@ class ModernDeleteItem extends ConsumerWidget {
             title: context.messages.journalDeleteFailed,
           );
         }
+        return deleted;
       }
+      return false;
     }
 
     return DsActionRow(
@@ -104,9 +107,9 @@ class ModernDeleteItem extends ConsumerWidget {
       title: context.messages.journalDeleteHint,
       tone: DsActionRowTone.destructive,
       onTap: () async {
-        await onPressed();
+        final deleted = await onPressed();
         if (context.mounted) {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(deleted);
         }
       },
     );

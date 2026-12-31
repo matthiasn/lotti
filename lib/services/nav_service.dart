@@ -751,23 +751,8 @@ class NavService with _DesktopTaskPane {
     return indexStreamController.stream;
   }
 
-  /// Shows task [taskId] by id, as the one task in view: on desktop the
-  /// detail stack becomes `[taskId]`, so no linked task pushed above
-  /// an earlier visit stays in the pane — [resetDesktopTaskDetail] keeps
-  /// pushes when the URL's base task is unchanged, so beaming alone would
-  /// not.
-  ///
-  /// Beams first, so the Tasks tab is already in front when the stack
-  /// changes: whoever watches the stack sees the open as a change in the
-  /// tab being looked at. The stack is replaced with a new list even when
-  /// it already held only [taskId], so an explicit open always notifies. A
-  /// refused beam (Tasks not allowed) leaves the stack alone.
-  void openTask(String taskId) {
-    beamToNamed('/tasks/$taskId');
-    if (!_isDesktopMode || index != tasksIndex) return;
-    desktopTaskDetailStack.value = <String>[taskId];
-    desktopSelectedTaskId.value = taskId;
-  }
+  /// Shows task [taskId] by id, as the one task in view ([beamToNamed]).
+  void openTask(String taskId) => beamToNamed('/tasks/$taskId');
 
   /// User-initiated navigation: beams to [path] AND brings its tab to the
   /// front. For navigation originating in a tab that is not the active one,
@@ -785,6 +770,15 @@ class NavService with _DesktopTaskPane {
     delegateByIndex(index).beamToNamed(normalizedPath, data: data);
 
     final page = _returningPageOf(normalizedPath);
+    if (page != null && _isDesktopMode && index == tasksIndex) {
+      // The pane shows the task that was asked for, not a linked task left
+      // open over it, which [resetDesktopTaskDetail] keeps. After the beam, so
+      // whoever watches the stack sees the tab in front; and with a new list
+      // even for the same task, so an explicit open always notifies.
+      final taskId = page.split('/').last;
+      desktopTaskDetailStack.value = <String>[taskId];
+      desktopSelectedTaskId.value = taskId;
+    }
     if (page != null && from != owner.delegate) {
       _origins[owner.delegate] = (page: page, tab: from);
     } else if (_origins[owner.delegate]?.page != page) {
@@ -929,8 +923,16 @@ class NavService with _DesktopTaskPane {
   /// of doing nothing.
   ///
   /// Leaving a task or an event this way, as deleting it does, also returns
-  /// to where it was opened from ([returnFrom]).
+  /// to where it was opened from ([returnFrom]). A linked task on top of the
+  /// desktop pane's stack has no route of its own: leaving it uncovers the
+  /// task beneath.
   void beamBack({Object? data}) {
+    if (_isDesktopMode &&
+        index == tasksIndex &&
+        desktopTaskDetailStack.value.length > 1) {
+      popDesktopTaskDetail();
+      return;
+    }
     final left = routeForTab(_activeRootPath);
     _beamBackInTab(data: data);
     returnFrom(left);
