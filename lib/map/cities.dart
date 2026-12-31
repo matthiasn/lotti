@@ -1,6 +1,9 @@
+import 'dart:convert';
+import 'dart:io' show gzip;
 import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/map/borders.dart';
@@ -132,8 +135,12 @@ class Cities {
 typedef _CityAway = ({City city, double km});
 
 /// The list as text, for whoever parses it on another isolate.
-Future<String> loadCitiesSource() =>
-    rootBundle.loadString('assets/map/cities.tsv', cache: false);
+Future<String> loadCitiesSource() async {
+  final data = await rootBundle.load('assets/map/cities.tsv.gz');
+  return compute(unpackCities, Uint8List.sublistView(data));
+}
+
+String unpackCities(Uint8List file) => utf8.decode(gzip.decode(file));
 
 final citiesSourceProvider = Provider<Future<String> Function()>(
   (ref) => loadCitiesSource,

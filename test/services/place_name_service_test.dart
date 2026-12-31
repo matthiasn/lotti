@@ -8,6 +8,7 @@ import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/map/cities.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/place_name_service.dart';
 import 'package:mocktail/mocktail.dart';
@@ -36,7 +37,7 @@ JournalEntity _entry(String id, Geolocation? place) =>
 
 /// The bundled list, read from the disk: nothing here can use a network.
 Future<String> _bundled() async =>
-    File('assets/map/cities.tsv').readAsStringSync();
+    unpackCities(File('assets/map/cities.tsv.gz').readAsBytesSync());
 
 void main() {
   late JournalDb db;

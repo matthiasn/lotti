@@ -13,7 +13,7 @@
   OpenStreetMap, ODbL 1.0. So is `borders.bin.gz`. Where a file is missing, it is
   fetched from the release below: about 1 GB.
 
-`assets/map/cities.tsv`: one block per country, its name after "=". In it one
+`assets/map/cities.tsv.gz`: one block per country, its name after "=". In it one
 per region, the state, province or whatever the country calls its first level:
 its name after "+", empty for a country without. Then one line per town: name,
 latitude, longitude, thousands of inhabitants. Parts of a town and places nobody
@@ -279,6 +279,10 @@ def packed(groups):
     return bytes(out)
 
 
+def write(name, data):
+    (OUTPUT / name).write_bytes(gzip.compress(data, 9, mtime=0))
+
+
 def main(cities, areas, lines, divisions):
     db = duckdb.connect()
     fetch(db, areas, lines, divisions)
@@ -287,22 +291,23 @@ def main(cities, areas, lines, divisions):
     spots = sorted(towns + empty_land(units, towns))
     print(f"{len(units.names)} regions, {len(towns)} towns, {len(spots) - len(towns)} spots")
 
-    with (OUTPUT / "cities.tsv").open("w", encoding="utf-8", newline="\n") as out:
-        at = 0
-        country = None
-        for unit, (name, region) in enumerate(units.names):
-            if name != country:
-                out.write(f"={name}\n")
-                country = name
-            out.write(f"+{region}\n")
-            while at < len(spots) and spots[at][0] == unit:
-                _, town, y, x, thousands = spots[at]
-                out.write(f"{town}\t{y:.10g}\t{x:.10g}\t{thousands}\n")
-                at += 1
+    text = []
+    at = 0
+    country = None
+    for unit, (name, region) in enumerate(units.names):
+        if name != country:
+            text.append(f"={name}")
+            country = name
+        text.append(f"+{region}")
+        while at < len(spots) and spots[at][0] == unit:
+            _, town, y, x, thousands = spots[at]
+            text.append(f"{town}\t{y:.10g}\t{x:.10g}\t{thousands}")
+            at += 1
+    write("cities.tsv.gz", "\n".join(text).encode())
 
     outer, inner = border_lines(db, units, lines, divisions)
     data = packed(((outer, 0.02, 100000), (inner, 0.2, 10000)))
-    (OUTPUT / "borders.bin.gz").write_bytes(gzip.compress(data, 9, mtime=0))
+    write("borders.bin.gz", data)
 
 
 if __name__ == "__main__":

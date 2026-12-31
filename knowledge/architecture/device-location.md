@@ -212,7 +212,7 @@ recording flag is the one switch that stops both.
 
 [`PlaceNameService`](../../lib/services/place_name_service.dart) gives every
 journal row with coordinates its `city`, `region` and `country`, from the towns
-in `assets/map/cities.tsv` and the borders in `assets/map/borders.bin.gz`, and
+in `assets/map/cities.tsv.gz` and the borders in `assets/map/borders.bin.gz`, and
 **without a network**. The map of an open entry shows them in the line under it
 (`EntryDetailFooter`), and the entry's menu takes the location off again, names
 included (`confirmRemoveLocation`).

@@ -1,11 +1,23 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
 
 void main() {
-  final cities = Cities.parse(File('assets/map/cities.tsv').readAsStringSync());
+  final cities = Cities.parse(
+    unpackCities(File('assets/map/cities.tsv.gz').readAsBytesSync()),
+  );
+
+  test('the app has the list with it', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    expect(
+      Cities.parse(await loadCitiesSource()).near(64.175, -51.735)?.name,
+      'Nuuk',
+    );
+    rootBundle.evict('assets/map/cities.tsv.gz');
+  });
 
   String? at(double latitude, double longitude) {
     final city = cities.near(latitude, longitude);

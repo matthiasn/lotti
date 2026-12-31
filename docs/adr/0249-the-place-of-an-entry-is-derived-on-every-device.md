@@ -17,7 +17,7 @@ recorded over the past years too.
    of their first-level regions (a state, a province, whatever the country has), to 200 m,
    from Overture Maps. The way from the closest town to the entry is followed: the last
    border on it says where the entry is. So coastlines are not needed.
-2. **The town comes from the bundled GeoNames list** (`assets/map/cities.tsv`), which
+2. **The town comes from the bundled GeoNames list** (`assets/map/cities.tsv.gz`), which
    already named imported posts and now goes down to 1,000 people. Only a town of the
    entry's own region counts, so the three names always fit together.
 3. **The names are columns of the journal row, not fields of the entry.** Every device
