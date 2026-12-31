@@ -262,7 +262,7 @@ way in the setup, a wake, a check-in and the chat
 (`model/goal_habit_proposal.dart`, `workflow/goal_habit_tool.dart`,
 `ui/goal_habit_sheet.dart`), matched with the user's own on the device and
 written by `service/goal_habit_proposal_service.dart` once accepted (ADR 0215). The form stays at `/goals/create`. While a goal still needs the user today, the
-coach's card and the day's briefing offer **Go through today**
+coach's card and the Agenda, under its goals, offer **Go through goals**
 (`ui/pages/goal_today_session_page.dart`): she asks about each such goal in
 turn, and the answers are *Mark done*, *Later today* and *Skip today*, one
 at a time. "Done" is saved only for something marked done in the session.

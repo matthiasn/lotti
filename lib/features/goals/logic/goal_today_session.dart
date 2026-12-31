@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 
-/// Where "Go through today" was opened from: the session is the same, its
+/// Where "Go through goals" was opened from: the session is the same, its
 /// last button is named for the page it goes back to.
 enum GoalTodayDoor { goals, day }
 
@@ -19,7 +19,7 @@ List<GoalHomeEntry> goalTodayAsks(List<GoalHomeEntry> entries) => [
 String goalTodaySessionDayKey(DateTime day) =>
     DateFormat('yyyy-MM-dd').format(day);
 
-/// Whether "Go through today" is offered at [door]: a goal still needs the
+/// Whether "Go through goals" is offered at [door]: a goal still needs the
 /// user today. On the day page not once it was gone through today; on Goals
 /// it can be opened again for what was left for later. [goneThrough] is the stored
 /// day of the last session, null when there was none; while it is not known

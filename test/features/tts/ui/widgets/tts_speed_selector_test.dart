@@ -55,7 +55,7 @@ void main() {
     expect(picked, 1.5);
   });
 
-  testWidgets('marks the active step teal + semibold, others quiet', (
+  testWidgets('marks the active step dark + semibold, others quiet', (
     tester,
   ) async {
     await pump(tester, value: 1.5, onChanged: (_) {});
@@ -64,7 +64,7 @@ void main() {
     final selected = tester.widget<Text>(visible('1.5'));
     final unselected = tester.widget<Text>(visible('1'));
 
-    expect(selected.style?.color, tokens.colors.interactive.enabled);
+    expect(selected.style?.color, tokens.colors.text.highEmphasis);
     expect(selected.style?.fontWeight, FontWeight.w600);
     expect(unselected.style?.color, tokens.colors.text.mediumEmphasis);
   });

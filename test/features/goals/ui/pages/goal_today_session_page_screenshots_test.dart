@@ -1,4 +1,4 @@
-/// Deterministic design-review captures of "Go through today"
+/// Deterministic design-review captures of "Go through goals"
 /// (`GoalTodaySessionPage`): the first goal's question, the second one with
 /// the saved line and a due next step, and the last screen from each door —
 /// at phone and desktop widths, dark and light, and the question in German.

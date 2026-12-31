@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T16:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T20:00:00Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -50,7 +50,7 @@ sources:
     last_modified: 2026-12-17
   - id: goal-today-session
     resource: ../../lib/features/goals/ui/pages/goal_today_session_page.dart
-    title: Go through today — one question per goal that needs the user
+    title: Go through goals — one question per goal that needs the user
     last_modified: 2026-12-17
   - id: goal-today-session-rules
     resource: ../../lib/features/goals/logic/goal_today_session.dart
@@ -3786,22 +3786,22 @@ Both read the same thing through one catalog (ADR 0196).
   the app. The agent's read names its blocks in a tool argument and the app
   builds the message from them, so a model never writes A2UI itself.
 
-## Go through today
+## Go through goals
 
 A short session in which the coach asks about each goal that still needs
 the user today, one at a time
 ([`goal_today_session_page.dart`](../../lib/features/goals/ui/pages/goal_today_session_page.dart)).
-It has two doors: the coach's card on the Goals page and the summary the
-Agenda opens on. Both draw the same `GoalTodaySessionButton`.
+It has two doors: the coach's card on the Goals page and, on the Agenda, the
+place under the day's goals. Both draw the same `GoalTodaySessionButton`.
 
-![Go through today](diagrams/goals-21.svg)
+![Go through goals](diagrams/goals-21.svg)
 
 <details>
 <summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
-  [*] --> asking: Go through today
+  [*] --> asking: Go through goals
   asking --> asking: answered or skipped, another goal waits
   asking --> finished: answered or skipped, it was the last
   asking --> [*]: closed
@@ -3910,7 +3910,7 @@ not due stays a line inside the label.
 On the Agenda such a task is under Plan or Due like any other; the goal's row
 there only says how far the goal is. `dayGoalStepIdsProvider`
 (`daily_os_next/state/day_goal_steps_provider.dart`) names these tasks, so
-that the due tasks *Go through today* ends on do not count a step again that
+that the due tasks *Go through goals* ends on do not count a step again that
 it already offered with its goal. The goals are those under Today that are
 still active; each one's step is read from `goalHomeRowProvider`, the row as
 it stands now.

@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// is read again ([goalHomeSettledEntriesProvider]), so the Agenda's Goals
 /// section and the header's voice agree.
 ///
-/// `entries` is every active goal, for "Go through today".
+/// `entries` is every active goal, for "Go through goals".
 typedef DayBriefingGoals = ({
   bool resolved,
   String spoken,

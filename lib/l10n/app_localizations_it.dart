@@ -11460,7 +11460,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get goalTodaySessionLater => 'Più tardi oggi';
 
   @override
-  String get goalTodaySessionOpen => 'Ripassa oggi';
+  String get goalTodaySessionOpen => 'Ripassa gli obiettivi';
 
   @override
   String get goalTodaySessionQuestion => 'È fatto, o lo farai più tardi oggi?';
@@ -19843,7 +19843,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get speechSettingsCoachSoundDescription =>
-      'Nelle domande di un nuovo obiettivo e in «Ripassa oggi», il tuo coach fa ogni domanda ad alta voce. È l\'interruttore «Audio» in alto in una sessione.';
+      'Nelle domande di un nuovo obiettivo e in «Ripassa gli obiettivi», il tuo coach fa ogni domanda ad alta voce. È l\'interruttore «Audio» in alto in una sessione.';
 
   @override
   String get speechSettingsCoachSoundLabel => 'Sessioni con il coach';

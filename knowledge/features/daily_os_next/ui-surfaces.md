@@ -26,7 +26,7 @@ sources:
     last_modified: 2026-12-13
   - id: day-goal-steps
     resource: ../../../lib/features/daily_os_next/state/day_goal_steps_provider.dart
-    title: The due tasks that are a goal's step, not counted twice by Go through today
+    title: The due tasks that are a goal's step, not counted twice by Go through goals
     last_modified: 2026-12-30
   - id: day-focus
     resource: ../../../lib/features/daily_os_next/state/day_focus_provider.dart
@@ -293,7 +293,7 @@ the briefing strip: one quiet *Briefing* button (`DayBriefingButton`), on any da
 card unfolds under it. Nothing else stands between the tabs and the lists
 ([ADR 0248](../../../docs/adr/0248-the-briefing-says-only-what-the-lists-cannot.md)).
 What the planner wants confirmed (`KnowledgeNudge`) stands after the last list, and
-*Go through today* under the goals.
+*Go through goals* under the goals.
 
 `DayAgendaProgress` (`ui/widgets/day_agenda_progress.dart`) is the head of the lists. It
 needs no model.

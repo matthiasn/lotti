@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/providers/service_providers.dart';
 
-/// Where the day of the last "Go through today" session is remembered.
+/// Where the day of the last "Go through goals" session is remembered.
 const goalTodaySessionDaySettingsKey = 'goal_today_session_day';
 
 /// The day the session was last gone through ([goalTodaySessionDayKey]),

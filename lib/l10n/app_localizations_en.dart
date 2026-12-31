@@ -11294,7 +11294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalTodaySessionLater => 'Later today';
 
   @override
-  String get goalTodaySessionOpen => 'Go through today';
+  String get goalTodaySessionOpen => 'Go through goals';
 
   @override
   String get goalTodaySessionQuestion =>
@@ -19518,7 +19518,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speechSettingsCoachSoundDescription =>
-      'In the questions of a new goal and in Go through today, your coach asks each question aloud. This is the Sound switch at the top of a session.';
+      'In the questions of a new goal and in Go through goals, your coach asks each question aloud. This is the Sound switch at the top of a session.';
 
   @override
   String get speechSettingsCoachSoundLabel => 'Coach sessions';

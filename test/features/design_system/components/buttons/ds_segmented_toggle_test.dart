@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
+import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,34 +71,56 @@ void main() {
       expect(await height(touch: false), lessThan(kMinInteractiveDimension));
     });
 
-    testWidgets('selected segment uses teal + semibold; others stay quiet', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          DsSegmentedToggle<_Mode>(
-            selected: _Mode.first,
-            onChanged: (_) {},
-            segments: const [
-              DsSegment(_Mode.first, 'Per day'),
-              DsSegment(_Mode.second, 'Running total'),
-            ],
+    for (final (theme, name) in [
+      (DesignSystemTheme.light(), 'light'),
+      (DesignSystemTheme.dark(), 'dark'),
+    ]) {
+      testWidgets('the selected label is semibold and stands out from its tint '
+          'in $name mode; others stay quiet', (tester) async {
+        await tester.pumpWidget(
+          makeTestableWidget2(
+            Theme(
+              data: theme,
+              child: Scaffold(
+                body: DsSegmentedToggle<_Mode>(
+                  selected: _Mode.first,
+                  onChanged: (_) {},
+                  segments: const [
+                    DsSegment(_Mode.first, 'Per day'),
+                    DsSegment(_Mode.second, 'Running total'),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-      );
+        );
 
-      final tokens = tester
-          .element(find.byType(DsSegmentedToggle<_Mode>))
-          .designTokens;
-      final teal = tokens.colors.interactive.enabled;
-      final selected = tester.widget<Text>(_visible('Per day'));
-      final unselected = tester.widget<Text>(_visible('Running total'));
+        final colors = tester
+            .element(find.byType(DsSegmentedToggle<_Mode>))
+            .designTokens
+            .colors;
+        final teal = colors.interactive.enabled;
+        final selected = tester.widget<Text>(_visible('Per day')).style!;
+        final unselected = tester.widget<Text>(_visible('Running total')).style;
 
-      expect(selected.style?.color, teal);
-      expect(selected.style?.fontWeight, FontWeight.w600);
-      expect(unselected.style?.color, tokens.colors.text.mediumEmphasis);
-      expect(unselected.style?.fontWeight, FontWeight.w500);
-    });
+        expect(
+          selected.color,
+          name == 'dark' ? teal : colors.text.highEmphasis,
+        );
+        expect(selected.fontWeight, FontWeight.w600);
+        expect(unselected?.color, colors.text.mediumEmphasis);
+        expect(unselected?.fontWeight, FontWeight.w500);
+
+        final fill = Color.alphaBlend(
+          teal.withValues(alpha: 0.18),
+          colors.background.level02,
+        );
+        final a = Color.alphaBlend(selected.color!, fill).computeLuminance();
+        final b = fill.computeLuminance();
+        final contrast = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+        expect(contrast, greaterThanOrEqualTo(4.5));
+      });
+    }
 
     testWidgets('each segment is announced as a selected/unselected button', (
       tester,
