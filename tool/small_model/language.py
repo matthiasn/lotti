@@ -561,7 +561,7 @@ _COMMON = {
 
 
 def looks_like(text, language):
-    """A note in the other language shares hardly any everyday words with this one."""
+    """Whether the everyday words speak for no other language; a very short note may have none."""
     spoken = words(text, language)
     counts = {code: sum(w in _COMMON[code] for w in spoken) for code in LANGUAGES}
-    return counts[language] > max(n for code, n in counts.items() if code != language)
+    return counts[language] >= max(n for code, n in counts.items() if code != language)
