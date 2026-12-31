@@ -73,6 +73,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:record/record.dart';
 import 'package:research_package/model.dart';
 
+import '../classes/task_document_fixtures.dart';
 import '../mocks/mocks.dart';
 import '../test_data/test_data.dart';
 
@@ -612,6 +613,9 @@ void registerAllFallbackValues() {
   // Enum fallbacks
   registerFallbackValue(ChangeSource.user);
   registerFallbackValue(AiConfigType.inferenceProvider);
+  registerFallbackValue(
+    taskDocumentEntry(clock: const {'a': 1}, id: 'fallback'),
+  );
   registerFallbackValue(AgentMilestone.wakeCompleted);
   registerFallbackValue(AgentMessageKind.system);
   registerFallbackValue(AgentInferenceSetupOrigin.user);

@@ -14,6 +14,7 @@ class ProposedDocumentDraft {
     this.oneLiner,
     this.skillRevision,
     this.sources = const [],
+    this.modelId,
   });
 
   /// This generation's id: each writing call is a fresh draft, and its
@@ -26,6 +27,10 @@ class ProposedDocumentDraft {
   final String? skillRevision;
   final List<String> sources;
 
+  /// The provider's id of the model that wrote it; null in a draft saved
+  /// before drafts carried it.
+  final String? modelId;
+
   Map<String, Object?> toJson() => {
     'draftId': draftId,
     'markdown': markdown,
@@ -34,6 +39,7 @@ class ProposedDocumentDraft {
     'oneLiner': oneLiner,
     'skillRevision': skillRevision,
     'sources': sources,
+    'modelId': modelId,
   };
 
   /// Null for a record this build cannot read.
@@ -58,6 +64,7 @@ class ProposedDocumentDraft {
         sources: sources is List
             ? sources.whereType<String>().toList()
             : const [],
+        modelId: text('modelId'),
       );
     }
     return null;

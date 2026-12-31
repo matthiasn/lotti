@@ -7425,6 +7425,84 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get documentAskClearLine => 'Slip denne linje';
+
+  @override
+  String get documentAskFailed =>
+      'Det lykkedes ikke. Dine ord står stadig i feltet.';
+
+  @override
+  String get documentAskHint => 'Tryk på en linje, eller bed om en ændring';
+
+  @override
+  String get documentAskLineHint => 'Hvad skal ændres her?';
+
+  @override
+  String get documentChangeHide => 'Skjul markeringerne';
+
+  @override
+  String documentChangeRunning(String model) {
+    return '$model arbejder på det';
+  }
+
+  @override
+  String get documentChangeSee => 'Se ændringen';
+
+  @override
+  String get documentChangeTakenBack => 'Taget tilbage';
+
+  @override
+  String get documentChangeUndoFailed =>
+      'Dokumentet er ændret siden. Gå tilbage i Versioner i stedet.';
+
+  @override
+  String documentChatAbout(String title) {
+    return 'Om $title';
+  }
+
+  @override
+  String get documentChatAboutTask => 'Tal om hele opgaven i stedet';
+
+  @override
+  String get documentChatOpen => 'Chat om dette dokument';
+
+  @override
+  String get documentChatOpenDocument => 'Åbn det';
+
+  @override
+  String documentChatWritten(String title) {
+    return '“$title” er skrevet.';
+  }
+
+  @override
+  String get documentDecide => 'Afgør';
+
+  @override
+  String get documentDecideMessage => 'Lad os afgøre det her.';
+
+  @override
+  String get documentEditBold => 'Fed';
+
+  @override
+  String get documentEditDiscard => 'Kassér';
+
+  @override
+  String get documentEditDiscardMessage =>
+      'Det, du har skrevet, siden du åbnede redigeringen, går tabt. Dokumentet bliver, som det var.';
+
+  @override
+  String get documentEditDiscardTitle => 'Kassér dine ændringer?';
+
+  @override
+  String get documentEditDone => 'Færdig';
+
+  @override
+  String get documentEditHeading => 'Overskrift';
+
+  @override
+  String get documentEditList => 'Liste';
+
+  @override
   String documentHistoryAddedSources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7499,19 +7577,20 @@ class AppLocalizationsDa extends AppLocalizations {
   String get documentHistoryUnchanged => 'Ingen ændringer';
 
   @override
+  String get documentNewNeedHint =>
+      'Sig det i en sætning: et brev, en specifikation, et mødereferat.';
+
+  @override
+  String get documentNewNeedLabel => 'Hvad har du brug for?';
+
+  @override
+  String get documentOpenQuestion => 'Åbent spørgsmål';
+
+  @override
   String get documentProposalChooseModel => 'Vælg en model';
 
   @override
-  String get documentProposalChooseSkill => 'Vælg en færdighed';
-
-  @override
-  String get documentProposalCostNote =>
-      'Generér kører ét skrivekald med denne model, som kan koste penge.';
-
-  @override
-  String documentProposalDefaultModel(String model) {
-    return '$model · standard';
-  }
+  String get documentProposalChooseSkill => 'Vælg en type';
 
   @override
   String documentProposalDefaultValue(String value) {
@@ -7531,14 +7610,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get documentProposalDraftSaved =>
-      'Teksten er allerede skrevet. Generér gemmer den på opgaven uden et nyt skrivekald.';
+      'Teksten er allerede skrevet. Den skal bare gemmes på opgaven, uden et nyt skrivekald.';
 
   @override
   String get documentProposalFailed =>
-      'Dokumentet kunne ikke skrives. Tjek færdigheden og modellen, og prøv igen.';
-
-  @override
-  String get documentProposalGenerate => 'Generér';
+      'Dokumentet kunne ikke skrives. Tjek, hvordan det skrives, og prøv igen.';
 
   @override
   String documentProposalImageLabel(int number) {
@@ -7551,21 +7627,22 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String documentProposalOpenQuestions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spørgsmål er stadig åbne.',
+      one: 'Ét spørgsmål er stadig åbent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
-      'Det sidste forsøg stoppede, før teksten blev gemt. At generere igen kan koste penge igen.';
+      'Det sidste forsøg stoppede, før teksten blev gemt. At skrive det igen kan koste penge igen.';
 
   @override
-  String documentProposalRunsInCloud(String provider) {
-    return 'Sendes til $provider for at blive skrevet';
-  }
-
-  @override
-  String documentProposalRunsLocally(String provider) {
-    return 'Kører på denne enhed med $provider';
-  }
-
-  @override
-  String get documentProposalSkillLabel => 'Skrivefærdighed';
+  String get documentProposalSkillLabel => 'Dokumenttype';
 
   @override
   String get documentProposalSourceCategoryKnowledge => 'Kategoriens viden';
@@ -7581,14 +7658,20 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get documentProposalSourcesAlways =>
-      'Læser altid denne opgave og dens log.';
+      'Denne opgave og dens log læses altid.';
 
   @override
-  String get documentProposalSourcesLabel => 'Kilder';
+  String get documentProposalSourcesLabel => 'Hvad der læses';
+
+  @override
+  String get documentProposalSuggested => 'Foreslået';
 
   @override
   String get documentProposalThinkingHint =>
       'Højere niveauer tænker længere: bedre svar, men langsommere og dyrere.';
+
+  @override
+  String get documentProposalWrite => 'Skriv det';
 
   @override
   String get documentProposalWritten => 'Dokumentet er skrevet';
@@ -7598,9 +7681,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get documentReviewAfter => 'Efter';
-
-  @override
-  String get documentReviewAgentWrote => 'Agenten har skrevet denne version';
 
   @override
   String get documentReviewAskForChanges => 'Bed om ændringer';
@@ -7622,7 +7702,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get documentReviewOpen => 'Gennemgå ændringer';
+  String get documentReviewOpen => 'Vis side om side';
 
   @override
   String get documentReviewRemoved => 'Fjernet i denne version';
@@ -7759,8 +7839,54 @@ class AppLocalizationsDa extends AppLocalizations {
   String get documentSkillWriteYourself => 'Skriv det selv';
 
   @override
-  String get documentSkillWriteYourselfHint =>
-      'Intet skrivekald: du skriver teksten';
+  String get documentVersionGoBack => 'Gå tilbage til denne version';
+
+  @override
+  String documentVersionYouAsked(String text) {
+    return 'Du bad om: “$text”';
+  }
+
+  @override
+  String documentVersionYouChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Du ændrede $count afsnit.',
+      one: 'Du ændrede 1 afsnit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentVersionYouRenamed => 'Du ændrede titlen.';
+
+  @override
+  String get documentWriterUnnamed => 'Modellen';
+
+  @override
+  String get documentWritingHow => 'Hvordan det skrives';
+
+  @override
+  String documentWritingReads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'læser denne opgave og $count andre kilder',
+      one: 'læser denne opgave og 1 anden kilde',
+      zero: 'læser denne opgave',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentWritingRunning(String model) {
+    return '$model skriver';
+  }
+
+  @override
+  String documentWritingWriter(String model) {
+    return '$model skriver det';
+  }
 
   @override
   String get doneButton => 'Færdig';
@@ -14151,6 +14277,34 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get modelAddPageTitle => 'Tilføj model';
+
+  @override
+  String get modelChoiceAnswerer => 'Hvem svarer?';
+
+  @override
+  String modelChoiceAnswers(String model) {
+    return '$model svarer';
+  }
+
+  @override
+  String get modelChoiceInTheCloud => 'I skyen';
+
+  @override
+  String get modelChoiceOnThisDevice => 'På denne enhed';
+
+  @override
+  String get modelChoiceRunsHere => 'kører på denne enhed';
+
+  @override
+  String modelChoiceSentTo(String provider) {
+    return 'sendes til $provider';
+  }
+
+  @override
+  String get modelChoiceUsual => 'din sædvanlige model';
+
+  @override
+  String get modelChoiceWriter => 'Hvem skriver det?';
 
   @override
   String get modelEditBackTooltip => 'Tilbage';
@@ -21127,7 +21281,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get taskDocumentsAddActionHint =>
-      'Tilføjer et Markdown-dokument, som du kan redigere og kopiere ud.';
+      'Sig i chatten, hvad du har brug for, eller skriv det selv.';
 
   @override
   String get taskDocumentsClose => 'Luk dokument';
@@ -21136,15 +21290,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsCopied => 'Markdown kopieret';
 
   @override
-  String get taskDocumentsCopy => 'Kopiér Markdown';
+  String get taskDocumentsCopy => 'Kopiér som Markdown';
 
   @override
-  String get taskDocumentsCopyAction => 'Kopiér';
-
-  @override
-  String taskDocumentsCreated(String date) {
-    return 'Oprettet $date';
-  }
+  String get taskDocumentsCopyText => 'Kopiér tekst';
 
   @override
   String get taskDocumentsCurrent => 'Aktuel';
@@ -21163,28 +21312,26 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsEditAction => 'Rediger';
 
   @override
-  String taskDocumentsEdited(String when) {
-    return 'Redigeret $when';
-  }
+  String get taskDocumentsEmpty =>
+      'Noter, specifikationer, breve: skriv dem selv, eller få dem skrevet.';
 
   @override
   String get taskDocumentsGone => 'Dette dokument er slettet.';
 
   @override
-  String get taskDocumentsHistory => 'Historik';
+  String get taskDocumentsHistory => 'Versioner';
+
+  @override
+  String get taskDocumentsModelUnknown => 'en model, der ikke blev registreret';
+
+  @override
+  String get taskDocumentsMore => 'Mere';
 
   @override
   String get taskDocumentsNew => 'Nyt dokument';
 
   @override
   String get taskDocumentsNoText => 'Ingen tekst endnu';
-
-  @override
-  String get taskDocumentsRequestHint =>
-      'Formålet, hvem det er til, og hvad det skal indeholde';
-
-  @override
-  String get taskDocumentsRequestLabel => 'Hvad skal det dække?';
 
   @override
   String get taskDocumentsRestored => 'Version gendannet';
@@ -21198,10 +21345,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Dokumentet blev ændret, mens du redigerede det. Gem igen for at beholde din tekst; den anden version bliver i historikken.';
+      'Dokumentet blev ændret, mens du redigerede det. Gem igen for at beholde din tekst; den anden version bliver under Versioner.';
 
   @override
-  String get taskDocumentsTextHint => 'Skriv i Markdown';
+  String get taskDocumentsTextHint => 'Begynd at skrive';
 
   @override
   String get taskDocumentsTextLabel => 'Tekst';
@@ -21217,6 +21364,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsTitleLabel => 'Titel';
 
   @override
+  String get taskDocumentsUntitled => 'Uden titel';
+
+  @override
   String taskDocumentsVersion(int number) {
     return 'v$number';
   }
@@ -21230,7 +21380,33 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String taskDocumentsWrittenByModelChangedByModel(
+    String model,
+    String changer,
+  ) {
+    return 'Skrevet af $model, ændret af $changer';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelChangedByModelAndYou(
+    String model,
+    String changer,
+  ) {
+    return 'Skrevet af $model, ændret af $changer og dig';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelEditedByYou(String model) {
+    return 'Skrevet af $model, redigeret af dig';
+  }
+
+  @override
   String get taskDocumentsWrittenByYou => 'Skrevet af dig';
+
+  @override
+  String taskDocumentsWrittenByYouChangedByModel(String model) {
+    return 'Skrevet af dig, ændret af $model';
+  }
 
   @override
   String get taskDueDateLabel => 'Forfaldsdato';

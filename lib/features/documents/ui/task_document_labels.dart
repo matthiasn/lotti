@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// Who wrote [version], in words: the user by hand, the user restoring an
 /// older version, or [model] (`watchTaskDocumentModel`), led by what a default
 /// writing skill made the text — "Spec · Written by Mistral Large 4". Where no
-/// model is on record it was the agent (ADR 0167).
+/// model is on record it says that.
 String taskDocumentAuthorship(
   AppLocalizations messages,
   TaskDocumentVersionEntry version, {
@@ -36,16 +36,15 @@ String taskDocumentAuthorship(
   };
   return [
     ?kind,
-    if (model != null)
-      messages.taskDocumentsWrittenByModel(model)
-    else
-      messages.taskDocumentsWrittenByAgent,
+    messages.taskDocumentsWrittenByModel(
+      model ?? messages.taskDocumentsModelUnknown,
+    ),
   ].join(' · ');
 }
 
-/// The name of the model that wrote [version], for [taskDocumentAuthorship];
+/// The model that wrote [version], for [taskDocumentAuthorship];
 /// null for one the user wrote, or while nothing says which it was.
-String? watchTaskDocumentModel(
+TaskDocumentModel? watchTaskDocumentModel(
   WidgetRef ref,
   TaskDocumentVersionEntry version,
 ) => version.data.author == TaskDocumentAuthor.user
@@ -58,6 +57,37 @@ String? watchTaskDocumentModel(
             )),
           )
           .value;
+
+/// Who a document's text is from, in words: the model or the user that wrote
+/// it, and whoever changed it since — "Written by Mistral Large 4, edited by
+/// you".
+String taskDocumentAuthorsLabel(
+  AppLocalizations messages,
+  TaskDocumentAuthors authors,
+) {
+  String name(TaskDocumentModel? model) =>
+      model?.name ?? messages.taskDocumentsModelUnknown;
+  if (authors.isWrittenByUser) {
+    return authors.isChangedByModel
+        ? messages.taskDocumentsWrittenByYouChangedByModel(
+            name(authors.changer),
+          )
+        : messages.taskDocumentsWrittenByYou;
+  }
+  final writer = name(authors.writer);
+  return switch ((authors.isChangedByModel, authors.isEditedByUser)) {
+    (false, false) => messages.taskDocumentsWrittenByModel(writer),
+    (false, true) => messages.taskDocumentsWrittenByModelEditedByYou(writer),
+    (true, false) => messages.taskDocumentsWrittenByModelChangedByModel(
+      writer,
+      name(authors.changer),
+    ),
+    (true, true) => messages.taskDocumentsWrittenByModelChangedByModelAndYou(
+      writer,
+      name(authors.changer),
+    ),
+  };
+}
 
 /// What a step of a document's history did, in words: the version it brought
 /// back, the agent's own line on it, else what can be told from the texts — a
@@ -109,16 +139,6 @@ String taskDocumentAuthorAndTime(
 }) =>
     '${taskDocumentAuthorship(context.messages, version, model: model)} · '
     '${deviceTimestampLabel(context, version.meta.createdAt)}';
-
-/// One line about [version]: its number, who wrote it and how long ago —
-/// "v3 · Written by you · 2 h ago".
-String taskDocumentVersionLine(
-  AppLocalizations messages,
-  TaskDocumentVersionEntry version, {
-  required DateTime now,
-}) =>
-    '${messages.taskDocumentsVersion(version.data.number)} · '
-    '${taskDocumentAuthorLine(messages, version, now: now)}';
 
 /// The name of a writing skill that no longer ships, for the documents it
 /// wrote before it was retired.

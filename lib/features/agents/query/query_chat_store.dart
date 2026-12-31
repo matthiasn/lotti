@@ -80,6 +80,7 @@ class QueryChatStore {
     String title, {
     bool private = false,
     ChangeItem? discusses,
+    String? documentId,
   }) async {
     final current = await _checkHome(scope);
     if (private && !current.showPrivate) throw const QueryScopeUnavailable();
@@ -92,6 +93,7 @@ class QueryChatStore {
         title: _title(title),
         private: private || current.showPrivate,
         discusses: discusses,
+        documentId: documentId,
       ),
     );
     return id;

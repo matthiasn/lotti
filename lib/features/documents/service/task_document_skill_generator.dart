@@ -84,6 +84,7 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
       skillId: skill.id,
       skillRevision: documentSkillRevision(skill.skill),
       sources: [for (final source in draft.sources) source.name],
+      modelId: draft.modelId,
     );
   }
 }

@@ -309,8 +309,11 @@ void main() {
           elapsed: Duration.zero,
         ),
       );
+      final settings = MockSettingsDb();
+      when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
       final container = ProviderContainer(
         overrides: withServiceOverrides([
+          settingsDbProvider.overrideWithValue(settings),
           journalDbProvider.overrideWithValue(bench.db),
           vectorSearchRepositoryProvider.overrideWithValue(vectorSearch),
           querySourceAccessProvider.overrideWithValue(bench.crawler.access),

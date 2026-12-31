@@ -16,8 +16,10 @@ import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/ui/a2ui/agent_quick_reply_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
+import 'package:lotti/features/agents/ui/query/document_chat_slots.dart';
 import 'package:lotti/features/agents/ui/query/query_action_review.dart';
 import 'package:lotti/features/agents/ui/query/query_audio_controls.dart';
+import 'package:lotti/features/agents/ui/query/query_chat_model_line.dart';
 import 'package:lotti/features/agents/ui/query/query_evidence_card.dart';
 import 'package:lotti/features/agents/ui/query/query_summary_preview.dart';
 import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
@@ -491,13 +493,21 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                       resolveDictionaryCategory: dictation.dictionaryCategory,
                       offersAutoSend: true,
                       composerEnabled: chat?.archived != true && !_creating,
-                      emptyState: _empty(
-                        context,
-                        controller,
-                        id,
-                        memories,
-                        agent.displayName,
+                      composerAbove: _aboutDocument(controller, chat),
+                      composerLeading: QueryChatModelLine(
+                        chatKey: key,
+                        title: messages.modelChoiceAnswerer,
+                        isAnswerer: true,
                       ),
+                      emptyState: chat?.startsDocument ?? false
+                          ? _emptyDocument(context)
+                          : _empty(
+                              context,
+                              controller,
+                              id,
+                              memories,
+                              agent.displayName,
+                            ),
                       activity: showProvisional
                           ? Padding(
                               padding: EdgeInsets.all(tokens.spacing.step4),
@@ -571,6 +581,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                               applying:
                                   running &&
                                   answer.questionId == lastQuestion?.id,
+                              isLatest: message.id == lastAnswer?.id,
                             );
                           }
                           return Column(

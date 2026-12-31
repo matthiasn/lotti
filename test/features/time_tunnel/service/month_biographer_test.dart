@@ -295,6 +295,12 @@ void main() {
     expect(sent.last.tools, [writeMonthChapterToolName]);
     // It had nothing to say beside it.
     expect((await said()).last, 'agent: This is how it could read.');
+    // The chapter says which model wrote it.
+    final written = (await documents.chapterOf(notesId))!;
+    expect(
+      (await documents.currentVersion(written))!.data.modelId,
+      'models/thinking',
+    );
   });
 
   test('what became private is not sent a second time', () async {

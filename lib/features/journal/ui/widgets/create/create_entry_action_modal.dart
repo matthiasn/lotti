@@ -11,6 +11,10 @@ import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/platform.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// What a row has done once the sheet it stands in is gone: it closes the sheet
+/// with this, and is given the page the sheet was opened from.
+typedef CreateEntryFollowUp = Future<void> Function(BuildContext host);
+
 /// The "Add" sheet — the second of the app's two action modals, on the shared
 /// [DsActionModal] shell.
 ///
@@ -43,7 +47,7 @@ class CreateEntryModal {
     ImageAnalysisTrigger? imageAnalysisTrigger,
     JournalEntity? host,
   }) async {
-    await DsActionModal.show<void>(
+    final then = await DsActionModal.show<CreateEntryFollowUp>(
       context: context,
       title: context.messages.createEntryTitle,
       builder: (modalContext) => _CreateEntryMenuList(
@@ -53,6 +57,7 @@ class CreateEntryModal {
         knownHost: host,
       ),
     );
+    if (then != null && context.mounted) await then(context);
   }
 }
 

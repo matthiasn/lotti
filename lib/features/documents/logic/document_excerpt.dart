@@ -1,3 +1,4 @@
+import 'package:lotti/features/documents/logic/document_lines.dart';
 import 'package:lotti/features/tts/engine/speech_text.dart';
 import 'package:lotti/widgets/markdown/markdown_title.dart';
 
@@ -9,6 +10,7 @@ final _drawnLine = RegExp(
   r'^[ \t]*(?:```.*|~~~.*|[|:*_ \t-]{3,})$',
   multiLine: true,
 );
+final _heading = RegExp(r'^#{1,6}[ \t].*$', multiLine: true);
 final _checkbox = RegExp(
   r'^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+',
   multiLine: true,
@@ -19,7 +21,8 @@ final _checkbox = RegExp(
 ///
 /// Read from the text alone, on the device, so the same text always gives the
 /// same line. A first heading that only repeats [title] is left out, unless
-/// the text is nothing but that heading.
+/// the text is nothing but that heading, and so is every other one unless there
+/// is nothing else: run into a sentence, it would read as part of it.
 String? documentExcerpt(String markdown, {required String title}) {
   String? plain(String text) {
     final start = text.trimLeft();
@@ -33,5 +36,7 @@ String? documentExcerpt(String markdown, {required String title}) {
     return words.isEmpty ? null : words;
   }
 
-  return plain(withoutRepeatedTitle(markdown, title)) ?? plain(markdown);
+  final text = withoutOpenQuestionMarks(markdown);
+  final body = withoutRepeatedTitle(text, title);
+  return plain(body.replaceAll(_heading, '')) ?? plain(body) ?? plain(text);
 }

@@ -57,8 +57,9 @@ const taskDocumentTools = <AgentToolDefinition>[
         'changeSummary': {
           'type': 'string',
           'description':
-              'One sentence on what this version changes, for the user '
-              'reading its history.',
+              'One sentence, in the language of the document, on what is '
+              'different now, said as the result: "Rows are now sorted by '
+              'name only." Never that something was updated, done or decided.',
         },
       },
       'required': ['documentId', 'markdown', 'changeSummary'],
@@ -96,9 +97,30 @@ const taskDocumentTools = <AgentToolDefinition>[
               'where you can: its purpose, audience and anything they said '
               'it must include.',
         },
+        'openQuestions': {
+          'type': 'array',
+          'items': {'type': 'string'},
+          'description':
+              'Each point that neither the request nor the notes settle and '
+              'that would make this a clearly different document, as a short '
+              'question, the most important first. The user can talk them '
+              'through before it is written. Empty, or left out, when nothing '
+              'decisive is open.',
+        },
       },
       'required': ['newTitle', 'request'],
       'additionalProperties': false,
     },
   ),
 ];
+
+/// The questions a proposed document's [args] leave open, cleaned up; null
+/// when there are none.
+List<String>? proposedOpenQuestions(Map<String, dynamic> args) {
+  final questions = [
+    if (args['openQuestions'] case final List<dynamic> asked)
+      for (final question in asked.whereType<String>())
+        if (question.trim().isNotEmpty) question.trim(),
+  ];
+  return questions.isEmpty ? null : questions;
+}

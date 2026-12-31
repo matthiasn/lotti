@@ -7538,6 +7538,84 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get documentAskClearLine => 'Pustit tento řádek';
+
+  @override
+  String get documentAskFailed =>
+      'To se nepovedlo. Tvoje slova jsou pořád v poli.';
+
+  @override
+  String get documentAskHint => 'Klepni na řádek nebo si řekni o změnu';
+
+  @override
+  String get documentAskLineHint => 'Co se tu má změnit?';
+
+  @override
+  String get documentChangeHide => 'Skrýt značky';
+
+  @override
+  String documentChangeRunning(String model) {
+    return '$model na tom pracuje';
+  }
+
+  @override
+  String get documentChangeSee => 'Ukázat změnu';
+
+  @override
+  String get documentChangeTakenBack => 'Vzato zpět';
+
+  @override
+  String get documentChangeUndoFailed =>
+      'Dokument se mezitím změnil. Vrať se raději ve Verzích.';
+
+  @override
+  String documentChatAbout(String title) {
+    return 'O dokumentu $title';
+  }
+
+  @override
+  String get documentChatAboutTask => 'Mluvit raději o celém úkolu';
+
+  @override
+  String get documentChatOpen => 'Chat o tomto dokumentu';
+
+  @override
+  String get documentChatOpenDocument => 'Otevřít';
+
+  @override
+  String documentChatWritten(String title) {
+    return 'Dokument „$title“ je napsaný.';
+  }
+
+  @override
+  String get documentDecide => 'Rozhodnout';
+
+  @override
+  String get documentDecideMessage => 'Pojďme to rozhodnout.';
+
+  @override
+  String get documentEditBold => 'Tučně';
+
+  @override
+  String get documentEditDiscard => 'Zahodit';
+
+  @override
+  String get documentEditDiscardMessage =>
+      'Text přidaný od otevření se ztratí. Dokument zůstane, jaký byl.';
+
+  @override
+  String get documentEditDiscardTitle => 'Zahodit změny?';
+
+  @override
+  String get documentEditDone => 'Hotovo';
+
+  @override
+  String get documentEditHeading => 'Nadpis';
+
+  @override
+  String get documentEditList => 'Seznam';
+
+  @override
   String documentHistoryAddedSources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7616,19 +7694,20 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentHistoryUnchanged => 'Beze změn';
 
   @override
+  String get documentNewNeedHint =>
+      'Řekni to jednou větou: dopis, specifikace, zápis ze schůzky.';
+
+  @override
+  String get documentNewNeedLabel => 'Co potřebuješ?';
+
+  @override
+  String get documentOpenQuestion => 'Otevřená otázka';
+
+  @override
   String get documentProposalChooseModel => 'Vyber model';
 
   @override
-  String get documentProposalChooseSkill => 'Vyber dovednost';
-
-  @override
-  String get documentProposalCostNote =>
-      'Vytvořit spustí jedno volání psaní s tímto modelem, které může stát peníze.';
-
-  @override
-  String documentProposalDefaultModel(String model) {
-    return '$model · výchozí';
-  }
+  String get documentProposalChooseSkill => 'Vyber druh';
 
   @override
   String documentProposalDefaultValue(String value) {
@@ -7648,14 +7727,11 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentProposalDraftSaved =>
-      'Text je už napsaný. Vytvořit ho uloží k úkolu bez nového volání psaní.';
+      'Text je už napsaný. Stačí ho uložit k úkolu, bez nového volání psaní.';
 
   @override
   String get documentProposalFailed =>
-      'Dokument se nepodařilo napsat. Zkontroluj dovednost a model a zkus to znovu.';
-
-  @override
-  String get documentProposalGenerate => 'Vytvořit';
+      'Dokument se nepodařilo napsat. Zkontroluj, jak se píše, a zkus to znovu.';
 
   @override
   String documentProposalImageLabel(int number) {
@@ -7668,21 +7744,23 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String documentProposalOpenQuestions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ještě je otevřených $count otázek.',
+      few: 'Ještě jsou otevřené $count otázky.',
+      one: 'Jedna otázka je ještě otevřená.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
-      'Poslední pokus skončil dřív, než se jeho text uložil. Nové vytvoření může znovu stát peníze.';
+      'Poslední pokus skončil dřív, než se jeho text uložil. Nové psaní může znovu stát peníze.';
 
   @override
-  String documentProposalRunsInCloud(String provider) {
-    return 'Odešle se k napsání do $provider';
-  }
-
-  @override
-  String documentProposalRunsLocally(String provider) {
-    return 'Běží na tomto zařízení s $provider';
-  }
-
-  @override
-  String get documentProposalSkillLabel => 'Dovednost psaní';
+  String get documentProposalSkillLabel => 'Druh dokumentu';
 
   @override
   String get documentProposalSourceCategoryKnowledge => 'Znalosti kategorie';
@@ -7698,14 +7776,20 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentProposalSourcesAlways =>
-      'Vždy čte tento úkol a jeho záznam.';
+      'Tento úkol a jeho záznam se čtou vždy.';
 
   @override
-  String get documentProposalSourcesLabel => 'Zdroje';
+  String get documentProposalSourcesLabel => 'Co se čte';
+
+  @override
+  String get documentProposalSuggested => 'Navrženo';
 
   @override
   String get documentProposalThinkingHint =>
       'Vyšší úrovně přemýšlejí déle: lepší odpovědi, ale pomaleji a dráž.';
+
+  @override
+  String get documentProposalWrite => 'Napsat';
 
   @override
   String get documentProposalWritten => 'Dokument je napsaný';
@@ -7715,9 +7799,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentReviewAfter => 'Potom';
-
-  @override
-  String get documentReviewAgentWrote => 'Tuto verzi napsal agent';
 
   @override
   String get documentReviewAskForChanges => 'Požádat o změny';
@@ -7739,7 +7820,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get documentReviewOpen => 'Zkontrolovat změny';
+  String get documentReviewOpen => 'Zobrazit vedle sebe';
 
   @override
   String get documentReviewRemoved => 'Odebráno v této verzi';
@@ -7874,8 +7955,55 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentSkillWriteYourself => 'Napsat ručně';
 
   @override
-  String get documentSkillWriteYourselfHint =>
-      'Bez volání psaní: text napíšeš ty';
+  String get documentVersionGoBack => 'Vrátit se k této verzi';
+
+  @override
+  String documentVersionYouAsked(String text) {
+    return 'Tvoje přání: „$text“';
+  }
+
+  @override
+  String documentVersionYouChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tvoje změny v $count odstavcích.',
+      one: 'Tvoje změna v 1 odstavci.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentVersionYouRenamed => 'Tvoje změna názvu.';
+
+  @override
+  String get documentWriterUnnamed => 'Model';
+
+  @override
+  String get documentWritingHow => 'Jak se píše';
+
+  @override
+  String documentWritingReads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'čte tento úkol a $count dalších zdrojů',
+      few: 'čte tento úkol a $count další zdroje',
+      one: 'čte tento úkol a 1 další zdroj',
+      zero: 'čte tento úkol',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentWritingRunning(String model) {
+    return '$model píše';
+  }
+
+  @override
+  String documentWritingWriter(String model) {
+    return '$model to napíše';
+  }
 
   @override
   String get doneButton => 'Hotovo';
@@ -14356,6 +14484,34 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get modelAddPageTitle => 'Přidat model';
+
+  @override
+  String get modelChoiceAnswerer => 'Kdo odpovídá?';
+
+  @override
+  String modelChoiceAnswers(String model) {
+    return '$model odpovídá';
+  }
+
+  @override
+  String get modelChoiceInTheCloud => 'V cloudu';
+
+  @override
+  String get modelChoiceOnThisDevice => 'Na tomto zařízení';
+
+  @override
+  String get modelChoiceRunsHere => 'běží na tomto zařízení';
+
+  @override
+  String modelChoiceSentTo(String provider) {
+    return 'posílá se do $provider';
+  }
+
+  @override
+  String get modelChoiceUsual => 'tvůj obvyklý model';
+
+  @override
+  String get modelChoiceWriter => 'Kdo to napíše?';
 
   @override
   String get modelEditBackTooltip => 'Zpět';
@@ -21436,7 +21592,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskDocumentsAddActionHint =>
-      'Přidá dokument v Markdownu, který můžeš upravit a zkopírovat.';
+      'Řekni v chatu, co potřebuješ, nebo ho napiš ručně.';
 
   @override
   String get taskDocumentsClose => 'Zavřít dokument';
@@ -21445,15 +21601,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsCopied => 'Markdown zkopírován';
 
   @override
-  String get taskDocumentsCopy => 'Kopírovat Markdown';
+  String get taskDocumentsCopy => 'Kopírovat jako Markdown';
 
   @override
-  String get taskDocumentsCopyAction => 'Kopírovat';
-
-  @override
-  String taskDocumentsCreated(String date) {
-    return 'Vytvořeno $date';
-  }
+  String get taskDocumentsCopyText => 'Kopírovat text';
 
   @override
   String get taskDocumentsCurrent => 'Aktuální';
@@ -21472,28 +21623,26 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsEditAction => 'Upravit';
 
   @override
-  String taskDocumentsEdited(String when) {
-    return 'Upraveno $when';
-  }
+  String get taskDocumentsEmpty =>
+      'Poznámky, specifikace, dopisy: napiš je ručně, nebo si je nech napsat.';
 
   @override
   String get taskDocumentsGone => 'Tento dokument byl smazán.';
 
   @override
-  String get taskDocumentsHistory => 'Historie';
+  String get taskDocumentsHistory => 'Verze';
+
+  @override
+  String get taskDocumentsModelUnknown => 'model, který nebyl zaznamenán';
+
+  @override
+  String get taskDocumentsMore => 'Více';
 
   @override
   String get taskDocumentsNew => 'Nový dokument';
 
   @override
   String get taskDocumentsNoText => 'Zatím bez textu';
-
-  @override
-  String get taskDocumentsRequestHint =>
-      'Jeho účel, pro koho je a co v něm nesmí chybět';
-
-  @override
-  String get taskDocumentsRequestLabel => 'Co má pokrýt?';
 
   @override
   String get taskDocumentsRestored => 'Verze obnovena';
@@ -21507,10 +21656,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'Tento dokument se mezitím změnil. Ulož znovu, ať ti tvůj text zůstane; druhá verze zůstane v historii.';
+      'Tento dokument se mezitím změnil. Ulož znovu, ať ti tvůj text zůstane; druhá verze zůstane mezi verzemi.';
 
   @override
-  String get taskDocumentsTextHint => 'Piš v Markdownu';
+  String get taskDocumentsTextHint => 'Začni psát';
 
   @override
   String get taskDocumentsTextLabel => 'Text';
@@ -21526,6 +21675,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsTitleLabel => 'Název';
 
   @override
+  String get taskDocumentsUntitled => 'Bez názvu';
+
+  @override
   String taskDocumentsVersion(int number) {
     return 'v$number';
   }
@@ -21539,7 +21691,33 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String taskDocumentsWrittenByModelChangedByModel(
+    String model,
+    String changer,
+  ) {
+    return 'Autor: $model, změny: $changer';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelChangedByModelAndYou(
+    String model,
+    String changer,
+  ) {
+    return 'Autor: $model, změny: $changer a ty';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelEditedByYou(String model) {
+    return 'Autor: $model, tvoje úpravy';
+  }
+
+  @override
   String get taskDocumentsWrittenByYou => 'Napsáno tebou';
+
+  @override
+  String taskDocumentsWrittenByYouChangedByModel(String model) {
+    return 'Napsáno tebou, změny: $model';
+  }
 
   @override
   String get taskDueDateLabel => 'Datum splnění';

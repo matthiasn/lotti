@@ -36,6 +36,19 @@ class QueryCompanion extends ConsumerStatefulWidget {
   /// `QueryChatPane.entryViewBuilder`.
   final Widget Function(String entryId) entryViewBuilder;
 
+  /// Whether the chat [context] is in lies over the page it belongs to, which
+  /// is then not to be seen, instead of standing beside it.
+  static bool isOverPage(BuildContext context) {
+    RenderBox? companion;
+    context.visitAncestorElements((element) {
+      if (element.widget is! QueryCompanion) return true;
+      companion = element.renderObject as RenderBox?;
+      return false;
+    });
+    final width = companion?.size.width;
+    return width != null && width < minimumDockedWidth(context);
+  }
+
   /// Reuses the existing chat and detail reading measures at the active text
   /// scale. Hosts use the same budget before deciding to hide their task list.
   static double minimumDockedWidth(BuildContext context) =>

@@ -664,6 +664,7 @@ class TaskDocumentRepository {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? modelId,
   }) async {
     final found = await _byDerivedId(uuidV5Input);
     if (found is TaskDocumentVersionEntry) {
@@ -688,6 +689,7 @@ class TaskDocumentRepository {
         oneLiner: oneLiner,
         skillRevision: skillRevision,
         sources: sources,
+        modelId: modelId,
       ),
     );
     final created = await _persistence.createDbEntity(

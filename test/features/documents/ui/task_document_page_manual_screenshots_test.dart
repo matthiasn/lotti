@@ -1,6 +1,6 @@
 /// Deterministic manual screenshots of a task document's page — reading the
-/// agent's version, its History, an older version, and the review of what
-/// the agent changed — at phone and desktop sizes, light and dark.
+/// agent's version, its versions, an older one, and the review of what the
+/// agent changed — at phone and desktop sizes, light and dark.
 ///
 /// A social clip names its story in `LOTTI_CLIP_STORY` (see
 /// `tools/social_clips`): one more capture then shows the page with the
@@ -11,6 +11,7 @@
 library;
 
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
@@ -23,10 +24,12 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/features/documents/ui/widgets/document_edit_view.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -168,8 +171,8 @@ void main() {
     for (final (brightness, largeText) in [
       (Brightness.light, false),
       (Brightness.dark, false),
-      // One phone set at a large accessibility text size: whether the bars,
-      // the notice and the sheet still fit is only seen there.
+      // One phone set at a large accessibility text size: whether the bars and
+      // the sheet still fit is only seen there.
       if (device.isPhone) (Brightness.dark, true),
     ]) {
       final viewport = device.isPhone ? 'mobile' : 'desktop';
@@ -202,10 +205,8 @@ void main() {
         );
         for (final action in [
           TaskDocumentPageKeys.edit,
-          TaskDocumentPageKeys.copy,
-          TaskDocumentPageKeys.history,
-          TaskDocumentPageKeys.delete,
-          TaskDocumentPageKeys.review,
+          TaskDocumentPageKeys.menu,
+          TaskDocumentPageKeys.byline,
         ]) {
           expect(find.byKey(action), findsOneWidget);
         }
@@ -256,7 +257,6 @@ void main() {
             largeText: largeText,
           );
           expect(find.text(_title), findsOneWidget);
-          expect(find.byKey(TaskDocumentPageKeys.review), findsOneWidget);
           await capture(tester, 'clip_page');
         });
       }
@@ -270,7 +270,7 @@ void main() {
           brightness: brightness,
           largeText: largeText,
         );
-        await tester.tap(find.byKey(TaskDocumentPageKeys.history));
+        await tester.tap(find.byKey(TaskDocumentPageKeys.byline));
         await settleFrames(tester, 30);
 
         expect(
@@ -278,8 +278,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.byKey(TaskDocumentHistoryKeys.current), findsOneWidget);
-        expect(find.text('v2 · $_changeSummary'), findsOneWidget);
-        expect(find.text('v1 · First version'), findsOneWidget);
+        expect(find.text(_changeSummary), findsOneWidget);
+        expect(find.text('First version'), findsOneWidget);
         await capture(tester, 'history');
       });
 
@@ -292,7 +292,7 @@ void main() {
           brightness: brightness,
           largeText: largeText,
         );
-        await tester.tap(find.byKey(TaskDocumentPageKeys.history));
+        await tester.tap(find.byKey(TaskDocumentPageKeys.byline));
         await settleFrames(tester, 30);
         await tester.tap(find.byKey(TaskDocumentHistoryKeys.row('version-1')));
         await settleFrames(tester, 30);
@@ -304,6 +304,22 @@ void main() {
         await capture(tester, 'version');
       });
 
+      _testAtCaptureTime('$viewport task document editing — $theme', (
+        tester,
+      ) async {
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+        );
+        await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
+        await settleFrames(tester, 30);
+        expect(find.byType(DocumentEditView), findsOneWidget);
+        expect(find.textContaining(_agentParagraph), findsOneWidget);
+        await capture(tester, 'editing');
+      });
+
       _testAtCaptureTime('$viewport task document review — $theme', (
         tester,
       ) async {
@@ -313,7 +329,13 @@ void main() {
           brightness: brightness,
           largeText: largeText,
         );
-        await tester.tap(find.byKey(TaskDocumentPageKeys.review));
+        ProviderScope.containerOf(
+          tester.element(find.byType(TaskDocumentPage)),
+        ).read(documentReviewOpenProvider(_key.taskId).notifier).open((
+          taskId: _key.taskId,
+          documentId: _key.documentId,
+          versionId: 'version-2',
+        ));
         await settleFrames(tester, 30);
 
         expect(find.text(_changeSummary), findsOneWidget);
@@ -386,6 +408,9 @@ Future<void> _pumpPage(
   final repository = MockTaskDocumentRepository();
   when(() => repository.version('version-1')).thenAnswer((_) async => _first);
   when(() => repository.version('version-2')).thenAnswer((_) async => _second);
+  when(() => repository.document(any())).thenAnswer((_) async => document);
+  when(() => repository.currentVersion(any()))
+      .thenAnswer((_) async => shown.first);
   await tester.pumpWidget(
     RepaintBoundary(
       key: screenshotBoundaryKey,
@@ -429,6 +454,9 @@ Future<void> _pumpPage(
             taskDocumentCurrentVersionProvider(
               _specKey,
             ).overrideWith((ref) async => _spec),
+            taskDocumentVersionsProvider(
+              _specKey,
+            ).overrideWith((ref) async => [_spec]),
           ],
           taskDocumentVersionsProvider(
             key,

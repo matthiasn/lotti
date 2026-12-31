@@ -32,6 +32,7 @@ class SkillDocumentDraft {
     this.summary,
     this.oneLiner,
     this.sources = const {},
+    this.modelId,
   });
 
   /// The document's complete, copy-ready text.
@@ -47,6 +48,9 @@ class SkillDocumentDraft {
   /// The sources the call actually read besides the task: those it was
   /// allowed that held something.
   final Set<DocumentSource> sources;
+
+  /// The provider's id of the model that wrote it.
+  final String? modelId;
 }
 
 /// What a model said a document's text is, for a version written by hand;

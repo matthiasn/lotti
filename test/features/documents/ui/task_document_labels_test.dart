@@ -17,7 +17,7 @@ import '../../../mocks/mocks.dart';
 void main() {
   final messages = AppLocalizationsEn();
 
-  test('a version says who wrote it: the user, the agent, or a restore by '
+  test('a version says who wrote it: the user, a model, or a restore by '
       'the user', () {
     expect(
       taskDocumentAuthorship(messages, taskDocumentVersionEntry()),
@@ -28,7 +28,7 @@ void main() {
         messages,
         taskDocumentVersionEntry(author: TaskDocumentAuthor.agent),
       ),
-      'Written by the agent',
+      'Written by a model that was not recorded',
     );
     final restored = taskDocumentVersionEntry(number: 3);
     expect(
@@ -54,19 +54,25 @@ void main() {
             data: prompt.data.copyWith(skillId: 'skill-prompt-gen-001'),
           ),
         ),
-        'Spec · Written by the agent',
+        'Spec · Written by a model that was not recorded',
       );
       // Every default skill is named; a skill of the user's own is not
-      // looked up here, and reads as the agent's.
+      // looked up here, and is left out.
       for (final (skillId, expected) in [
         (
           'skill-doc-meeting-summary-001',
-          'Meeting summary · Written by the agent',
+          'Meeting summary · Written by a model that was not recorded',
         ),
         // Retired skills keep their names on the documents they wrote.
-        ('skill-design-prompt-001', 'Design prompt · Written by the agent'),
-        ('skill-research-prompt-001', 'Research prompt · Written by the agent'),
-        ('document-skill-own', 'Written by the agent'),
+        (
+          'skill-design-prompt-001',
+          'Design prompt · Written by a model that was not recorded',
+        ),
+        (
+          'skill-research-prompt-001',
+          'Research prompt · Written by a model that was not recorded',
+        ),
+        ('document-skill-own', 'Written by a model that was not recorded'),
       ]) {
         expect(
           taskDocumentAuthorship(
@@ -117,6 +123,50 @@ void main() {
     );
   });
 
+  test('the authors are named in the order they wrote: whoever began it, the '
+      'last model to change it, and the user', () {
+    const large = (name: 'Mistral Large 4', runsOnThisDevice: false);
+    const qwen = (name: 'Qwen 4 12B', runsOnThisDevice: true);
+    String label({
+      TaskDocumentModel? writer,
+      TaskDocumentModel? changer,
+      bool isWrittenByUser = false,
+      bool isChangedByModel = false,
+      bool isEditedByUser = false,
+    }) => taskDocumentAuthorsLabel(messages, (
+      isWrittenByUser: isWrittenByUser,
+      writer: writer,
+      isChangedByModel: isChangedByModel,
+      changer: changer,
+      isEditedByUser: isEditedByUser,
+    ));
+
+    expect(label(isWrittenByUser: true), 'Written by you');
+    expect(label(writer: large), 'Written by Mistral Large 4');
+    expect(label(), 'Written by a model that was not recorded');
+    expect(
+      label(writer: large, isChangedByModel: true, changer: qwen),
+      'Written by Mistral Large 4, changed by Qwen 4 12B',
+    );
+    expect(
+      label(writer: large, isEditedByUser: true),
+      'Written by Mistral Large 4, edited by you',
+    );
+    expect(
+      label(isWrittenByUser: true, isChangedByModel: true, changer: large),
+      'Written by you, changed by Mistral Large 4',
+    );
+    expect(
+      label(
+        writer: large,
+        isChangedByModel: true,
+        changer: qwen,
+        isEditedByUser: true,
+      ),
+      'Written by Mistral Large 4, changed by Qwen 4 12B and you',
+    );
+  });
+
   test('the author line is who wrote it and its age, without its number', () {
     expect(
       taskDocumentAuthorLine(
@@ -127,7 +177,7 @@ void main() {
         ),
         now: taskDocFixtureEpoch.add(const Duration(hours: 3)),
       ),
-      'Written by the agent · 3 h ago',
+      'Written by a model that was not recorded · 3 h ago',
     );
   });
 
@@ -142,17 +192,6 @@ void main() {
         now: taskDocFixtureEpoch.add(const Duration(minutes: 5)),
       ),
       'Restored by you · 5 min ago',
-    );
-  });
-
-  test('the version line is its number, its author and its age', () {
-    expect(
-      taskDocumentVersionLine(
-        messages,
-        taskDocumentVersionEntry(number: 4),
-        now: taskDocFixtureEpoch.add(const Duration(minutes: 5)),
-      ),
-      'v4 · Written by you · 5 min ago',
     );
   });
 

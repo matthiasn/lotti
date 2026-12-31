@@ -6,6 +6,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
@@ -35,6 +36,9 @@ import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../ai/test_utils.dart';
 
+TaskDocumentVersionEntry _by(String model, TaskDocumentVersionEntry version) =>
+    version.copyWith(data: version.data.copyWith(modelId: model));
+
 void main() {
   const taskId = 'task-1';
 
@@ -52,6 +56,54 @@ void main() {
     addTearDown(container.dispose);
     return container;
   }
+
+  test('the authors name another model that changed it, also when the first '
+      'one went on after', () async {
+    const key = (taskId: taskId, documentId: 'doc-1');
+    Future<TaskDocumentAuthors?> authorsAfter(List<String> models) {
+      final versions = [
+        for (final (index, model) in models.indexed)
+          _by(
+            model,
+            taskDocumentVersionEntry(
+              number: index + 1,
+              id: 'v$index',
+              documentId: 'doc-1',
+              author: TaskDocumentAuthor.agent,
+              baseVersionId: index == 0 ? null : 'v${index - 1}',
+              markdown: '$index',
+            ),
+          ),
+      ];
+      final container = ProviderContainer(
+        overrides: [
+          taskDocumentProvider(key).overrideWithValue(
+            taskDocumentEntry(
+              clock: {'a': 1},
+              id: 'doc-1',
+              current: versions.last.ref,
+            ),
+          ),
+          taskDocumentVersionsProvider(
+            key,
+          ).overrideWith((ref) async => versions.reversed.toList()),
+          taskDocumentModelProvider.overrideWith(
+            (ref, version) async =>
+                (name: version.modelId!, runsOnThisDevice: null),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container.read(taskDocumentAuthorsProvider(key).future);
+    }
+
+    final both = await authorsAfter(['Alder', 'Birch', 'Alder']);
+    expect(both!.writer!.name, 'Alder');
+    expect(both.isChangedByModel, isTrue);
+    expect(both.changer!.name, 'Birch');
+    final one = await authorsAfter(['Alder', 'Alder']);
+    expect(one!.isChangedByModel, isFalse);
+  });
 
   test(
     "taskDocumentsProvider lists the task's live documents oldest first, and "
@@ -85,14 +137,33 @@ void main() {
   group('taskDocumentModelProvider', () {
     /// The name shown for a version carrying [stored], its writing call's
     /// record naming [recorded].
-    Future<String?> nameOf({String? stored, String? recorded}) async {
+    Future<TaskDocumentModel?> modelOf({
+      String? stored,
+      String? recorded,
+      bool? isLocal,
+    }) async {
       final configs = MockAiConfigRepository();
       when(() => configs.watchConfigsByType(AiConfigType.model)).thenAnswer(
         (_) => Stream.value([
           AiTestDataFactory.createTestModel(
             name: 'Mistral Large 4',
             providerModelId: 'mistral-large-4',
+            inferenceProviderId: 'p-1',
           ),
+        ]),
+      );
+      when(
+        () => configs.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer(
+        (_) => Stream.value([
+          if (isLocal != null)
+            AiTestDataFactory.createTestProvider(
+              id: 'p-1',
+              type: InferenceProviderType.ollama,
+              baseUrl: isLocal
+                  ? 'http://localhost:11434'
+                  : 'http://floe.lan:11434',
+            ),
         ]),
       );
       final container = ProviderContainer(
@@ -114,14 +185,33 @@ void main() {
 
     test('is the model on the version, else on its writing call, by the name '
         'it has in the settings', () async {
-      expect(await nameOf(stored: 'mistral-large-4'), 'Mistral Large 4');
-      expect(await nameOf(recorded: 'mistral-large-4'), 'Mistral Large 4');
       expect(
-        await nameOf(stored: 'glm-5', recorded: 'mistral-large-4'),
-        'glm-5',
+        (await modelOf(stored: 'mistral-large-4'))?.name,
+        'Mistral Large 4',
+      );
+      expect(
+        (await modelOf(recorded: 'mistral-large-4'))?.name,
+        'Mistral Large 4',
+      );
+      expect(
+        await modelOf(stored: 'glm-5', recorded: 'mistral-large-4'),
+        (name: 'glm-5', runsOnThisDevice: null),
         reason: 'not in the settings any more: the id says which it was',
       );
-      expect(await nameOf(), isNull);
+      expect(await modelOf(), isNull);
+    });
+
+    test('says whether it ran on this device, while its provider is still '
+        'known', () async {
+      for (final isLocal in [true, false, null]) {
+        expect(
+          (await modelOf(
+            stored: 'mistral-large-4',
+            isLocal: isLocal,
+          ))?.runsOnThisDevice,
+          isLocal,
+        );
+      }
     });
   });
 

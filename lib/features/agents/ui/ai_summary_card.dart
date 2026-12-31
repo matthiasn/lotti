@@ -781,7 +781,8 @@ class _AiSummaryShellState extends ConsumerState<_AiSummaryShell> {
     required bool isRunning,
     required UnifiedSuggestionList? previous,
   }) {
-    final next = listAsync.hasValue ? listAsync.value : null;
+    // Proposed documents wait in the task's Documents section.
+    final next = listAsync.value?.withoutDocuments();
     if (next == null) {
       return previous;
     }

@@ -145,6 +145,7 @@ QueryChatCreated _$QueryChatCreatedFromJson(Map<String, dynamic> json) =>
       discusses: json['discusses'] == null
           ? null
           : ChangeItem.fromJson(json['discusses'] as Map<String, dynamic>),
+      documentId: json['documentId'] as String?,
       $type: json['runtimeType'] as String?,
     );
 
@@ -154,6 +155,7 @@ Map<String, dynamic> _$QueryChatCreatedToJson(QueryChatCreated instance) =>
       'title': instance.title,
       'private': instance.private,
       'discusses': instance.discusses,
+      'documentId': ?instance.documentId,
       'runtimeType': instance.$type,
     };
 

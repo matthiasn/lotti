@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/tools/task_document_tool_definitions.dart';
 
 void main() {
   AgentToolDefinition toolNamed(String name) =>
@@ -78,6 +79,7 @@ void main() {
           'skillId',
           'newTitle',
           'request',
+          'openQuestions',
         ]);
         expect(tool.parameters['additionalProperties'], isFalse);
         expect(
@@ -95,5 +97,18 @@ void main() {
         );
       },
     );
+
+    test('the questions it leaves open are read as they were asked, and none '
+        'where a model filled in something else', () {
+      expect(
+        proposedOpenQuestions({
+          'openQuestions': [' Who opens the door? ', '', 7],
+        }),
+        ['Who opens the door?'],
+      );
+      expect(proposedOpenQuestions({'openQuestions': 'Who?'}), isNull);
+      expect(proposedOpenQuestions({'openQuestions': <String>[]}), isNull);
+      expect(proposedOpenQuestions(const {}), isNull);
+    });
   });
 }

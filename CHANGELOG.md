@@ -4,6 +4,43 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.164]
+
+### Added
+
+- **Check in on a journaling goal in one place, for any day of the week.** A
+  goal such as "Audio journal every day" now has one card at the top of its
+  page. Pick a day, yesterday included, and record. The card shows the day
+  and the running recording the whole time.
+- **A recording counts once you confirm it.** After you stop, you see how
+  your words begin and can listen, move the recording to another day or
+  discard it. An unconfirmed recording is kept, and the Goals page says which
+  day it waits for. After confirming you get a summary of at most one
+  paragraph, and the full recording is one tap away.
+- **An entry's map now says where it is.** Under the map stand the town, the
+  state or region and the country, as in "Munich, Bavaria, Germany". Lotti
+  looks them up on your device, so no server learns where you were, and it is
+  right next to a border too. The towns and borders for it (6 MB) are
+  downloaded once, and then it works offline. Entries you already have get
+  their places by themselves after the update.
+- **You can take the location off an entry** from its menu. The map and the
+  names of the place go with it, on all your devices. The entry stays.
+
+### Changed
+
+- **The separate cards for today and the week are gone from journaling
+  goals.** The new card replaces them. All other goals keep their page.
+- **"Go through today" is now called "Go through goals".** That is what it
+  asks you about, on the Goals page and under the goals in the Agenda.
+
+### Fixed
+
+- **Recording in a day's reflection is now visible.** The microphone there
+  recorded without showing it. It now shows the level, the time and Stop.
+- **The selected tab was hard to read in light mode.** Its label was teal on
+  a pale teal background. It is dark now, wherever the app uses this row of
+  tabs. Dark mode is unchanged.
+
 ## [1.1.163]
 
 ### Added

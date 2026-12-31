@@ -7390,6 +7390,84 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get documentAskClearLine => 'Let go of this line';
+
+  @override
+  String get documentAskFailed =>
+      'That did not work. Your words are still in the field.';
+
+  @override
+  String get documentAskHint => 'Tap a line or ask for a change';
+
+  @override
+  String get documentAskLineHint => 'What should change here?';
+
+  @override
+  String get documentChangeHide => 'Hide the marks';
+
+  @override
+  String documentChangeRunning(String model) {
+    return '$model is working on it';
+  }
+
+  @override
+  String get documentChangeSee => 'See the change';
+
+  @override
+  String get documentChangeTakenBack => 'Taken back';
+
+  @override
+  String get documentChangeUndoFailed =>
+      'The document has changed since. Go back in Versions instead.';
+
+  @override
+  String documentChatAbout(String title) {
+    return 'About $title';
+  }
+
+  @override
+  String get documentChatAboutTask => 'Talk about the whole task instead';
+
+  @override
+  String get documentChatOpen => 'Chat about this document';
+
+  @override
+  String get documentChatOpenDocument => 'Open it';
+
+  @override
+  String documentChatWritten(String title) {
+    return '“$title” is written.';
+  }
+
+  @override
+  String get documentDecide => 'Decide';
+
+  @override
+  String get documentDecideMessage => 'Let’s decide this.';
+
+  @override
+  String get documentEditBold => 'Bold';
+
+  @override
+  String get documentEditDiscard => 'Discard';
+
+  @override
+  String get documentEditDiscardMessage =>
+      'What you typed since you opened the editor is lost. The document stays as it was.';
+
+  @override
+  String get documentEditDiscardTitle => 'Discard your changes?';
+
+  @override
+  String get documentEditDone => 'Done';
+
+  @override
+  String get documentEditHeading => 'Heading';
+
+  @override
+  String get documentEditList => 'List';
+
+  @override
   String documentHistoryAddedSources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7464,19 +7542,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentHistoryUnchanged => 'No changes';
 
   @override
+  String get documentNewNeedHint =>
+      'Say it in a sentence: a letter, a spec, meeting notes.';
+
+  @override
+  String get documentNewNeedLabel => 'What do you need?';
+
+  @override
+  String get documentOpenQuestion => 'Open question';
+
+  @override
   String get documentProposalChooseModel => 'Choose a model';
 
   @override
-  String get documentProposalChooseSkill => 'Choose a skill';
-
-  @override
-  String get documentProposalCostNote =>
-      'Generate runs one writing call with this model, which may cost money.';
-
-  @override
-  String documentProposalDefaultModel(String model) {
-    return '$model · default';
-  }
+  String get documentProposalChooseSkill => 'Choose a kind';
 
   @override
   String documentProposalDefaultValue(String value) {
@@ -7496,14 +7575,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentProposalDraftSaved =>
-      'The text is already written. Generate saves it to the task, with no new writing call.';
+      'The text is already written. It only has to be saved to the task, with no new writing call.';
 
   @override
   String get documentProposalFailed =>
-      'The document could not be written. Check the skill and the model, then try again.';
-
-  @override
-  String get documentProposalGenerate => 'Generate';
+      'The document could not be written. Check how it is written, then try again.';
 
   @override
   String documentProposalImageLabel(int number) {
@@ -7516,21 +7592,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String documentProposalOpenQuestions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions are still open.',
+      one: 'One question is still open.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
-      'The last attempt stopped before its text was saved. Generating again may cost money again.';
+      'The last attempt stopped before its text was saved. Writing it again may cost money again.';
 
   @override
-  String documentProposalRunsInCloud(String provider) {
-    return 'Sent to $provider to write';
-  }
-
-  @override
-  String documentProposalRunsLocally(String provider) {
-    return 'Runs on this device with $provider';
-  }
-
-  @override
-  String get documentProposalSkillLabel => 'Writing skill';
+  String get documentProposalSkillLabel => 'Kind of document';
 
   @override
   String get documentProposalSourceCategoryKnowledge =>
@@ -7547,14 +7624,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentProposalSourcesAlways =>
-      'Always reads this task and its log.';
+      'This task and its log are always read.';
 
   @override
-  String get documentProposalSourcesLabel => 'Sources';
+  String get documentProposalSourcesLabel => 'What it reads';
+
+  @override
+  String get documentProposalSuggested => 'Suggested';
 
   @override
   String get documentProposalThinkingHint =>
       'Higher levels think longer: better answers, but slower and costlier.';
+
+  @override
+  String get documentProposalWrite => 'Write it';
 
   @override
   String get documentProposalWritten => 'Document written';
@@ -7564,9 +7647,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentReviewAfter => 'After';
-
-  @override
-  String get documentReviewAgentWrote => 'The agent wrote this version';
 
   @override
   String get documentReviewAskForChanges => 'Ask for changes';
@@ -7588,7 +7668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get documentReviewOpen => 'Review changes';
+  String get documentReviewOpen => 'Show side by side';
 
   @override
   String get documentReviewRemoved => 'Removed in this version';
@@ -7723,8 +7803,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentSkillWriteYourself => 'Write it yourself';
 
   @override
-  String get documentSkillWriteYourselfHint =>
-      'No writing call: you type the text';
+  String get documentVersionGoBack => 'Go back to this version';
+
+  @override
+  String documentVersionYouAsked(String text) {
+    return 'You asked: “$text”';
+  }
+
+  @override
+  String documentVersionYouChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You changed $count paragraphs.',
+      one: 'You changed 1 paragraph.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentVersionYouRenamed => 'You changed the title.';
+
+  @override
+  String get documentWriterUnnamed => 'The model';
+
+  @override
+  String get documentWritingHow => 'How it is written';
+
+  @override
+  String documentWritingReads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'reads this task and $count other sources',
+      one: 'reads this task and 1 other source',
+      zero: 'reads this task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentWritingRunning(String model) {
+    return '$model is writing';
+  }
+
+  @override
+  String documentWritingWriter(String model) {
+    return '$model writes it';
+  }
 
   @override
   String get doneButton => 'Done';
@@ -14087,6 +14213,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelAddPageTitle => 'Add Model';
+
+  @override
+  String get modelChoiceAnswerer => 'Who answers?';
+
+  @override
+  String modelChoiceAnswers(String model) {
+    return '$model answers';
+  }
+
+  @override
+  String get modelChoiceInTheCloud => 'In the cloud';
+
+  @override
+  String get modelChoiceOnThisDevice => 'On this device';
+
+  @override
+  String get modelChoiceRunsHere => 'runs on this device';
+
+  @override
+  String modelChoiceSentTo(String provider) {
+    return 'sent to $provider';
+  }
+
+  @override
+  String get modelChoiceUsual => 'your usual model';
+
+  @override
+  String get modelChoiceWriter => 'Who writes it?';
 
   @override
   String get modelEditBackTooltip => 'Back';
@@ -21017,7 +21171,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskDocumentsAddActionHint =>
-      'Adds a markdown document you can revise and copy out.';
+      'Say what you need in the chat, or write it yourself.';
 
   @override
   String get taskDocumentsClose => 'Close document';
@@ -21026,15 +21180,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDocumentsCopied => 'Markdown copied';
 
   @override
-  String get taskDocumentsCopy => 'Copy markdown';
+  String get taskDocumentsCopy => 'Copy as Markdown';
 
   @override
-  String get taskDocumentsCopyAction => 'Copy';
-
-  @override
-  String taskDocumentsCreated(String date) {
-    return 'Created $date';
-  }
+  String get taskDocumentsCopyText => 'Copy text';
 
   @override
   String get taskDocumentsCurrent => 'Current';
@@ -21053,28 +21202,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDocumentsEditAction => 'Edit';
 
   @override
-  String taskDocumentsEdited(String when) {
-    return 'Edited $when';
-  }
+  String get taskDocumentsEmpty =>
+      'Notes, specs, letters: write one yourself or have it written.';
 
   @override
   String get taskDocumentsGone => 'This document was deleted.';
 
   @override
-  String get taskDocumentsHistory => 'History';
+  String get taskDocumentsHistory => 'Versions';
+
+  @override
+  String get taskDocumentsModelUnknown => 'a model that was not recorded';
+
+  @override
+  String get taskDocumentsMore => 'More';
 
   @override
   String get taskDocumentsNew => 'New document';
 
   @override
   String get taskDocumentsNoText => 'No text yet';
-
-  @override
-  String get taskDocumentsRequestHint =>
-      'Its purpose, who it is for, and anything it must include';
-
-  @override
-  String get taskDocumentsRequestLabel => 'What should it cover?';
 
   @override
   String get taskDocumentsRestored => 'Version restored';
@@ -21088,10 +21235,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskDocumentsStale =>
-      'This document changed while you were editing. Save again to keep your text; the other version stays in History.';
+      'This document changed while you were editing. Save again to keep your text; the other version stays in Versions.';
 
   @override
-  String get taskDocumentsTextHint => 'Write in markdown';
+  String get taskDocumentsTextHint => 'Start writing';
 
   @override
   String get taskDocumentsTextLabel => 'Text';
@@ -21107,6 +21254,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDocumentsTitleLabel => 'Title';
 
   @override
+  String get taskDocumentsUntitled => 'Untitled';
+
+  @override
   String taskDocumentsVersion(int number) {
     return 'v$number';
   }
@@ -21120,7 +21270,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String taskDocumentsWrittenByModelChangedByModel(
+    String model,
+    String changer,
+  ) {
+    return 'Written by $model, changed by $changer';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelChangedByModelAndYou(
+    String model,
+    String changer,
+  ) {
+    return 'Written by $model, changed by $changer and you';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelEditedByYou(String model) {
+    return 'Written by $model, edited by you';
+  }
+
+  @override
   String get taskDocumentsWrittenByYou => 'Written by you';
+
+  @override
+  String taskDocumentsWrittenByYouChangedByModel(String model) {
+    return 'Written by you, changed by $model';
+  }
 
   @override
   String get taskDueDateLabel => 'Due date';

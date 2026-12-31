@@ -2180,6 +2180,15 @@ void main() {
       );
       expect(draft, 'I walked this morning.');
       expect(find.byKey(DesignSystemChatInputKeys.send), findsOneWidget);
+
+      // One said into a field on the page this lies over is not for here.
+      controller
+        ..isForField = true
+        ..clearResult()
+        ..emitTranscript('Make it shorter');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(draft, 'I walked this morning.');
     });
 
     group('with Send when I finish speaking', () {

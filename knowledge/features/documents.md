@@ -5,17 +5,37 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-26T22:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T19:00:00Z }
 stale_after: 2027-04-03
 sources:
-  - id: skill-sheet
-    resource: ../../lib/features/documents/ui/new_document_sheet.dart
-    title: The New document sheet, written by hand or at once with a skill
-    last_modified: 2026-12-13
+  - id: new-document
+    resource: ../../lib/features/documents/ui/new_document.dart
+    title: startNewDocument — the chat, or an empty document without one
+    last_modified: 2026-12-31
+  - id: chat-slots
+    resource: ../../lib/features/documents/ui/task_document_chat_slots.dart
+    title: What documents put into the task's chat
+    last_modified: 2026-12-31
+  - id: document-lines
+    resource: ../../lib/features/documents/logic/document_lines.dart
+    title: DocumentLine — a text as lines that can be pointed at, with what changed marked
+    last_modified: 2026-12-31
+  - id: ask-bar
+    resource: ../../lib/features/documents/ui/widgets/document_ask_bar.dart
+    title: DocumentAskBar — asking for a change from the page
+    last_modified: 2026-12-31
+  - id: edit-view
+    resource: ../../lib/features/documents/ui/widgets/document_edit_view.dart
+    title: DocumentEditView — editing on the page
+    last_modified: 2026-12-31
+  - id: editing-controller
+    resource: ../../lib/features/documents/ui/widgets/markdown_editing_controller.dart
+    title: MarkdownEditingController — Markdown typed the way it is read
+    last_modified: 2026-12-31
   - id: writing-controls
     resource: ../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart
-    title: Skill, model, source and image controls shared by the card and the sheet
-    last_modified: 2026-12-13
+    title: Who writes a proposed document, what kind it is and what it reads
+    last_modified: 2026-12-31
   - id: chat-action-review
     resource: ../../lib/features/agents/ui/query/query_action_review.dart
     title: A chat answer's proposal card, decided as its own item
@@ -75,7 +95,7 @@ sources:
   - id: page
     resource: ../../lib/features/documents/ui/task_document_page.dart
     title: TaskDocumentPage
-    last_modified: 2026-12-29
+    last_modified: 2026-12-31
   - id: review-view
     resource: ../../lib/features/documents/ui/widgets/document_review_view.dart
     title: DocumentReviewView — the side-by-side review and its gate
@@ -83,7 +103,7 @@ sources:
   - id: history
     resource: ../../lib/features/documents/ui/task_document_history.dart
     title: TaskDocumentHistory and TaskDocumentVersionActions
-    last_modified: 2026-12-29
+    last_modified: 2026-12-31
   - id: navigation
     resource: ../../lib/features/documents/ui/task_document_navigation.dart
     title: openTaskDocument
@@ -95,10 +115,10 @@ sources:
   - id: section
     resource: ../../lib/features/documents/ui/task_documents_section.dart
     title: TaskDocumentsSection and TaskDocumentRow
-    last_modified: 2026-12-29
+    last_modified: 2026-12-31
   - id: editor
     resource: ../../lib/features/documents/ui/task_document_editor.dart
-    title: TaskDocumentEditor, which edits an existing document
+    title: TaskDocumentEditor, for an event's report and a month's chapter
     last_modified: 2026-12-13
   - id: add-row
     resource: ../../lib/features/documents/ui/new_document_item.dart
@@ -132,6 +152,10 @@ sources:
     resource: ../../lib/database/conversions.dart
     title: Journal row type and subtype for both variants
     last_modified: 2026-11-22
+  - id: adr-0250
+    resource: ../../docs/adr/0250-a-document-is-one-conversation.md
+    title: "ADR 0250: A Document Is One Conversation, and Is Changed on Its Page"
+    last_modified: 2026-12-31
   - id: adr-0189
     resource: ../../docs/adr/0189-every-new-document-goes-through-its-review-card.md
     title: "ADR 0189: Every New Document Goes Through Its Review Card"
@@ -212,12 +236,12 @@ show again when it is switched back on.
 > editor, and the document page with history, restore and delete — and the
 > agent's side: the task agent lists the task's documents, reads one on
 > request, revises one when asked, from a wake and from task chat, and
-> proposes a new one on a review card, as the chat does; the user writes one
-> by hand or with a skill from the task's New document sheet
+> proposes a new one on a review card, as the chat does; the user starts one
+> in the task's chat, or writes it by hand
 > ([How a version is made](#how-a-version-is-made),
 > [Writing an agent version](#writing-an-agent-version)). The document page
-> hosts the task's chat, says when the version it shows is the agent's, and
-> lays a version beside the one before it
+> hosts the task's chat, takes a request for a change, marks in the text what
+> it did, is where the text is edited, and lays a version beside the one before it
 > ([Side-by-side review](#side-by-side-review)). Still to build: a
 > notification that the agent wrote a version. The page moves to `stable`
 > when that lands.
@@ -389,12 +413,13 @@ flowchart TD
   W --> RD["read_document, for a document that has text"]
   RD --> TOOL["write_document_version: a revision only"]
   W --> PROP["propose_document: a new document, on its review card"]
-  PROP --> GEN["Generate: the chosen writing skill writes the text"]
+  PROP --> GEN["Write it: the chosen writing skill writes the text"]
   GEN --> X
   P --> ITEM["write_document_version: a revision, applied when the answer is saved"]
   P --> CPROP["propose_document: its review card in the chat answer"]
   CPROP --> GEN
-  SHEET["New document sheet with a skill, started by the user"] --> GEN
+  NEW["New document: the task's chat asks what is needed"] --> P
+  ASK["A request on the document's page, for all of it or one line"] --> P
   TOOL --> X[TaskToolDispatcher]
   ITEM --> X
   X --> PORT[Interface defined by agents, implemented by documents]
@@ -448,10 +473,10 @@ flowchart TD
   pointed at `propose_document` (ADR 0189), and on a task with no document
   the tool is not offered. Task chat's write takes a required `documentId`
   too: a new document there is a `propose_document`, whose card renders in
-  the chat answer and is written only by that card's Generate, through
+  the chat answer and is written only by that card's *Write it*, through
   `QueryChatActionService.resolveItem` with the skill, model and sources
   chosen on it and the task's profile the card showed; a set-level Accept
-  never starts the call, and a Generate the app died in comes back as the
+  never starts the call, and a call the app died in comes back as the
   card (ADR 0190, [task chat](agents/query-chat.md)).
 - **What stands in for the confirmation**, checked before anything is
   written ([`task_agent_document_handlers.dart`](../../lib/features/agents/workflow/task_agent_document_handlers.dart)):
@@ -482,37 +507,33 @@ flowchart TD
   each as its own item too. A revision is an ordinary `write_document_version`, and
   `read_document` returns the skill's instructions, the user's own if they
   changed them, after the text.
-- **A document the agent proposes is generated on its card** (ADR 0187).
-  The card opens with the agent's skill, the skill's own model or else the
-  task profile's high-end thinking model, and every source on, so a clear
-  choice is one tap; the user can change any of them and presses Generate;
-  the sources left on there are the only ones the call reads (ADR 0188).
-  Under the model, for a model whose thinking Lotti sets
-  (`thinkingLevelsFor`: Mistral, DeepSeek V4.1 Flash on Melious, Gemini 3), a
-  switch or a level picker (`ProfileThinkingLevelField`, `inCard`) shows how
-  hard it thinks, with a line on what a higher level costs. It reads
-  "· default" until the user picks a level — the profile's level for its
-  high-end slot where that slot's model writes, else the model row's saved
-  one — and the picker's sheet marks the same row. A level picked there goes
-  out as the `thinkingMode` choice, is dropped if the model does not take
-  it, and reaches the runner as the per-call override of
-  `_thinkingModeForTarget`; choosing another skill or model drops the pick,
-  and none is sent for a model whose thinking Lotti does not set. The level in force, the model row's included, is recorded with the other choices, so a saved draft keeps the level it was written with. The card
-  owns the field's spacing (a step4 gap above, like its other fields) and
-  eases it in and out (`AnimatedSize`) so what follows does not jump. The New
-  document sheet has the same field.
-  The task itself is always read, so it is said under Sources, not offered
-  as a chip. For a model that takes images, the task's linked images
+- **A document the agent proposes is written from its card** (ADR 0187, ADR 0250).
+  [`DocumentProposalCard`](../../lib/features/agents/ui/ai_summary_card/document_proposal_card.dart)
+  shows the title, the request, how many questions the agent sees open
+  (`openQuestions`, optional on `propose_document`). With the chat on it offers
+  *Discuss* alone: the document starts in the chat, whose own card has *Write
+  it*. With the chat off, or once a draft was written that could not be saved,
+  *Write it* is on this card. Beside *Write it*, on either card, one row says who
+  writes it, where the words go, as what kind and from how much. The row
+  ([`DocumentWritingControls`](../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart))
+  opens *How it is written*: the model
+  ([`ModelChoiceList`](../../lib/features/ai/ui/widgets/model_choice.dart): the
+  models on this device first, each saying where the words go, the usual one marked), the
+  kind of document (the writing skill), what it reads and how hard it thinks. It
+  opens with the agent's skill, the skill's own model or else the task profile's
+  high-end thinking model, and every source on; the sources left on are the only
+  ones the call reads (ADR 0188). The thinking field shows for a model whose
+  thinking Lotti sets (`thinkingLevelsFor`); a level picked there goes out as the
+  `thinkingMode` choice and reaches the runner as the per-call override of
+  `_thinkingModeForTarget`; choosing another skill or model drops the pick. The
+  level in force is recorded with the other choices, so a saved draft keeps the
+  level it was written with. The task itself is always read, so it is said, not
+  offered as a chip. For a model that takes images, the task's linked images
   (`taskDocumentImagesProvider`) follow as thumbnails, none picked, at most
-  `kMaxReferenceImages`; the picked ids go out as the `imageIds` choice
-  and the runner shows them to the model through `generateWithImages`; an
-  image whose file is missing or unreadable is logged and left out, and with
-  none left the call is text-only. A text-only model hides them and sends
-  none. Each thumbnail is a focusable button: Tab reaches it, Enter or Space
-  picks it. The card's type is the
-  design system's small set: Subtitle 2 for its title and field labels,
-  Body Small for the request and chips, Caption for helper lines; the card
-  carries no cost line, the New document sheet does. The paid text is saved on the
+  `kMaxReferenceImages`; the picked ids go out as the `imageIds` choice and the
+  runner shows them to the model through `generateWithImages`; an image whose
+  file is missing or unreadable is logged and left out, and with none left the
+  call is text-only. A text-only model hides them and sends none. The paid text is saved on the
   device before it is stored, a restart stores a saved draft and never pays
   again on its own, and a first draft written while another device's first
   draft of the same document is already there joins its history
@@ -655,13 +676,14 @@ A device on an older build skips both variants as undeserializable.
   [`TaskDocumentsSection`](../../lib/features/documents/ui/task_documents_section.dart)
   is the last band of
   [`task_form.dart`](../../lib/features/tasks/ui/task_form.dart), after
-  linked tasks and pull requests. It shows only while the task holds a
-  document (`taskDocumentsProvider`, the task's live linked entries, oldest
-  first), so it never stands empty and needs no opt-in flag. The order is by
-  `meta.createdAt`, ties by id, and never by an edit; every row says when its
-  document was created. The card has no title, as "New document" on its border
-  names it, and no word on the order.
-  Each row shows, in this order and none of it conditional on the others:
+  linked tasks and pull requests. It stands on every task that is set up (not on
+  one still on its first-run offers), since it is where a document is started;
+  with none it says in a line what documents are for. The rows are the task's
+  live linked entries (`taskDocumentsProvider`), oldest first, ties by id, never
+  by an edit. Above them stand the documents proposed for the task
+  (`UnifiedSuggestionList.documents`; the agent's own card lists everything else),
+  and one being written keeps its card until it is done.
+  Each row shows:
   - the title;
   - **what the text is**: its one-liner (`taskDocumentOneLiner` reads the
     version's own, else the document's `description` when it names that
@@ -671,194 +693,152 @@ A device on an older build skips both variants as undeserializable.
     one-liners read everywhere. Where nobody wrote either, it is how the text
     begins, in the row's grey
     ([`documentExcerpt`](../../lib/features/documents/logic/document_excerpt.dart):
-    the first words without their markdown, worked out on the device from the
-    text alone, with no model call and nothing stored). A document without
-    words says "No text yet", and one whose version has not synced yet says
-    that the text is not on this device;
-  - **"Created"** with the date and time in the device's own convention,
-    never cut, then what happened since: `v3 · Edited 2 h ago` from the second
-    version on, and who wrote it where that was the agent, which is where the
-    task itself shows that the agent wrote without asking. The row's icon is
-    then the agent's spark in `aiCard.accent` rather than the page a
-    hand-written version shows.
+    the first words without their markdown, worked out on the device, with no
+    model call and nothing stored). A document without words says "No text yet",
+    and one whose version has not synced yet says that the text is not on this
+    device;
+  - **who it is from**
+    ([`TaskDocumentByline`](../../lib/features/documents/ui/widgets/task_document_byline.dart)):
+    "Written by Mistral Large 4, edited by you · 2 h ago", led by a cloud where any
+    of the models named runs in one, and by a phone where all of them run here.
 
-  The section card itself stays neutral: it lists the
-  user's documents beside the agent's. The row reads the
-  version with `.value`, so its lines stay while the next version
-  loads. Tapping it opens the document page, where everything that can be done
-  with the document is: a row has no controls of its own.
-  "New document" is the one way in and opens the New document sheet. The card is
-  a [`DsEdgeActionCard`](../../lib/features/design_system/components/cards/ds_edge_action_card.dart),
-  as the linked tasks are: the action is a
+  **Who a text is from** is `taskDocumentAuthorsProvider`'s: whoever wrote the
+  first version, the last model that changed it since, and whether the user did.
+  A restore is nobody's writing. The model is `taskDocumentModelProvider`'s: the
+  id the version carries (`TaskDocumentVersionData.modelId`, stored on a first
+  draft and on every revision), else the one on the usage record of the writing
+  call that produced it, which covers documents written before the id was
+  stored. It is shown by its name in the AI settings, or by the id once it is
+  gone from them; where neither names one it reads "a model that was not
+  recorded". A user's version never names a model.
+
+  The rows read the version with `.value`, so their lines stay while the next
+  version loads. Tapping one opens the document page, where everything that can
+  be done with the document is. The card is a
+  [`DsEdgeActionCard`](../../lib/features/design_system/components/cards/ds_edge_action_card.dart)
+  with "New document" as the
   [`DsEdgePill`](../../lib/features/design_system/components/chips/ds_edge_pill.dart)
-  on the card's top border, the shape and place of *Update* on an
-  [agent card](agents/ui-surfaces.md#the-shared-card), in the section card's
-  own colours. The room its upper half needs belongs to the section, or taps
-  there would be lost. Above `TextScales.large` it moves inside the card.
-  The first row starts at the card's top edge (`childClearsPill`): its own
-  padding is as tall as the pill's lower half, so its hover fill meets the
-  border and its title still clears the pill. The first and last row round
-  their focus border to the card's corners (`DesignSystemGroupedListCorners`).
+  on its top border. The room the pill's upper half needs belongs to the section,
+  or taps there would be lost. Above `TextScales.large` it moves inside the card.
+  The title stands beside the pill's lower half (`childClearsPill`), and the last
+  row rounds its focus border to the card's corners
+  (`DesignSystemGroupedListCorners`).
 - **Add sheet.** `NewDocumentItem`, wired into
   `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, is
   offered on every task while task documents are switched on; it closes the
-  sheet and opens the New document sheet.
-- **New document sheet.**
-  [`NewDocumentSheet`](../../lib/features/documents/ui/new_document_sheet.dart)
-  takes a title and a writing skill: General Writing
-  (`documentSkillGeneralId`) unless the user picks another, so leaving the
-  skill alone still has the agent write; "Write it yourself" is the
-  picker's last row. The skill and model pickers are the sheet's next
-  pages (`SheetPages`), not sheets on top; since Wolt builds only the page
-  that shows, what the user typed and chose lives in a `NewDocumentDraft`
-  that lasts as long as the sheet. Written by hand, it takes the text and Save creates the document (a
-  version only when there is text), publishes `TaskFocusTarget.documents`
-  so the page scrolls to the band, and a retry after a failed text write
-  never creates it twice. A version that lands on the new document first
-  makes the Save `stale`: the text stays, the sheet says so, and the next
-  Save is written over that version, as the editor does. With a skill, it
-  takes what the document should cover and the proposal card's own writing controls
-  ([`DocumentWritingControls`](../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart):
-  skill, model, sources, images). Generate needs a title, a request, a skill and a
-  model, and writes at once through `applyProposedDocument`, the card's
-  handler, with one effect key per sheet: a failure keeps the sheet open and
-  a retry stores the saved draft without paying again — with the request,
-  skill, model and sources then locked, as the card locks them, since that
-  text is what is stored. A sheet closed while it writes lets the write
-  finish but neither closes nor scrolls anything. It needs no task
-  agent: the user asked, so there is nothing to review (ADR 0190).
-- **Editor.**
-  [`TaskDocumentEditor`](../../lib/features/documents/ui/task_document_editor.dart),
-  a modal with the title and a plain markdown text box. It opens on the
-  current version, read again rather than taken from the row. Save writes
-  only what changed: a new title alone renames, new text is `writeVersion` over
-  the version it opened on, by the user. A `stale` result keeps the modal
-  open with the typed text and says the document changed meanwhile; the
-  form then takes the version that landed as its base, so saving again is
-  the user's choice to keep their text, written over that version, which
-  stays in the history. It edits only an existing document: a new one is
-  made on the New document sheet.
+  sheet and starts a new document.
+- **Starting one.**
+  [`startNewDocument`](../../lib/features/documents/ui/new_document.dart) opens a
+  chat of its own for the new document, in the task's chat pane
+  ([Talking a document through](agents/query-chat.md#talking-a-document-through)).
+  Nothing is stored until the proposal made there is written. *Write it yourself*
+  in that empty chat, a task with no agent, and the chat switched off all make an
+  empty document and open it to be typed in; left empty, it is deleted again.
 - **Document page.**
   [`TaskDocumentPage`](../../lib/features/documents/ui/task_document_page.dart):
-  one bar — the way back on the pane's leading edge, and on the trailing
-  edge of the reading measure, so on a wide pane they stay over the text:
-  Delete, Copy and History, three quiet labelled buttons (Delete first;
-  its confirmation carries the warning), then Edit, the bar's one accent
-  and its last control, as far from Delete as the bar allows. On a pane
-  narrower than `kPageHeaderFoldWidth` at the text size in use — the bar's
-  own measured width, never the window's, since the desktop pane is
-  narrower than its window — the three are icons with their names as
-  tooltips, Delete set a little apart, and the bar stays one row. The
-  actions keep to the lane beside the way back: where even the icon row
-  is too wide for it — a long label at a large text size in a very narrow
-  pane — it is scaled to fit rather than reaching over the back arrow or
-  past the pane's edge. A first load and a deleted document
-  keep the way back alone. Beside its task the page is a panel with nothing
-  behind it, so the way back gives its place to a × after Edit, on the
-  pane's trailing edge. A review has its one labelled way out there
-  instead ("Close review", on the trailing edge of the review's wider
-  column). Under the bar, the header is set as a task's is: the title
-  (`detailPageTitleStyle`), the version's one-liner where a skill left one, in
-  full, `bodySmall` in `aiCard.accent`, then the version on show
-  ([`TaskDocumentVersionLine`](../../lib/features/documents/ui/widgets/task_document_version_line.dart):
-  an outlined tag, "v2", then who wrote it and when, "Written by Mistral Large
-  4 · 2 h ago", led by what a default writing skill made it: "Spec · Written
-  by Mistral Large 4" — the one way a version is named on the page, in History
-  and in the review, and on the task's row), in `caption`. The model is
-  `taskDocumentModelProvider`'s: the id the version carries
-  (`TaskDocumentVersionData.modelId`, stored on a revision the agent wrote in
-  its wake or a chat), else the one on the usage record of the writing call
-  that produced it, which also covers documents written before the id was
-  stored and is read again when a record syncs in; shown by its name in the AI
-  settings, or by the id once it is gone from them. "Written by the agent"
-  stands where neither names one. A user's version never names a model. The text stands under it on a
-  `DesignSystemSectionCard`, as an entry in the task's timeline does, rendered
-  by `AgentMarkdownView` in that view's default style: the timeline's own
-  `bodySmall` with its headings above it. An opened version in History is set
-  the same, and the review's blocks at the same size.
-  Header and card share `kProseMeasureWidth`. A leading `# heading` that only
-  repeats the title is not shown a second time (`withoutRepeatedTitle` in
-  [`markdown_title.dart`](../../lib/widgets/markdown/markdown_title.dart));
-  the page and the version view both do this, and Copy
-  still copies the markdown whole. It reads
-  `taskDocumentCurrentVersionProvider`, which re-reads only when the
-  document moves to another version (a rename reads nothing) and keeps the
-  version on show while the next loads, so the text is replaced in place.
-  While the version on show is the agent's over an earlier one — a first
-  version changes nothing, and has no card — one card in the agent cards' fill
-  (`dsCardSurface`) and a violet outline, between the version line and the
-  text, says what the version did:
-  the agent's own change summary where it left one, else a writing skill's
-  summary of the whole text, "The agent wrote this version" where there is
-  neither, and under it how much changed as a sentence
-  ("1 added, 0 removed, 2 rewritten") — the same two lines, in the same
-  styles, that head the review. The summary is the version's own
-  (`taskDocumentChangeSummary`) and shows at once; only the counts are
-  read from `documentReviewProvider`, and the card never waits for them.
-  The card is of the version on screen, not the document's head: while a
-  newer version loads, this one's text stays, and so does its card. The whole card opens that version in the
-  [side-by-side review](#side-by-side-review), and a quiet "Review
-  changes" closing with a chevron names that. Where the card holds
-  `kPageHeaderFoldWidth` the button stands beside the words; narrower, the
-  card is two rows — the summary, then the counts with the button on
-  their trailing edge — and above `TextScales.large` the button takes a
-  row of its own, so the counts are never squeezed to a word a line.
-  Nothing there waits for a decision, so Edit stays the page's one filled
-  button.
+  one bar
+  ([`DocumentToolbar`](../../lib/features/documents/ui/widgets/document_toolbar.dart)),
+  with the way back on the pane's leading edge and the actions on the trailing
+  edge of the reading measure, so on a wide pane they stay over the text: the
+  chat, Copy where the bar is wide, Edit, and a menu with Copy text, Copy as
+  Markdown, Versions, Read aloud and, last and apart, Delete. The fold follows
+  the bar's own measured width against `kPageHeaderFoldWidth`, never the
+  window's; where even the short row is too wide for its lane it is scaled to fit
+  rather than reaching over the back arrow. Beside its task the page is a panel
+  with nothing behind it, so the way back gives its place to a × at the end. A
+  review has its one labelled way out there instead ("Close review", on the
+  trailing edge of the review's wider column). Under the bar stand the title
+  (`detailPageTitleStyle`), the byline, which opens the versions, and the text at
+  `kProseMeasureWidth`. A leading `# heading` that only repeats the title is not
+  shown a second time (`withoutRepeatedTitle`); Copy still copies the Markdown
+  whole. It reads `taskDocumentCurrentVersionProvider`, which re-reads only when
+  the document moves to another version and keeps the version on show while the
+  next loads, so the text is replaced in place.
   A document deleted while open says so — but only one known to be gone
   (`taskDocumentGoneProvider`): `taskDocumentProvider` is null as well while
   the task's links and the linked entry are still being read, and then the
-  page shows nothing of the document and leaves an open review alone, so a
-  cold open of the review route keeps the review it asked for. Delete asks
-  first, then deletes
-  the document with its versions and leaves the page.
-- **History.**
+  page shows nothing of the document and leaves an open review alone. Delete asks
+  first, then deletes the document with its versions and leaves the page.
+- **The text is lines that can be pointed at.**
+  [`documentLines`](../../lib/features/documents/logic/document_lines.dart) cuts the
+  Markdown into paragraphs, headings, list items, tables and code, drawn by
+  [`DocumentLinesView`](../../lib/features/documents/ui/widgets/document_lines_view.dart).
+  Each is drawn on its own, so `drawnLines` gives a numbered item the number it has
+  in its list. A tap picks one. A point the text leaves open, written as the callout
+  `> [!question]` (`documentSkillOutputFormat` and the planner's instructions ask for it),
+  stands on a tint under *Open question*, with *Decide*, which sends that very point to the chat. Every
+  place that shows the text elsewhere takes the marker out
+  (`withoutOpenQuestionMarks`).
+- **What a change did is marked in the text.** `documentChangeShownProvider` names
+  the version whose changes the page marks: one that lands while the page is open,
+  or one followed from the chat. A version that goes back to an earlier one is
+  never marked. Words that went are struck through, words that came are
+  underlined (`mergeRewrittenWords`), above the text stand the version's change
+  summary and *Undo*, and the page scrolls to the first change. Undo is a
+  `restore` of the version before. The change is saved already; the marks go with its ×, and when the user
+  leaves the page, edits, or asks for the next change.
+- **Asking from the page.**
+  [`DocumentAskBar`](../../lib/features/documents/ui/widgets/document_ask_bar.dart), at
+  the bottom of the page, takes typed or dictated words for the whole text or for
+  the picked line, which it quotes, and names the model that answers. It sends
+  them to the document's own chat (`QueryChatController.aboutDocument`). The page
+  stays while the change is written, with a way to stop it. An answer that changed
+  nothing — a question back, usually — opens the chat it is in. A request that
+  failed or was stopped gives its words back. The bar is not there without an
+  agent on the task, with the chat off, or while the chat stands beside the page
+  and is the place to ask.
+- **Editing on the page.**
+  [`DocumentEditView`](../../lib/features/documents/ui/widgets/document_edit_view.dart)
+  takes the page's place (`documentEditingProvider`), the title and text where they
+  were read. `MarkdownEditingController` shows the Markdown as it reads — signs out
+  of sight, an open question under its own label, each replaced by a character of no width so that cursor positions
+  count alike — and its `text` is always the Markdown itself, so a line nobody
+  touched is stored as it was. `MarkdownTypingFormatter` goes on with lists and
+  takes a heading or bullet away with Backspace; a row under the text has
+  Heading, List, Bold and Undo.
+  [`OpenedDocument`](../../lib/features/documents/repository/opened_document.dart)
+  saves over the version the user started from: a new title alone renames, new
+  text is `writeVersion`. A `stale` result keeps the words and says the document
+  changed; saving again writes them over the newer version, which stays among the
+  versions. Cancel asks before it throws words away. A page taken away mid-edit
+  saves what was typed, also over a version that landed meanwhile.
+- **Editor sheet.**
+  [`TaskDocumentEditor`](../../lib/features/documents/ui/task_document_editor.dart),
+  a modal with the title and the same field, edits an event's
+  [report](events.md#the-report) and a month's chapter, which have no document page.
+- **Versions.**
   [`TaskDocumentHistory`](../../lib/features/documents/ui/task_document_history.dart)
-  is the document's audit trail. It lists the versions newest first, each row
-  titled with its number and what it did ("v2 · 1 paragraph added"), over who
-  wrote it and exactly when, the agent's under its spark. What it did comes from
-  comparing it with the version it was written over
-  ([`documentTrail`](../../lib/features/documents/state/document_trail.dart)):
-  the first version, a new title, one brought back, sentences confirmed,
-  recordings taken in, or paragraphs added, removed and rewritten. The one on
-  show is marked "Current" and each one the user confirmed "Closed", a chevron last on every row that
-  opens — a first version that is still the current one does not: there
-  is nothing to restore or compare. Opening one shows its text in the same
-  sheet, in place of the list, under its version line, both on one edge —
-  nothing is stacked over the History sheet. The way back to the list is
-  an arrow in the sheet's own bar, opposite its close, and the system's
-  back takes it too (`PopScope`) instead of closing the sheet; a version
-  that goes away while open gives its place back to the list. What can be
-  done with the open version is pinned in the sheet's action bar
-  (`TaskDocumentVersionActions`, sharing the open version's id with the
-  list and the bar through one `ValueNotifier`; the text keeps the bar's
-  measured height clear under it, `StickyActionBarClearance`), so it is in
-  reach however long the version runs: "Restore v1" — filled, under the
-  undo mark, the review's own name for the act — for any version but the
-  current, and "Review changes" for a version written over another.
-  Restore writes the version's text as the next version over the one on
-  show
+  lists them newest first, each titled with what it did — the version's change
+  summary, "First version", or what the user changed by hand, counted — over who
+  wrote it and when, and, where a request in the chat led to it, what the user
+  asked for. What it did otherwise comes from comparing it with the version it was
+  written over
+  ([`documentTrail`](../../lib/features/documents/state/document_trail.dart)). The
+  one on show is marked "Current" and each one the user confirmed "Closed"; a
+  first version that is still the current one does not open: there is nothing to
+  go back to or compare. Opening one shows its text in the same sheet, in place of
+  the list. The way back to the list is an arrow in the sheet's own bar, and the
+  system's back takes it too (`PopScope`). What can be done with it is pinned in
+  the sheet's action bar (`TaskDocumentVersionActions`): *Go back to this version*
+  for any version but the current, and *Show side by side* for one written over another, where
+  the window has the room (its text has the same changes marked). Going back writes the version's text as the next version over the one
+  on show
   ([`restoreTaskDocumentVersion`](../../lib/features/documents/ui/task_document_restore.dart),
-  the one helper History and the review both restore through, so both say
-  the same toast). A written restore's toast offers Undo while it counts
-  down — when the document showed a version to go back to — which puts
-  that version back; Undo works once, and the undo's own toast offers
-  none. A restore refused as `stale` says a newer version arrived, and the
-  one to look at is that version; one that comes back `missing` or
-  `failed`, or an undo whose write throws, says it did not save and can be
-  tried again. Either keeps the version open. A written one closes the
-  sheet, back onto the page, which shows the restored text — unless the
-  user has gone back to the list or opened another version while the
-  write ran, which it then leaves alone. A version opens scrolled to its
-  top, and the list comes back where it was left. "Review changes" closes the sheet
-  and opens that version's [side-by-side review](#side-by-side-review) on
-  the page.
-- **The task's chat.** The page sits inside the task's own
-  `QueryCompanion`, so a chat opened on the task page stays open beside
-  the document (a docked column on desktop, a sheet on a phone) to ask for
-  a revision while reading; it is the same discussion. While reading, the
-  page offers no Ask of its own: its actions are Delete, Copy, History
-  and Edit.
+  the one helper the versions and the review both use). Its toast offers Undo
+  while it counts down, once. One refused as `stale` says a newer version arrived;
+  one that comes back `missing` or `failed` says it did not save. Either keeps the
+  version open; a written one closes the sheet onto the page — unless the user
+  has gone back to the list or opened another version meanwhile.
+- **The task's chat.** The page sits inside the task's own `QueryCompanion`, so a
+  chat stays open beside the document (a docked column on desktop, a page on a
+  phone). What documents put into the chat comes through the port
+  [`DocumentChatSlots`](../../lib/features/agents/ui/query/document_chat_slots.dart),
+  implemented by
+  [`TaskDocumentChatSlots`](../../lib/features/documents/ui/task_document_chat_slots.dart):
+  the line that names the document a chat is about, and, under an answer that
+  wrote one, *See the change* and *Undo*. A document opened from a chat that lies
+  over the page closes that chat, and never opens a second page of the document
+  already there.
   The [side-by-side review](#side-by-side-review) keeps its own "Ask for
   changes", which opens the task's chat about that version.
 
@@ -1054,9 +1034,7 @@ is a mode of the document page. Which version is under review is
 `documentReviewOpenProvider` (per task, in memory): the page swaps its
 reading body for the review while it names a version of its document
 (a 200 ms cross-fade, none under reduced motion) and back. It is opened by
-the page's "Review changes" (the version on show, when the agent wrote it
-over an earlier one),
-by "Review changes" on a version in the history, and by the review route.
+"Show side by side" on a version, on a window with the room for it, and by the review route.
 
 - **Header.** The title in the page's own style and the version
   line (`TaskDocumentVersionLine`, closing with a "Current" tag while the
@@ -1064,7 +1042,7 @@ by "Review changes" on a version in the history, and by the review route.
   and the tag says the version is already live), then the version's
   change summary — under the agent's spark, in the gutter, when the agent
   wrote it — held to `kProseMeasureWidth`, and how much changed as a
-  sentence: the two lines the page's notice shows, in the same styles.
+  sentence.
   Side by side everything stands on the rows' text edge, so the gutter
   holds marks only; in one column the title and the version line keep to
   the page margin, where the page's own title stood. The header has no
@@ -1147,7 +1125,7 @@ by "Review changes" on a version in the history, and by the review route.
 stateDiagram-v2
   %% draw: {"focal":["Reviewing"]}
   [*] --> Reading
-  Reading --> Reviewing: Review changes, on the page or on a version in History
+  Reading --> Reviewing: Show side by side, on one of its versions
   Reading --> Reviewing: the review route
   Reviewing --> Reading: Close review, Escape or back
   Reviewing --> Reading: Restore of the version before lands
@@ -1267,7 +1245,7 @@ flowchart TD
 
 ## Open
 
-- Whether the agent's authorship on the row and the page is enough notice of
+- Whether naming the model on the row and the page is enough notice of
   a version written by a background wake, or a notification has to come
   first.
 - Copy as plain markdown only, or also as rich text for email.

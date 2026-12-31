@@ -14,6 +14,7 @@ import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/query/query_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_chat_action_service.dart';
+import 'package:lotti/features/agents/query/query_chat_model.dart';
 import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/agents/query/query_chat_store.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
@@ -281,7 +282,7 @@ final queryBuilderFactoryProvider = Provider<QueryBuilderFactory>((ref) {
       QueryScopeKind.project => current.entries[scope.id]?.meta.categoryId,
     };
     final profile = await ref.read(
-      queryProfileProvider((agentId: agentId, scope: scope)).future,
+      queryChatProfileProvider((agentId: agentId, scope: scope)).future,
     );
     if (profile == null || profile.chatModelUnavailable) {
       throw const QueryInferenceUnavailable();

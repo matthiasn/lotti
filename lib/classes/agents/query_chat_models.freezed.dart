@@ -1667,10 +1667,10 @@ return memory(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses)?  created,TResult Function( String title,  bool private)?  renamed,TResult Function( bool archived)?  archived,TResult Function( bool forget)?  deleted,TResult Function( String throughEventId)?  read,TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)?  answer,TResult Function( String questionId,  bool approved)?  actionDecision,TResult Function( String questionId)?  failed,TResult Function( String questionId)?  cancelled,TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses, @JsonKey(includeIfNull: false)  String? documentId)?  created,TResult Function( String title,  bool private)?  renamed,TResult Function( bool archived)?  archived,TResult Function( bool forget)?  deleted,TResult Function( String throughEventId)?  read,TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)?  answer,TResult Function( String questionId,  bool approved)?  actionDecision,TResult Function( String questionId)?  failed,TResult Function( String questionId)?  cancelled,TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case QueryChatCreated() when created != null:
-return created(_that.scope,_that.title,_that.private,_that.discusses);case QueryChatRenamed() when renamed != null:
+return created(_that.scope,_that.title,_that.private,_that.discusses,_that.documentId);case QueryChatRenamed() when renamed != null:
 return renamed(_that.title,_that.private);case QueryChatArchived() when archived != null:
 return archived(_that.archived);case QueryChatDeleted() when deleted != null:
 return deleted(_that.forget);case QueryChatRead() when read != null:
@@ -1698,10 +1698,10 @@ return memory(_that.questionId,_that.text,_that.private,_that.dependencies,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses)  created,required TResult Function( String title,  bool private)  renamed,required TResult Function( bool archived)  archived,required TResult Function( bool forget)  deleted,required TResult Function( String throughEventId)  read,required TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)  question,required TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)  answer,required TResult Function( String questionId,  bool approved)  actionDecision,required TResult Function( String questionId)  failed,required TResult Function( String questionId)  cancelled,required TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)  memory,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses, @JsonKey(includeIfNull: false)  String? documentId)  created,required TResult Function( String title,  bool private)  renamed,required TResult Function( bool archived)  archived,required TResult Function( bool forget)  deleted,required TResult Function( String throughEventId)  read,required TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)  question,required TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)  answer,required TResult Function( String questionId,  bool approved)  actionDecision,required TResult Function( String questionId)  failed,required TResult Function( String questionId)  cancelled,required TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)  memory,}) {final _that = this;
 switch (_that) {
 case QueryChatCreated():
-return created(_that.scope,_that.title,_that.private,_that.discusses);case QueryChatRenamed():
+return created(_that.scope,_that.title,_that.private,_that.discusses,_that.documentId);case QueryChatRenamed():
 return renamed(_that.title,_that.private);case QueryChatArchived():
 return archived(_that.archived);case QueryChatDeleted():
 return deleted(_that.forget);case QueryChatRead():
@@ -1725,10 +1725,10 @@ return memory(_that.questionId,_that.text,_that.private,_that.dependencies,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses)?  created,TResult? Function( String title,  bool private)?  renamed,TResult? Function( bool archived)?  archived,TResult? Function( bool forget)?  deleted,TResult? Function( String throughEventId)?  read,TResult? Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult? Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)?  answer,TResult? Function( String questionId,  bool approved)?  actionDecision,TResult? Function( String questionId)?  failed,TResult? Function( String questionId)?  cancelled,TResult? Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses, @JsonKey(includeIfNull: false)  String? documentId)?  created,TResult? Function( String title,  bool private)?  renamed,TResult? Function( bool archived)?  archived,TResult? Function( bool forget)?  deleted,TResult? Function( String throughEventId)?  read,TResult? Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult? Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)?  answer,TResult? Function( String questionId,  bool approved)?  actionDecision,TResult? Function( String questionId)?  failed,TResult? Function( String questionId)?  cancelled,TResult? Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,}) {final _that = this;
 switch (_that) {
 case QueryChatCreated() when created != null:
-return created(_that.scope,_that.title,_that.private,_that.discusses);case QueryChatRenamed() when renamed != null:
+return created(_that.scope,_that.title,_that.private,_that.discusses,_that.documentId);case QueryChatRenamed() when renamed != null:
 return renamed(_that.title,_that.private);case QueryChatArchived() when archived != null:
 return archived(_that.archived);case QueryChatDeleted() when deleted != null:
 return deleted(_that.forget);case QueryChatRead() when read != null:
@@ -1750,13 +1750,14 @@ return memory(_that.questionId,_that.text,_that.private,_that.dependencies,_that
 @JsonSerializable()
 
 class QueryChatCreated implements QueryChatEventData {
-  const QueryChatCreated({required this.scope, required this.title, this.private = false, this.discusses,  String? $type}): $type = $type ?? 'created';
+  const QueryChatCreated({required this.scope, required this.title, this.private = false, this.discusses, @JsonKey(includeIfNull: false) this.documentId,  String? $type}): $type = $type ?? 'created';
   factory QueryChatCreated.fromJson(Map<String, dynamic> json) => _$QueryChatCreatedFromJson(json);
 
  final  QueryScope scope;
  final  String title;
 @JsonKey() final  bool private;
  final  ChangeItem? discusses;
+@JsonKey(includeIfNull: false) final  String? documentId;
 
 @JsonKey(name: 'runtimeType')
 final String $type;
@@ -1775,18 +1776,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCreated&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private)&&(identical(other.discusses, discusses) || other.discusses == discusses));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCreated&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private)&&(identical(other.discusses, discusses) || other.discusses == discusses)&&(identical(other.documentId, documentId) || other.documentId == documentId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,scope,title,private,discusses);
+    return Object.hash(runtimeType,scope,title,private,discusses,documentId);
 }
 
 @override
 String toString() {
-    return 'QueryChatEventData.created(scope: $scope, title: $title, private: $private, discusses: $discusses)';
+    return 'QueryChatEventData.created(scope: $scope, title: $title, private: $private, discusses: $discusses, documentId: $documentId)';
 }
 
 
@@ -1797,7 +1798,7 @@ abstract mixin class $QueryChatCreatedCopyWith<$Res> implements $QueryChatEventD
   factory $QueryChatCreatedCopyWith(QueryChatCreated value, $Res Function(QueryChatCreated) _then) = _$QueryChatCreatedCopyWithImpl;
 @useResult
 $Res call({
- QueryScope scope, String title, bool private, ChangeItem? discusses
+ QueryScope scope, String title, bool private, ChangeItem? discusses,@JsonKey(includeIfNull: false) String? documentId
 });
 
 
@@ -1814,13 +1815,14 @@ class _$QueryChatCreatedCopyWithImpl<$Res>
 
 /// Create a copy of QueryChatEventData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? scope = null,Object? title = null,Object? private = null,Object? discusses = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? scope = null,Object? title = null,Object? private = null,Object? discusses = freezed,Object? documentId = freezed,}) {
   return _then(QueryChatCreated(
 scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
 as QueryScope,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,private: null == private ? _self.private : private // ignore: cast_nullable_to_non_nullable
 as bool,discusses: freezed == discusses ? _self.discusses : discusses // ignore: cast_nullable_to_non_nullable
-as ChangeItem?,
+as ChangeItem?,documentId: freezed == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

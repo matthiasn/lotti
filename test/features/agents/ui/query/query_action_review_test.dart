@@ -19,6 +19,7 @@ import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_writing_controls.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
 import 'package:lotti/features/agents/ui/query/query_action_review.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
@@ -910,6 +911,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Picks the one model on offer, from the card's row on how it is written.
+  Future<void> chooseWriter(WidgetTester tester) async {
+    await tester.tap(find.byKey(DocumentWritingControlsKeys.row));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(DocumentWritingControlsKeys.modelField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Writer Pro').last);
+    await tester.pumpAndSettle();
+    Navigator.of(
+      tester.element(find.byType(DocumentWritingControls)),
+    ).pop();
+    await tester.pumpAndSettle();
+  }
+
   ChangeSetEntity setOf(List<ChangeItem> items) => AgentDomainEntity.changeSet(
     id: 'query-chat:question:actions',
     agentId: 'agent',
@@ -934,11 +949,8 @@ void main() {
 
       // The skill names no model and the task resolves no profile: the user
       // picks one first.
-      await tester.tap(find.text('Choose a model'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Writer Pro').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await chooseWriter(tester);
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pumpAndSettle();
 
       final choices =
@@ -1046,7 +1058,7 @@ void main() {
       );
       expect(find.byType(DocumentProposalCard), findsOneWidget);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pumpAndSettle();
 
       expect(documents.applied.single.newTitle, 'Roll-call fix prompt');
@@ -1118,12 +1130,9 @@ void main() {
           choices: any(named: 'choices'),
         ),
       ).thenAnswer((_) => writing.future);
-      await tester.tap(find.text('Choose a model'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Writer Pro').last);
-      await tester.pumpAndSettle();
+      await chooseWriter(tester);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pump();
       // The call is on record before it runs: an app dying now finds it.
       expect(await drafts.outcomeUnknown(effectKey), isTrue);
@@ -1202,11 +1211,8 @@ void main() {
     }
 
     Future<void> pickModelAndGenerate(WidgetTester tester) async {
-      await tester.tap(find.text('Choose a model'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Writer Pro').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await chooseWriter(tester);
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pumpAndSettle();
     }
 
@@ -1294,12 +1300,9 @@ void main() {
           ),
         ],
       );
-      await tester.tap(find.text('Choose a model'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Writer Pro').last);
-      await tester.pumpAndSettle();
+      await chooseWriter(tester);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pumpAndSettle();
 
       final writing = ProviderScope.containerOf(

@@ -135,7 +135,7 @@ What the document holds, in one or two plain sentences, for a list of documents.
 One or two sentences on what the document says.
 
 ## Document
-The complete document, ready to copy. A skill whose instructions call this section "## Prompt" may keep that heading.''';
+The complete document, ready to copy. A skill whose instructions call this section "## Prompt" may keep that heading. Write each point the request leaves open as a line of its own, as a short question, starting with "> [!question] ". Never decide it yourself, and write none when nothing is open.''';
 
 /// The id of [documentSummarySkill].
 const documentSummarySkillId = 'skill-doc-summary-001';

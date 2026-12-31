@@ -5340,6 +5340,113 @@
       }
     }
   },
+  "documentAskClearLine": "Let go of this line",
+  "@documentAskClearLine": {
+    "description": "Document page, the field that asks for a change: Let go of this line"
+  },
+  "documentAskFailed": "That did not work. Your words are still in the field.",
+  "@documentAskFailed": {
+    "description": "Document page, the field that asks for a change: That did not work. Your words are still in the field."
+  },
+  "documentAskHint": "Tap a line or ask for a change",
+  "@documentAskHint": {
+    "description": "Document page, the field that asks for a change: Tap a line or ask for a change"
+  },
+  "documentAskLineHint": "What should change here?",
+  "@documentAskLineHint": {
+    "description": "Document page, the field that asks for a change: What should change here?"
+  },
+  "documentChangeHide": "Hide the marks",
+  "@documentChangeHide": {
+    "description": "Document page, beside Undo: takes away the marks on a change that has been made."
+  },
+  "documentChangeRunning": "{model} is working on it",
+  "@documentChangeRunning": {
+    "description": "Document page and chat, about a change a model just made: {model} is working on it",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "documentChangeSee": "See the change",
+  "@documentChangeSee": {
+    "description": "Document page and chat, about a change a model just made: See the change"
+  },
+  "documentChangeTakenBack": "Taken back",
+  "@documentChangeTakenBack": {
+    "description": "Document page and chat, about a change a model just made: Taken back"
+  },
+  "documentChangeUndoFailed": "The document has changed since. Go back in Versions instead.",
+  "@documentChangeUndoFailed": {
+    "description": "Document page and chat, about a change a model just made: The document has changed since. Go back in Versions instead."
+  },
+  "documentChatAbout": "About {title}",
+  "@documentChatAbout": {
+    "description": "Chat about a document: About {title}",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentChatAboutTask": "Talk about the whole task instead",
+  "@documentChatAboutTask": {
+    "description": "Chat about a document: Talk about the whole task instead"
+  },
+  "documentChatOpen": "Chat about this document",
+  "@documentChatOpen": {
+    "description": "Chat about a document: Chat about this document"
+  },
+  "documentChatOpenDocument": "Open it",
+  "@documentChatOpenDocument": {
+    "description": "Opens the document that was just written"
+  },
+  "documentChatWritten": "“{title}” is written.",
+  "@documentChatWritten": {
+    "description": "Said in the chat once the document it was about has been written",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentDecide": "Decide",
+  "@documentDecide": {
+    "description": "Document page, next to a question the text leaves open: Decide"
+  },
+  "documentDecideMessage": "Let’s decide this.",
+  "@documentDecideMessage": {
+    "description": "Document page, next to a question the text leaves open: Let’s decide this."
+  },
+  "documentEditBold": "Bold",
+  "@documentEditBold": {
+    "description": "Document page while it is typed in: Bold"
+  },
+  "documentEditDiscard": "Discard",
+  "@documentEditDiscard": {
+    "description": "Document page while it is typed in: Discard"
+  },
+  "documentEditDiscardMessage": "What you typed since you opened the editor is lost. The document stays as it was.",
+  "@documentEditDiscardMessage": {
+    "description": "Document page while it is typed in: What you typed since you opened the editor is lost. The document stays as it was."
+  },
+  "documentEditDiscardTitle": "Discard your changes?",
+  "@documentEditDiscardTitle": {
+    "description": "Document page while it is typed in: Discard your changes?"
+  },
+  "documentEditDone": "Done",
+  "@documentEditDone": {
+    "description": "Document page while it is typed in: Done"
+  },
+  "documentEditHeading": "Heading",
+  "@documentEditHeading": {
+    "description": "Document page while it is typed in: Heading"
+  },
+  "documentEditList": "List",
+  "@documentEditList": {
+    "description": "Document page while it is typed in: List"
+  },
   "documentHistoryAddedSources": "Added from {count, plural, =1{1 entry} other{{count} entries}}",
   "@documentHistoryAddedSources": {
     "description": "History row of a report: how many recordings, notes or photos this version took in.",
@@ -5415,26 +5522,25 @@
   "@documentHistoryUnchanged": {
     "description": "History row: this version has the same text as the one before it."
   },
+  "documentNewNeedHint": "Say it in a sentence: a letter, a spec, meeting notes.",
+  "@documentNewNeedHint": {
+    "description": "Under “What do you need?” in the empty chat a new document starts in"
+  },
+  "documentNewNeedLabel": "What do you need?",
+  "@documentNewNeedLabel": {
+    "description": "Chat opened to have a new document written: What do you need?"
+  },
+  "documentOpenQuestion": "Open question",
+  "@documentOpenQuestion": {
+    "description": "Document page, above a point the text leaves open for the user to decide."
+  },
   "documentProposalChooseModel": "Choose a model",
   "@documentProposalChooseModel": {
     "description": "Shown when no model resolves for a proposed document"
   },
-  "documentProposalChooseSkill": "Choose a skill",
+  "documentProposalChooseSkill": "Choose a kind",
   "@documentProposalChooseSkill": {
     "description": "Shown when a proposed document has no writing skill chosen yet"
-  },
-  "documentProposalCostNote": "Generate runs one writing call with this model, which may cost money.",
-  "@documentProposalCostNote": {
-    "description": "Note under the Generate button of a proposed document"
-  },
-  "documentProposalDefaultModel": "{model} · default",
-  "@documentProposalDefaultModel": {
-    "description": "The model a proposed document writes with when the user picks none; {model} is its name",
-    "placeholders": {
-      "model": {
-        "type": "String"
-      }
-    }
   },
   "documentProposalDefaultValue": "{value} · default",
   "@documentProposalDefaultValue": {
@@ -5462,17 +5568,13 @@
   "@documentProposalDismiss": {
     "description": "Button that rejects a proposed document"
   },
-  "documentProposalDraftSaved": "The text is already written. Generate saves it to the task, with no new writing call.",
+  "documentProposalDraftSaved": "The text is already written. It only has to be saved to the task, with no new writing call.",
   "@documentProposalDraftSaved": {
     "description": "Shown on a proposed document whose text was written and saved but not yet stored; Generate then stores it without paying again"
   },
-  "documentProposalFailed": "The document could not be written. Check the skill and the model, then try again.",
+  "documentProposalFailed": "The document could not be written. Check how it is written, then try again.",
   "@documentProposalFailed": {
     "description": "Error toast when generating a proposed document failed"
-  },
-  "documentProposalGenerate": "Generate",
-  "@documentProposalGenerate": {
-    "description": "Button that starts the writing call of a proposed document"
   },
   "documentProposalImageLabel": "Image {number}",
   "@documentProposalImageLabel": {
@@ -5492,29 +5594,20 @@
       }
     }
   },
-  "documentProposalOutcomeUnknown": "The last attempt stopped before its text was saved. Generating again may cost money again.",
+  "documentProposalOpenQuestions": "{count, plural, =1{One question is still open.} other{{count} questions are still open.}}",
+  "@documentProposalOpenQuestions": {
+    "description": "Proposed document, by count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentProposalOutcomeUnknown": "The last attempt stopped before its text was saved. Writing it again may cost money again.",
   "@documentProposalOutcomeUnknown": {
     "description": "Warning on a proposed document whose earlier writing call was interrupted before its text was saved"
   },
-  "documentProposalRunsInCloud": "Sent to {provider} to write",
-  "@documentProposalRunsInCloud": {
-    "description": "Under the model on a proposed document's review card, when the task is sent to a cloud provider",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "documentProposalRunsLocally": "Runs on this device with {provider}",
-  "@documentProposalRunsLocally": {
-    "description": "Under the model on a proposed document's review card, when the model's provider runs on this device",
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "documentProposalSkillLabel": "Writing skill",
+  "documentProposalSkillLabel": "Kind of document",
   "@documentProposalSkillLabel": {
     "description": "Label of the writing skill choice on a proposed document"
   },
@@ -5534,17 +5627,25 @@
   "@documentProposalSourcePullRequests": {
     "description": "A proposed document's review card: switch for reading the task's pull requests (specs)"
   },
-  "documentProposalSourcesAlways": "Always reads this task and its log.",
+  "documentProposalSourcesAlways": "This task and its log are always read.",
   "@documentProposalSourcesAlways": {
     "description": "Under 'Sources' on a document's writing controls: the task itself is always read, so it is no choice"
   },
-  "documentProposalSourcesLabel": "Sources",
+  "documentProposalSourcesLabel": "What it reads",
   "@documentProposalSourcesLabel": {
     "description": "Label over what a proposed document is written from"
+  },
+  "documentProposalSuggested": "Suggested",
+  "@documentProposalSuggested": {
+    "description": "Proposed document: Suggested"
   },
   "documentProposalThinkingHint": "Higher levels think longer: better answers, but slower and costlier.",
   "@documentProposalThinkingHint": {
     "description": "One line under a proposed document's thinking level: what a higher level costs"
+  },
+  "documentProposalWrite": "Write it",
+  "@documentProposalWrite": {
+    "description": "Proposed document: Write it"
   },
   "documentProposalWritten": "Document written",
   "@documentProposalWritten": {
@@ -5557,10 +5658,6 @@
   "documentReviewAfter": "After",
   "@documentReviewAfter": {
     "description": "Column head of a side-by-side document review: the version under review."
-  },
-  "documentReviewAgentWrote": "The agent wrote this version",
-  "@documentReviewAgentWrote": {
-    "description": "Notice on a task document's page while the version it shows was written by the task agent, beside the button that shows what it changed."
   },
   "documentReviewAskForChanges": "Ask for changes",
   "@documentReviewAskForChanges": {
@@ -5602,9 +5699,9 @@
       }
     }
   },
-  "documentReviewOpen": "Review changes",
+  "documentReviewOpen": "Show side by side",
   "@documentReviewOpen": {
-    "description": "Button beside the notice on a document page that opens the agent's draft side by side with the current version."
+    "description": "Versions of a document, on a wide window: lays the open version beside the one it was written over."
   },
   "documentReviewRemoved": "Removed in this version",
   "@documentReviewRemoved": {
@@ -5779,9 +5876,66 @@
   "@documentSkillWriteYourself": {
     "description": "The first choice of a new document's writing skill: no skill, the user types the text"
   },
-  "documentSkillWriteYourselfHint": "No writing call: you type the text",
-  "@documentSkillWriteYourselfHint": {
-    "description": "Under 'Write it yourself' in the writing-skill picker"
+  "documentVersionGoBack": "Go back to this version",
+  "@documentVersionGoBack": {
+    "description": "Versions of a document: Go back to this version"
+  },
+  "documentVersionYouAsked": "You asked: “{text}”",
+  "@documentVersionYouAsked": {
+    "description": "Versions of a document: You asked: “{text}”",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "documentVersionYouChanged": "{count, plural, =1{You changed 1 paragraph.} other{You changed {count} paragraphs.}}",
+  "@documentVersionYouChanged": {
+    "description": "Versions of a document, by count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentVersionYouRenamed": "You changed the title.",
+  "@documentVersionYouRenamed": {
+    "description": "Versions of a document: You changed the title."
+  },
+  "documentWriterUnnamed": "The model",
+  "@documentWriterUnnamed": {
+    "description": "Stands for the model's name at the start of a sentence such as 'The model is working on it', while its name is not known"
+  },
+  "documentWritingHow": "How it is written",
+  "@documentWritingHow": {
+    "description": "How a proposed document gets written: How it is written"
+  },
+  "documentWritingReads": "{count, plural, =0{reads this task} =1{reads this task and 1 other source} other{reads this task and {count} other sources}}",
+  "@documentWritingReads": {
+    "description": "How a proposed document gets written, by count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentWritingRunning": "{model} is writing",
+  "@documentWritingRunning": {
+    "description": "How a proposed document gets written: {model} is writing",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "documentWritingWriter": "{model} writes it",
+  "@documentWritingWriter": {
+    "description": "A proposed document, the row that says which model writes it. {model} is the model's name.",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
   },
   "doneButton": "Done",
   "downloadSizeMegabytes": "{megabytes} MB",
@@ -10921,6 +11075,48 @@
   "modalityTextDescription": "Text-based content and processing",
   "modalityTextName": "Text",
   "modelAddPageTitle": "Add Model",
+  "modelChoiceAnswerer": "Who answers?",
+  "@modelChoiceAnswerer": {
+    "description": "Choosing the model for one job: Who answers?"
+  },
+  "modelChoiceAnswers": "{model} answers",
+  "@modelChoiceAnswers": {
+    "description": "Under a chat's field: which model answers there. {model} is its name.",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "modelChoiceInTheCloud": "In the cloud",
+  "@modelChoiceInTheCloud": {
+    "description": "Choosing the model for one job: In the cloud"
+  },
+  "modelChoiceOnThisDevice": "On this device",
+  "@modelChoiceOnThisDevice": {
+    "description": "Choosing the model for one job: On this device"
+  },
+  "modelChoiceRunsHere": "runs on this device",
+  "@modelChoiceRunsHere": {
+    "description": "Beside a model that runs on the device itself, where a cloud model reads \"sent to …\". Starts in lower case: it also follows other words."
+  },
+  "modelChoiceSentTo": "sent to {provider}",
+  "@modelChoiceSentTo": {
+    "description": "Choosing the model for one job: sent to {provider}",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "modelChoiceUsual": "your usual model",
+  "@modelChoiceUsual": {
+    "description": "Choosing the model for one job: your usual model"
+  },
+  "modelChoiceWriter": "Who writes it?",
+  "@modelChoiceWriter": {
+    "description": "Choosing the model for one job: Who writes it?"
+  },
   "modelEditBackTooltip": "Back",
   "modelEditDescriptionHint": "Describe this model",
   "modelEditDescriptionLabel": "Description",
@@ -15204,7 +15400,7 @@
   "@taskDocumentsAddAction": {
     "description": "Add-sheet row on a task that creates a markdown document."
   },
-  "taskDocumentsAddActionHint": "Adds a markdown document you can revise and copy out.",
+  "taskDocumentsAddActionHint": "Say what you need in the chat, or write it yourself.",
   "@taskDocumentsAddActionHint": {
     "description": "Subtitle of the add-sheet row that creates a task document."
   },
@@ -15216,22 +15412,13 @@
   "@taskDocumentsCopied": {
     "description": "Toast after a document's markdown was copied."
   },
-  "taskDocumentsCopy": "Copy markdown",
+  "taskDocumentsCopy": "Copy as Markdown",
   "@taskDocumentsCopy": {
     "description": "Action on a document row that copies the current version's markdown."
   },
-  "taskDocumentsCopyAction": "Copy",
-  "@taskDocumentsCopyAction": {
-    "description": "Button on a document page that copies its markdown."
-  },
-  "taskDocumentsCreated": "Created {date}",
-  "@taskDocumentsCreated": {
-    "description": "When a document was created; always shown on its row.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
+  "taskDocumentsCopyText": "Copy text",
+  "@taskDocumentsCopyText": {
+    "description": "Documents of a task: Copy text"
   },
   "taskDocumentsCurrent": "Current",
   "@taskDocumentsCurrent": {
@@ -15253,22 +15440,25 @@
   "@taskDocumentsEditAction": {
     "description": "Button on a document page that opens the editor."
   },
-  "taskDocumentsEdited": "Edited {when}",
-  "@taskDocumentsEdited": {
-    "description": "When the version a document shows was written; the placeholder is a relative age such as '12 min ago', or a date.",
-    "placeholders": {
-      "when": {
-        "type": "String"
-      }
-    }
+  "taskDocumentsEmpty": "Notes, specs, letters: write one yourself or have it written.",
+  "@taskDocumentsEmpty": {
+    "description": "Documents of a task: Notes, specs, letters: write one yourself or have it written."
   },
   "taskDocumentsGone": "This document was deleted.",
   "@taskDocumentsGone": {
     "description": "Shown on a document page whose document was deleted while it was open."
   },
-  "taskDocumentsHistory": "History",
+  "taskDocumentsHistory": "Versions",
   "@taskDocumentsHistory": {
     "description": "Button on a document page, and title of the sheet listing its versions."
+  },
+  "taskDocumentsModelUnknown": "a model that was not recorded",
+  "@taskDocumentsModelUnknown": {
+    "description": "Documents of a task: a model that was not recorded"
+  },
+  "taskDocumentsMore": "More",
+  "@taskDocumentsMore": {
+    "description": "Documents of a task: More"
   },
   "taskDocumentsNew": "New document",
   "@taskDocumentsNew": {
@@ -15277,14 +15467,6 @@
   "taskDocumentsNoText": "No text yet",
   "@taskDocumentsNoText": {
     "description": "Document row subtitle while the document has no version yet."
-  },
-  "taskDocumentsRequestHint": "Its purpose, who it is for, and anything it must include",
-  "@taskDocumentsRequestHint": {
-    "description": "Hint in the field saying what a new skill-written document should cover"
-  },
-  "taskDocumentsRequestLabel": "What should it cover?",
-  "@taskDocumentsRequestLabel": {
-    "description": "Label of the field saying what a new skill-written document should cover"
   },
   "taskDocumentsRestored": "Version restored",
   "@taskDocumentsRestored": {
@@ -15298,11 +15480,11 @@
   "@taskDocumentsRestoreStale": {
     "description": "Toast: the restore was refused because a newer version arrived while the user was looking."
   },
-  "taskDocumentsStale": "This document changed while you were editing. Save again to keep your text; the other version stays in History.",
+  "taskDocumentsStale": "This document changed while you were editing. Save again to keep your text; the other version stays in Versions.",
   "@taskDocumentsStale": {
     "description": "Editor error: the document changed on this or another device while it was being edited, so the save was refused. Saving again writes over the newer version, which stays in the history."
   },
-  "taskDocumentsTextHint": "Write in markdown",
+  "taskDocumentsTextHint": "Start writing",
   "@taskDocumentsTextHint": {
     "description": "Hint in an empty task document text field."
   },
@@ -15321,6 +15503,10 @@
   "taskDocumentsTitleLabel": "Title",
   "@taskDocumentsTitleLabel": {
     "description": "Label of a task document's title field."
+  },
+  "taskDocumentsUntitled": "Untitled",
+  "@taskDocumentsUntitled": {
+    "description": "Documents of a task: Untitled"
   },
   "taskDocumentsVersion": "v{number}",
   "@taskDocumentsVersion": {
@@ -15346,9 +15532,51 @@
       }
     }
   },
+  "taskDocumentsWrittenByModelChangedByModel": "Written by {model}, changed by {changer}",
+  "@taskDocumentsWrittenByModelChangedByModel": {
+    "description": "Documents of a task: Written by {model}, changed by {changer}",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "changer": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDocumentsWrittenByModelChangedByModelAndYou": "Written by {model}, changed by {changer} and you",
+  "@taskDocumentsWrittenByModelChangedByModelAndYou": {
+    "description": "Documents of a task: Written by {model}, changed by {changer} and you",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "changer": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDocumentsWrittenByModelEditedByYou": "Written by {model}, edited by you",
+  "@taskDocumentsWrittenByModelEditedByYou": {
+    "description": "Documents of a task: Written by {model}, edited by you",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "taskDocumentsWrittenByYou": "Written by you",
   "@taskDocumentsWrittenByYou": {
     "description": "Who wrote a document version: the user, by hand."
+  },
+  "taskDocumentsWrittenByYouChangedByModel": "Written by you, changed by {model}",
+  "@taskDocumentsWrittenByYouChangedByModel": {
+    "description": "Documents of a task: Written by you, changed by {model}",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
   },
   "taskDueDateLabel": "Due date",
   "taskDueDateWithDate": "Due: {date}",

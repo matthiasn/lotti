@@ -12204,6 +12204,144 @@ abstract class AppLocalizations {
   /// **'Remove {deviceName} from your sync account? It will be signed out and will need to be paired again before it can sync.'**
   String deviceDeleteQuestion(String deviceName);
 
+  /// Document page, the field that asks for a change: Let go of this line
+  ///
+  /// In en, this message translates to:
+  /// **'Let go of this line'**
+  String get documentAskClearLine;
+
+  /// Document page, the field that asks for a change: That did not work. Your words are still in the field.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Your words are still in the field.'**
+  String get documentAskFailed;
+
+  /// Document page, the field that asks for a change: Tap a line or ask for a change
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a line or ask for a change'**
+  String get documentAskHint;
+
+  /// Document page, the field that asks for a change: What should change here?
+  ///
+  /// In en, this message translates to:
+  /// **'What should change here?'**
+  String get documentAskLineHint;
+
+  /// Document page, beside Undo: takes away the marks on a change that has been made.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the marks'**
+  String get documentChangeHide;
+
+  /// Document page and chat, about a change a model just made: {model} is working on it
+  ///
+  /// In en, this message translates to:
+  /// **'{model} is working on it'**
+  String documentChangeRunning(String model);
+
+  /// Document page and chat, about a change a model just made: See the change
+  ///
+  /// In en, this message translates to:
+  /// **'See the change'**
+  String get documentChangeSee;
+
+  /// Document page and chat, about a change a model just made: Taken back
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get documentChangeTakenBack;
+
+  /// Document page and chat, about a change a model just made: The document has changed since. Go back in Versions instead.
+  ///
+  /// In en, this message translates to:
+  /// **'The document has changed since. Go back in Versions instead.'**
+  String get documentChangeUndoFailed;
+
+  /// Chat about a document: About {title}
+  ///
+  /// In en, this message translates to:
+  /// **'About {title}'**
+  String documentChatAbout(String title);
+
+  /// Chat about a document: Talk about the whole task instead
+  ///
+  /// In en, this message translates to:
+  /// **'Talk about the whole task instead'**
+  String get documentChatAboutTask;
+
+  /// Chat about a document: Chat about this document
+  ///
+  /// In en, this message translates to:
+  /// **'Chat about this document'**
+  String get documentChatOpen;
+
+  /// Opens the document that was just written
+  ///
+  /// In en, this message translates to:
+  /// **'Open it'**
+  String get documentChatOpenDocument;
+
+  /// Said in the chat once the document it was about has been written
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is written.'**
+  String documentChatWritten(String title);
+
+  /// Document page, next to a question the text leaves open: Decide
+  ///
+  /// In en, this message translates to:
+  /// **'Decide'**
+  String get documentDecide;
+
+  /// Document page, next to a question the text leaves open: Let’s decide this.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s decide this.'**
+  String get documentDecideMessage;
+
+  /// Document page while it is typed in: Bold
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get documentEditBold;
+
+  /// Document page while it is typed in: Discard
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get documentEditDiscard;
+
+  /// Document page while it is typed in: What you typed since you opened the editor is lost. The document stays as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed since you opened the editor is lost. The document stays as it was.'**
+  String get documentEditDiscardMessage;
+
+  /// Document page while it is typed in: Discard your changes?
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get documentEditDiscardTitle;
+
+  /// Document page while it is typed in: Done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get documentEditDone;
+
+  /// Document page while it is typed in: Heading
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get documentEditHeading;
+
+  /// Document page while it is typed in: List
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get documentEditList;
+
   /// History row of a report: how many recordings, notes or photos this version took in.
   ///
   /// In en, this message translates to:
@@ -12264,6 +12402,24 @@ abstract class AppLocalizations {
   /// **'No changes'**
   String get documentHistoryUnchanged;
 
+  /// Under “What do you need?” in the empty chat a new document starts in
+  ///
+  /// In en, this message translates to:
+  /// **'Say it in a sentence: a letter, a spec, meeting notes.'**
+  String get documentNewNeedHint;
+
+  /// Chat opened to have a new document written: What do you need?
+  ///
+  /// In en, this message translates to:
+  /// **'What do you need?'**
+  String get documentNewNeedLabel;
+
+  /// Document page, above a point the text leaves open for the user to decide.
+  ///
+  /// In en, this message translates to:
+  /// **'Open question'**
+  String get documentOpenQuestion;
+
   /// Shown when no model resolves for a proposed document
   ///
   /// In en, this message translates to:
@@ -12273,20 +12429,8 @@ abstract class AppLocalizations {
   /// Shown when a proposed document has no writing skill chosen yet
   ///
   /// In en, this message translates to:
-  /// **'Choose a skill'**
+  /// **'Choose a kind'**
   String get documentProposalChooseSkill;
-
-  /// Note under the Generate button of a proposed document
-  ///
-  /// In en, this message translates to:
-  /// **'Generate runs one writing call with this model, which may cost money.'**
-  String get documentProposalCostNote;
-
-  /// The model a proposed document writes with when the user picks none; {model} is its name
-  ///
-  /// In en, this message translates to:
-  /// **'{model} · default'**
-  String documentProposalDefaultModel(String model);
 
   /// A value a proposed document starts with when the user picks none, such as its thinking level; {value} is the value
   ///
@@ -12315,20 +12459,14 @@ abstract class AppLocalizations {
   /// Shown on a proposed document whose text was written and saved but not yet stored; Generate then stores it without paying again
   ///
   /// In en, this message translates to:
-  /// **'The text is already written. Generate saves it to the task, with no new writing call.'**
+  /// **'The text is already written. It only has to be saved to the task, with no new writing call.'**
   String get documentProposalDraftSaved;
 
   /// Error toast when generating a proposed document failed
   ///
   /// In en, this message translates to:
-  /// **'The document could not be written. Check the skill and the model, then try again.'**
+  /// **'The document could not be written. Check how it is written, then try again.'**
   String get documentProposalFailed;
-
-  /// Button that starts the writing call of a proposed document
-  ///
-  /// In en, this message translates to:
-  /// **'Generate'**
-  String get documentProposalGenerate;
 
   /// Screen-reader name of a task image offered to a document's writing call; number counts from 1
   ///
@@ -12342,28 +12480,22 @@ abstract class AppLocalizations {
   /// **'Images to show the model, up to {count}'**
   String documentProposalImagesHint(int count);
 
+  /// Proposed document, by count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One question is still open.} other{{count} questions are still open.}}'**
+  String documentProposalOpenQuestions(int count);
+
   /// Warning on a proposed document whose earlier writing call was interrupted before its text was saved
   ///
   /// In en, this message translates to:
-  /// **'The last attempt stopped before its text was saved. Generating again may cost money again.'**
+  /// **'The last attempt stopped before its text was saved. Writing it again may cost money again.'**
   String get documentProposalOutcomeUnknown;
-
-  /// Under the model on a proposed document's review card, when the task is sent to a cloud provider
-  ///
-  /// In en, this message translates to:
-  /// **'Sent to {provider} to write'**
-  String documentProposalRunsInCloud(String provider);
-
-  /// Under the model on a proposed document's review card, when the model's provider runs on this device
-  ///
-  /// In en, this message translates to:
-  /// **'Runs on this device with {provider}'**
-  String documentProposalRunsLocally(String provider);
 
   /// Label of the writing skill choice on a proposed document
   ///
   /// In en, this message translates to:
-  /// **'Writing skill'**
+  /// **'Kind of document'**
   String get documentProposalSkillLabel;
 
   /// A proposed document's review card: switch for reading the category's knowledge
@@ -12393,20 +12525,32 @@ abstract class AppLocalizations {
   /// Under 'Sources' on a document's writing controls: the task itself is always read, so it is no choice
   ///
   /// In en, this message translates to:
-  /// **'Always reads this task and its log.'**
+  /// **'This task and its log are always read.'**
   String get documentProposalSourcesAlways;
 
   /// Label over what a proposed document is written from
   ///
   /// In en, this message translates to:
-  /// **'Sources'**
+  /// **'What it reads'**
   String get documentProposalSourcesLabel;
+
+  /// Proposed document: Suggested
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get documentProposalSuggested;
 
   /// One line under a proposed document's thinking level: what a higher level costs
   ///
   /// In en, this message translates to:
   /// **'Higher levels think longer: better answers, but slower and costlier.'**
   String get documentProposalThinkingHint;
+
+  /// Proposed document: Write it
+  ///
+  /// In en, this message translates to:
+  /// **'Write it'**
+  String get documentProposalWrite;
 
   /// Toast after a proposed document was written; its action copies the text
   ///
@@ -12425,12 +12569,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After'**
   String get documentReviewAfter;
-
-  /// Notice on a task document's page while the version it shows was written by the task agent, beside the button that shows what it changed.
-  ///
-  /// In en, this message translates to:
-  /// **'The agent wrote this version'**
-  String get documentReviewAgentWrote;
 
   /// Button in a document review that opens the task's chat, to ask the agent to change its draft.
   ///
@@ -12462,10 +12600,10 @@ abstract class AppLocalizations {
   /// **'Not in v{number}'**
   String documentReviewNotInVersion(int number);
 
-  /// Button beside the notice on a document page that opens the agent's draft side by side with the current version.
+  /// Versions of a document, on a wide window: lays the open version beside the one it was written over.
   ///
   /// In en, this message translates to:
-  /// **'Review changes'**
+  /// **'Show side by side'**
   String get documentReviewOpen;
 
   /// Screen-reader label of a review row whose paragraph the version under review dropped.
@@ -12696,11 +12834,59 @@ abstract class AppLocalizations {
   /// **'Write it yourself'**
   String get documentSkillWriteYourself;
 
-  /// Under 'Write it yourself' in the writing-skill picker
+  /// Versions of a document: Go back to this version
   ///
   /// In en, this message translates to:
-  /// **'No writing call: you type the text'**
-  String get documentSkillWriteYourselfHint;
+  /// **'Go back to this version'**
+  String get documentVersionGoBack;
+
+  /// Versions of a document: You asked: “{text}”
+  ///
+  /// In en, this message translates to:
+  /// **'You asked: “{text}”'**
+  String documentVersionYouAsked(String text);
+
+  /// Versions of a document, by count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You changed 1 paragraph.} other{You changed {count} paragraphs.}}'**
+  String documentVersionYouChanged(int count);
+
+  /// Versions of a document: You changed the title.
+  ///
+  /// In en, this message translates to:
+  /// **'You changed the title.'**
+  String get documentVersionYouRenamed;
+
+  /// Stands for the model's name at the start of a sentence such as 'The model is working on it', while its name is not known
+  ///
+  /// In en, this message translates to:
+  /// **'The model'**
+  String get documentWriterUnnamed;
+
+  /// How a proposed document gets written: How it is written
+  ///
+  /// In en, this message translates to:
+  /// **'How it is written'**
+  String get documentWritingHow;
+
+  /// How a proposed document gets written, by count
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{reads this task} =1{reads this task and 1 other source} other{reads this task and {count} other sources}}'**
+  String documentWritingReads(int count);
+
+  /// How a proposed document gets written: {model} is writing
+  ///
+  /// In en, this message translates to:
+  /// **'{model} is writing'**
+  String documentWritingRunning(String model);
+
+  /// A proposed document, the row that says which model writes it. {model} is the model's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} writes it'**
+  String documentWritingWriter(String model);
 
   /// No description provided for @doneButton.
   ///
@@ -22891,6 +23077,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Model'**
   String get modelAddPageTitle;
+
+  /// Choosing the model for one job: Who answers?
+  ///
+  /// In en, this message translates to:
+  /// **'Who answers?'**
+  String get modelChoiceAnswerer;
+
+  /// Under a chat's field: which model answers there. {model} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} answers'**
+  String modelChoiceAnswers(String model);
+
+  /// Choosing the model for one job: In the cloud
+  ///
+  /// In en, this message translates to:
+  /// **'In the cloud'**
+  String get modelChoiceInTheCloud;
+
+  /// Choosing the model for one job: On this device
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get modelChoiceOnThisDevice;
+
+  /// Beside a model that runs on the device itself, where a cloud model reads "sent to …". Starts in lower case: it also follows other words.
+  ///
+  /// In en, this message translates to:
+  /// **'runs on this device'**
+  String get modelChoiceRunsHere;
+
+  /// Choosing the model for one job: sent to {provider}
+  ///
+  /// In en, this message translates to:
+  /// **'sent to {provider}'**
+  String modelChoiceSentTo(String provider);
+
+  /// Choosing the model for one job: your usual model
+  ///
+  /// In en, this message translates to:
+  /// **'your usual model'**
+  String get modelChoiceUsual;
+
+  /// Choosing the model for one job: Who writes it?
+  ///
+  /// In en, this message translates to:
+  /// **'Who writes it?'**
+  String get modelChoiceWriter;
 
   /// No description provided for @modelEditBackTooltip.
   ///
@@ -33740,7 +33974,7 @@ abstract class AppLocalizations {
   /// Subtitle of the add-sheet row that creates a task document.
   ///
   /// In en, this message translates to:
-  /// **'Adds a markdown document you can revise and copy out.'**
+  /// **'Say what you need in the chat, or write it yourself.'**
   String get taskDocumentsAddActionHint;
 
   /// Tooltip of the × on a document that is open beside its task on desktop. Closes the document, not the task.
@@ -33758,20 +33992,14 @@ abstract class AppLocalizations {
   /// Action on a document row that copies the current version's markdown.
   ///
   /// In en, this message translates to:
-  /// **'Copy markdown'**
+  /// **'Copy as Markdown'**
   String get taskDocumentsCopy;
 
-  /// Button on a document page that copies its markdown.
+  /// Documents of a task: Copy text
   ///
   /// In en, this message translates to:
-  /// **'Copy'**
-  String get taskDocumentsCopyAction;
-
-  /// When a document was created; always shown on its row.
-  ///
-  /// In en, this message translates to:
-  /// **'Created {date}'**
-  String taskDocumentsCreated(String date);
+  /// **'Copy text'**
+  String get taskDocumentsCopyText;
 
   /// Marks the version a document shows in its version history.
   ///
@@ -33803,11 +34031,11 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get taskDocumentsEditAction;
 
-  /// When the version a document shows was written; the placeholder is a relative age such as '12 min ago', or a date.
+  /// Documents of a task: Notes, specs, letters: write one yourself or have it written.
   ///
   /// In en, this message translates to:
-  /// **'Edited {when}'**
-  String taskDocumentsEdited(String when);
+  /// **'Notes, specs, letters: write one yourself or have it written.'**
+  String get taskDocumentsEmpty;
 
   /// Shown on a document page whose document was deleted while it was open.
   ///
@@ -33818,8 +34046,20 @@ abstract class AppLocalizations {
   /// Button on a document page, and title of the sheet listing its versions.
   ///
   /// In en, this message translates to:
-  /// **'History'**
+  /// **'Versions'**
   String get taskDocumentsHistory;
+
+  /// Documents of a task: a model that was not recorded
+  ///
+  /// In en, this message translates to:
+  /// **'a model that was not recorded'**
+  String get taskDocumentsModelUnknown;
+
+  /// Documents of a task: More
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get taskDocumentsMore;
 
   /// Title of the editor for a new task document, and the section's add button label.
   ///
@@ -33832,18 +34072,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No text yet'**
   String get taskDocumentsNoText;
-
-  /// Hint in the field saying what a new skill-written document should cover
-  ///
-  /// In en, this message translates to:
-  /// **'Its purpose, who it is for, and anything it must include'**
-  String get taskDocumentsRequestHint;
-
-  /// Label of the field saying what a new skill-written document should cover
-  ///
-  /// In en, this message translates to:
-  /// **'What should it cover?'**
-  String get taskDocumentsRequestLabel;
 
   /// Toast after an older version was restored.
   ///
@@ -33866,13 +34094,13 @@ abstract class AppLocalizations {
   /// Editor error: the document changed on this or another device while it was being edited, so the save was refused. Saving again writes over the newer version, which stays in the history.
   ///
   /// In en, this message translates to:
-  /// **'This document changed while you were editing. Save again to keep your text; the other version stays in History.'**
+  /// **'This document changed while you were editing. Save again to keep your text; the other version stays in Versions.'**
   String get taskDocumentsStale;
 
   /// Hint in an empty task document text field.
   ///
   /// In en, this message translates to:
-  /// **'Write in markdown'**
+  /// **'Start writing'**
   String get taskDocumentsTextHint;
 
   /// Label of a task document's markdown text field.
@@ -33899,6 +34127,12 @@ abstract class AppLocalizations {
   /// **'Title'**
   String get taskDocumentsTitleLabel;
 
+  /// Documents of a task: Untitled
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get taskDocumentsUntitled;
+
   /// Short label of a document version number, e.g. v3.
   ///
   /// In en, this message translates to:
@@ -33917,11 +34151,41 @@ abstract class AppLocalizations {
   /// **'Written by {model}'**
   String taskDocumentsWrittenByModel(String model);
 
+  /// Documents of a task: Written by {model}, changed by {changer}
+  ///
+  /// In en, this message translates to:
+  /// **'Written by {model}, changed by {changer}'**
+  String taskDocumentsWrittenByModelChangedByModel(
+    String model,
+    String changer,
+  );
+
+  /// Documents of a task: Written by {model}, changed by {changer} and you
+  ///
+  /// In en, this message translates to:
+  /// **'Written by {model}, changed by {changer} and you'**
+  String taskDocumentsWrittenByModelChangedByModelAndYou(
+    String model,
+    String changer,
+  );
+
+  /// Documents of a task: Written by {model}, edited by you
+  ///
+  /// In en, this message translates to:
+  /// **'Written by {model}, edited by you'**
+  String taskDocumentsWrittenByModelEditedByYou(String model);
+
   /// Who wrote a document version: the user, by hand.
   ///
   /// In en, this message translates to:
   /// **'Written by you'**
   String get taskDocumentsWrittenByYou;
+
+  /// Documents of a task: Written by you, changed by {model}
+  ///
+  /// In en, this message translates to:
+  /// **'Written by you, changed by {model}'**
+  String taskDocumentsWrittenByYouChangedByModel(String model);
 
   /// No description provided for @taskDueDateLabel.
   ///

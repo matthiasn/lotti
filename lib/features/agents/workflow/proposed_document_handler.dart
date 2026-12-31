@@ -151,6 +151,7 @@ Future<ToolExecutionResult> applyProposedDocument({
         :final skillId,
         :final skillRevision,
         :final sources,
+        :final modelId,
       ):
         if (markdown.trim().isEmpty) {
           return const ToolExecutionResult(
@@ -167,6 +168,7 @@ Future<ToolExecutionResult> applyProposedDocument({
           skillId: skillId,
           skillRevision: skillRevision,
           sources: sources,
+          modelId: modelId,
         );
         try {
           await drafts.save(key, draft);
@@ -190,6 +192,7 @@ Future<ToolExecutionResult> applyProposedDocument({
     oneLiner: draft.oneLiner,
     skillRevision: draft.skillRevision,
     sources: draft.sources,
+    modelId: draft.modelId,
     documentUuidV5Input: effect.entityInput(taskDocumentEffectRole),
     versionUuidV5Input: proposedVersionInput(effect, draft.draftId),
     firstDraft: true,

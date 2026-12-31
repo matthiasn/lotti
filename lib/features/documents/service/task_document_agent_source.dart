@@ -127,6 +127,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
         oneLiner: oneLiner,
         skillRevision: skillRevision,
         sources: sources,
+        modelId: modelId,
       );
       return kept == null
           ? const TaskDocumentApplyRefused(

@@ -197,9 +197,9 @@ abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
     /// stored.
     List<String>? sources,
 
-    /// The model that wrote the text, by its provider's id for it. Set only on
-    /// a version the agent wrote while it ran or answered; one with a writing
-    /// call of its own has that call's usage record, which names the model.
+    /// The model that wrote the text, by its provider's id for it. Null on a
+    /// version the user wrote, and on one a writing call wrote before the
+    /// version kept its model: that call's usage record names it.
     @JsonKey(includeIfNull: false) String? modelId,
 
     /// The document's title from this version on, on one that changed it.

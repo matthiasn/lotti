@@ -11,6 +11,7 @@ import 'package:lotti/features/agents/query/query_text_inference.dart';
 import 'package:lotti/features/agents/time_entry_datetime.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
+import 'package:lotti/features/agents/tools/task_document_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
 import 'package:lotti/features/agents/workflow/change_set_builder.dart';
 
@@ -184,7 +185,11 @@ class QueryTaskActionPlanner {
       'the task that this chat was opened to talk through: ask what is '
       'open about it, or, when nothing is, say so in a sentence and ask '
       'what the user wants different. Once that is settled, propose_document '
-      'with the whole new request; it replaces the earlier proposal. Resolve '
+      'with the whole new request; it replaces the earlier proposal. '
+      'A line of a document that starts with "> [!question]" is a point left '
+      'open there. Asked to decide it, ask that very point with its options; '
+      'once it is answered, write the version that says what was decided in '
+      "the line's place. Resolve "
       'relative dates using currentTime; time-entry arguments use local ISO '
       'timestamps WITHOUT a timezone suffix. Only use supplied IDs. A '
       'create_follow_up_task may be followed by migrate_checklist_items with '
@@ -198,6 +203,7 @@ class QueryTaskActionPlanner {
       'the user language, never naming a skill, a tool or an id", "actions":[{"name":"tool name",'
       ' "arguments":{},"summary":"short description of the exact change"}],'
       ' "clarification":null}. '
+      'When an action writes a document, answer is its changeSummary. '
       'When answer asks the user something, return empty actions and '
       '"clarification":{"options":[],"forDocument":false}: options are two '
       'or three short replies the user can tap, each a complete answer to '
@@ -214,11 +220,29 @@ class QueryTaskActionPlanner {
       'plainly about something else and asks for no change, return '
       '"subjectChanged":true with an empty answer and empty actions.';
 
-  /// Plans [question]. [replying] when it follows a clarification, which is
-  /// the only time a plan may report `subjectChanged`; [discussed] is the
-  /// document proposal the chat was opened to talk through. [saidHere]
-  /// names the notes that are this conversation's own lines, which it
-  /// carries already.
+  /// Added in a chat about one document.
+  static const _aboutDocument =
+      ' aboutDocumentId is the document this conversation is about. A request '
+      'changes that one with write_document_version, unless it names another '
+      'or plainly means one just written here. '
+      'A message that opens with a quoted line is about that line: change it, '
+      'and elsewhere only what it makes wrong. Asked something about the '
+      'document, answer from its text and return no action. When the message '
+      'is plainly about neither the document nor a change, return '
+      '"subjectChanged":true with an empty answer and empty actions.';
+
+  static const _startsDocument =
+      ' This conversation was opened to have a new document written for the '
+      'task: the message says what is needed, however briefly. When something '
+      'only the user knows would change the text, ask that one thing first, '
+      'with options. Otherwise propose_document.';
+
+  /// Plans [question]. Only a message that [replying] says follows a
+  /// clarification, or one in a chat about document [documentId], may come
+  /// back as `subjectChanged`; [discussed] is the document proposal the chat
+  /// was opened to talk through, and [startsDocument] says it was opened for a
+  /// new one. [saidHere] names the notes that are this conversation's own
+  /// lines, which it carries already.
   Future<QueryTaskPlan> plan({
     required QueryTaskActionContext context,
     required String question,
@@ -226,10 +250,22 @@ class QueryTaskActionPlanner {
     required QueryCancellation cancellation,
     bool replying = false,
     ChangeItem? discussed,
+    bool startsDocument = false,
+    String? documentId,
     Set<String> saidHere = const {},
     int maxInputBytes = 64000,
   }) async {
-    final prompt = replying ? '$system$_replying' : system;
+    // One that was deleted since is no longer what the chat is about.
+    final about = context.documents?.containsKey(documentId) ?? false
+        ? documentId
+        : null;
+    final mayChangeSubject = replying || about != null;
+    final prompt = [
+      system,
+      if (replying) _replying,
+      if (startsDocument && about == null) _startsDocument,
+      if (about != null) _aboutDocument,
+    ].join();
     final input = <String, Object?>{
       'taskContext': context.input,
       'tools': [
@@ -296,6 +332,7 @@ class QueryTaskActionPlanner {
             },
       ],
       if (discussed != null) 'discussedDocument': discussed.args,
+      'aboutDocumentId': ?about,
       'conversation': conversation,
       'question': question,
     };
@@ -312,6 +349,7 @@ class QueryTaskActionPlanner {
       input,
       context.documents,
       prompt,
+      first: about,
       maxInputBytes: maxInputBytes,
     );
     for (var attempt = 0; ; attempt++) {
@@ -326,7 +364,7 @@ class QueryTaskActionPlanner {
           input: input,
           cancellation: cancellation,
         );
-        if (replying && result['subjectChanged'] == true) {
+        if (mayChangeSubject && result['subjectChanged'] == true) {
           return (
             text: '',
             items: const <ChangeItem>[],
@@ -433,8 +471,9 @@ class QueryTaskActionPlanner {
 
   /// Lists the task's [documents] in [input] by id, title and version, each
   /// with its text while the texts fit in what [maxInputBytes] leaves —
-  /// oldest first, a text that does not fit marked as omitted. Listing stops
-  /// at the first document whose entry does not fit even without its text —
+  /// [first] before the others, which stand oldest first, a text that does not
+  /// fit marked as omitted. Listing stops at the first document whose entry
+  /// does not fit even without its text —
   /// a title can be any length — and `documentsOmitted` counts the rest, so
   /// many documents or one long title never fail the task's chat. Returns
   /// the ids whose text the model is given: only those may be revised.
@@ -443,6 +482,7 @@ class QueryTaskActionPlanner {
     Map<String, TaskDocumentText>? documents,
     String prompt, {
     required int maxInputBytes,
+    String? first,
   }) {
     if (documents == null) return const {};
     final listed = <Map<String, Object?>>[];
@@ -453,7 +493,10 @@ class QueryTaskActionPlanner {
         _omittedNoteBytes -
         QueryTextInference.requestBytes(prompt, input);
     final supplied = <String>{};
-    for (final document in documents.values) {
+    for (final document in [
+      ?documents[first],
+      ...documents.values.where((document) => document.summary.id != first),
+    ]) {
       final summary = document.summary;
       final entry = <String, Object?>{
         'id': summary.id,
@@ -667,6 +710,7 @@ class QueryTaskActionPlanner {
     return {
       'newTitle': (args['newTitle'] as String).trim(),
       'request': (args['request'] as String).trim(),
+      'openQuestions': ?proposedOpenQuestions(args),
       if (isSupplied) 'skillId': skillId,
     };
   }
