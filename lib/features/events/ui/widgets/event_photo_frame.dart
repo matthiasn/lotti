@@ -64,9 +64,6 @@ class _EventPhotoFrameState extends State<EventPhotoFrame> {
   /// As much of the photo as it takes for its smallest window to be sharp.
   static const _longest = 3600;
 
-  /// How far off a corner still is on it.
-  static const double _reach = 28;
-
   ui.Image? _photo;
   bool _hasFailed = false;
 
@@ -203,13 +200,15 @@ class _EventPhotoFrameState extends State<EventPhotoFrame> {
     _start = details.localFocalPoint;
     _corner = Offset.zero;
     if (details.pointerCount > 1) return;
+    // How far off a corner still is on it.
+    final reach = context.designTokens.spacing.step7;
     for (final (at, corner) in [
       (frame.topLeft, const Offset(-1, -1)),
       (frame.topRight, const Offset(1, -1)),
       (frame.bottomLeft, const Offset(-1, 1)),
       (frame.bottomRight, const Offset(1, 1)),
     ]) {
-      if ((at - _start).distance <= _reach) _corner = corner;
+      if ((at - _start).distance <= reach) _corner = corner;
     }
   }
 
@@ -229,12 +228,20 @@ class _EventPhotoFrameState extends State<EventPhotoFrame> {
       }
       const least = leastPhotoWindow;
       final Rect(:left, :top, :right, :bottom) = _from;
+      final all = _bounds;
+      // A crop can be as small as a window may be, or by rounding a little less.
       final drawn = Rect.fromLTRB(
-        _corner.dx < 0 ? (left + x).clamp(_bounds.left, right - least) : left,
-        _corner.dy < 0 ? (top + y).clamp(_bounds.top, bottom - least) : top,
-        _corner.dx > 0 ? (right + x).clamp(left + least, _bounds.right) : right,
+        _corner.dx < 0
+            ? (left + x).clamp(all.left, math.max(all.left, right - least))
+            : left,
+        _corner.dy < 0
+            ? (top + y).clamp(all.top, math.max(all.top, bottom - least))
+            : top,
+        _corner.dx > 0
+            ? (right + x).clamp(math.min(left + least, all.right), all.right)
+            : right,
         _corner.dy > 0
-            ? (bottom + y).clamp(top + least, _bounds.bottom)
+            ? (bottom + y).clamp(math.min(top + least, all.bottom), all.bottom)
             : bottom,
       );
       _set(drawn, corner: _corner);
@@ -395,6 +402,7 @@ class _EventPhotoFrameState extends State<EventPhotoFrame> {
                 child: CustomPaint(
                   size: Size.infinite,
                   painter: _FramePainter(
+                    spacing: context.designTokens.spacing,
                     photo: photo,
                     part: _bounds,
                     frame: frame,
@@ -410,15 +418,22 @@ class _EventPhotoFrameState extends State<EventPhotoFrame> {
 }
 
 class _FramePainter extends CustomPainter {
-  const new({required this.photo, required this.part, required this.frame});
+  const new({
+    required this.photo,
+    required this.part,
+    required this.frame,
+    required this.spacing,
+  });
 
   final ui.Image photo;
   final Rect part;
   final Rect frame;
 
-  static const double _line = 2;
-  static const double _handle = 5;
-  static const double _arm = 22;
+  final DsSpacing spacing;
+
+  static const double _line = BorderWidths.emphasis;
+  double get _handle => spacing.step2;
+  double get _arm => spacing.step6;
 
   @override
   void paint(Canvas canvas, Size size) {

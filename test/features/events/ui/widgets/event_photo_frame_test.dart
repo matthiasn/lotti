@@ -292,6 +292,19 @@ void main() {
     expect(framed.single!.window!.left, closeTo(0.5, 1e-6));
   });
 
+  testWidgets('what is left of a crop as small as can be stays all in', (
+    tester,
+  ) async {
+    // Here 0.5 + 0.2 - 0.2 is a little less than 0.5.
+    const crop = Rect.fromLTWH(0.5, 0.5, 0.2, 0.2);
+    for (final corner in [Offset.zero, const Offset(1, 1)]) {
+      final framed = await open(tester, crop: crop, detail: crop);
+      await drag(tester, corner, const Offset(0.1, 0.1));
+      await close(tester, 'Done');
+      expect(framed.single!.window, near(crop, 1e-6));
+    }
+  });
+
   testWidgets('without a frame there is no way back to offer', (tester) async {
     await open(tester);
     expect(find.text('Show the whole photo'), findsNothing);
