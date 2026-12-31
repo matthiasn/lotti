@@ -5279,16 +5279,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsBriefingReadAloud => 'Přečíst přehled nahlas';
 
   @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return 'ten den $duration';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return 'dnes $duration';
-  }
-
-  @override
   String get dailyOsBriefingTimeLabel => 'Čas';
 
   @override

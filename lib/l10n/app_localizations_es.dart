@@ -5266,16 +5266,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsBriefingReadAloud => 'Leer el resumen en voz alta';
 
   @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return '$duration ese día';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return '$duration hoy';
-  }
-
-  @override
   String get dailyOsBriefingTimeLabel => 'Tiempo';
 
   @override

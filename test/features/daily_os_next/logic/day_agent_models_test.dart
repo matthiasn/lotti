@@ -235,7 +235,6 @@ void main() {
       category: DayAgentCategory(id: 'c1', name: 'Work', colorHex: '5ED4B7'),
       linkedBlockIds: ['b1'],
       taskId: 'task-1',
-      outcome: 'done looks like X',
       totalEstimateMinutes: 60,
       progress: 0.4,
       state: AgendaItemState.inProgress,
@@ -248,7 +247,6 @@ void main() {
       expect(copy.category, base.category);
       expect(copy.linkedBlockIds, base.linkedBlockIds);
       expect(copy.taskId, base.taskId);
-      expect(copy.outcome, base.outcome);
       expect(copy.totalEstimateMinutes, base.totalEstimateMinutes);
       expect(copy.progress, base.progress);
       expect(copy.state, base.state);
@@ -266,7 +264,6 @@ void main() {
         category: otherCategory,
         linkedBlockIds: ['b2', 'b3'],
         taskId: 'task-2',
-        outcome: 'new outcome',
         totalEstimateMinutes: 90,
         progress: 0.8,
         state: AgendaItemState.done,
@@ -276,7 +273,6 @@ void main() {
       expect(copy.category, otherCategory);
       expect(copy.linkedBlockIds, ['b2', 'b3']);
       expect(copy.taskId, 'task-2');
-      expect(copy.outcome, 'new outcome');
       expect(copy.totalEstimateMinutes, 90);
       expect(copy.progress, 0.8);
       expect(copy.state, AgendaItemState.done);

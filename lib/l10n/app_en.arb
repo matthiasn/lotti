@@ -3833,24 +3833,6 @@
   "@dailyOsBriefingReadAloud": {
     "description": "Tooltip of the button that reads the day briefing aloud."
   },
-  "dailyOsBriefingSpentThatDay": "{duration} that day",
-  "@dailyOsBriefingSpentThatDay": {
-    "description": "Time spent on a task on the shown day, when that is not today",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsBriefingSpentToday": "{duration} today",
-  "@dailyOsBriefingSpentToday": {
-    "description": "Time recorded on a task today, such as 1h 25m today.",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
   "dailyOsBriefingTimeLabel": "Time",
   "@dailyOsBriefingTimeLabel": {
     "description": "Day briefing section label: where the day's recorded time went."

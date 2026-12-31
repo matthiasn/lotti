@@ -5223,16 +5223,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsBriefingReadAloud => 'Læs briefingen højt';
 
   @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return '$duration den dag';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return '$duration i dag';
-  }
-
-  @override
   String get dailyOsBriefingTimeLabel => 'Tid';
 
   @override

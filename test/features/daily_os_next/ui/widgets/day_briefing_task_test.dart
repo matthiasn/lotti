@@ -10,6 +10,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_briefing_task_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_task.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -62,10 +63,8 @@ void main() {
     Task? task,
     List<TimeBlock> blocks = const [],
     bool done = false,
-    int minutesToday = 0,
     String? line,
     bool showsPrivate = false,
-    DateTime? day,
     double textScale = 1,
   }) => withClock(Clock.fixed(_now), () async {
     await tester.pumpWidget(
@@ -73,12 +72,10 @@ void main() {
         Scaffold(
           body: DayBriefingTaskItem(
             entry: (taskId: 'feeder', done: done, blocks: blocks),
-            date: day ?? DateTime(2026, 6, 8),
-            minutesToday: minutesToday,
-            line: line,
           ),
         ),
         overrides: [
+          taskOneLinerProvider.overrideWith((ref, id) => line),
           dayBriefingTaskProvider.overrideWith(
             (ref, id) async => task ?? _task(),
           ),
@@ -97,30 +94,21 @@ void main() {
     messages = tester.element(find.byType(Scaffold)).messages;
   });
 
-  testWidgets("is one row with its time, today's work and the planner's "
-      'words; a tap opens the task and unfolds nothing', (tester) async {
+  testWidgets('is one row with its time and its own one-liner; a tap opens '
+      'the task and unfolds nothing', (tester) async {
     final opened = <String>[];
     beamToNamedOverride = opened.add;
     final semantics = tester.ensureSemantics();
-    await pump(
-      tester,
-      blocks: [_block(14, 15)],
-      minutesToday: 35,
-      line: 'One screw is missing.',
-    );
+    await pump(tester, blocks: [_block(14, 15)], line: 'One screw is missing.');
     List<String?> words() => [
       for (final text in tester.widgetList<Text>(find.byType(Text)))
         text.data ?? text.textSpan?.toPlainText(),
     ];
     final before = words();
+    // And nothing else.
     expect(
       before,
-      containsAll([
-        'Fix the feeder',
-        '2:00 PM',
-        '35m today',
-        'One screw is missing.',
-      ]),
+      unorderedEquals(['Fix the feeder', '2:00 PM', 'One screw is missing.']),
     );
     expect(find.byIcon(LottiIcons.chevronRight), findsOneWidget);
     // It leads somewhere, so it is not said to be collapsed.
@@ -134,11 +122,6 @@ void main() {
     expect(opened, ['/tasks/feeder']);
     expect(words(), before);
     semantics.dispose();
-  });
-
-  testWidgets("on another day the time is that day's", (tester) async {
-    await pump(tester, day: DateTime(2026, 6, 5), minutesToday: 35);
-    expect(find.text('35m that day'), findsOneWidget);
   });
 
   for (final (due, words) in [
@@ -180,29 +163,11 @@ void main() {
     }
   });
 
-  for (final (priority, shown) in [
-    (TaskPriority.p0Urgent, 1),
-    (TaskPriority.p1High, 1),
-    (TaskPriority.p2Medium, 0),
-  ]) {
-    testWidgets('a planned task of $priority '
-        '${shown == 1 ? 'shows' : 'leaves out'} its priority', (tester) async {
-      final task = _task();
-      await pump(
-        tester,
-        task: task.copyWith(data: task.data.copyWith(priority: priority)),
-        blocks: [_block(14, 15)],
-      );
-      expect(find.byType(TaskShowcasePriorityGlyph), findsNWidgets(shown));
-    });
-  }
-
   testWidgets('the name shares its line with no fact, and the words stay whole '
       'at a large text size', (tester) async {
     const line =
         'Ask the harbour first, then tighten the one screw that is '
         'still missing before the penguins come back from their swim.';
-    final task = _task(due: _at(0));
     tester.view
       ..physicalSize = const Size(402, 1800)
       ..devicePixelRatio = 1;
@@ -217,26 +182,22 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await pump(
       tester,
-      task: task.copyWith(
-        data: task.data.copyWith(priority: TaskPriority.p0Urgent),
-      ),
+      task: _task(due: _at(0)),
       blocks: [_block(14, 15)],
-      minutesToday: 35,
       line: line,
       textScale: 2,
     );
     expect(nameWidth(), alone);
-    // The planner's words on lines of their own, every one of them.
+    // The one-liner on lines of its own, every word of it.
     final words = tester.renderObject<RenderParagraph>(
       find.descendant(of: find.text(line), matching: find.byType(RichText)),
     );
     expect(words.didExceedMaxLines, isFalse);
     expect(words.maxLines, isNull);
     expect(
-      tester.getTopLeft(find.textContaining('35m today')).dy,
+      tester.getTopLeft(find.text('Due today')).dy,
       greaterThanOrEqualTo(tester.getBottomLeft(find.text(line)).dy),
     );
-    expect(find.textContaining('35m today · Due today'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -245,13 +206,19 @@ void main() {
   ) async {
     String? opened;
     beamToNamedOverride = (path) => opened = path;
-    await pump(tester, done: true, task: _task(due: _at(0)));
+    await pump(
+      tester,
+      done: true,
+      task: _task(due: _at(0)),
+      line: 'One screw is missing.',
+    );
 
     expect(
       tester.widget<Text>(find.text('Fix the feeder')).style?.decoration,
       TextDecoration.lineThrough,
     );
     expect(find.text('Due today'), findsNothing);
+    expect(find.text('One screw is missing.'), findsNothing);
     await tester.tap(find.text('Fix the feeder'));
     expect(opened, '/tasks/feeder');
   });

@@ -9,6 +9,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_chips.dart';
 import 'package:lotti/features/tasks/util/due_date_utils.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -16,31 +17,18 @@ import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One task of the day briefing in one row: when it is planned, its name, the
-/// time spent on it today, that it is due and the planner's [line]. A tap
-/// opens the task.
+/// One task of the day briefing in one row: when it is planned, its name, its
+/// own one-liner and that it is due. A tap opens the task.
 ///
-/// Everything but [line] is read live, so a finished task shows at once.
+/// All of it is read live, so a finished task shows at once.
 /// Renders nothing before the task has been read and once it is gone.
 class DayBriefingTaskItem extends ConsumerWidget {
   const new({
     required this.entry,
-    required this.date,
-    required this.minutesToday,
-    this.line,
     super.key,
   });
 
   final DayBriefingEntry entry;
-
-  /// The briefing's day.
-  final DateTime date;
-
-  /// The time recorded on the task on this day.
-  final int minutesToday;
-
-  /// What the planner wrote about the task, if it did.
-  final String? line;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,21 +48,17 @@ class DayBriefingTaskItem extends ConsumerWidget {
     final dueIn = done || due == null
         ? null
         : getDueDateStatus(dueDate: due, referenceDate: now).daysUntilDue;
-    final pressing = switch (task.data.priority) {
-      TaskPriority.p0Urgent || TaskPriority.p1High => !done,
-      _ => false,
-    };
-    final priority = Tooltip(
-      message: task.data.priority.localizedLabel(context),
-      child: TaskShowcasePriorityGlyph(priority: task.data.priority),
-    );
-    final spent = formatMinutesCompact(minutesToday);
     return DayBriefingRow(
       title: task.data.title,
       done: done,
       time: start == null ? '' : formatClock(context, start),
       // As under "Due and not planned".
-      timeMark: start == null ? priority : null,
+      timeMark: start == null
+          ? Tooltip(
+              message: task.data.priority.localizedLabel(context),
+              child: TaskShowcasePriorityGlyph(priority: task.data.priority),
+            )
+          : null,
       leading: done
           ? Icon(
               LottiIcons.confirm,
@@ -90,12 +74,6 @@ class DayBriefingTaskItem extends ConsumerWidget {
           entry.blocks.any(
             (block) => !block.start.isAfter(now) && block.end.isAfter(now),
           ),
-      figure: minutesToday <= 0
-          ? null
-          : DateUtils.isSameDay(date, now)
-          ? messages.dailyOsBriefingSpentToday(spent)
-          : messages.dailyOsBriefingSpentThatDay(spent),
-      mark: start != null && pressing ? priority : null,
       flag: switch (dueIn) {
         0 => (
           text: messages.taskDueToday,
@@ -111,7 +89,8 @@ class DayBriefingTaskItem extends ConsumerWidget {
         ),
         _ => null,
       },
-      line: line,
+      // The task's own, as at the head of its page.
+      line: done ? null : ref.watch(taskOneLinerProvider(entry.taskId)).value,
       onTap: () => beamToNamed('/tasks/${entry.taskId}'),
     );
   }

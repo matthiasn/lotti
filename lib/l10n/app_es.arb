@@ -2036,8 +2036,6 @@
   "dailyOsBriefingOpenGoal": "Abrir objetivo",
   "dailyOsBriefingOutdated": "Escrito: {time}. El día ha avanzado.",
   "dailyOsBriefingReadAloud": "Leer el resumen en voz alta",
-  "dailyOsBriefingSpentThatDay": "{duration} ese día",
-  "dailyOsBriefingSpentToday": "{duration} hoy",
   "dailyOsBriefingTimeLabel": "Tiempo",
   "dailyOsBriefingUnreadable": "La respuesta del modelo no contenía ningún resumen. Inténtalo de nuevo.",
   "dailyOsBriefingWriting": "Escribiendo el resumen",

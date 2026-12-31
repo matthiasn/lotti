@@ -8628,18 +8628,6 @@ abstract class AppLocalizations {
   /// **'Read briefing aloud'**
   String get dailyOsBriefingReadAloud;
 
-  /// Time spent on a task on the shown day, when that is not today
-  ///
-  /// In en, this message translates to:
-  /// **'{duration} that day'**
-  String dailyOsBriefingSpentThatDay(String duration);
-
-  /// Time recorded on a task today, such as 1h 25m today.
-  ///
-  /// In en, this message translates to:
-  /// **'{duration} today'**
-  String dailyOsBriefingSpentToday(String duration);
-
   /// Day briefing section label: where the day's recorded time went.
   ///
   /// In en, this message translates to:

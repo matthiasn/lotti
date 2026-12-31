@@ -5257,16 +5257,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dailyOsBriefingReadAloud => 'Briefing vorlesen';
 
   @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return 'an dem Tag $duration';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return 'heute $duration';
-  }
-
-  @override
   String get dailyOsBriefingTimeLabel => 'Zeit';
 
   @override

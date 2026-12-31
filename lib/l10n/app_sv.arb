@@ -2266,8 +2266,6 @@
   "dailyOsBriefingOpenGoal": "Öppna målet",
   "dailyOsBriefingOutdated": "Skrivet: {time}. Dagen har gått vidare.",
   "dailyOsBriefingReadAloud": "Läs upp genomgången",
-  "dailyOsBriefingSpentThatDay": "{duration} den dagen",
-  "dailyOsBriefingSpentToday": "{duration} i dag",
   "dailyOsBriefingTimeLabel": "Tid",
   "dailyOsBriefingUnreadable": "Modellens svar innehöll ingen genomgång. Försök igen.",
   "dailyOsBriefingWriting": "Skriver genomgången",

@@ -2036,8 +2036,6 @@
   "dailyOsBriefingOpenGoal": "Ziel öffnen",
   "dailyOsBriefingOutdated": "Geschrieben: {time}. Der Tag ist weitergegangen.",
   "dailyOsBriefingReadAloud": "Briefing vorlesen",
-  "dailyOsBriefingSpentThatDay": "an dem Tag {duration}",
-  "dailyOsBriefingSpentToday": "heute {duration}",
   "dailyOsBriefingTimeLabel": "Zeit",
   "dailyOsBriefingUnreadable": "Die Antwort des Modells enthielt kein Briefing. Versuch es noch einmal.",
   "dailyOsBriefingWriting": "Briefing wird geschrieben",

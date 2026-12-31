@@ -2036,8 +2036,6 @@
   "dailyOsBriefingOpenGoal": "Deschideți obiectivul",
   "dailyOsBriefingOutdated": "Scris: {time}. Ziua a mers mai departe.",
   "dailyOsBriefingReadAloud": "Citiți briefingul cu voce tare",
-  "dailyOsBriefingSpentThatDay": "{duration} în ziua aceea",
-  "dailyOsBriefingSpentToday": "{duration} astăzi",
   "dailyOsBriefingTimeLabel": "Timp",
   "dailyOsBriefingUnreadable": "Răspunsul modelului nu a conținut niciun rezumat. Vă rugăm să încercați din nou.",
   "dailyOsBriefingWriting": "Se scrie briefingul",

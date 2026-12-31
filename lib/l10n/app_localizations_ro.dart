@@ -5290,16 +5290,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsBriefingReadAloud => 'Citiți briefingul cu voce tare';
 
   @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return '$duration în ziua aceea';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return '$duration astăzi';
-  }
-
-  @override
   String get dailyOsBriefingTimeLabel => 'Timp';
 
   @override

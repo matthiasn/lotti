@@ -2266,8 +2266,6 @@
   "dailyOsBriefingOpenGoal": "Apri l'obiettivo",
   "dailyOsBriefingOutdated": "Scritto: {time}. La giornata è andata avanti.",
   "dailyOsBriefingReadAloud": "Leggi il briefing ad alta voce",
-  "dailyOsBriefingSpentThatDay": "{duration} quel giorno",
-  "dailyOsBriefingSpentToday": "{duration} oggi",
   "dailyOsBriefingTimeLabel": "Tempo",
   "dailyOsBriefingUnreadable": "La risposta del modello non conteneva alcun riepilogo. Riprova.",
   "dailyOsBriefingWriting": "Sto scrivendo il briefing",

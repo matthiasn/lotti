@@ -2265,8 +2265,6 @@
   "dailyOsBriefingOpenGoal": "Doel openen",
   "dailyOsBriefingOutdated": "Geschreven: {time}. De dag is verdergegaan.",
   "dailyOsBriefingReadAloud": "Briefing voorlezen",
-  "dailyOsBriefingSpentThatDay": "{duration} die dag",
-  "dailyOsBriefingSpentToday": "{duration} vandaag",
   "dailyOsBriefingTimeLabel": "Tijd",
   "dailyOsBriefingUnreadable": "Het antwoord van het model bevatte geen briefing. Probeer het opnieuw.",
   "dailyOsBriefingWriting": "Briefing wordt geschreven",

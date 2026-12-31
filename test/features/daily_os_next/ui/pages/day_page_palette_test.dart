@@ -83,7 +83,6 @@ DraftPlan _plan() => DraftPlan(
       linkedBlockIds: ['c'],
       taskId: 'task-c',
       state: AgendaItemState.overdue,
-      outcome: 'Shipped',
     ),
   ],
 );

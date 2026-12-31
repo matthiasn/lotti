@@ -2266,8 +2266,6 @@
   "dailyOsBriefingOpenGoal": "Åbn mål",
   "dailyOsBriefingOutdated": "Skrevet: {time}. Dagen er gået videre.",
   "dailyOsBriefingReadAloud": "Læs briefingen højt",
-  "dailyOsBriefingSpentThatDay": "{duration} den dag",
-  "dailyOsBriefingSpentToday": "{duration} i dag",
   "dailyOsBriefingTimeLabel": "Tid",
   "dailyOsBriefingUnreadable": "Modellens svar indeholdt ingen briefing. Prøv igen.",
   "dailyOsBriefingWriting": "Skriver briefingen",

@@ -93,7 +93,6 @@ class AgendaItem {
     required this.linkedBlockIds,
     this.taskId,
     this.eventId,
-    this.outcome,
     this.totalEstimateMinutes,
     this.progress,
     this.state = AgendaItemState.open,
@@ -114,10 +113,6 @@ class AgendaItem {
   /// The task or event the item takes its title and category from.
   String? get linkedId => linkedEntryId(taskId, eventId);
 
-  /// One-line "what done looks like" sentence — the prototype copy
-  /// shows this in `--fg-med` underneath the title.
-  final String? outcome;
-
   final int? totalEstimateMinutes;
 
   /// 0–1, optional. Drives the bottom progress bar.
@@ -132,7 +127,6 @@ class AgendaItem {
     List<String>? linkedBlockIds,
     String? taskId,
     String? eventId,
-    String? outcome,
     int? totalEstimateMinutes,
     double? progress,
     AgendaItemState? state,
@@ -144,7 +138,6 @@ class AgendaItem {
       linkedBlockIds: linkedBlockIds ?? this.linkedBlockIds,
       taskId: taskId ?? this.taskId,
       eventId: eventId ?? this.eventId,
-      outcome: outcome ?? this.outcome,
       totalEstimateMinutes: totalEstimateMinutes ?? this.totalEstimateMinutes,
       progress: progress ?? this.progress,
       state: state ?? this.state,

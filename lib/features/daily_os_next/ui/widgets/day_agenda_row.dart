@@ -14,16 +14,16 @@ import 'package:material_ui/material_ui.dart';
 /// when it has none), the category as a small dot, the name — a linked
 /// item's task's own — and the time planned, on the page's shared
 /// [DayRowScaffold]. Lines below, running under the figure, appear only when
-/// there is something to say: one meta line with the outcome, the agenda's
-/// wording when it adds to the task's name, and *Overdue* in error ink; then
-/// the agent's reason, quiet, behind its violet spark.
+/// there is something to say: the task's own one-liner, in full, then one line of
+/// what stands out — *Focus*, an event's status, *Overdue* in error ink. What
+/// the planner thought when it placed the item is not told here.
 ///
 /// - **In progress**: "Now" under its time and a `step1` teal edge down the
 ///   row.
-/// - **Done**: the title struck through in low-emphasis ink, no reason line,
+/// - **Done**: the title struck through in low-emphasis ink, no one-liner,
 ///   and the check, in the time's ink, in place of the category dot.
 /// - **Linked** rows end in a chevron and open the task or event ([onTap]);
-///   an event's status takes the category dot's place and leads the meta line;
+///   an event's status takes the category dot's place and stands under its one-liner;
 ///   standalone rows are the unmarked default and, given [onRename], their
 ///   title is click-to-edit.
 class DayAgendaRow extends StatelessWidget {
@@ -33,7 +33,7 @@ class DayAgendaRow extends StatelessWidget {
     this.plannedMinutes,
     this.displayTitle,
     this.eventStatus,
-    this.whyReason,
+    this.oneLiner,
     this.onTap,
     this.onRename,
     this.focus = false,
@@ -48,7 +48,7 @@ class DayAgendaRow extends StatelessWidget {
   final bool focus;
 
   /// Whether the item's time went by with no time recorded on its task
-  /// (`dayMissedWorkProvider`): the meta line says so, and only that.
+  /// (`dayMissedWorkProvider`): the row says so, and only that.
   final bool untouched;
 
   /// When the item's first block starts; null when it has no block.
@@ -59,15 +59,15 @@ class DayAgendaRow extends StatelessWidget {
   final int? plannedMinutes;
 
   /// The linked task's live title: the row's title when it differs from the
-  /// item's own, which then moves to the meta line — so the row and the
+  /// item's own, which is then not shown — so the row and the
   /// task's block on the timeline go by one name.
   final String? displayTitle;
 
   /// Where the linked event stands, for an item that holds time for one.
   final EventStatus? eventStatus;
 
-  /// Why the agent placed the item where it did, when it says.
-  final String? whyReason;
+  /// The linked task's own one-liner, as at the head of its page.
+  final String? oneLiner;
 
   /// Opens the backing task or event.
   final VoidCallback? onTap;
@@ -82,28 +82,17 @@ class DayAgendaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
+    final eventStatus = this.eventStatus;
     final done = item.state == AgendaItemState.done;
     final inProgress = item.state == AgendaItemState.inProgress;
     final overdue = item.state == AgendaItemState.overdue;
     final caption = tokens.typography.styles.others.caption;
-    // A finished item no longer needs its reason.
-    final reason = done ? null : whyReason;
-    // A linked row leads with its task's own name — the one its block on
-    // the timeline wears — and keeps the agenda's wording, when it differs,
-    // on the meta line.
-    final displayTitle = this.displayTitle;
-    final renamed =
-        _isLinked && displayTitle != null && displayTitle != item.title;
-    final primaryTitle = renamed ? displayTitle : item.title;
-    // The agenda's wording joins the meta line only when it says something
-    // the task's name does not: "Legal: Is a penguin a passenger?" under
-    // "Ask Legal whether a penguin is a passenger" adds nothing.
-    final eventStatus = this.eventStatus;
-    final meta = [
-      ?eventStatus?.localizedLabel(context),
-      ?item.outcome,
-      if (renamed && !_restates(item.title, primaryTitle)) item.title,
-    ];
+    // A finished item no longer needs it.
+    final oneLiner = done ? null : this.oneLiner;
+    // A linked row leads with its task's own name, the one its block on
+    // the timeline wears.
+    final primaryTitle = _isLinked ? displayTitle ?? item.title : item.title;
+    final status = eventStatus?.localizedLabel(context);
 
     // The item's name in the weight its timeline block uses, so the two
     // read as one thing and the name stands apart from its caption meta.
@@ -123,90 +112,56 @@ class DayAgendaRow extends StatelessWidget {
           )
         : Text(
             primaryTitle,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: titleStyle,
           );
 
-    // Under the name, full width beneath the figure too: one meta line,
-    // then the agent's reason.
-    final flags = [
+    // Under the name, full width beneath the figure too: the one-liner, then
+    // one line of what stands out.
+    final marks = [
+      if (focus) dayFocusLabel(context),
+      if (status != null) TextSpan(text: status),
       if (untouched)
-        (
-          messages.dailyOsNextAgendaStateUntouched,
-          tokens.colors.alert.warning.ink,
+        TextSpan(
+          text: messages.dailyOsNextAgendaStateUntouched,
+          style: caption.copyWith(color: tokens.colors.alert.warning.ink),
         ),
       if (overdue)
-        (
-          messages.dailyOsNextAgendaStateOverdue,
-          tokens.colors.alert.error.ink,
+        TextSpan(
+          text: messages.dailyOsNextAgendaStateOverdue,
+          style: caption.copyWith(color: tokens.colors.alert.error.ink),
         ),
     ];
-    final hasMeta = focus || meta.isNotEmpty || flags.isNotEmpty;
-    final below = !hasMeta && reason == null
+    final below = oneLiner == null && marks.isEmpty
         ? null
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (hasMeta) ...[
-                SizedBox(height: tokens.spacing.step1),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      if (focus) ...[
-                        dayFocusLabel(context),
-                        if (meta.isNotEmpty || flags.isNotEmpty)
-                          const TextSpan(text: ' · '),
-                      ],
-                      TextSpan(text: meta.join(' · ')),
-                      for (final (index, (label, ink)) in flags.indexed) ...[
-                        if (meta.isNotEmpty || index > 0)
-                          const TextSpan(text: ' · '),
-                        TextSpan(
-                          text: label,
-                          style: caption.copyWith(color: ink),
-                        ),
-                      ],
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: caption.copyWith(
-                    color: tokens.colors.text.lowEmphasis,
-                  ),
-                ),
-              ],
-              // The agent's reason last: the spark marks it as hers, the
-              // words stay quiet so they do not out-colour the item itself.
-              if (reason != null) ...[
-                SizedBox(height: tokens.spacing.step1),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(top: tokens.spacing.step1),
-                      child: Icon(
-                        LottiIcons.aiSpark,
-                        size: tokens.typography.size.caption,
-                        color: tokens.colors.aiCard.accent,
-                      ),
+        : Padding(
+            padding: EdgeInsets.only(top: tokens.spacing.step1),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: tokens.spacing.step1,
+              children: [
+                if (oneLiner != null)
+                  Text(
+                    oneLiner,
+                    style: caption.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
                     ),
-                    SizedBox(width: tokens.spacing.step2),
-                    Expanded(
-                      child: Text(
-                        reason,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: caption.copyWith(
-                          color: tokens.colors.text.lowEmphasis,
-                        ),
-                      ),
+                  ),
+                if (marks.isNotEmpty)
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        for (final (index, mark) in marks.indexed) ...[
+                          if (index > 0) const TextSpan(text: ' · '),
+                          mark,
+                        ],
+                      ],
                     ),
-                  ],
-                ),
+                    style: caption.copyWith(
+                      color: tokens.colors.text.lowEmphasis,
+                    ),
+                  ),
               ],
-            ],
+            ),
           );
 
     // Every list on the page keeps one meaning per column: the mark says
@@ -256,22 +211,6 @@ class DayAgendaRow extends StatelessWidget {
             child: InkWell(onTap: tap, child: row),
           );
   }
-}
-
-/// Whether [wording] says nothing [name] does not: every word of it — short
-/// ones too, so a "not" or a "no" is never dropped — appears in [name],
-/// ignoring case and punctuation. "Legal: Is a penguin a passenger?" restates
-/// "Ask Legal whether a penguin is a passenger"; "Do not call vendor" does
-/// not restate "Call vendor".
-bool _restates(String wording, String name) {
-  Set<String> words(String text) => {
-    for (final word in text.toLowerCase().split(
-      RegExp(r'[^\p{L}\p{N}]+', unicode: true),
-    ))
-      if (word.isNotEmpty) word,
-  };
-  final meaning = words(wording);
-  return meaning.isNotEmpty && words(name).containsAll(meaning);
 }
 
 /// "Focus" on the meta line of the row whose task is the day's focus, in

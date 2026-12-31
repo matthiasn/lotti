@@ -4,9 +4,8 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One task or goal of the day briefing, on the Agenda's own row grid: its
-/// name, the planner's [line] on it, and under both the facts. Each has the
-/// row's full width to itself and none is cut, so nothing is lost at a large
-/// text size. A tap goes where [onTap] does, or,
+/// name, one [line] about it, and under both its [flag]. Each has a line to
+/// itself and none is cut, so nothing is lost at a large text size. A tap goes where [onTap] does, or,
 /// without one, unfolds the [details]: the briefing reads as a few lines and
 /// not as a form.
 class DayBriefingRow extends StatefulWidget {
@@ -18,8 +17,6 @@ class DayBriefingRow extends StatefulWidget {
     this.time = '',
     this.timeMark,
     this.now = false,
-    this.figure,
-    this.mark,
     this.flag,
     this.line,
     this.done = false,
@@ -36,16 +33,10 @@ class DayBriefingRow extends StatefulWidget {
   /// Whether it is under way, marked as on the Agenda.
   final bool now;
 
-  /// The first of the facts: a high priority.
-  final Widget? mark;
-
-  /// The time spent.
-  final String? figure;
-
   /// What cannot wait for a tap, in its own ink.
   final ({String text, Color ink})? flag;
 
-  /// What the planner says about it.
+  /// The one sentence about it.
   final String? line;
   final bool done;
 
@@ -71,37 +62,11 @@ class _DayBriefingRowState extends State<DayBriefingRow> {
       color: tokens.colors.text.mediumEmphasis,
     );
     final line = widget.line;
-    final mark = widget.mark;
     final flag = widget.flag;
-    final facts = [
-      if (widget.figure case final figure?) TextSpan(text: figure),
-      if (flag != null)
-        TextSpan(
-          text: flag.text,
-          style: caption.copyWith(color: flag.ink),
-        ),
-    ];
     final below = [
       if (line != null) Text(line, style: caption),
-      if (mark != null || facts.isNotEmpty)
-        Text.rich(
-          TextSpan(
-            children: [
-              if (mark != null) ...[
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: mark,
-                ),
-                if (facts.isNotEmpty) const TextSpan(text: ' '),
-              ],
-              for (final (index, fact) in facts.indexed) ...[
-                if (index > 0) const TextSpan(text: ' · '),
-                fact,
-              ],
-            ],
-          ),
-          style: caption,
-        ),
+      if (flag != null)
+        Text(flag.text, style: caption.copyWith(color: flag.ink)),
     ];
     final onTap = widget.onTap;
     return Column(

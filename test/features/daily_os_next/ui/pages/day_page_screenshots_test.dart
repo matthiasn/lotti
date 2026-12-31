@@ -88,6 +88,7 @@ import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/features/journal/ui/widgets/cover_art_thumbnail.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/get_it.dart';
@@ -379,10 +380,6 @@ DraftPlan _plan() {
         totalEstimateMinutes: 120,
         progress: 1,
         state: AgendaItemState.done,
-        outcome: _t(
-          'Habitat seals green; tiny helmets still pending',
-          'Habitatdichtungen grün; winzige Helme noch ausstehend',
-        ),
       ),
       AgendaItem(
         id: 'ag-design',
@@ -421,10 +418,6 @@ DraftPlan _plan() {
         totalEstimateMinutes: 90,
         progress: 1,
         state: AgendaItemState.done,
-        outcome: _t(
-          'Locked Q3 sardines below the emergency fish ceiling',
-          'Q3-Sardinen unter der Fisch-Notfallgrenze gesichert',
-        ),
       ),
       AgendaItem(
         id: 'ag-slides',
@@ -435,10 +428,6 @@ DraftPlan _plan() {
         totalEstimateMinutes: 180,
         progress: 0.4,
         state: AgendaItemState.inProgress,
-        outcome: _t(
-          'Prototype ready for the live habitat demo',
-          'Prototyp bereit für die Live-Demo des Habitats',
-        ),
       ),
       AgendaItem(
         id: 'ag-email',
@@ -1063,20 +1052,6 @@ DayBriefingEntity _writtenBriefing(DateTime writtenAt) =>
               'Rechtsabteilung noch um 16:15 Uhr.',
         ),
         mayNamePrivate: false,
-        taskLines: {
-          manualSardineCargoTaskId: _t(
-            'Only the reply to the harbour is missing.',
-            'Nur die Antwort an den Hafen fehlt.',
-          ),
-          manualFishFeederTaskId: _t(
-            'Record the demo while the penguins are in.',
-            'Nimm die Demo auf, solange die Pinguine da sind.',
-          ),
-          manualPenguinPassengerTaskId: _t(
-            'One question to Legal settles it.',
-            'Eine Frage an die Rechtsabteilung klärt es.',
-          ),
-        },
         goalLines: {
           'goal-stretch': _t(
             'There is a gap right after the demo.',
@@ -1092,6 +1067,22 @@ DayBriefingEntity _writtenBriefing(DateTime writtenAt) =>
     ) as DayBriefingEntity;
 
 /// The tasks due on the day, as the due lists have them.
+/// What stands under each task's name, on its own page too.
+final Map<String, String> _oneLiners = {
+  manualSardineCargoTaskId: _t(
+    'Pods are packed; only the reply to the harbour is missing.',
+    'Die Kapseln sind gepackt, nur die Antwort an den Hafen fehlt.',
+  ),
+  manualFishFeederTaskId: _t(
+    'Prototype works in zero gravity; the live demo is still to be recorded.',
+    'Der Prototyp läuft in der Schwerelosigkeit, die Live-Demo fehlt noch.',
+  ),
+  manualPenguinPassengerTaskId: _t(
+    'Legal has the ticket rules; one question is still open.',
+    'Die Rechtsabteilung hat die Ticketregeln, eine Frage ist noch offen.',
+  ),
+};
+
 final Set<String> _dueIds = {
   manualPenguinPassengerTaskId,
   manualSardineCargoTaskId,
@@ -1521,6 +1512,7 @@ Future<void> _pumpDayPage(
             dayBriefingProvider.overrideWith(
               (ref, day) async => _writtenBriefing(briefingWrittenAt),
             ),
+          taskOneLinerProvider.overrideWith((ref, id) => _oneLiners[id]),
           dayBriefingTaskProvider.overrideWith(
             (ref, id) async => switch (_manualWorld.entityById(id)) {
               final Task task =>

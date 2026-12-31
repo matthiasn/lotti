@@ -33,6 +33,7 @@ import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 import 'package:lotti/features/habits/state/habits_state.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -66,7 +67,6 @@ DayBriefingEntity _briefing({
   data: DayBriefingData(
     lead: lead,
     mayNamePrivate: mayNamePrivate,
-    taskLines: const {'feeder': 'One screw is missing.'},
     goalLines: const {
       'swim': 'There is room before lunch.',
       'sleep': 'Lights out by ten.',
@@ -169,6 +169,9 @@ void main() {
                   done: [TestTaskFactory.create(id: 'census')],
                 ),
           ),
+          taskOneLinerProvider.overrideWith(
+            (ref, id) => id == 'feeder' ? 'One screw is missing.' : 'Counted.',
+          ),
           dayBriefingTaskProvider.overrideWith(
             (ref, id) async => _task(
               id,
@@ -243,14 +246,13 @@ void main() {
   double Function(Finder) topIn(WidgetTester tester) =>
       (finder) => tester.getTopLeft(finder).dy;
 
-  testWidgets('says where the day stands, then each task with its line and '
-      "today's time, the done ones folded last", (tester) async {
+  testWidgets('says where the day stands, then each task with its own '
+      'one-liner, the done ones folded last', (tester) async {
     final top = topIn(tester);
     await pump(tester);
 
     expect(tester.widget<Text>(lead).data, 'The feeder comes first.');
     expect(find.text('One screw is missing.'), findsOneWidget);
-    expect(find.textContaining('35m today'), findsOneWidget);
     final order = [
       lead,
       find.text(messages.navTabTitleTasks),
@@ -262,6 +264,7 @@ void main() {
     expect(find.text('Count the colony'), findsNothing);
 
     await unfold(tester, doneTasks);
+    await tester.pump();
     expect(
       top(find.text('Count the colony')),
       inInclusiveRange(top(doneTasks), top(update)),
@@ -270,7 +273,7 @@ void main() {
       find.byType(DayBriefingTaskItem).last,
     );
     expect(done.entry.done, isTrue);
-    expect(done.line, isNull);
+    expect(find.text('Counted.'), findsNothing);
     // No goals: no heading over nothing.
     expect(find.text(messages.dailyOsBriefingGoalsNow), findsNothing);
   });
@@ -452,7 +455,8 @@ void main() {
     stored = _briefing(writtenAt: _at(9), mayNamePrivate: true);
     await pump(tester);
     expect(lead, findsNothing);
-    expect(find.text('One screw is missing.'), findsNothing);
+    // The task's own words are not the planner's.
+    expect(find.text('One screw is missing.'), findsOneWidget);
     expect(tester.widget<Text>(hint).data, messages.dailyOsBriefingIntro);
 
     await tester.pumpWidget(const SizedBox.shrink());

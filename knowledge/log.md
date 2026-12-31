@@ -4,8 +4,9 @@
 * **Update**: [Navigation](architecture/navigation.md),
   [Events](features/events.md) and
   [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — back from a task
-  returns to the tab it was opened from, as from an event, and a task in the written
-  briefing is one row that opens it.
+  returns to the tab it was opened from, as from an event, a task in the written
+  briefing is one row that opens it, and the Agenda shows each task's own one-liner
+  (ADR 0247).
 
 ## 2026-12-30
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the written

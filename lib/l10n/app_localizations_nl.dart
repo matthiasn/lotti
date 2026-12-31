@@ -5242,16 +5242,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsBriefingReadAloud => 'Briefing voorlezen';
 
   @override
-  String dailyOsBriefingSpentThatDay(String duration) {
-    return '$duration die dag';
-  }
-
-  @override
-  String dailyOsBriefingSpentToday(String duration) {
-    return '$duration vandaag';
-  }
-
-  @override
   String get dailyOsBriefingTimeLabel => 'Tijd';
 
   @override

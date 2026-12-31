@@ -13,7 +13,6 @@ import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart'
 import 'package:lotti/features/daily_os_next/agents/service/day_briefing_writer.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing_entries.dart';
-import 'package:lotti/features/daily_os_next/logic/day_category_totals.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goal_hours.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
@@ -40,6 +39,7 @@ import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_block.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:lotti/utils/consts.dart';
@@ -87,10 +87,11 @@ class DayBriefingButton extends ConsumerWidget {
 
 /// The day briefing, unfolded on the page: the planner's words on where the
 /// day stands, then every task of the day ([DayBriefingTaskItem]) and the
-/// goals worth thinking of at this hour, each with the planner's line on it.
+/// goals worth thinking of at this hour, each with one line on it: a task's own
+/// one-liner, and the planner's words on a goal.
 ///
-/// Only the planner's words are stored (`DayBriefingEntity`); the time
-/// spent and what is due are read live, and [dayAgendaLeftOnlyProvider] leaves
+/// Only the planner's words are stored (`DayBriefingEntity`); the
+/// tasks and what is due are read live, and [dayAgendaLeftOnlyProvider] leaves
 /// out what is done. An hour after it was written it says so and offers
 /// Update first. A goal the hour is too early for is named under
 /// "Later today" only.
@@ -192,10 +193,6 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
       ))
         if (!(leftOnly && entry.done)) entry,
     ];
-    final minutesToday = {
-      for (final total in recordedTaskTotalsFor(widget.actualBlocks))
-        total.taskId: total.minutes,
-    };
     final goals = _goals(
       context,
       briefing,
@@ -236,9 +233,6 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     Widget task(DayBriefingEntry entry) => DayBriefingTaskItem(
       key: ValueKey('day_briefing_task_${entry.taskId}'),
       entry: entry,
-      date: draft.dayDate,
-      minutesToday: minutesToday[entry.taskId] ?? 0,
-      line: briefing?.data.taskLines[entry.taskId],
     );
     final doneTasks = entries.where((entry) => entry.done).length;
     Widget goalRow(({DayGoal goal, GoalHomeRow home}) goal) => _GoalItem(
@@ -495,7 +489,7 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     );
   }
 
-  /// The planner's words in the order the page shows them, each line after
+  /// The words in the order the page shows them, each line after
   /// the title it stands under.
   String _spoken(
     DayBriefingEntity briefing,
@@ -503,11 +497,12 @@ class _DayBriefingPanelState extends ConsumerState<DayBriefingPanel> {
     List<({DayGoal goal, GoalHomeRow home})> goals,
   ) => [
     briefing.data.lead,
-    // As the rows: a private task is told only while private entries show.
-    for (final entry in entries)
+    // As the rows: a done task has no line, and a private one is told only
+    // while private entries show.
+    for (final entry in entries.where((entry) => !entry.done))
       if ((
             ref.watch(dayBriefingTaskProvider(entry.taskId)).value,
-            briefing.data.taskLines[entry.taskId],
+            ref.watch(taskOneLinerProvider(entry.taskId)).value,
           )
           case (final task?, final line?)
           when task.meta.private != true ||

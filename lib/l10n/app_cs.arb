@@ -2043,8 +2043,6 @@
   "dailyOsBriefingOpenGoal": "Otevřít cíl",
   "dailyOsBriefingOutdated": "Napsáno: {time}. Den mezitím pokročil.",
   "dailyOsBriefingReadAloud": "Přečíst přehled nahlas",
-  "dailyOsBriefingSpentThatDay": "ten den {duration}",
-  "dailyOsBriefingSpentToday": "dnes {duration}",
   "dailyOsBriefingTimeLabel": "Čas",
   "dailyOsBriefingUnreadable": "Odpověď modelu neobsahovala žádný přehled. Zkus to znovu.",
   "dailyOsBriefingWriting": "Píšu přehled",
