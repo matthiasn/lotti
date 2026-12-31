@@ -20,7 +20,9 @@ import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/query/query_summary_reader.dart';
 import 'package:lotti/features/agents/query/query_task_action_context.dart';
+import 'package:lotti/features/agents/query/query_task_action_planner.dart';
 import 'package:lotti/features/agents/query/query_text_inference.dart';
+import 'package:lotti/features/agents/query/task_chat_log.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/project_agent_providers.dart';
@@ -31,10 +33,12 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
+import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
@@ -43,7 +47,7 @@ import 'package:lotti/utils/consts.dart';
 import 'package:rxdart/rxdart.dart'
     show Rx, StartWithExtension, SwitchMapExtension;
 
-/// Experimental scoped chat is hidden until explicitly enabled.
+/// Whether the chats of tasks, projects and categories are shown and read.
 final queryChatEnabledProvider = Provider<bool>(
   (ref) => ref.watch(configFlagProvider(enableQueryChatFlag)).value ?? false,
 );
@@ -62,12 +66,29 @@ final queryChatStoreProvider = Provider<QueryChatStore>(
   ),
 );
 
+/// What was said in a task's chats, for everything that reads the task. Like
+/// the rest of what an agent reads, a lockdown of this device's screen does
+/// not change it.
+final taskChatLogProvider = Provider<TaskChatLog>((ref) {
+  final journal = ref.watch(journalDbProvider);
+  return TaskChatLog(
+    repository: ref.watch(agentRepositoryProvider),
+    access: QuerySourceAccess(
+      journal: journal,
+      readLockdown: () => LockdownState.inactive,
+    ),
+    enabled: () => journal.getConfigFlag(enableQueryChatFlag),
+  );
+});
+
 final queryActionContextReaderProvider = Provider<QueryActionContextReader>((
   ref,
 ) {
   final loader = QueryTaskActionContextLoader(
     access: ref.watch(querySourceAccessProvider),
     documents: ref.watch(taskDocumentSourceProvider),
+    readChats: ref.watch(taskChatLogProvider).read,
+    readSkills: ref.watch(documentSkillLibraryProvider).list,
   );
   return (taskId, relatedIds) => loader.load(
     taskId,

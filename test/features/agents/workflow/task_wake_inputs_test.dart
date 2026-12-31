@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
+import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
@@ -301,6 +302,40 @@ class _TaskWorld {
         ),
       ],
     );
+    // What was said in this agent's chats; having read one is no input.
+    AgentDomainEntity said(String id, int counter, QueryChatEventData data) =>
+        AgentDomainEntity.queryChatEvent(
+          id: id,
+          agentId: 'agent-1',
+          chatId: 'chat-1',
+          data: data,
+          createdAt: DateTime(2024, 3, 15),
+          vectorClock: _vc(counter),
+        );
+    when(
+      () => repository.getEntitiesByAgentId(
+        'agent-1',
+        type: AgentEntityTypes.queryChatEvent,
+      ),
+    ).thenAnswer(
+      (_) async => [
+        said(
+          'chat-question-1',
+          34,
+          const QueryChatEventData.question(text: 'Mention the delay.'),
+        ),
+        said(
+          'chat-read-1',
+          96,
+          const QueryChatEventData.read(throughEventId: 'chat-question-1'),
+        ),
+        said(
+          'chat-deleted-1',
+          35,
+          const QueryChatEventData.deleted(forget: true),
+        ),
+      ],
+    );
     return repository;
   }
 
@@ -389,6 +424,9 @@ void main() {
       'soul:soul-version-1': _vc(32),
       // Another agent's attention request; not this agent's own.
       'attention:day-agent-request-1': _vc(33),
+      // What was said in the task's chats, and that one was deleted.
+      'chat:chat-question-1': _vc(34),
+      'chat:chat-deleted-1': _vc(35),
     });
     expect(inputs.hosts, {'host-a', 'host-b'});
     expect(inputs.readsPrivate, isFalse);

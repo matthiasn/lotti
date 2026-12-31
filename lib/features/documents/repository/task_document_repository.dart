@@ -265,8 +265,8 @@ class TaskDocumentRepository {
   /// as given. [skillId] too; without one the version keeps its base's, so a
   /// document a skill wrote stays that skill's through every later edit, by
   /// hand or by the agent. The summary is not carried: it described the
-  /// text before — nor are [oneLiner], [skillRevision] and [sources], which
-  /// belong to the version a skill wrote. A version the user wrote that
+  /// text before — nor are [oneLiner], [skillRevision], [sources] and
+  /// [modelId], which belong to the version they were given for. A version the user wrote that
   /// comes without a one-liner is handed to [onHandWritten] once the
   /// document shows it.
   ///
@@ -301,6 +301,7 @@ class TaskDocumentRepository {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? modelId,
     String? title,
     List<DocumentPassage>? passages,
     List<String>? sourceIds,
@@ -361,6 +362,7 @@ class TaskDocumentRepository {
             oneLiner: oneLiner ?? said?.oneLiner,
             skillRevision: skillRevision,
             sources: sources,
+            modelId: modelId,
             title: title == stored.data.title ? null : title,
             passages: kept == null ? null : passagesStillIn(markdown, kept),
             sourceIds: sourceIds ?? written?.sourceIds,

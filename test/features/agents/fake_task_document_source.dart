@@ -16,6 +16,7 @@ typedef TaskDocumentApplyCall = ({
   String? oneLiner,
   String? skillRevision,
   List<String>? sources,
+  String? modelId,
   bool firstDraft,
 });
 
@@ -83,6 +84,7 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? modelId,
     bool firstDraft = false,
   }) async {
     applied.add((
@@ -100,6 +102,7 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
       oneLiner: oneLiner,
       skillRevision: skillRevision,
       sources: sources,
+      modelId: modelId,
       firstDraft: firstDraft,
     ));
     if (applyError case final Exception error) throw error;

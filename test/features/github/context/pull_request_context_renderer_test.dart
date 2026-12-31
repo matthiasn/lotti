@@ -197,7 +197,7 @@ void main() {
       );
       expect(text, contains('- State: open'));
       expect(text, contains('ask only for what remains'));
-      expect(text, contains('list each mismatch at the top of the prompt'));
+      expect(text, contains('list each mismatch at the top of the text'));
     },
   );
 

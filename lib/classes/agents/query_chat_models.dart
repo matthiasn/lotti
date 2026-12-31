@@ -128,15 +128,36 @@ abstract class QueryCoverage with _$QueryCoverage {
   factory fromJson(Map<String, dynamic> json) => _$QueryCoverageFromJson(json);
 }
 
-/// Immutable chat events. Keeping them outside the agent's working-message
-/// DAG prevents a crawler's rejected candidates or another chat's history
-/// from becoming the task-summary workflow's context.
+/// One question an answer asks instead of proposing: the agent needs the
+/// user's reply before it can propose the change. [options] are the short
+/// replies offered to tap, empty when only the user can know the answer;
+/// [forDocument] when the change is a document, which the user may have
+/// written without answering.
+@freezed
+abstract class QueryClarification with _$QueryClarification {
+  const factory({
+    @Default([]) List<String> options,
+    @Default(false) bool forDocument,
+  }) = _QueryClarification;
+
+  factory fromJson(Map<String, dynamic> json) =>
+      _$QueryClarificationFromJson(json);
+}
+
+/// Immutable chat events. They are stored outside the agent's
+/// working-message DAG, which keeps a crawler's rejected candidates out of
+/// it. What is said in a task's chats — not proposals still waiting there —
+/// reaches the task's agent as sources of its log, like a note
+/// (`TaskChatLog`, ADR 0237).
 @freezed
 sealed class QueryChatEventData with _$QueryChatEventData {
   const factory created({
     required QueryScope scope,
     required String title,
     @Default(false) bool private,
+    // The document proposal on the task's card this chat was opened to talk
+    // through. Once a document is written here, that one is withdrawn.
+    ChangeItem? discusses,
   }) = QueryChatCreated;
 
   const factory renamed({
@@ -171,6 +192,8 @@ sealed class QueryChatEventData with _$QueryChatEventData {
     // Draft tool arguments belong to this chat; no executable change set
     // exists until the user accepts the inline review.
     @Default([]) List<ChangeItem> proposedActions,
+    // Set when the answer asks the user something before it can propose.
+    QueryClarification? clarification,
   }) = QueryChatAnswer;
 
   const factory actionDecision({

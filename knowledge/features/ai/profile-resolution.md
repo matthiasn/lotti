@@ -62,7 +62,7 @@ sources:
 | `resolveForCategory(categoryId)` | Standalone entries with no parent task. Reads `CategoryDefinition.defaultProfileId` and resolves it directly |
 | `resolveAutomationFallbacks(subjectId)` | The ordered, de-duplicated profiles a subject *inherits*: its own `profileId`, then its category's current `defaultProfileId`. Used only by `ProfileAutomationService` — see [execution paths](execution-paths.md) |
 | `resolveDefaultProfile()` | The device's Settings default profile. Used for recording summaries no task or category reaches, and as the second step of the transcription profile |
-| `resolveTranscriptionProfile({subjectId, categoryId})` | The profile a recording without a task transcribes through: the first of the subject's agent profile, the subject's own `profileId`, the category's `defaultProfileId` and the Settings default that owns a transcription slot, else null. The one rule goal and People recordings, their chats' dictation and the automation fallback all follow — see [the transcription profile](#the-transcription-profile) |
+| `resolveTranscriptionProfile({subjectId, categoryId})` | The profile a recording without a task transcribes through: the first of the subject's agent profile, the subject's own `profileId`, the category's `defaultProfileId` and the Settings default that owns a transcription slot, else null. The one rule goal and People recordings, every agent chat's dictation and the automation fallback all follow — see [the transcription profile](#the-transcription-profile) |
 | `categoryOfSubject(subjectId)` | The category a subject (task, project, person, goal entry) is filed under, for the rule above |
 
 The resolver reads agents and their templates through two ports the AI

@@ -38,7 +38,7 @@ sources:
     title: SecureStorage — the device keystore the token lives in
   - id: skill-prompt
     resource: ../../lib/features/ai/helpers/skill_prompt_builder.dart
-    title: SkillPromptBuilder — the coding-prompt context
+    title: SkillPromptBuilder — the spec context
   - id: agent-context
     resource: ../../lib/features/agents/workflow/task_agent_context_builder.dart
     title: TaskAgentContextBuilder — the task-agent wake context
@@ -103,7 +103,7 @@ sources:
 A task can link the GitHub pull requests that implement it. Lotti fetches
 their state from the GitHub REST API with the user's own token, keeps a
 snapshot of each in the journal, and puts it into every task context it
-builds: the coding prompt, and the task agent's wake, whose checklist
+builds: the spec, and the task agent's wake, whose checklist
 proposals the user confirms. That closes the loop that used to run through
 screenshots of the pull request page.
 
@@ -114,7 +114,7 @@ that implements each action. Built: the entry and its merge, the token and
 the client, linking by URL or from the picker, a pull request serving a
 second task only once the user confirms it, a
 category's repository, the refresh, the task's card and each pull
-request's details, the pull requests in coding prompts and task-agent wakes,
+request's details, the pull requests in specs and task-agent wakes,
 the task agent suggesting an unlinked pull request that matches its task,
 and a two-tier summary of each — a one-liner in the task, a TL;DR in its
 contexts, where a merged or closed one is shown in brief. Nothing is behind a config flag: a task shows the
@@ -122,7 +122,7 @@ feature once the user turns pull request tracking on for it, which is
 offered while this device holds a token GitHub accepts. Still
 design: a project's
 repository overriding its category's, and recording which checklist items a
-coding prompt targeted.
+spec targeted.
 
 # The entry
 
@@ -768,7 +768,7 @@ token GitHub has rejected is still tried: each pull request then appears as
 not refreshed, with its last known state and the reason, rather than
 vanishing from the context.
 
-- **Coding prompt** (the Coding Prompt writing skill, which writes a task
+- **Spec** (the Spec writing skill, which writes a task
   document through `SkillInferenceRunner.generateTaskDocument` since
   ADR 0190, while the "Its pull requests" source is on): a `**Pull Requests:**` block after `**Related Tasks:**` with
   each open pull request's state, branch, checks (failing ones by name),
@@ -819,9 +819,9 @@ vanishing from the context.
   request did rather than from its title. The wake used to leave that wait to
   the tool and tell the model to call it for every open pull request: a model
   round trip, in most wakes of a task with an open pull request, for a read
-  made seconds after the wake's own. The coding prompt's read is unchanged:
+  made seconds after the wake's own. The spec's read is unchanged:
   it asks GitHub for every pull request and waits for no summary.
-- **The next prompt and alignment.** Each coding prompt is built from the
+- **The next prompt and alignment.** Each spec is built from the
   refreshed pull requests and the checklist as they stand, so it covers what
   remains and names mismatches. Recording which items a prompt targeted, to
   compare them with what was done by the next one, is still design.
@@ -862,7 +862,7 @@ task's contexts read and what the details show.
 
 **In the contexts.** A task gathers pull requests, and most of them are
 history. Their descriptions, up to 4000 characters each, would ride along in
-every coding prompt and every wake. So both contexts show a merged or closed
+every spec and every wake. So both contexts show a merged or closed
 pull request (`isSettledPullRequest`) in brief:
 
 ```text
@@ -876,13 +876,13 @@ No branch, checks, mergeability, reviews or description. An open pull
 request, draft or not, keeps every detail, with its TL;DR under its state:
 it says where the work stands without reading the description. Until a
 summary exists the blocks are the same without their TL;DR line, so the
-coding prompt never waits for one, the task agent's wake waits at most ninety
+spec never waits for one, the task agent's wake waits at most ninety
 seconds for a merged or closed pull request's, and neither falls back to a
 merged pull request's description. A summary is put on one line and cut at 1200 characters
 (`briefPullRequestSummary`) when it is shown, for one that synced in from a
 version with other limits. Both contexts are told what the brief form means:
 a merged pull request is work done, one closed without merging is not; the
-coding prompt's mismatch instructions are unchanged. For a task with eight
+spec's mismatch instructions are unchanged. For a task with eight
 merged pull requests and one open one, each with a description past the
 4000-character cut and a TL;DR of about 380 characters, the wake's section
 shrinks from 39,774 characters to 10,052 — 6,524 before any summary is

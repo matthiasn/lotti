@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/agents/task_chat_line.dart';
 import 'package:lotti/classes/ai_input.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/database/shown_checklist_items.dart';
 import 'package:lotti/features/ai/repository/linked_task_context_builder.dart';
 import 'package:lotti/features/ai/repository/task_summary_resolver.dart';
+import 'package:lotti/features/ai/state/task_chat_reader_provider.dart';
 import 'package:lotti/features/ai/util/image_ai_responses.dart';
 import 'package:lotti/features/categories/domain/category_knowledge_brief.dart';
 import 'package:lotti/features/labels/utils/assigned_labels_util.dart';
@@ -49,6 +51,7 @@ class AiInputRepository {
     required this._projectRepository,
     this._agentRepository,
     this._domainLogger,
+    this._readTaskChat,
   });
 
   final JournalDb _db = getIt<JournalDb>();
@@ -63,6 +66,9 @@ class AiInputRepository {
   final ProjectRepository _projectRepository;
   final AgentRepository? _agentRepository;
   final DomainLogger? _domainLogger;
+
+  /// Reads what was said in a task's chats; null leaves it out.
+  final TaskChatReader? _readTaskChat;
 
   Future<JournalEntity?> getEntity(String id) async {
     return _db.journalEntityById(id);
@@ -171,6 +177,18 @@ class AiInputRepository {
           ),
         );
       }
+    }
+
+    for (final line
+        in await _readTaskChat?.call(id) ?? const <TaskChatLine>[]) {
+      logEntries.add(
+        AiInputLogEntryObject(
+          creationTimestamp: line.at,
+          loggedDuration: formatHhMm(Duration.zero),
+          text: line.text,
+          entryType: line.entryType,
+        ),
+      );
     }
 
     return logEntries;
@@ -540,5 +558,8 @@ AiInputRepository aiInputRepository(Ref ref) {
     projectRepository: ref.read(projectRepositoryProvider),
     agentRepository: agentRepository,
     domainLogger: ref.watch(domainLoggerProvider),
+    // Read when a task is: the reader is the agents feature's, wired at the
+    // composition root.
+    readTaskChat: (taskId) => ref.read(taskChatReaderProvider)(taskId),
   );
 }

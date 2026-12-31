@@ -5,8 +5,8 @@ description: Task, project and category conversations with isolated source check
 resource: ../../../lib/features/agents/query
 tags: [agents, chat, retrieval, evidence, privacy, sync]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
-stale_after: 2027-03-13
+generated: { by: claude-code/opus-5.6, at: 2026-12-29T18:00:00Z }
+stale_after: 2027-03-29
 sources:
   - id: document-proposal-card
     resource: ../../../lib/features/agents/ui/ai_summary_card/document_proposal_card.dart
@@ -60,6 +60,14 @@ sources:
     resource: ../../../lib/features/agents/query/query_task_action_planner.dart
     title: Isolated task-tool proposal planning
     last_modified: 2026-11-05
+  - id: action-answer
+    resource: ../../../lib/features/agents/query/query_task_action_answer.dart
+    title: What a planned change is planned from, and who a reply is for
+    last_modified: 2026-12-29
+  - id: task-chat-log
+    resource: ../../../lib/features/agents/query/task_chat_log.dart
+    title: What was said in a task's chats, as the task's context reads it
+    last_modified: 2026-12-29
   - id: action-context
     resource: ../../../lib/features/agents/query/query_task_action_context.dart
     title: Live task action targets
@@ -110,7 +118,7 @@ sources:
     last_modified: 2026-10-14
   - id: transcription-routing
     resource: ../../../lib/features/agents/query/query_transcription_provider.dart
-    title: Category-default dictation routing
+    title: Dictation routing and visibility checks
     last_modified: 2026-11-01
   - id: evidence-card
     resource: ../../../lib/features/agents/ui/query/query_evidence_card.dart
@@ -120,8 +128,10 @@ sources:
 
 # Ownership and entry points
 
-The `enable_query_chat` configuration flag defaults to false. The Advanced
-Settings flag page exposes the localized experimental-chat toggle. While it is
+The `enable_query_chat` configuration flag defaults to true (ADR 0237); a
+database that seeded it off is switched on once (`defaultOnSinceSeededOff`),
+and a later choice is kept. The Advanced Settings flag page exposes the
+localized *Task chat* toggle. While it is
 loading or disabled, Ask actions and query panes are hidden and their open
 providers reject opening. Disabling it closes existing panes and cancels active
 query requests and dictation; persisted history is retained. Enabling it does
@@ -133,7 +143,9 @@ row of the card's menu (`AgentCardMenu.askScope`); a project with no agent yet
 keeps the chat disc (`QueryAskButton(disc: true)`) beside its assign-agent row,
 since project chat answers from the project's own data. Neither detail page has an Ask button of its own, nor does a task
 document's page, and the task action bar
-remains reserved for time tracking and capture. Projects use the same companion
+remains reserved for time tracking and capture. **Discuss** on a proposed
+document's card is the other way in (see
+[Talking a document through](#talking-a-document-through)). Projects use the same companion
 as tasks, preserving their detail content while chat is open.
 
 **Category scope has no entry point.** The category page used to carry an *Ask
@@ -157,13 +169,15 @@ open. Neither suppression writes the saved pane preferences. Close restores the
 previous arrangement; explicitly showing the task list closes chat when space
 cannot accommodate both.
 
-Smaller hosts use an attached draggable sheet, initially half height, with an
-explicit Expand/Collapse control. While a keyboard is visible, the sheet uses the full
-available height and hides its collapse control; dismissing the keyboard restores
-the expansion controls. Dragging cannot shrink below the half-height detent. The task remains beneath the sheet. A fully expanded or keyboard-height sheet
-excludes the covered task from focus traversal and accessibility semantics. Changing window size
-reparents the same keyed chat state between sheet and dock; the detail retains
-its parent. Close unmounts chat so its recorder subscription cannot consume a
+On a smaller host the chat is a page of its own: it slides in over the whole
+detail, its header starts with a back arrow, and back (the arrow, the system
+back, or an iPhone's drag from the leading edge) slides it out again. There is
+no half height and nothing to expand. The detail stays mounted beneath, so it is
+found where it was left, and it is out of focus traversal and accessibility
+semantics while covered. While the chat is open on a document page, back closes
+the chat first and then an open review. Changing window size
+reparents the same keyed chat state between page and dock; the detail retains
+its parent. Close unmounts chat, once its page has slid out, so its recorder subscription cannot consume a
 later unrelated recording. The host retains the chat's `PageStorageBucket` for
 scroll restoration; selected chat, draft and running request remain owned by the
 query controller. Close cancels recording and returns focus to the opener when
@@ -181,20 +195,18 @@ stateDiagram-v2
   %% draw: {"focal":["Docked"]}
   [*] --> Closed
   Closed --> Docked: Ask with room for two reading columns
-  Closed --> Sheet: Ask in a smaller host
-  Docked --> Sheet: available width shrinks
-  Sheet --> Docked: available width grows
-  Sheet --> ExpandedSheet: Expand
-  ExpandedSheet --> Sheet: Collapse
+  Closed --> Page: Ask in a smaller host
+  Docked --> Page: available width shrinks
+  Page --> Docked: available width grows
   Docked --> Closed: Close
-  Sheet --> Closed: Close
-  ExpandedSheet --> Closed: Close
+  Page --> Closed: Back
 ```
 
 </details>
 
 The header leads with the current scope title and provides a dedicated Close
-control in companion mode. In the conversation view the chat picker always
+control beside its task, or a back arrow in front of the title on a page of its
+own. In the conversation view the chat picker always
 has a row of its own; while a reader has an evidence source open
 (`_sourceId`), the header shows neither the picker nor reach and filters. On a
 header narrower than `kPageHeaderFoldWidth` at the current text scale the
@@ -232,12 +244,17 @@ Evidence action labels include the source name and disclosure semantics expose
 expanded state. The chat switcher exposes its selected title and expanded state;
 archived-chat disclosure exposes its expanded state as well.
 
-Query dictation resolves the current category's `defaultProfileId` and that
-profile's transcription slot at submission time. It does not inherit the task
-agent's model override or use automatic model discovery. Missing or unusable
-category transcription setup (including undownloaded Sherpa models) fails
-with the existing audio-setup error; it never silently chooses an installed
-Sherpa model. Scope visibility, category membership and default setup are rechecked before handing audio to the service.
+Query dictation (`queryDictationProvider`) follows the subject's
+[transcription profile](../ai/profile-resolution.md#the-transcription-profile),
+the rule of every agent chat: a task or project asks its agent's profile, its
+own, its category's and then the Settings default
+(`subjectDictationProvider`); a category asks its own and then the default
+(`categoryDictationProvider`). It uses no automatic model discovery. Missing
+or unusable setup (including undownloaded Sherpa models) fails with the
+existing audio-setup error; it never silently chooses an installed Sherpa
+model. The scope's visibility is checked before the route is resolved and
+again after it, and the route is resolved a second time: one that changed
+meanwhile gets no audio (`QueryScopeUnavailable`).
 
 `queryChatTargetProvider` reuses the task or project summary's identity. If no
 identity exists, the pane explains that an agent must first be assigned. A
@@ -412,7 +429,8 @@ existing tombstone behavior. Summary reads do not increment original-source
 inspection counts.
 Every inference authorization reload also requires live history dependencies
 in the active category, so a move or deletion during selection cannot carry
-old context into synthesis.
+old context into synthesis. An entry the user deleted before the question was
+asked is no dependency of it any more, so the chat it was used in goes on.
 The final `unresolved` flag marks unanswered parts as incomplete coverage.
 Questions left open by another task's full summary need that task's own agent;
 agent-to-agent questions are not yet implemented, and the pipeline does not
@@ -497,7 +515,12 @@ to an isolated `QueryTaskActionPlanner` request using the configured Chat model.
 The planner receives the registry schemas for deferred task tools and bounded
 live task metadata from `QueryTaskActionContextLoader`: owned checklist items,
 linked time entries, visible same-category task targets, eligible labels and
-the current timer when it belongs to the task. No neighbour raw entries are
+the current timer when it belongs to the task. It also receives the task's own
+words as `taskNotes`, newest first: the task's text, its linked notes, each
+recording as edited or else as last transcribed, and the user's lines from the
+task's other chats. They take at most half of the free input budget; the first
+one that does not fit is cut (`textTruncated`) and `taskNotesOmitted` counts
+the rest. No neighbour raw entries are
 loaded. This supports checklist additions/updates, time recording and timer
 text, task fields, labels, follow-up tasks, relationships, migrations and the
 task's documents. It is not given `set_task_project`, `create_task_project` or
@@ -528,9 +551,7 @@ documents or one long title never push the request over the budget and
 fail every action in the task's chat. A recorded item carries the document's `title` and
 `baseVersionId` from the context, never from the model — the shape a task
 wake dispatches, so one dispatcher handler applies both. The chat
-history shows earlier document writes without their text. Transcripts are
-still not loaded: a revision works from the document's text, the conversation
-and the user's message.
+history shows earlier document writes without their text.
 
 **A proposed document is decided on its card.** `QueryActionReview` renders
 a pending `propose_document` as the task's review card
@@ -582,7 +603,76 @@ An explicit checked-state request supplies the reason required for a user-set
 item. Task language may only be initialized while unset; a configured language
 must be changed through task settings. Validation repeats that restriction
 against live state before approval.
-Missing required details produce a clarification, with no proposed changes.
+Missing required details produce a question, with no proposed changes.
+
+### Talking a document through
+
+The planner may ask instead of proposing (ADR 0237). Its instructions are to
+read `taskNotes` first, to ask only what would visibly change the document and
+what they do not answer, one thing at a time, and to propose when the user
+asks to have it written now. No number of questions is asked for and none is
+the limit; code does not count them.
+
+What is worth asking depends on the kind of document, so the planner is given
+the writing skills (`writingSkills`: id, name and when to use it, read by
+`QueryTaskActionContextLoader.readSkills`), whose descriptions say what usually
+decides one: for a spec the behaviour wanted, what stays out and how to check
+the result. It proposes with the skill that fits; an id it was not given is
+dropped, and the user picks one on the card. The writer cannot ask, so the
+proposal's request also names what the user left open, which a spec then lists
+under *Open questions* instead of deciding it.
+
+A question is an answer with a `QueryClarification`: up to four short replies
+and whether it is about a document. The planner tidies the replies (trimmed,
+distinct, at most 80 characters) and keeps none when fewer than two are left.
+Under the answer to the chat's last question the pane shows them as
+`AgentQuickReplyButton`s, with a quiet *Write it now* for a document.
+Tapping one is `QueryChatController.send(id, text: …)`: it is said as it is and
+leaves the draft alone. They go once the question is answered, while a request
+runs and in an archived chat.
+
+**A reply goes straight to the planner.** `continuesRequest`
+(`QueryTaskActionAnswerBuilder`) is true for the message after a clarification
+and for the first of a chat about a proposal, so "the second one" is not sent through the TL;DR selection, which could not tell what it is
+about. The planner receives the whole run of questions back to the request that
+started it (`recentQueryTurns`), however long it got, with the replies each one
+offered. A message that turns out to be about something else comes back as
+`subjectChanged` and is answered as any other.
+
+**Discuss opens a chat about one proposal.** The task card's
+`DocumentProposalCard` offers it while the chat is on and no draft is saved.
+`QueryChatController.discuss` opens the chat whose `created` event names that
+proposal (`QueryChatCreated.discusses`, matched by fingerprint) if it can still
+be read, or creates it
+and sends the first message. The planner receives the proposal as
+`discussedDocument` until the chat has a `propose_document` of its own. When
+that one is written, `QueryChatActionService` retracts the card's original
+through `SuggestionRetractionService`; until then both can be decided, and any
+other change made in the chat leaves the original alone.
+
+![Talking a document through](diagrams/query-chat-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  %% draw: {"focal":["Asking"]}
+  [*] --> Planning: a request, or Discuss on a card
+  Planning --> Asking: something open would change the document
+  Asking --> Planning: a reply, tapped, typed or spoken
+  Asking --> Planning: Write it now
+  Planning --> Proposed: propose_document
+  Asking --> Answered: the message is about something else
+  Proposed --> Planning: the user wants it changed
+  Proposed --> Written: Generate, the card's original withdrawn
+  Written --> [*]
+  Answered --> [*]
+```
+
+</details>
+
+### Validating a proposal
 
 The planner validates registry schemas, local timestamp syntax/ranges and ID
 allowlists, then uses `ChangeSetBuilder` to explode batches. Partial time edits
@@ -595,9 +685,11 @@ The repair carries content-free corrective guidance, not provider error text
 or partially built proposals, and remains within the input budget. A second
 failure uses normal question recovery. Transport errors and cancellation are
 not retried. Only the final valid attempt can become a proposal.
-Proposal owners must remain live, visible and in their saved categories.
+Proposal owners must remain visible for the answer to be shown, and live and in
+their saved categories for a change to be applied (`QueryChatActionService`).
+Deleting a note therefore leaves the conversation readable.
 
-![Task actions and inline approval](diagrams/query-chat-3.svg)
+![Validating a proposal](diagrams/query-chat-4.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -661,7 +753,7 @@ journal entries remain independent task data. Approval does not authorize
 later model proposals. Changing scope or source visibility requires a new
 live authorization, even after the initial click.
 
-![Task actions and inline approval](diagrams/query-chat-4.svg)
+![Validating a proposal](diagrams/query-chat-5.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -714,6 +806,37 @@ runs. Set
 `QUERY_EVAL_OUTPUT`, `QUERY_EVAL_SUMMARY_REPORTS`, and Melious connection values
 in the environment, then run that single test through Dart MCP. Generated
 responses and timing artifacts stay outside the repository.
+
+## Part of the task
+
+What is said in a task's chats is context of the task (ADR 0237).
+`TaskChatLog.read` gives the lines of every chat of the task, oldest first, as
+`TaskChatLine`s: the user's messages and the agent's replies, a reply with
+proposals naming them. It reads nothing while the chat is switched off. A
+deleted chat is gone, an archived one stays, and one the pane would hide
+(`QuerySourceAccess.readable`) is left out whole. A line names the entries its
+chat drew on, so an answer another chat makes from it rests on them too. Two places read it:
+
+- the task agent's log: `TaskAgentWorkflow` captures each line as a source, with
+  the entry types `chat_user` and `chat_agent`
+  ([memory](memory-and-compaction.md)). A chat that cannot be read skips
+  the capture, because a missing line is withdrawn from the log;
+- `AiInputRepository`, whose task log every document is written from. The
+  agents feature implements the port `taskChatReaderProvider`, wired in
+  `app_bootstrap.dart`.
+
+`TaskAgentPromptBuilder.taskChatRule` tells the agent that `chat_user` is the
+user speaking, that `chat_agent` is its own reply and no evidence, and that
+what waits in the chat is decided there.
+
+**The agent catches up once.** `QueryChatController` tells it by notifying the
+task's id when a task's chat has been quiet for `quietPeriod` (a minute) after
+the last exchange, or after a deletion. A new message holds that back until it is
+answered; one that fails before it is saved restores it. From there the wake is
+any other: scheduled, or marked out of date while automatic updates are off.
+The timer lives with the controller, so an app closed within the minute tells
+nothing, and the next wake reads the lines. The chat's events are inputs of the
+wake ([coordination](wake-orchestration.md)), except the read markers.
 
 `QueryChatController` maintains separate drafts, narrowing choices, cancellation
 tokens and request status for each chat. Requests in different chats can run
@@ -778,6 +901,7 @@ question, alongside Retry so the saved request can resume after setup changes;
 failures before persistence keep that recovery in the composer footer.
 A short caption flags incomplete coverage above evidence cards; the expanded
 coverage panel explains what missing evidence does and does not establish.
+An answer that searched nothing, as a planned change or a question, has no panel.
 Its counts and recovery rows share a leading alignment.
 
 Coverage stores nullable home/category inspection counts (null for older
@@ -807,7 +931,7 @@ emit error logs. Failure copy does
 not claim the question was saved, because setup or persistence can fail before
 that write.
 
-![Task actions and inline approval](diagrams/query-chat-5.svg)
+![Part of the task](diagrams/query-chat-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -835,7 +959,7 @@ stateDiagram-v2
 
 </details>
 
-![Task actions and inline approval](diagrams/query-chat-6.svg)
+![Part of the task](diagrams/query-chat-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -969,7 +1093,9 @@ A useful conclusion accompanied by verified evidence can be stored automatically
 under the same agent. Other chats select only relevant visible conclusions from
 the newest 40 eligible candidates. Recalled conclusions are distinguished from
 newly verified evidence. This shared query memory is separate from the automatic
-wake's working log; unsuccessful source checks do not enter either log.
+wake's working log, which holds what was said in a task's chats
+([Part of the task](#part-of-the-task)) and never the conclusions;
+unsuccessful source checks do not enter either log.
 
 Chats can be renamed, archived/restored, switched and deleted. Archived chats
 are readable but cannot accept new questions. Delete always asks whether to
@@ -1019,8 +1145,9 @@ preventing duplicate or late replies from resurrecting a deleted chat.
 # Voice input
 
 The shared [agent recorder](chat-input-and-reasoning.md) provides record, stop,
-transcribe and editable draft. Submitting the question remains explicit;
-transcription may already have sent the audio to the configured transcription
+transcribe and editable draft, the speech dictionary's proposed corrections
+and the *Send when I finish speaking* switch. With it off, submitting the
+question remains explicit; transcription may already have sent the audio to the configured transcription
 provider. Both progress and draft feedback disclose this distinction.
 Switching chats or
 leaving the pane cancels pending dictation so a late transcript cannot land in
@@ -1099,7 +1226,7 @@ saved evidence. Public deletion still retains the written quote, but does not
 grant access to deleted audio. A changed recording requires another explicit
 preparation; unambiguous text matching is still required afterward.
 
-![Audio evidence and spoken answers](diagrams/query-chat-7.svg)
+![Audio evidence and spoken answers](diagrams/query-chat-8.svg)
 
 <details>
 <summary>Mermaid source</summary>

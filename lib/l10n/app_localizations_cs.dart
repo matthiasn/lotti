@@ -4489,11 +4489,11 @@ class AppLocalizationsCs extends AppLocalizations {
       'Zobrazit funkce správy projektů pro organizaci úkolů do projektů.';
 
   @override
-  String get configFlagEnableQueryChat => 'Experimentální chat k úkolům';
+  String get configFlagEnableQueryChat => 'Chat k úkolům';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Zobrazí chaty pro úkoly, projekty a kategorie. Ve výchozím stavu je vypnutý.';
+      'Zobrazí chaty pro úkoly, projekty a kategorie.';
 
   @override
   String get configFlagEnableRelationships => 'Zapnout stránku Lidé';
@@ -7681,6 +7681,14 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get documentProposalDiscuss => 'Probrat';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Než „$title“ napíšeš, pojďme to projít.';
+  }
+
+  @override
   String get documentProposalDismiss => 'Zahodit';
 
   @override
@@ -7801,11 +7809,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Upraveno';
 
   @override
-  String get documentSkillDefaultCodingName => 'Prompt pro programování';
+  String get documentSkillDefaultCodingName => 'Specifikace';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Pokyny pro AI asistenta programování, jako je Claude Code nebo Codex.';
+      'Co vytvořit, proč a jak poznat, že je hotovo. Pro člověka nebo programovacího agenta, jako je Claude Code nebo Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'Navazující e-mail';
@@ -8998,10 +9006,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontDoorMakeEventHint => 'Předběžná událost nazvaná tvými slovy';
 
   @override
-  String get frontDoorMakePrompt => 'Úkol s kódovacím promptem';
+  String get frontDoorMakePrompt => 'Úkol se specifikací';
 
   @override
-  String get frontDoorMakePromptHint => 'Úkol a prompt z tvých slov';
+  String get frontDoorMakePromptHint => 'Úkol a specifikace z tvých slov';
 
   @override
   String get frontDoorMakeTask => 'Udělat z toho úkol';
@@ -9033,7 +9041,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontDoorProjectCreated => 'Vytvořen projekt';
 
   @override
-  String get frontDoorPromptRequested => 'kódovací prompt vyžádán';
+  String get frontDoorPromptRequested => 'specifikace vyžádána';
 
   @override
   String frontDoorProposal(String owner) {
@@ -9109,14 +9117,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Obálku se nepodařilo nakreslit';
 
   @override
-  String get frontPreviewPromptFailed => 'Kódovací prompt se nepodařilo napsat';
+  String get frontPreviewPromptFailed => 'Specifikaci se nepodařilo napsat';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Kódovací prompt čeká na kontrolu v úkolu';
+      'Specifikace čeká na kontrolu v úkolu';
 
   @override
-  String get frontPreviewPromptWriting => 'Píšu kódovací prompt…';
+  String get frontPreviewPromptWriting => 'Píšu specifikaci…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Přidané řádky';
@@ -15836,9 +15844,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get queryCloseChat => 'Zavřít chat';
 
   @override
-  String get queryCollapseChat => 'Sbalit chat';
-
-  @override
   String get queryCopied => 'Zkopírováno';
 
   @override
@@ -15892,6 +15897,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Ptej se na rozhodnutí a dřívější práci. Odpovědi rozlišují souhrny od přesných pasáží.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Zeptej se na tento úkol nebo si nech něco změnit či napsat. Co tu řekneš, patří k úkolu stejně jako poznámka.';
+
+  @override
   String get queryExactStoredText => 'Přesný uložený text';
 
   @override
@@ -15905,9 +15914,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get queryExampleSuggestion => 'Bylo to rozhodnutí, nebo návrh?';
-
-  @override
-  String get queryExpandChat => 'Rozbalit chat';
 
   @override
   String get queryExpanding => 'Kontrola dalších záznamů v této kategorii…';
@@ -16118,6 +16124,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Zeptej se agenta $agentName na tento úkol';
   }
+
+  @override
+  String get queryWriteItNow => 'Napiš to hned';
 
   @override
   String get queueCatchUpNowButton => 'Dohnat nyní';
@@ -21062,12 +21071,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Napsáno agentem';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Napsáno tebou';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Napsáno modelem $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill od agenta';
-  }
+  String get taskDocumentsWrittenByYou => 'Napsáno tebou';
 
   @override
   String get taskDueDateLabel => 'Datum splnění';

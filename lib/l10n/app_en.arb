@@ -3166,8 +3166,8 @@
   "configFlagEnableNotificationsDescription": "Receive notifications for reminders, updates, and important events.",
   "configFlagEnableProjects": "Enable Projects",
   "configFlagEnableProjectsDescription": "Show project management features for organizing tasks into projects.",
-  "configFlagEnableQueryChat": "Experimental task chat",
-  "configFlagEnableQueryChatDescription": "Show chat for tasks, projects and categories. Disabled by default.",
+  "configFlagEnableQueryChat": "Task chat",
+  "configFlagEnableQueryChatDescription": "Show chats for tasks, projects and categories.",
   "configFlagEnableRelationships": "Enable People page",
   "configFlagEnableRelationshipsDescription": "Show the People tab for nurturing your personal relationships.",
   "configFlagEnableSessionRatings": "Enable Session Ratings",
@@ -5519,6 +5519,19 @@
       }
     }
   },
+  "documentProposalDiscuss": "Discuss",
+  "@documentProposalDiscuss": {
+    "description": "Button on a proposed document's card that opens the task chat about it"
+  },
+  "documentProposalDiscussMessage": "Let’s go through “{title}” before you write it.",
+  "@documentProposalDiscussMessage": {
+    "description": "First message of the chat a proposed document is talked through in, from the user to the agent",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "documentProposalDismiss": "Dismiss",
   "@documentProposalDismiss": {
     "description": "Button that rejects a proposed document"
@@ -5593,7 +5606,7 @@
   },
   "documentProposalSourcePullRequests": "Its pull requests",
   "@documentProposalSourcePullRequests": {
-    "description": "A proposed document's review card: switch for reading the task's pull requests (coding prompts)"
+    "description": "A proposed document's review card: switch for reading the task's pull requests (specs)"
   },
   "documentProposalSourcesAlways": "Always reads this task and its log.",
   "@documentProposalSourcesAlways": {
@@ -5702,13 +5715,13 @@
   "@documentSkillCustomizedBadge": {
     "description": "Badge on a default writing skill the user changed."
   },
-  "documentSkillDefaultCodingName": "Coding prompt",
+  "documentSkillDefaultCodingName": "Spec",
   "@documentSkillDefaultCodingName": {
-    "description": "Name of the default writing skill for prompts to an AI coding assistant."
+    "description": "Name of the default writing skill for software specs."
   },
-  "documentSkillDefaultCodingWhen": "Instructions for an AI coding assistant such as Claude Code or Codex.",
+  "documentSkillDefaultCodingWhen": "What to build, why, and how to tell it is done. For a person or a coding agent such as Claude Code or Codex.",
   "@documentSkillDefaultCodingWhen": {
-    "description": "When to use the coding prompt skill."
+    "description": "When to use the spec skill."
   },
   "documentSkillDefaultEmailName": "Follow-up email",
   "@documentSkillDefaultEmailName": {
@@ -6807,8 +6820,8 @@
   "frontDoorLeft": "Left here in the thread",
   "frontDoorMakeEvent": "Make it an event",
   "frontDoorMakeEventHint": "A tentative event titled with your words",
-  "frontDoorMakePrompt": "Task with a coding prompt",
-  "frontDoorMakePromptHint": "A task, and a prompt from your words",
+  "frontDoorMakePrompt": "Task with a spec",
+  "frontDoorMakePromptHint": "A task, and a spec from your words",
   "frontDoorMakeTask": "Make it a task",
   "frontDoorMakeTaskHint": "A task from your words, after a few choices",
   "frontDoorNewProject": "New project…",
@@ -6825,7 +6838,7 @@
   "frontDoorNotThis": "Somewhere else",
   "frontDoorOpen": "Open",
   "frontDoorProjectCreated": "Made into a project",
-  "frontDoorPromptRequested": "coding prompt requested",
+  "frontDoorPromptRequested": "spec requested",
   "frontDoorProposal": "File this under {owner}?",
   "@frontDoorProposal": {
     "placeholders": {
@@ -6888,12 +6901,12 @@
   "frontLoggedTimeExpand": "Expand chart",
   "frontPreviewCoverDrawing": "Drawing the cover…",
   "frontPreviewCoverFailed": "The cover could not be drawn",
-  "frontPreviewPromptFailed": "The coding prompt could not be written",
-  "frontPreviewPromptToReview": "Coding prompt ready to review on the task",
+  "frontPreviewPromptFailed": "The spec could not be written",
+  "frontPreviewPromptToReview": "Spec ready to review on the task",
   "@frontPreviewPromptToReview": {
-    "description": "Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate"
+    "description": "Line on a task card in the companion chat while the spec asked for waits on the task's card for the user to review and generate"
   },
-  "frontPreviewPromptWriting": "Writing the coding prompt…",
+  "frontPreviewPromptWriting": "Writing the spec…",
   "frontPullRequestsLinesAdded": "Lines added",
   "@frontPullRequestsLinesAdded": {
     "description": "Chart toggle and series name under the companion's answer about pull requests: lines the pull requests opened that day added."
@@ -11656,7 +11669,6 @@
     }
   },
   "queryCloseChat": "Close chat",
-  "queryCollapseChat": "Collapse chat",
   "queryCopied": "Copied",
   "queryCopyQuote": "Copy quote",
   "queryCoverage": "What was searched",
@@ -11673,12 +11685,15 @@
   "queryDraftRetracted": "The draft answer could not be verified. Try again.",
   "queryEarlierTextOmitted": "[Earlier text not shown]",
   "queryEmptyBody": "Ask about decisions and earlier work. Answers distinguish summaries from exact passages.",
+  "queryEmptyBodyTask": "Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.",
+  "@queryEmptyBodyTask": {
+    "description": "What an empty chat about a task is for, and that its words belong to the task"
+  },
   "queryExactStoredText": "Exact stored text",
   "queryExactText": "Show exact text",
   "queryExampleDecision": "What did we agree on?",
   "queryExampleMeeting": "In which meeting did we discuss this?",
   "queryExampleSuggestion": "Was that a decision or a suggestion?",
-  "queryExpandChat": "Expand chat",
   "queryExpanding": "Checking other entries in this category…",
   "queryFailed": "The search could not finish. Try again.",
   "queryForgetConclusions": "Forget conclusions",
@@ -11809,6 +11824,10 @@
         "type": "String"
       }
     }
+  },
+  "queryWriteItNow": "Write it now",
+  "@queryWriteItNow": {
+    "description": "Reply the user can tap instead of answering the agent's question about a document; also sent as their message"
   },
   "queueCatchUpNowButton": "Catch up now",
   "queueCatchUpNowDone": "Catch-up kicked — queue is draining.",
@@ -14911,18 +14930,19 @@
   "@taskDocumentsWrittenByAgent": {
     "description": "Who wrote a document version: the task agent."
   },
+  "taskDocumentsWrittenByModel": "Written by {model}",
+  "@taskDocumentsWrittenByModel": {
+    "description": "Who wrote a document version: the named AI model.",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "example": "Mistral Large 4"
+      }
+    }
+  },
   "taskDocumentsWrittenByYou": "Written by you",
   "@taskDocumentsWrittenByYou": {
     "description": "Who wrote a document version: the user, by hand."
-  },
-  "taskDocumentsWrittenWithSkill": "{skill} by the agent",
-  "@taskDocumentsWrittenWithSkill": {
-    "description": "Who wrote a document version: the task agent, with the named writing skill.",
-    "placeholders": {
-      "skill": {
-        "type": "String"
-      }
-    }
   },
   "taskDueDateLabel": "Due date",
   "taskDueDateWithDate": "Due: {date}",

@@ -628,7 +628,7 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
         doorId,
         choices: choices,
       ),
-      // The task as she read it, and a coding prompt proposed from the
+      // The task as she read it, and a spec proposed from the
       // words; only where documents are on, where the prompt is one.
       onMakePrompt: !ref.watch(taskDocumentsEnabledProvider)
           ? null
@@ -897,8 +897,8 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
                   // What her turn made is where its cover and its coding
                   // prompt arrive, seen before the task is opened.
                   showsGenerated: true,
-                  // A prompt being written is said only of a task a coding
-                  // prompt was asked for here: a design or research prompt
+                  // A prompt being written is said only of a task a
+                  // spec was asked for here: a design or research prompt
                   // started on its page reports the same way.
                   codingPromptTaskIds: {
                     for (final door

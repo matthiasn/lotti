@@ -373,6 +373,7 @@ user-facing report current.
   DONE with `set_task_status`; they confirm it. That is a request met, never
   one for `flag_unmet_request`. REJECTED remains a user-only status. The one
   exception to the explicit request: $inProgressCueRule
+- $taskChatRule
 - ${TaskAgentReportPolicy.languageRule}
 
 ## Wake Protocol
@@ -531,6 +532,18 @@ to it.''';
       'work is blocked, waiting or on hold. Without that section, tracked '
       'time is no reason to change the status.';
 
+  /// How a task's chat reads in its log. Shared by the full and the compact
+  /// scaffold (ADR 0237): a request the chat took up must not come back as a
+  /// second proposal on the task's card.
+  static const taskChatRule =
+      'The log also carries what was said in the chat about this task: '
+      '`chat_user` entries are the user speaking, `chat_agent` entries are '
+      'your replies there. What the user says there counts like a note of '
+      'theirs, facts and decisions alike. What they asked for there was '
+      'handled there: never propose again a change a reply says was '
+      'proposed in the chat, nor call `flag_unmet_request` for it. Your own '
+      'replies are no evidence.';
+
   /// What to do when the user names a project the category does not have.
   /// Shared by the full and the compact scaffold, after [projectCueRule]:
   /// the opposite case — the task names its project, and it is missing.
@@ -583,12 +596,12 @@ the user reads it in the document's history.
 You never create a document yourself. When the user asks for a new one, call
 `propose_document` with a `newTitle`, the `request` — what the user asked it
 to cover, in their words where you can — and the `skillId` of the writing skill
-the Documents section lists that fits it best: a coding prompt for an
-assistant such as Claude Code or Codex, a meeting summary, a status report, or
-the general writing skill for a document no other skill fits. Leave `skillId`
+the Documents section lists that fits it best: a spec for work on software
+(also when the user asks for a coding prompt), a meeting summary, a status
+report, or the general writing skill for a document no other skill fits. Leave `skillId`
 out only when you cannot tell. The user reviews the skill, the model and the
 sources on a card and starts the writing; nothing is written until then. When
-the user asks for several documents at once — three coding prompts, say — call
+the user asks for several documents at once — three specs, say — call
 `propose_document` once for each, in the same wake, each with its own
 `newTitle` and its own `request`; never fold them into one proposal, and never
 propose only the first. When
@@ -795,6 +808,8 @@ User input arrives imperfect: rough audio transcripts, typos, shorthand, half
 sentences. Infer the intent and act on it without complaint. When the intent is
 genuinely ambiguous, ask rather than assume — and never treat a garbled input as
 authority for a mutation you would not otherwise make.
+
+$taskChatRule
 
 ## Important
 

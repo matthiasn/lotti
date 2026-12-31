@@ -37,6 +37,7 @@ void main() {
         'markdown': '# Brief',
         'baseVersionId': 'version-1',
         'changeSummary': 'Adds next steps.',
+        'modelId': 'mistral-large-4',
       });
 
       expect(result.success, isTrue);
@@ -49,6 +50,7 @@ void main() {
       expect(call.baseVersionId, 'version-1');
       expect(call.changeSummary, 'Adds next steps.');
       expect(call.changeEffectKey, 'change-set-1:0');
+      expect(call.modelId, 'mistral-large-4');
       expect(
         call.documentUuidV5Input,
         effect.entityInput(taskDocumentEffectRole),

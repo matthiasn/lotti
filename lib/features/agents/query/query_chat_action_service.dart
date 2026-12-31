@@ -7,15 +7,11 @@ import 'package:lotti/features/agents/query/query_chat_store.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_task_action_planner.dart';
 import 'package:lotti/features/agents/service/change_set_confirmation_service.dart';
+import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
-
-typedef QueryActionContextReader = Future<QueryTaskActionContext> Function(
-  String taskId,
-  Iterable<String> relatedIds,
-);
 
 /// The only bridge from query chat to task mutations. Callers supply identifiers
 /// and a human verdict, never executable arguments. Saved reviewed arguments,
@@ -36,7 +32,8 @@ class QueryChatActionService {
   final bool Function() enabled;
   final _running = <String>{};
 
-  Future<({QueryChatAnswer answer, String taskId})> _authorize(
+  Future<({QueryChatAnswer answer, String taskId, ChangeItem? discusses})>
+  _authorize(
     String agentId,
     String chatId,
     String questionId,
@@ -68,7 +65,11 @@ class QueryChatActionService {
         )) {
       throw const QueryScopeUnavailable();
     }
-    return (answer: answer, taskId: chat.scope.id);
+    return (
+      answer: answer,
+      taskId: chat.scope.id,
+      discusses: chat.discusses,
+    );
   }
 
   /// Resolves every pending item of the reviewed set: acceptance confirms
@@ -137,7 +138,8 @@ class QueryChatActionService {
   /// gesture, recorded as [ChecklistApprovalMode.individual]. The rest of the
   /// set stays pending. [choices] are what the user chose on a proposed
   /// document's card. Returns the dispatch result of a confirmation, or null
-  /// for a rejection or a decision already in flight.
+  /// for a rejection or a decision already in flight. A document written in a
+  /// chat about a proposal on the task's card takes that proposal off it.
   Future<ToolExecutionResult?> resolveItem({
     required String agentId,
     required String chatId,
@@ -146,16 +148,43 @@ class QueryChatActionService {
     required bool approved,
     Map<String, dynamic>? choices,
   }) => _exclusive(agentId, chatId, questionId, null, () async {
-    await _authorize(agentId, chatId, questionId);
+    final current = await _authorize(agentId, chatId, questionId);
     final set = await store.openActions(agentId, chatId, questionId);
     if (set == null) throw const QueryScopeUnavailable();
     final service = _confirmation(agentId, chatId, questionId);
     if (approved) {
-      return service.confirmItem(set, itemIndex, choices: choices);
+      final result = await service.confirmItem(
+        set,
+        itemIndex,
+        choices: choices,
+      );
+      if (result.success &&
+          current.discusses != null &&
+          set.items[itemIndex].toolName == TaskAgentToolNames.proposeDocument) {
+        await _withdraw(current.discusses!, agentId, current.taskId);
+      }
+      return result;
     }
     await service.rejectItem(set, itemIndex);
     return null;
   });
+
+  /// Takes the proposal [item] off the task's card, where it still waits: the
+  /// document it asked for has been written from the chat about it.
+  Future<void> _withdraw(ChangeItem item, String agentId, String taskId) async {
+    final service = SuggestionRetractionService(syncService: store.sync);
+    final plan = await service.plan(
+      agentId: agentId,
+      taskId: taskId,
+      requests: [
+        RetractionRequest(
+          fingerprint: ChangeItem.fingerprint(item),
+          reason: 'Talked through in the task chat and written from there.',
+        ),
+      ],
+    );
+    await service.applyStaged(plan.staged);
+  }
 
   /// One decision per answer at a time; a concurrent one returns [busy].
   Future<T> _exclusive<T>(

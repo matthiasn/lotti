@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -16,10 +17,10 @@ abstract final class TaskDocumentVersionLineKeys {
 /// Which version this is and where it came from, the one way everywhere a
 /// version is named — the document page, an opened version in History and
 /// the review's header: its number as an outlined tag ("v2"), then who wrote
-/// it and how long ago ("Written by the agent · 2 h ago",
+/// it and how long ago ("Written by Mistral Large 4 · 2 h ago",
 /// [taskDocumentAuthorLine]). Neutral throughout: the agent's violet stays
 /// on its spark.
-class TaskDocumentVersionLine extends StatelessWidget {
+class TaskDocumentVersionLine extends ConsumerWidget {
   const new({
     required this.version,
     this.current = false,
@@ -39,9 +40,10 @@ class TaskDocumentVersionLine extends StatelessWidget {
   final bool exactTime;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
+    final model = watchTaskDocumentModel(ref, version);
     final ink = tokens.colors.text.mediumEmphasis;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -57,8 +59,13 @@ class TaskDocumentVersionLine extends StatelessWidget {
         Flexible(
           child: Text(
             exactTime
-                ? taskDocumentAuthorAndTime(context, version)
-                : taskDocumentAuthorLine(messages, version, now: clock.now()),
+                ? taskDocumentAuthorAndTime(context, version, model: model)
+                : taskDocumentAuthorLine(
+                    messages,
+                    version,
+                    now: clock.now(),
+                    model: model,
+                  ),
             key: TaskDocumentVersionLineKeys.author,
             style: tokens.typography.styles.others.caption.copyWith(
               color: ink,

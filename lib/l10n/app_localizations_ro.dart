@@ -4500,11 +4500,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează funcțiile de gestionare a proiectelor pentru organizarea sarcinilor în proiecte.';
 
   @override
-  String get configFlagEnableQueryChat => 'Chat experimental pentru sarcini';
+  String get configFlagEnableQueryChat => 'Chat pentru sarcini';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Afișează chaturi pentru sarcini, proiecte și categorii. Dezactivat implicit.';
+      'Afișează chaturi pentru sarcini, proiecte și categorii.';
 
   @override
   String get configFlagEnableRelationships => 'Activați pagina Persoane';
@@ -7706,6 +7706,14 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get documentProposalDiscuss => 'Discutați';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Să parcurgem „$title” înainte de a-l scrie.';
+  }
+
+  @override
   String get documentProposalDismiss => 'Renunțați';
 
   @override
@@ -7828,11 +7836,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Personalizată';
 
   @override
-  String get documentSkillDefaultCodingName => 'Prompt de programare';
+  String get documentSkillDefaultCodingName => 'Specificație';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Instrucțiuni pentru un asistent de programare AI, precum Claude Code sau Codex.';
+      'Ce trebuie construit, de ce și cum se vede că este gata. Pentru o persoană sau un agent de programare precum Claude Code sau Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'E-mail de follow-up';
@@ -9036,11 +9044,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Un eveniment provizoriu, intitulat cu cuvintele dvs.';
 
   @override
-  String get frontDoorMakePrompt => 'Sarcină cu prompt de codare';
+  String get frontDoorMakePrompt => 'Sarcină cu specificație';
 
   @override
   String get frontDoorMakePromptHint =>
-      'O sarcină și un prompt din cuvintele dvs.';
+      'O sarcină și o specificație din cuvintele dvs.';
 
   @override
   String get frontDoorMakeTask => 'Transformați în sarcină';
@@ -9074,7 +9082,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get frontDoorProjectCreated => 'Transformat în proiect';
 
   @override
-  String get frontDoorPromptRequested => 'prompt de codare solicitat';
+  String get frontDoorPromptRequested => 'specificație solicitată';
 
   @override
   String frontDoorProposal(String owner) {
@@ -9151,15 +9159,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Coperta nu a putut fi desenată';
 
   @override
-  String get frontPreviewPromptFailed =>
-      'Promptul de codare nu a putut fi scris';
+  String get frontPreviewPromptFailed => 'Specificația nu a putut fi scrisă';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Promptul de codare vă așteaptă revizuirea în sarcină';
+      'Specificația vă așteaptă revizuirea în sarcină';
 
   @override
-  String get frontPreviewPromptWriting => 'Se scrie promptul de codare…';
+  String get frontPreviewPromptWriting => 'Se scrie specificația…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Linii adăugate';
@@ -15911,9 +15918,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get queryCloseChat => 'Închideți conversația';
 
   @override
-  String get queryCollapseChat => 'Restrângeți conversația';
-
-  @override
   String get queryCopied => 'Copiat';
 
   @override
@@ -15967,6 +15971,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Întrebați despre decizii și activități anterioare. Răspunsurile disting rezumatele de pasajele exacte.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Întrebați despre această sarcină sau cereți să fie modificat ori scris ceva. Ce spuneți aici face parte din sarcină, ca o notiță.';
+
+  @override
   String get queryExactStoredText => 'Textul exact salvat';
 
   @override
@@ -15980,9 +15988,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get queryExampleSuggestion => 'A fost o decizie sau o sugestie?';
-
-  @override
-  String get queryExpandChat => 'Extindeți conversația';
 
   @override
   String get queryExpanding =>
@@ -16193,6 +16198,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Întrebați agentul $agentName despre această sarcină';
   }
+
+  @override
+  String get queryWriteItNow => 'Scrieți-l acum';
 
   @override
   String get queueCatchUpNowButton => 'Recuperați acum';
@@ -21194,12 +21202,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Scris de agent';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Scris de dvs.';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Scris de $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill de la agent';
-  }
+  String get taskDocumentsWrittenByYou => 'Scris de dvs.';
 
   @override
   String get taskDueDateLabel => 'Data scadenței';

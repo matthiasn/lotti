@@ -302,7 +302,7 @@ void main() {
     expect(scaffold.extendBody, isTrue);
   });
 
-  testWidgets('Ask keeps project details mounted in a companion until Close', (
+  testWidgets('Ask keeps project details mounted in a companion until back', (
     tester,
   ) async {
     const scope = QueryScope(kind: QueryScopeKind.project, id: _projectId);
@@ -341,11 +341,13 @@ void main() {
       tester.element(find.byType(ProjectMobileDetailContent)),
       same(detail),
     );
-    expect(
-      tester.widget<QueryChatPane>(find.byType(QueryChatPane)).companion,
-      isTrue,
+    // Too narrow for both: the chat is a page with its own way back.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(QueryChatPane),
+        matching: find.byIcon(LottiIcons.back),
+      ),
     );
-    await tester.tap(find.byIcon(LottiIcons.close).last);
     await tester.pumpAndSettle();
     expect(find.byType(QueryChatPane), findsNothing);
     expect(

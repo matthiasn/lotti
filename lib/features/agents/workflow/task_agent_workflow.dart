@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
+import 'package:lotti/classes/agents/task_chat_line.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
@@ -144,6 +145,7 @@ class TaskAgentWorkflow with AgentErrorLogging {
     this.taskDocuments,
     this.documentSkills,
     this.changeSetNotificationService,
+    this.readTaskChat,
     this.inputCaptureService,
     this.logSummarizer,
     this.compactionTailBudgetTokens = 50000,
@@ -204,6 +206,10 @@ class TaskAgentWorkflow with AgentErrorLogging {
 
   /// Optional project repository for inheriting projects on follow-up tasks.
   final ProjectRepository? projectRepository;
+
+  /// Reads what was said in the task's chats, which is part of its log; null
+  /// leaves it out.
+  final TaskChatReader? readTaskChat;
 
   /// Refreshes the task's linked pull requests for the wake's context; null
   /// leaves the `## Pull Requests` section out.

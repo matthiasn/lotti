@@ -4475,11 +4475,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mostre recursos de gerenciamento de projetos para organizar tarefas em projetos.';
 
   @override
-  String get configFlagEnableQueryChat => 'Chat de tarefas experimental';
+  String get configFlagEnableQueryChat => 'Chat de tarefas';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Mostra chats de tarefas, projetos e categorias. Desativado por padrão.';
+      'Mostra chats de tarefas, projetos e categorias.';
 
   @override
   String get configFlagEnableRelationships => 'Ativar a página Pessoas';
@@ -7658,6 +7658,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get documentProposalDiscuss => 'Conversar';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Vamos rever “$title” antes de você escrever.';
+  }
+
+  @override
   String get documentProposalDismiss => 'Descartar';
 
   @override
@@ -7779,11 +7787,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Personalizada';
 
   @override
-  String get documentSkillDefaultCodingName => 'Prompt de programação';
+  String get documentSkillDefaultCodingName => 'Especificação';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Instruções para um assistente de programação com IA, como o Claude Code ou o Codex.';
+      'O que construir, porquê e como saber que está concluído. Para uma pessoa ou um agente de programação como o Claude Code ou o Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'E-mail de seguimento';
@@ -8971,11 +8979,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Um evento provisório com as tuas palavras no título';
 
   @override
-  String get frontDoorMakePrompt => 'Tarefa com prompt de código';
+  String get frontDoorMakePrompt => 'Tarefa com especificação';
 
   @override
   String get frontDoorMakePromptHint =>
-      'Uma tarefa e um prompt com as tuas palavras';
+      'Uma tarefa e uma especificação com as tuas palavras';
 
   @override
   String get frontDoorMakeTask => 'Transformar em tarefa';
@@ -9009,7 +9017,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get frontDoorProjectCreated => 'Transformado em projeto';
 
   @override
-  String get frontDoorPromptRequested => 'prompt de código pedido';
+  String get frontDoorPromptRequested => 'especificação pedida';
 
   @override
   String frontDoorProposal(String owner) {
@@ -9087,14 +9095,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get frontPreviewPromptFailed =>
-      'Não foi possível escrever o prompt de código';
+      'Não foi possível escrever a especificação';
 
   @override
   String get frontPreviewPromptToReview =>
-      'O prompt de código espera a tua revisão na tarefa';
+      'A especificação espera a tua revisão na tarefa';
 
   @override
-  String get frontPreviewPromptWriting => 'A escrever o prompt de código…';
+  String get frontPreviewPromptWriting => 'A escrever a especificação…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Linhas adicionadas';
@@ -15760,9 +15768,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get queryCloseChat => 'Fechar chat';
 
   @override
-  String get queryCollapseChat => 'Recolher chat';
-
-  @override
   String get queryCopied => 'Copiado';
 
   @override
@@ -15817,6 +15822,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pergunta sobre decisões e trabalhos anteriores. As respostas distinguem resumos de trechos exatos.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Pergunte sobre esta tarefa ou peça para mudar ou escrever algo. O que você diz aqui faz parte da tarefa, como uma nota.';
+
+  @override
   String get queryExactStoredText => 'Texto exato guardado';
 
   @override
@@ -15830,9 +15839,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get queryExampleSuggestion => 'Foi uma decisão ou uma sugestão?';
-
-  @override
-  String get queryExpandChat => 'Expandir chat';
 
   @override
   String get queryExpanding => 'A verificar outras entradas desta categoria…';
@@ -16040,6 +16046,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Pergunta a $agentName sobre esta tarefa';
   }
+
+  @override
+  String get queryWriteItNow => 'Escreva agora';
 
   @override
   String get queueCatchUpNowButton => 'Pôr em dia agora';
@@ -20965,12 +20974,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Escrito pelo agente';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Escrito por ti';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Escrito por $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill do agente';
-  }
+  String get taskDocumentsWrittenByYou => 'Escrito por ti';
 
   @override
   String get taskDueDateLabel => 'Data de vencimento';

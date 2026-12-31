@@ -30,6 +30,7 @@ import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_action_interceptor.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
+import 'package:lotti/features/ai/state/task_chat_reader_provider.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/categories/state/category_scope_provider.dart';
@@ -390,6 +391,8 @@ void main() {
         wired.read(automationSubjectAgentLookupProvider),
         isA<AutomationSubjectAgentLookup>(),
       );
+      // A task without an agent has had no chat.
+      expect(await wired.read(taskChatReaderProvider)('no-task'), isEmpty);
       await expectLater(
         wired.read(localNodeCapabilitiesChangedProvider)(),
         completes,

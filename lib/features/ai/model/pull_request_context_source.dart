@@ -1,6 +1,6 @@
 /// Who reads a rendered pull request section.
 enum PullRequestContextAudience {
-  /// The coding prompt: it may see a stale pull request's last known state,
+  /// The spec: it may see a stale pull request's last known state,
   /// labelled as such, because nothing is proposed from it.
   codingPrompt,
 

@@ -3,7 +3,7 @@
 Links GitHub pull requests to tasks, so the work an AI coding assistant did
 flows back into the task without screenshots: the pull request's description,
 status, checks, merge conflicts and reviews sit beside the task, go into the
-next coding prompt, and back the task agent's suggestions of which checklist
+next spec, and back the task agent's suggestions of which checklist
 items are done.
 
 ## What it does
@@ -15,7 +15,7 @@ items are done.
   `PullRequestEntry` linked from the task, carrying when GitHub observed it.
   It syncs like any entry, so a device without a token still shows what a
   device with one last saw, labelled with its age.
-- **Refreshes it whenever it enters a task context** — a coding prompt or a
+- **Refreshes it whenever it enters a task context** — a spec or a
   task-agent wake — when its row comes into view, once a minute at most, and
   when the user asks. While checks run, the row says how many completed.
   Only a failing check is news that wakes the task agent; one more passing
@@ -106,7 +106,7 @@ from then on the "+" offers "Link a pull request". A task shows its Pull
 requests section while one is linked to it. A category names its
 repository; the link sheet lists that repository's open pull requests no
 task holds, with their sizes; a pasted pull request another task holds is linked here too only
-once the user confirms it. Coding prompts and task-agent wakes carry the
+once the user confirms it. Specs and task-agent wakes carry the
 task's pull requests, refreshed for them. The concept below describes all of
 it.
 

@@ -916,7 +916,9 @@ the rows the context reads that someone other than this agent's wakes wrote:
   parent project's agent;
 - the user's decisions on this agent's proposals for the task;
 - the template and soul assignments, heads and active versions;
-- other agents' attention requests on the task.
+- other agents' attention requests on the task;
+- what was said in the task's chats, deletions included, but not the marks of
+  how far a chat was read ([ADR 0237](../../../docs/adr/0237-a-chat-on-a-task-is-part-of-the-task.md)).
 
 Removed links and deleted entities are read too, because a removal is a write
 and only a row that is read gets its clock checked. A row saved before its type carried a

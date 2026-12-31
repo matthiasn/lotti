@@ -4438,11 +4438,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vis projektstyringsfunktioner til at organisere opgaver i projekter.';
 
   @override
-  String get configFlagEnableQueryChat => 'Eksperimentel opgavechat';
+  String get configFlagEnableQueryChat => 'Opgavechat';
 
   @override
   String get configFlagEnableQueryChatDescription =>
-      'Viser chats for opgaver, projekter og kategorier. Slået fra som standard.';
+      'Viser chats for opgaver, projekter og kategorier.';
 
   @override
   String get configFlagEnableRelationships => 'Aktivér Personer-siden';
@@ -7564,6 +7564,14 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get documentProposalDiscuss => 'Drøft';
+
+  @override
+  String documentProposalDiscussMessage(String title) {
+    return 'Lad os gennemgå “$title”, før du skriver det.';
+  }
+
+  @override
   String get documentProposalDismiss => 'Afvis';
 
   @override
@@ -7684,11 +7692,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get documentSkillCustomizedBadge => 'Tilpasset';
 
   @override
-  String get documentSkillDefaultCodingName => 'Kodningsprompt';
+  String get documentSkillDefaultCodingName => 'Specifikation';
 
   @override
   String get documentSkillDefaultCodingWhen =>
-      'Instruktioner til en AI-kodeassistent som Claude Code eller Codex.';
+      'Hvad der skal bygges, hvorfor, og hvordan man ser, at det er færdigt. Til et menneske eller en kodeagent som Claude Code eller Codex.';
 
   @override
   String get documentSkillDefaultEmailName => 'Opfølgningsmail';
@@ -8867,11 +8875,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'En foreløbig begivenhed med dine ord som titel';
 
   @override
-  String get frontDoorMakePrompt => 'Opgave med kodningsprompt';
+  String get frontDoorMakePrompt => 'Opgave med specifikation';
 
   @override
   String get frontDoorMakePromptHint =>
-      'En opgave og en prompt ud fra dine ord';
+      'En opgave og en specifikation ud fra dine ord';
 
   @override
   String get frontDoorMakeTask => 'Lav det til en opgave';
@@ -8904,7 +8912,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get frontDoorProjectCreated => 'Lavet til et projekt';
 
   @override
-  String get frontDoorPromptRequested => 'kodningsprompt bestilt';
+  String get frontDoorPromptRequested => 'specifikation bestilt';
 
   @override
   String frontDoorProposal(String owner) {
@@ -8981,14 +8989,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Omslaget kunne ikke tegnes';
 
   @override
-  String get frontPreviewPromptFailed => 'Kodningsprompten kunne ikke skrives';
+  String get frontPreviewPromptFailed => 'Specifikationen kunne ikke skrives';
 
   @override
   String get frontPreviewPromptToReview =>
-      'Kodningsprompten venter på din gennemgang i opgaven';
+      'Specifikationen venter på din gennemgang i opgaven';
 
   @override
-  String get frontPreviewPromptWriting => 'Skriver kodningsprompten…';
+  String get frontPreviewPromptWriting => 'Skriver specifikationen…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Tilføjede linjer';
@@ -15600,9 +15608,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get queryCloseChat => 'Luk chat';
 
   @override
-  String get queryCollapseChat => 'Fold chat sammen';
-
-  @override
   String get queryCopied => 'Kopieret';
 
   @override
@@ -15656,6 +15661,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Spørg om beslutninger og tidligere arbejde. Svar skelner mellem opsummeringer og ordrette passager.';
 
   @override
+  String get queryEmptyBodyTask =>
+      'Spørg om denne opgave, eller få noget ændret eller skrevet. Det, du siger her, hører til opgaven ligesom en note.';
+
+  @override
   String get queryExactStoredText => 'Præcis gemt tekst';
 
   @override
@@ -15670,9 +15679,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get queryExampleSuggestion =>
       'Var det en beslutning eller et forslag?';
-
-  @override
-  String get queryExpandChat => 'Udvid chat';
 
   @override
   String get queryExpanding => 'Kontrollerer andre poster i denne kategori…';
@@ -15879,6 +15885,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String queryWelcomeTask(String agentName) {
     return 'Spørg $agentName om denne opgave';
   }
+
+  @override
+  String get queryWriteItNow => 'Skriv det nu';
 
   @override
   String get queueCatchUpNowButton => 'Indhent nu';
@@ -20758,12 +20767,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsWrittenByAgent => 'Skrevet af agenten';
 
   @override
-  String get taskDocumentsWrittenByYou => 'Skrevet af dig';
+  String taskDocumentsWrittenByModel(String model) {
+    return 'Skrevet af $model';
+  }
 
   @override
-  String taskDocumentsWrittenWithSkill(String skill) {
-    return '$skill fra agenten';
-  }
+  String get taskDocumentsWrittenByYou => 'Skrevet af dig';
 
   @override
   String get taskDueDateLabel => 'Forfaldsdato';

@@ -9,19 +9,23 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/query/query_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_chat_controller.dart';
 import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/query/query_transcription_provider.dart';
+import 'package:lotti/features/agents/state/voice_auto_send_controller.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/agents/ui/query/query_action_review.dart';
 import 'package:lotti/features/agents/ui/query/query_audio_controls.dart';
 import 'package:lotti/features/agents/ui/query/query_chat_pane.dart';
 import 'package:lotti/features/agents/ui/query/query_evidence_card.dart';
 import 'package:lotti/features/agents/ui/query/query_summary_preview.dart';
+import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
@@ -33,6 +37,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -170,6 +175,8 @@ void main() {
     String sourceDetailId = 'note',
     ChatRecorderController? activeRecorder,
     ChatTranscriptionTargetResolver? transcriptionResolver,
+    SettingsDb? settings,
+    QueryAnswerBuilder? builder,
   }) async {
     final activeKey = (agentId: 'agent', scope: activeScope);
     if (activeScope != scope) {
@@ -223,13 +230,17 @@ void main() {
           ),
           if (reportRepository != null)
             agentRepositoryProvider.overrideWithValue(reportRepository),
+          if (settings != null) settingsDbProvider.overrideWithValue(settings),
           queryChatStoreProvider.overrideWithValue(store),
           querySourceAccessProvider.overrideWithValue(bench.crawler.access),
-          queryTranscriptionTargetResolverProvider(
-            activeScope,
-          ).overrideWithValue(
-            transcriptionResolver ??
-                () async => throw StateError('Not submitted'),
+          queryDictationProvider(activeScope).overrideWithValue(
+            SubjectDictation(
+              resolveTarget:
+                  transcriptionResolver ??
+                  () async => throw StateError('Not submitted'),
+              proposeCorrections: (_, _) async => const [],
+              dictionaryCategory: () async => null,
+            ),
           ),
           queryChatDataProvider(activeKey).overrideWith((ref) async* {
             if (failHistory) throw StateError('history unavailable');
@@ -257,7 +268,7 @@ void main() {
             chatId,
           ) async {
             inferenceCalls++;
-            throw const QueryInferenceUnavailable();
+            return builder ?? (throw const QueryInferenceUnavailable());
           }),
         ],
       ),
@@ -1140,7 +1151,12 @@ void main() {
         );
         expect(
           find.text(
-            'Ask about decisions and earlier work. Answers distinguish summaries from exact passages.',
+            kind == QueryScopeKind.task
+                ? 'Ask about this task, or have something changed or written. '
+                      'What you say here counts as part of the task, like a '
+                      'note.'
+                : 'Ask about decisions and earlier work. Answers distinguish '
+                      'summaries from exact passages.',
           ),
           findsOneWidget,
         );
@@ -1430,6 +1446,129 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  group('a question the agent asks', () {
+    setUp(() {
+      events.addAll([
+        event(
+          'request',
+          'feeder',
+          const QueryChatEventData.question(text: 'Write the sponsors.'),
+        ),
+        event(
+          'asked',
+          'feeder',
+          const QueryChatEventData.answer(
+            questionId: 'request',
+            text: 'Which tone should it have?',
+            coverage: QueryCoverage(),
+            clarification: QueryClarification(
+              options: ['Formal', 'Friendly'],
+              forDocument: true,
+            ),
+          ),
+        ),
+      ]);
+      when(
+        () => store.load('agent'),
+      ).thenAnswer((_) async => QueryChatProjection([...events]));
+      when(
+        () => store.ask(any(), any(), any(), private: any(named: 'private')),
+      ).thenAnswer((call) async {
+        final asked = event(
+          'said-${events.length}',
+          call.positionalArguments[1] as String,
+          QueryChatEventData.question(
+            text: call.positionalArguments[2] as String,
+          ),
+        );
+        events.add(asked);
+        data.add(snapshot());
+        return asked;
+      });
+    });
+
+    for (final reply in ['Friendly', 'Write it now']) {
+      testWidgets('is answered with a tap on "$reply", leaving what the user '
+          'is typing', (tester) async {
+        await pump(tester, builder: MockQueryAnswerBuilder());
+        // It looked at nothing beyond the task, so it reports no search.
+        expect(find.text('What was searched'), findsNothing);
+        await tester.enterText(find.byType(TextField), 'Half a thought');
+
+        await tester.tap(find.text(reply));
+        await tester.pump();
+
+        verify(() => store.ask('agent', 'feeder', reply)).called(1);
+        expect(
+          tester.widget<TextField>(find.byType(TextField)).controller!.text,
+          'Half a thought',
+        );
+        await tester.pump();
+        // Answered: what was said stays, the replies to it go.
+        expect(find.text('Which tone should it have?'), findsOneWidget);
+        expect(find.text('Formal'), findsNothing);
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
+
+    testWidgets('offers "Write it now" only for a document', (tester) async {
+      final asked = events.removeLast();
+      events.add(
+        asked.copyWith(
+          data: (asked.data as QueryChatAnswer).copyWith(
+            clarification: const QueryClarification(options: ['One', 'Two']),
+          ),
+        ),
+      );
+      await pump(tester);
+      expect(find.text('One'), findsOneWidget);
+      expect(find.text('Write it now'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('takes no reply in an archived chat', (tester) async {
+      events.add(
+        event(
+          'archived',
+          'feeder',
+          const QueryChatEventData.archived(archived: true),
+        ),
+      );
+      await pump(
+        tester,
+        session: const QueryChatSession(selectedId: 'feeder'),
+      );
+      expect(find.text('Which tone should it have?'), findsOneWidget);
+      expect(find.text('Formal'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  });
+
+  testWidgets('a take sent as soon as it is heard starts a new chat with its '
+      'words', (tester) async {
+    events.clear();
+    final settings = MockSettingsDb();
+    when(
+      () => settings.itemByKey(voiceAutoSendSettingsKey),
+    ).thenAnswer((_) async => 'true');
+    when(
+      () => store.create('agent', scope, 'Write the sponsors.'),
+    ).thenAnswer((_) async => 'new-id');
+    await pump(tester, settings: settings);
+
+    recorder.emitRecording();
+    await tester.pump();
+    recorder.emitTranscript('Write the sponsors.');
+    await tester.pump();
+    await tester.pump();
+
+    verify(
+      () => store.create('agent', scope, 'Write the sponsors.'),
+    ).called(1);
+    expect(inferenceCalls, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   for (final forget in [false, true]) {
     testWidgets(

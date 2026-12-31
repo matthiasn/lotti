@@ -148,7 +148,8 @@ void main() {
   });
 
   test(
-    'saved action proposals require live, visible owners in the saved category',
+    'saved action proposals require visible owners, and stay readable when '
+    'one is deleted',
     () {
       final answer = QueryChatAnswer(
         questionId: 'q',
@@ -170,12 +171,14 @@ void main() {
       for (final source in [
         note.copyWith(meta: note.meta.copyWith(private: true)),
         note.copyWith(meta: note.meta.copyWith(categoryId: 'foreign')),
-        note.copyWith(
-          meta: note.meta.copyWith(deletedAt: DateTime(2026, 9, 13)),
-        ),
       ]) {
         expect(snapshot(source: source).allowsEvent(saved), isFalse);
       }
+      // Applying it is refused then: see the action service's tests.
+      final deleted = note.copyWith(
+        meta: note.meta.copyWith(deletedAt: DateTime(2026, 9, 13)),
+      );
+      expect(snapshot(source: deleted).allowsEvent(saved), isTrue);
     },
   );
 

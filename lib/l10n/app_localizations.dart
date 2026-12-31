@@ -7473,13 +7473,13 @@ abstract class AppLocalizations {
   /// No description provided for @configFlagEnableQueryChat.
   ///
   /// In en, this message translates to:
-  /// **'Experimental task chat'**
+  /// **'Task chat'**
   String get configFlagEnableQueryChat;
 
   /// No description provided for @configFlagEnableQueryChatDescription.
   ///
   /// In en, this message translates to:
-  /// **'Show chat for tasks, projects and categories. Disabled by default.'**
+  /// **'Show chats for tasks, projects and categories.'**
   String get configFlagEnableQueryChatDescription;
 
   /// No description provided for @configFlagEnableRelationships.
@@ -12360,6 +12360,18 @@ abstract class AppLocalizations {
   /// **'{value} · default'**
   String documentProposalDefaultValue(String value);
 
+  /// Button on a proposed document's card that opens the task chat about it
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss'**
+  String get documentProposalDiscuss;
+
+  /// First message of the chat a proposed document is talked through in, from the user to the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s go through “{title}” before you write it.'**
+  String documentProposalDiscussMessage(String title);
+
   /// Button that rejects a proposed document
   ///
   /// In en, this message translates to:
@@ -12438,7 +12450,7 @@ abstract class AppLocalizations {
   /// **'Its project'**
   String get documentProposalSourceProject;
 
-  /// A proposed document's review card: switch for reading the task's pull requests (coding prompts)
+  /// A proposed document's review card: switch for reading the task's pull requests (specs)
   ///
   /// In en, this message translates to:
   /// **'Its pull requests'**
@@ -12558,16 +12570,16 @@ abstract class AppLocalizations {
   /// **'Customized'**
   String get documentSkillCustomizedBadge;
 
-  /// Name of the default writing skill for prompts to an AI coding assistant.
+  /// Name of the default writing skill for software specs.
   ///
   /// In en, this message translates to:
-  /// **'Coding prompt'**
+  /// **'Spec'**
   String get documentSkillDefaultCodingName;
 
-  /// When to use the coding prompt skill.
+  /// When to use the spec skill.
   ///
   /// In en, this message translates to:
-  /// **'Instructions for an AI coding assistant such as Claude Code or Codex.'**
+  /// **'What to build, why, and how to tell it is done. For a person or a coding agent such as Claude Code or Codex.'**
   String get documentSkillDefaultCodingWhen;
 
   /// Name of the default writing skill for follow-up emails.
@@ -14505,13 +14517,13 @@ abstract class AppLocalizations {
   /// No description provided for @frontDoorMakePrompt.
   ///
   /// In en, this message translates to:
-  /// **'Task with a coding prompt'**
+  /// **'Task with a spec'**
   String get frontDoorMakePrompt;
 
   /// No description provided for @frontDoorMakePromptHint.
   ///
   /// In en, this message translates to:
-  /// **'A task, and a prompt from your words'**
+  /// **'A task, and a spec from your words'**
   String get frontDoorMakePromptHint;
 
   /// No description provided for @frontDoorMakeTask.
@@ -14571,7 +14583,7 @@ abstract class AppLocalizations {
   /// No description provided for @frontDoorPromptRequested.
   ///
   /// In en, this message translates to:
-  /// **'coding prompt requested'**
+  /// **'spec requested'**
   String get frontDoorPromptRequested;
 
   /// No description provided for @frontDoorProposal.
@@ -14703,19 +14715,19 @@ abstract class AppLocalizations {
   /// No description provided for @frontPreviewPromptFailed.
   ///
   /// In en, this message translates to:
-  /// **'The coding prompt could not be written'**
+  /// **'The spec could not be written'**
   String get frontPreviewPromptFailed;
 
-  /// Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate
+  /// Line on a task card in the companion chat while the spec asked for waits on the task's card for the user to review and generate
   ///
   /// In en, this message translates to:
-  /// **'Coding prompt ready to review on the task'**
+  /// **'Spec ready to review on the task'**
   String get frontPreviewPromptToReview;
 
   /// No description provided for @frontPreviewPromptWriting.
   ///
   /// In en, this message translates to:
-  /// **'Writing the coding prompt…'**
+  /// **'Writing the spec…'**
   String get frontPreviewPromptWriting;
 
   /// Chart toggle and series name under the companion's answer about pull requests: lines the pull requests opened that day added.
@@ -25382,12 +25394,6 @@ abstract class AppLocalizations {
   /// **'Close chat'**
   String get queryCloseChat;
 
-  /// No description provided for @queryCollapseChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Collapse chat'**
-  String get queryCollapseChat;
-
   /// No description provided for @queryCopied.
   ///
   /// In en, this message translates to:
@@ -25484,6 +25490,12 @@ abstract class AppLocalizations {
   /// **'Ask about decisions and earlier work. Answers distinguish summaries from exact passages.'**
   String get queryEmptyBody;
 
+  /// What an empty chat about a task is for, and that its words belong to the task
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.'**
+  String get queryEmptyBodyTask;
+
   /// No description provided for @queryExactStoredText.
   ///
   /// In en, this message translates to:
@@ -25513,12 +25525,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Was that a decision or a suggestion?'**
   String get queryExampleSuggestion;
-
-  /// No description provided for @queryExpandChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Expand chat'**
-  String get queryExpandChat;
 
   /// No description provided for @queryExpanding.
   ///
@@ -25849,6 +25855,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask {agentName} about this task'**
   String queryWelcomeTask(String agentName);
+
+  /// Reply the user can tap instead of answering the agent's question about a document; also sent as their message
+  ///
+  /// In en, this message translates to:
+  /// **'Write it now'**
+  String get queryWriteItNow;
 
   /// No description provided for @queueCatchUpNowButton.
   ///
@@ -33281,17 +33293,17 @@ abstract class AppLocalizations {
   /// **'Written by the agent'**
   String get taskDocumentsWrittenByAgent;
 
+  /// Who wrote a document version: the named AI model.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by {model}'**
+  String taskDocumentsWrittenByModel(String model);
+
   /// Who wrote a document version: the user, by hand.
   ///
   /// In en, this message translates to:
   /// **'Written by you'**
   String get taskDocumentsWrittenByYou;
-
-  /// Who wrote a document version: the task agent, with the named writing skill.
-  ///
-  /// In en, this message translates to:
-  /// **'{skill} by the agent'**
-  String taskDocumentsWrittenWithSkill(String skill);
 
   /// No description provided for @taskDueDateLabel.
   ///

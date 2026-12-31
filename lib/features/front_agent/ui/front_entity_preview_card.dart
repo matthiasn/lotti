@@ -63,7 +63,7 @@ abstract final class FrontEntityPreviewKeys {
 ///
 /// With [showsGenerated] — the cards of what a turn made — a task's card
 /// also shows what is being generated for it: its cover while it is drawn,
-/// and the coding prompt written for it.
+/// and the spec written for it.
 class FrontEntityPreviewList extends StatelessWidget {
   const new({
     required this.references,
@@ -79,7 +79,7 @@ class FrontEntityPreviewList extends StatelessWidget {
   /// Whether a task's card shows what is generated for it.
   final bool showsGenerated;
 
-  /// The tasks a coding prompt was asked for where they were made: only
+  /// The tasks a spec was asked for where they were made: only
   /// their cards say one is being written, or could not be.
   final Set<String> codingPromptTaskIds;
 
@@ -134,7 +134,7 @@ class FrontEntityPreviewList extends StatelessWidget {
 /// With [showsGenerated], the card of a task her chat made is also where
 /// what was asked for with it arrives, so it is seen before the task is
 /// opened: the cover's place says it is being drawn until the thumbnail
-/// takes it, and the coding prompt's summary sits under the task once it is
+/// takes it, and the spec's summary sits under the task once it is
 /// written — the full prompt is on the task's page, a tap away.
 class FrontEntityPreviewCompactCard extends ConsumerWidget {
   const new({
@@ -151,11 +151,11 @@ class FrontEntityPreviewCompactCard extends ConsumerWidget {
   /// Whether the card shows what is generated for the task.
   final bool showsGenerated;
 
-  /// Whether a coding prompt was asked for with the task: only then does
+  /// Whether a spec was asked for with the task: only then does
   /// the card say one is being written, or could not be. Every prompt skill
   /// reports its run the same way, so without this a design or research
   /// prompt started on the task's page would be announced as a coding one.
-  /// A coding prompt that exists is shown either way.
+  /// A spec that exists is shown either way.
   final bool codingPromptRequested;
 
   @override

@@ -75,6 +75,7 @@ class ActionEvalDocuments implements TaskDocumentSource {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? modelId,
     bool firstDraft = false,
   }) => throw UnsupportedError('An eval proposes; it never applies.');
 }

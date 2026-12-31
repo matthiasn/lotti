@@ -61,10 +61,10 @@ she read, each a short menu right there, under the title she read — and
 *Create task* (or Enter) makes it as set up —
 started only when they said so — with the words linked under it and the
 category's agent assigned. Cover art chosen there is generated from those
-words once the task exists, and *Task with a coding prompt* — one of the
+words once the task exists, and *Task with a spec* — one of the
 ways the card lists as its choices, each a row saying what it does, the
 one she suggests tinted, and only where she finds it fits the words —
-makes the task as she read it and proposes a coding prompt from them on
+makes the task as she read it and proposes a spec from them on
 the task's card, for the user to check and generate (written at once when
 the task has no agent; offered only while task documents are on) — neither
 needs a recording. Both show on the task's preview card in the chat: the
@@ -84,7 +84,7 @@ listed newest first by recency in her **drawer** — slid over the thread
 from the header's toggle on a phone, beside it on a desktop window — with
 its search, a new chat, the categories they are in, and her settings at its
 foot, renamed, archived or deleted there. What nothing owns waits in the **inbox** — every conversation,
-filtered — with chips that make it a task, with a coding prompt if wanted (while task documents are on), start a goal or project with
+filtered — with chips that make it a task, with a spec if wanted (while task documents are on), start a goal or project with
 its words, make it an event titled with them (where Events are on), or save
 it as a note, or
 leave it. What a tap made is drawn under her reply as a **preview card**,
