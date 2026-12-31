@@ -166,6 +166,20 @@ void main() {
       expect(it.text, '- one\ntwo');
     });
 
+    test('Bold leaves the space around a selection outside', () {
+      final it = MarkdownEditingController(text: 'one two')
+        ..selection = const TextSelection(baseOffset: 0, extentOffset: 4);
+      addTearDown(it.dispose);
+      it.toggleBold();
+      expect(it.text, '**one** two');
+      it.toggleBold();
+      expect(it.text, 'one two');
+      it
+        ..selection = const TextSelection(baseOffset: 3, extentOffset: 4)
+        ..toggleBold();
+      expect(it.text, 'one two');
+    });
+
     test('Bold takes the word the cursor is in, and gives it back', () {
       final it = controller('two spa¦re heaters')..toggleBold();
       expect(it.text, 'two **spare** heaters');

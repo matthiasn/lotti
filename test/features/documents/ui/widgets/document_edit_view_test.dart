@@ -250,6 +250,22 @@ void main() {
       expect(bench.versions.containsKey('letter'), isFalse);
     });
 
+    testWidgets('nothing can be typed while an empty one is taken away', (
+      tester,
+    ) async {
+      await edit(tester, isNew: true);
+      final gone = Completer<bool>();
+      when(() => bench.repository.delete(any())).thenAnswer((_) => gone.future);
+      await tester.tap(find.byKey(DocumentEditViewKeys.done));
+      await tester.pump();
+      PageTextField text() =>
+          tester.widget(find.byKey(DocumentEditViewKeys.text));
+      expect(text().enabled, isFalse);
+      gone.complete(false);
+      await tester.pumpAndSettle();
+      expect(text().enabled, isTrue);
+    });
+
     testWidgets('left empty and not taken away, stays open and says so', (
       tester,
     ) async {

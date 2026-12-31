@@ -12,6 +12,9 @@ void main() {
     final cut = shortTitle('penguin ' * 12);
     expect(cut, '${('penguin ' * 7).trim()}…');
     expect(shortTitle('p' * 80), '${'p' * 60}…');
-    expect(shortTitle('${'p' * 59}🐧🐧'), '${'p' * 59}🐧…');
+    // An emoji is two of them: kept whole or left out, never past sixty.
+    expect(shortTitle('${'p' * 59}🐧🐧'), '${'p' * 59}…');
+    expect(shortTitle('🐧' * 60), '${'🐧' * 30}…');
+    expect(shortTitle('🐧' * 30), '🐧' * 30);
   });
 }

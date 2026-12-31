@@ -1,10 +1,11 @@
 # Documents
 
 Lets a task hold Markdown documents, such as a client one-pager, a meeting
-summary or a spec. A document is started in a chat of its own on the task: the user says what
-they need, the agent asks back where the answer matters, and proposes the text.
-The user picks which model writes it. The same chat is there for every change
-after that, whether it is asked for there or on the document's page. A change is
+summary or a spec. *New document* starts a chat for it on the task: the user says
+what they need, the agent asks back where the answer matters, and proposes the
+text. The user picks which model writes it. The same chat is there for every
+change after that, whether it is asked for there or on the document's page. A
+second document written in that chat gets its own when it is first asked about. A change is
 made at once and marked in the text; every earlier version is kept, and going back
 is one tap. The user can also edit the text on its page, and copy it out. An event
 holds a document too: its [report](../events/README.md), with a page of its own.

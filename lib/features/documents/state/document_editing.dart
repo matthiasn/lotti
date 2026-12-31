@@ -5,11 +5,13 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 
 /// The document being typed in on its page; `isNew` while it was only made to
 /// be written by hand, and leaving it empty takes it away again. `line` is the
-/// one the cursor starts at the end of.
+/// one the cursor starts at the end of. `session` tells it from an earlier time
+/// the same document was open.
 typedef DocumentEditing = ({
   TaskDocumentKey document,
   bool isNew,
   DocumentLine? line,
+  int session,
 });
 
 /// Which document its page shows open to be typed in; null while none is. In
@@ -29,7 +31,14 @@ class DocumentEditingController extends Notifier<DocumentEditing?> {
     TaskDocumentKey document, {
     bool isNew = false,
     DocumentLine? line,
-  }) => state = (document: document, isNew: isNew, line: line);
+  }) => state = (
+    document: document,
+    isNew: isNew,
+    line: line,
+    session: ++_sessions,
+  );
+
+  int _sessions = 0;
 
   /// Whether [editing] is still the one going on.
   bool isOn(DocumentEditing editing) => ref.mounted && state == editing;

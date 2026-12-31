@@ -66,7 +66,11 @@ class _DictatedInputState extends ConsumerState<DictatedInput> {
     ref.listenManual(chatRecorderControllerProvider, (before, now) {
       if (!_isOwn) return;
       final transcript = now.transcript?.trim() ?? '';
-      if (now.error != null && now.error != before?.error) {
+      // While this take begins, someone else may be told that the recorder is
+      // busy: this one goes on. Were it this one, [_started] says so.
+      if (now.error != null &&
+          now.error != before?.error &&
+          now.errorKind != ChatRecorderErrorKind.busy) {
         setState(
           () => _error = chatRecorderErrorMessage(
             context,
@@ -130,18 +134,24 @@ class _DictatedInputState extends ConsumerState<DictatedInput> {
         .ignore();
   }
 
-  /// A take that did not begin, and said nothing, leaves the mic to be tapped
-  /// again.
+  /// A take that did not begin leaves the mic to be tapped again.
   void _started() {
     if (!mounted || !_isOwn) return;
     final now = ref.read(chatRecorderControllerProvider);
-    if (now.status != ChatRecorderStatus.idle ||
-        now.error != null ||
-        now.transcript != null) {
-      return;
-    }
-    _recorder.isForField = false;
-    setState(() => _isOwn = false);
+    if (now.status != ChatRecorderStatus.idle || now.transcript != null) return;
+    _recorder
+      ..clearResult()
+      ..isForField = false;
+    setState(() {
+      _isOwn = false;
+      if (now.error != null) {
+        _error = chatRecorderErrorMessage(
+          context,
+          now.errorKind,
+          keptInJournal: now.keptInJournal,
+        );
+      }
+    });
   }
 
   @override

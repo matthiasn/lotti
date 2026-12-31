@@ -10,6 +10,7 @@ final _openQuestion = RegExp(
   r'^ {0,3}> ?\[!question\][ \t]*',
   caseSensitive: false,
 );
+final _lineBreak = RegExp(r'\r\n?');
 final _numbered = RegExp(r'^( {0,3})(\d{1,9})([.)])(?=\s|$)');
 final _item = RegExp(r'^( {0,3})([-*+]|\d{1,9}[.)])(\s|$)');
 
@@ -178,13 +179,21 @@ List<DocumentLine> documentLines(String markdown, {String? base}) {
 
 /// Where [line] ends in [markdown]; its start when it is not in there.
 int documentLineEnd(String markdown, DocumentLine line) {
+  // Lines are read with `\n` ends; the text may have others.
+  final read = markdown.replaceAll(_lineBreak, '\n');
   var from = 0;
   var before = line.occurrence;
   for (final text in splitDocumentLines(markdown)) {
-    final at = markdown.indexOf(text, from);
+    final at = read.indexOf(text, from);
     if (at < 0) continue;
     from = at + text.length;
-    if (text == line.source && before-- == 0) return from;
+    if (text != line.source || before-- != 0) continue;
+    var end = from;
+    for (final longer in '\r\n'.allMatches(markdown)) {
+      if (longer.start >= end) break;
+      end++;
+    }
+    return end;
   }
   return 0;
 }

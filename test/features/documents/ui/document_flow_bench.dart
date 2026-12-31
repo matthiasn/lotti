@@ -94,7 +94,7 @@ class RecordingChatController extends QueryChatController {
     selectedId: state.selectedId,
     chats: {
       ...state.chats,
-      id: state.local(id).copyWith(status: status),
+      id: state.local(id).copyWith(status: status, requestQuestionId: 'e1'),
     },
   );
 }
@@ -311,6 +311,7 @@ class DocumentFlowBench extends ChangeNotifier {
     String? title,
     String? changeSummary,
     String? restoredFrom,
+    String question = 'e1',
   }) {
     final before = versions[documentId]!;
     var version = taskDocumentVersionEntry(
@@ -329,7 +330,7 @@ class DocumentFlowBench extends ChangeNotifier {
         restoredFromVersionId: restoredFrom,
         modelId: author == TaskDocumentAuthor.agent ? 'mistral-large-4' : null,
         changeEffectKey: author == TaskDocumentAuthor.agent
-            ? 'query-chat:e1:actions:${before.length}'
+            ? 'query-chat:$question:actions:${before.length}'
             : null,
       ),
     );

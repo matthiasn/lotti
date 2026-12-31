@@ -107,8 +107,9 @@ void main() {
       expect(ids, hasLength(2));
       expect(ids.toSet(), hasLength(2));
       expect(chat(events).createdDocumentIds, ids);
-      // The first one there is, whatever came after; one nobody confirmed was
-      // never written.
+      // The first one written, whatever was proposed before it and is written
+      // later; one nobody confirmed was never written.
+      expect(chat(events).aboutDocumentId(ids.reversed), ids.last);
       expect(chat(events).aboutDocumentId(ids), ids.first);
       expect(chat(events).aboutDocumentId([ids.last]), ids.last);
       expect(chat(events).aboutDocumentId(const []), isNull);

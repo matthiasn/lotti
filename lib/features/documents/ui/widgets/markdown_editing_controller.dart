@@ -269,6 +269,12 @@ class MarkdownEditingController extends TextEditingController {
           .where((match) => match.start <= start && match.end >= start)
           .firstOrNull;
       if (word != null) (start, end) = (word.start, word.end);
+    } else {
+      // Bold has no space at its edges.
+      final picked = text.substring(start, end);
+      if (picked.trim().isEmpty) return;
+      start += picked.length - picked.trimLeft().length;
+      end -= picked.length - picked.trimRight().length;
     }
     final words = text.substring(start, end);
     // Bold stops at the end of a line.

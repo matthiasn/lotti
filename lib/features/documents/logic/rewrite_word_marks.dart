@@ -97,8 +97,8 @@ bool hasRewriteMarks(String text) =>
 /// they stood. Null [base] marks all of a new block, null [proposed] all of one
 /// that is gone.
 ///
-/// Null where words cannot be marked: a fenced code block, or a block over
-/// [rewriteWordMarkMaxCells].
+/// Null where words cannot be marked: a fenced code block, one that lost words
+/// inside inline code or a link, or a block over [rewriteWordMarkMaxCells].
 String? mergeRewrittenWords(String? base, String? proposed) {
   final kept = proposed ?? base!;
   if (_isFence(kept) || base != null && _isFence(base)) return null;
@@ -141,6 +141,11 @@ String? mergeRewrittenWords(String? base, String? proposed) {
       case TextDiffOp.inserted:
         brought.add(j++);
     }
+  }
+  for (final span in _opaque.allMatches(proposed)) {
+    bool isInside(int at) =>
+        at < b.length && b[at].start > span.start && b[at].start < span.end;
+    if (dropped.keys.any(isInside)) return null;
   }
   return _mark(
     proposed,

@@ -312,16 +312,25 @@ class QueryChatController extends Notifier<QueryChatSession> {
   /// the chat's id; null when the user has left meanwhile.
   ///
   /// A chat belongs to one document: a second one written in it gets a chat of
-  /// its own here.
-  Future<String?> aboutDocument(
-    String documentId, {
-    required String title,
-  }) async {
+  /// its own here. Asked for twice at once, one is started.
+  Future<String?> aboutDocument(String documentId, {required String title}) =>
+      _openingDocuments[documentId] ??=
+          _aboutDocument(
+            documentId,
+            title,
+          ).whenComplete(() {
+            // Not returned: it would wait for itself.
+            _openingDocuments.remove(documentId);
+          });
+
+  final _openingDocuments = <String, Future<String?>>{};
+
+  Future<String?> _aboutDocument(String documentId, String title) async {
     final documents = await ref
         .read(taskDocumentSourceProvider)
         ?.documentsOf(key.scope.id);
     if (!ref.mounted) return null;
-    final existing = {documentId, ...?documents?.map((it) => it.id)};
+    final existing = {...?documents?.map((it) => it.id), documentId};
     final open = await _open(
       (chat) => chat.aboutDocumentId(existing) == documentId,
     );

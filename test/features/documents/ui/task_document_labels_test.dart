@@ -139,6 +139,7 @@ void main() {
       isChangedByModel: isChangedByModel,
       changer: changer,
       isEditedByUser: isEditedByUser,
+      stayedOnThisDevice: null,
     ));
 
     expect(label(isWrittenByUser: true), 'Written by you');

@@ -83,23 +83,29 @@ taskDocumentModelProvider = FutureProvider.autoDispose
       final models = await ref.watch(
         aiConfigByTypeControllerProvider(AiConfigType.model).future,
       );
-      final model = models
+      final known = models
           .whereType<AiConfigModel>()
           .where((model) => model.providerModelId == id)
-          .firstOrNull;
-      if (model == null) return (name: id, runsOnThisDevice: null);
+          .toList();
+      if (known.isEmpty) return (name: id, runsOnThisDevice: null);
       final providers = await ref.watch(
         aiConfigByTypeControllerProvider(AiConfigType.inferenceProvider).future,
       );
-      final provider = providers
-          .whereType<AiConfigInferenceProvider>()
-          .where((provider) => provider.id == model.inferenceProviderId)
-          .firstOrNull;
+      // The record has no provider, and two may offer the same model: where it
+      // ran is said only when all of them agree.
+      final places = {
+        for (final model in known)
+          switch (providers
+              .whereType<AiConfigInferenceProvider>()
+              .where((provider) => provider.id == model.inferenceProviderId)
+              .firstOrNull) {
+            final provider? => ProviderConfig.runsOnThisDevice(provider),
+            null => null,
+          },
+      };
       return (
-        name: model.name,
-        runsOnThisDevice: provider == null
-            ? null
-            : ProviderConfig.runsOnThisDevice(provider),
+        name: known.first.name,
+        runsOnThisDevice: places.length == 1 ? places.single : null,
       );
     }, name: 'taskDocumentModelProvider');
 
@@ -236,6 +242,10 @@ typedef TaskDocumentAuthors = ({
 
   /// The user edited what a model wrote.
   bool isEditedByUser,
+
+  /// Whether every model that wrote any of it runs here; false as soon as one
+  /// does not, null while that is not known of one, or where none wrote.
+  bool? stayedOnThisDevice,
 });
 
 /// The [TaskDocumentAuthors] of the text a document shows, along the versions
@@ -266,8 +276,10 @@ taskDocumentAuthorsProvider = FutureProvider.autoDispose
       final writer = byModel(first) ? await modelOf(first) : null;
       var isChangedByModel = false;
       TaskDocumentModel? changer;
+      final places = {if (byModel(first)) writer?.runsOnThisDevice};
       for (final version in lineage.skip(1).where(byModel)) {
         final model = await modelOf(version);
+        places.add(model?.runsOnThisDevice);
         if (byModel(first) && model == writer) continue;
         isChangedByModel = true;
         changer = model;
@@ -279,5 +291,10 @@ taskDocumentAuthorsProvider = FutureProvider.autoDispose
         changer: changer,
         isEditedByUser:
             byModel(first) && lineage.any((version) => !byModel(version)),
+        stayedOnThisDevice: places.contains(false)
+            ? false
+            : places.length == 1
+            ? places.single
+            : null,
       );
     }, name: 'taskDocumentAuthorsProvider');

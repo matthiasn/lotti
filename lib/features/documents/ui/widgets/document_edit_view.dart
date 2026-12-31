@@ -194,14 +194,19 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
 
   Future<void> _leaveEmpty() async {
     if (_isSettled) return;
-    _isSettled = true;
     final messages = context.messages;
+    setState(() {
+      _isSettled = true;
+      _saving = true;
+      _error = null;
+    });
     final onLeft = widget.onLeft;
     final isGone = await _repository.delete(widget.document.id);
     if (!mounted) return;
     if (!isGone) {
       return setState(() {
         _isSettled = false;
+        _saving = false;
         _error = messages.journalDeleteFailed;
       });
     }

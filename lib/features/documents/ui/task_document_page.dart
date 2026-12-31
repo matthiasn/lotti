@@ -191,7 +191,16 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     );
   }
 
-  /// Opens the document's chat, saying [message] there if there is one.
+  /// Puts [words] that led to nothing back in the field of [documentId], before
+  /// whatever was typed since.
+  void _giveBack(String documentId, String words) {
+    if (!mounted || widget.documentId != documentId) return;
+    final now = _words.text;
+    _words.text = now.isEmpty ? words : '$words\n$now';
+  }
+
+  /// Opens the document's chat, saying [message] there if there is one. While
+  /// something said there is being answered it waits in the chat's field.
   Future<void> _openChat(
     QueryChatKey chatKey,
     String title, {
@@ -202,7 +211,17 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     final id = await chat.aboutDocument(widget.documentId, title: title);
     if (id == null || !mounted) return;
     container.read(queryPaneOpenProvider(chatKey.scope).notifier).open = true;
-    if (message != null) await chat.send(id, text: message);
+    if (message == null) return;
+    final local = container
+        .read(queryChatControllerProvider(chatKey))
+        .local(id);
+    if (local.status != QueryTurnStatus.running) {
+      return chat.send(id, text: message);
+    }
+    chat.updateDraft(
+      id,
+      local.draft.isEmpty ? message : '${local.draft}\n$message',
+    );
   }
 
   @override
@@ -658,6 +677,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                     _shownChange.clear();
                     setState(() => _picked = null);
                   },
+                  onNotAsked: (words) => _giveBack(document.id, words),
                 ),
             ],
           ),

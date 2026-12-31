@@ -215,7 +215,12 @@ void main() {
   ) async {
     await show(tester);
     bench.answer = () async {
-      bench.write('letter', 'Typed on the phone.');
+      bench.write(
+        'letter',
+        'Asked for on the phone.',
+        author: TaskDocumentAuthor.agent,
+        question: 'other',
+      );
       return QueryTurnStatus.idle;
     };
     await ask(tester, 'Make it shorter');

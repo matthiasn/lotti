@@ -129,6 +129,14 @@ void main() {
     expect(documentLineEnd(text, first), 'Same.'.length);
     expect(documentLineEnd(text, last), text.length);
     expect(documentLineEnd(text, const DocumentLine('Gone.')), 0);
+
+    const windows = 'One.\r\nTwo.\r\n\r\nThree.\r\n';
+    final lines = documentLines(windows);
+    expect(documentLineEnd(windows, lines.first), windows.indexOf('Two.') + 4);
+    expect(
+      documentLineEnd(windows, lines.last),
+      windows.indexOf('Three.') + 6,
+    );
   });
 
   test('what looks like an open question in code is code', () {

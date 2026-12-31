@@ -18,6 +18,7 @@ void main() {
     bool? runsOnThisDevice = true,
     VoidCallback? onTap,
     TaskDocumentModel? changer,
+    bool? stayed = true,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -37,6 +38,7 @@ void main() {
               isChangedByModel: changer != null,
               changer: changer,
               isEditedByUser: true,
+              stayedOnThisDevice: stayed,
             ),
           ),
         ],
@@ -55,13 +57,13 @@ void main() {
     );
     expect(find.byIcon(LottiIcons.phone), findsOneWidget);
 
-    await show(tester, runsOnThisDevice: null);
+    await show(tester, stayed: null);
     await tester.pump();
     expect(find.byIcon(LottiIcons.cloud), findsNothing);
   });
 
   testWidgets('says no place while one of them is not known', (tester) async {
-    await show(tester, changer: (name: 'Fern 2', runsOnThisDevice: null));
+    await show(tester, stayed: null);
     expect(find.byIcon(LottiIcons.phone), findsNothing);
     expect(find.byIcon(LottiIcons.cloud), findsNothing);
   });
@@ -69,7 +71,11 @@ void main() {
   testWidgets('has the cloud wherever any of it was written there', (
     tester,
   ) async {
-    await show(tester, changer: (name: 'Fern 2', runsOnThisDevice: false));
+    await show(
+      tester,
+      changer: (name: 'Fern 2', runsOnThisDevice: false),
+      stayed: false,
+    );
     expect(find.textContaining('changed by Fern 2'), findsOneWidget);
     expect(find.byIcon(LottiIcons.phone), findsNothing);
     expect(find.byIcon(LottiIcons.cloud), findsOneWidget);

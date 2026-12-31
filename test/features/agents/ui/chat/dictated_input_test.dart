@@ -119,6 +119,36 @@ void main() {
     expect(recorder.isForField, isFalse);
   });
 
+  testWidgets('a take that is beginning goes on when someone else is told the '
+      'recorder is busy', (tester) async {
+    await show(tester);
+    recorder.startGate = Completer<void>();
+    input(tester).onStartRecording!();
+    await tester.pump();
+    recorder.emitError('busy', kind: ChatRecorderErrorKind.busy);
+    await tester.pump();
+    expect(recorder.isForField, isTrue);
+    recorder.emitRecording();
+    recorder.startGate!.complete();
+    await tester.pump();
+    recorder.emitTranscript('shorter');
+    await settle(tester);
+    expect(words.text, 'shorter');
+  });
+
+  testWidgets('a take refused because the recorder is busy says so', (
+    tester,
+  ) async {
+    await show(tester);
+    recorder.startGate = Completer<void>();
+    input(tester).onStartRecording!();
+    recorder.emitError('busy', kind: ChatRecorderErrorKind.busy);
+    recorder.startGate!.complete();
+    await settle(tester);
+    expect(input(tester).errorText, isNotEmpty);
+    expect(recorder.isForField, isFalse);
+  });
+
   testWidgets('a cancelled take leaves the field as it was', (tester) async {
     await show(tester);
     input(tester).onStartRecording!();
