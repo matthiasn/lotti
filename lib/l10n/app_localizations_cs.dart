@@ -8402,13 +8402,99 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsFromPostWeek => '± 1 týden';
 
   @override
+  String get eventShareAddCaption => 'Přidat popis';
+
+  @override
+  String eventShareAddPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Přidat $count fotek',
+      few: 'Přidat $count fotky',
+      one: 'Přidat 1 fotku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareAddTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Přidat $count textů',
+      few: 'Přidat $count texty',
+      one: 'Přidat 1 text',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventShareAfterEvent => 'Zaznamenáno po události';
 
   @override
   String get eventShareAll => 'Vše';
 
   @override
+  String get eventShareChangeSpot => 'Změnit místo';
+
+  @override
+  String get eventShareChooseSpot => 'Vybrat místo';
+
+  @override
   String get eventShareCredit => 'Vytvořeno v Lotti';
+
+  @override
+  String get eventShareCrop => 'Oříznout';
+
+  @override
+  String eventShareCropTo(String spot) {
+    return 'Oříznout: $spot';
+  }
+
+  @override
+  String get eventShareFrameBlurred =>
+      'Fotka není dost ostrá na větší přiblížení.';
+
+  @override
+  String get eventShareFrameLarger => 'Větší';
+
+  @override
+  String get eventShareFramePhoto => 'Přiblížit nebo oříznout';
+
+  @override
+  String get eventShareFrameSmaller => 'Menší';
+
+  @override
+  String get eventShareFrameTitle => 'Co má být vidět?';
+
+  @override
+  String eventShareGets(Object provider) {
+    return '$provider dostane tvá slova, názvy zastávek a časy. Žádné fotky.';
+  }
+
+  @override
+  String get eventShareHideMap => 'Skrýt mapu';
+
+  @override
+  String get eventShareHidePeople => 'Neuvádět, kdo tam byl';
+
+  @override
+  String get eventShareHideReport => 'Skrýt tvou zprávu';
+
+  @override
+  String eventShareMoveBefore(String stop, String other) {
+    return 'Přesunout $stop před $other';
+  }
+
+  @override
+  String eventShareMoveFirst(Object stop) {
+    return 'Přesunout $stop na začátek';
+  }
+
+  @override
+  String eventShareMoveLast(String stop) {
+    return 'Přesunout $stop na konec';
+  }
 
   @override
   String get eventShareNameStop => 'Pojmenuj tuto zastávku';
@@ -8423,6 +8509,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get eventShareNone => 'Nic';
+
+  @override
+  String get eventShareNotWritten => 'Řečeno nebo importováno';
 
   @override
   String eventSharePageNumber(int page, int pages) {
@@ -8456,6 +8545,48 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventSharePlay => 'Přehrát';
 
   @override
+  String get eventSharePreview => 'Náhled';
+
+  @override
+  String eventShareProposal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count změn',
+      few: '$count změny',
+      one: '1 změna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareRemoveCaption => 'Odebrat popis';
+
+  @override
+  String eventShareRemovePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Odebrat $count fotek',
+      few: 'Odebrat $count fotky',
+      one: 'Odebrat 1 fotku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareRemoveTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Odebrat $count textů',
+      few: 'Odebrat $count texty',
+      one: 'Odebrat 1 text',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventShareReport => 'Tvá zpráva';
 
   @override
@@ -8467,7 +8598,27 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get eventShareSayHint => 'Co se má změnit?';
+
+  @override
+  String get eventShareSayNoModel =>
+      'Nastav pro kategorii této události model AI a pak můžeš říct, co se má změnit.';
+
+  @override
+  String get eventShareSayNothing =>
+      'Nevzešla z toho žádná změna. Řekni to jinak.';
+
+  @override
   String get eventShareShare => 'Sdílet…';
+
+  @override
+  String get eventShareShowMap => 'Zobrazit mapu';
+
+  @override
+  String get eventShareShowPeople => 'Uvést, kdo tam byl';
+
+  @override
+  String get eventShareShowReport => 'Zobrazit tvou zprávu';
 
   @override
   String eventShareSlideNumber(int page, int pages) {
@@ -8478,11 +8629,28 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventShareStory => 'Příběh';
 
   @override
+  String get eventShareThinking => 'Přemýšlí se…';
+
+  @override
   String get eventShareTitle => 'Sdílet shrnutí';
+
+  @override
+  String get eventShareWhichPhoto => 'Která fotka?';
+
+  @override
+  String get eventShareWholePhoto => 'Zobrazit celou fotku';
 
   @override
   String eventShareWith(String people) {
     return 'lidé: $people';
+  }
+
+  @override
+  String get eventShareZoomIn => 'Přiblížit';
+
+  @override
+  String eventShareZoomInOn(String spot) {
+    return 'Přiblížit: $spot';
   }
 
   @override

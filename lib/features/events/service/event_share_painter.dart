@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/widgets/map/map_ground.dart';
 import 'package:lotti/widgets/map/map_tiles.dart';
@@ -37,8 +38,17 @@ class EventSummaryPainter extends CustomPainter {
           _photo(canvas, mark);
         case final MapMark mark:
           _map(canvas, mark);
-        case WordsMark(:final words, :final at):
+        case WordsMark(shown: 0):
+          break;
+        case WordsMark(:final words, :final at, :final box, :final shown):
+          if (shown < 1) {
+            canvas.saveLayer(
+              box.inflate(words.preferredLineHeight),
+              Paint()..color = page.ground.withValues(alpha: shown),
+            );
+          }
           words.paint(canvas, at);
+          if (shown < 1) canvas.restore();
         case ShadeMark(:final box, :final gradient):
           canvas.drawRect(box, Paint()..shader = gradient.createShader(box));
         case NumberMark(shown: 0):
@@ -69,18 +79,31 @@ class EventSummaryPainter extends CustomPainter {
   void _photo(Canvas canvas, PhotoMark mark) {
     final photo = photos[mark.id];
     if (photo == null) return;
-    final PhotoMark(:box, :radius, :alignment) = mark;
-    canvas
-      ..save()
-      ..clipRRect(RRect.fromRectAndRadius(box, Radius.circular(radius)));
-    paintImage(
-      canvas: canvas,
-      rect: box,
-      image: photo,
-      fit: BoxFit.cover,
+    final PhotoMark(:box, :radius, :alignment, :part) = mark;
+    final (width, height) = (photo.width.toDouble(), photo.height.toDouble());
+    final seen = partInBox(
+      part,
+      aspect: width / height,
+      box: box.size,
       alignment: alignment,
     );
-    canvas.restore();
+    canvas
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(box, Radius.circular(radius)))
+      ..drawImageRect(
+        photo,
+        Rect.fromLTRB(
+          seen.left * width,
+          seen.top * height,
+          seen.right * width,
+          seen.bottom * height,
+        ),
+        box,
+        Paint()
+          ..isAntiAlias = false
+          ..filterQuality = FilterQuality.medium,
+      )
+      ..restore();
   }
 
   void _map(Canvas canvas, MapMark mark) {

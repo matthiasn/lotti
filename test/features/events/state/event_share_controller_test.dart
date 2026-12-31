@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/painting.dart' show Rect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
@@ -155,6 +156,31 @@ void main() {
       expect(preview.drawable(_opened).photos, isNot(contains('hall-1')));
       expect(preview.drawable(_opened).photos, contains('quay-1'));
       expect(read, [('/photos/quay-1.jpg', 640), ('/photos/hall-1.jpg', 640)]);
+    });
+
+    test('reads one that is framed again, larger', () async {
+      final given = <ui.Image>[];
+      final preview = previewOf(
+        tilesFrom(empty),
+        reader: (path, longest) async {
+          read.add((path, longest));
+          return (given..add(photo.clone())).last;
+        },
+      );
+      await preview.show(_opened);
+      final small = preview.photos['quay-1'];
+      read.clear();
+      const window = Rect.fromLTWH(0, 0, 0.5, 0.5);
+      await preview.show(_opened.zoomed('quay-1', window));
+      await preview.show(_opened.cropped('quay-1', window));
+      await preview.show(_opened);
+
+      expect(read, [('/photos/quay-1.jpg', 2048)]);
+      expect(preview.photos['quay-1'], isNot(same(small)));
+      // The small one can still be on the screen.
+      expect(small!.debugDisposed, isFalse);
+      preview.dispose();
+      expect(given.every((it) => it.debugDisposed), isTrue);
     });
 
     test('of very many photos reads a few at a time, and smaller', () async {

@@ -6,6 +6,8 @@ import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/events/logic/event_map_flight.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/features/events/logic/photo_way.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 
 /// Lays an [EventSummary] out as the slides of a video of 9 by 16: the cover,
 /// the map, the report, and then each stop, a photo at a time.
@@ -82,30 +84,100 @@ class _Slides {
         : _even((height * photo.aspect - width).clamp(0, width * _mostSpare));
     if (spare > 0) _isLeftwards = !_isLeftwards;
     final words = _word.allMatches(toRead).length;
+    final wayIn = photo?.detail == null
+        ? null
+        : _wayInto(photo!, marks, spare: _isLeftwards ? spare : 0, of: spare);
     return EventSummaryPage(
       size: eventSlideSize,
       ground: TunnelSceneHues.space,
       spare: spare,
       isLeftwards: spare > 0 && _isLeftwards,
-      flight: flight,
-      seconds: [
-        least,
-        math.min(_longest, spare / width / _speed + 0.8),
-        math.min(12, words / 3.5 + 1),
-      ].reduce(math.max).toDouble(),
-      marks: [
-        ...marks,
-        if (summary.hasCredit)
-          WordsMark(
-            _words(
-              credit,
-              _tokens.typography.styles.others.caption.copyWith(
-                color: _tokens.colors.text.mediumEmphasis,
-              ),
+      flight: flight ?? wayIn,
+      seconds:
+          (wayIn?.seconds ?? 0) +
+          [
+            least,
+            math.min(_longest, spare / width / _speed + 0.8),
+            math.min(12, words / 3.5 + 1),
+          ].reduce(math.max),
+      marks: [...marks, ?_credit],
+    );
+  }
+
+  late final WordsMark? _credit = summary.hasCredit
+      ? WordsMark(
+          _words(
+            credit,
+            _tokens.typography.styles.others.caption.copyWith(
+              color: _tokens.colors.text.mediumEmphasis,
             ),
-            Offset(_spacing.step6, _bottom + _spacing.step3),
           ),
-      ],
+          Offset(_spacing.step6, _bottom + _spacing.step3),
+        )
+      : null;
+
+  /// Into the detail of a [photo] and out again, before its slide goes on as
+  /// any other: what lies over the photo is gone while the detail is looked at.
+  ///
+  /// The slide moves past [of] units of the photo, and begins with [spare] of
+  /// them on its left.
+  EventSlideFlight _wayInto(
+    EventSummaryPhoto photo,
+    List<EventSummaryMark> marks, {
+    required double spare,
+    required double of,
+  }) {
+    final aspect = photo.wholeAspect;
+    final full = marks.whereType<PhotoMark>().first;
+    final seen = partInBox(
+      photo.part,
+      aspect: aspect,
+      box: Size(eventSlideSize.width + of, eventSlideSize.height),
+      alignment: full.alignment,
+    );
+    final unit = seen.width / (eventSlideSize.width + of);
+    final way = PhotoWay(
+      from: Rect.fromLTWH(
+        seen.left + spare * unit,
+        seen.top,
+        eventSlideSize.width * unit,
+        seen.height,
+      ),
+      to: photo.detail!,
+      bounds: photo.part,
+      aspect: aspect,
+      box: eventSlideSize,
+    );
+    return (
+      seconds: way.seconds,
+      at: (time) {
+        final over = 1 - way.closeness(time);
+        return EventSummaryPage(
+          size: eventSlideSize,
+          ground: TunnelSceneHues.space,
+          marks: [
+            for (final mark in [...marks, ?_credit])
+              switch (mark) {
+                PhotoMark(:final id, :final box) => PhotoMark(
+                  id,
+                  box,
+                  part: way.at(time),
+                  isFlown: true,
+                ),
+                ShadeMark(:final box, :final gradient) => ShadeMark(
+                  box,
+                  gradient.scale(over),
+                ),
+                WordsMark(:final words, :final at) => WordsMark(
+                  words,
+                  at,
+                  shown: over,
+                ),
+                _ => mark,
+              },
+          ],
+        );
+      },
     );
   }
 
@@ -118,6 +190,7 @@ class _Slides {
   PhotoMark _full(EventSummaryPhoto photo) => PhotoMark(
     photo.id,
     _whole,
+    part: photo.part,
     alignment: photo.id == summary.cover?.id
         ? Alignment(summary.coverCropX * 2 - 1, 0)
         : Alignment.center,

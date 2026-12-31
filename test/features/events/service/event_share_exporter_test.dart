@@ -13,6 +13,7 @@ import 'package:lotti/features/events/logic/event_share_pages.dart';
 import 'package:lotti/features/events/service/event_share_exporter.dart';
 import 'package:lotti/logic/video/slide_video.dart';
 import 'package:lotti/services/share_service.dart';
+import 'package:lotti/utils/platform.dart' as platform;
 import 'package:lotti/widgets/map/map_tiles.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -295,5 +296,88 @@ void main() {
       expect((await saveEventFile(file)).isDone, isFalse);
       expect(folder.listSync(), hasLength(before));
     });
+  });
+
+  group('of a photo that is looked at closely', () {
+    Future<List<int>> readFor(List<PhotoMark> marks) async {
+      final read = <int>[];
+      final image = await drawEventPage(
+        EventSummaryPage(
+          size: EventSummaryPaper.size,
+          ground: const Color(0xFFFFFFFF),
+          marks: marks,
+        ),
+        paths: {'a': photo},
+        tiles: tiles,
+        outline: null,
+        read: (path, longest) async {
+          read.add(longest);
+          return null;
+        },
+      );
+      image.dispose();
+      return read;
+    }
+
+    test('more is read, once for all of it on the page', () async {
+      const box = Rect.fromLTWH(0, 0, 100, 100);
+      const part = Rect.fromLTWH(0, 0, 0.5, 0.5);
+      final whole = await readFor([const PhotoMark('a', box)]);
+      final close = await readFor([const PhotoMark('a', box, part: part)]);
+      expect(close.single, closeTo(2 * whole.single, 2));
+      expect(
+        await readFor([
+          const PhotoMark('a', box),
+          const PhotoMark('a', box, part: part),
+        ]),
+        close,
+      );
+      // But never more than a device can hold, and in flight always as much.
+      const least = Rect.fromLTWH(0, 0, 0.2, 0.2);
+      final most = await readFor([
+        PhotoMark('a', Offset.zero & EventSummaryPaper.size, part: least),
+      ]);
+      expect(most, [4096]);
+      expect(
+        await readFor([const PhotoMark('a', box, isFlown: true)]),
+        most,
+      );
+    });
+  });
+
+  test('a photo in flight is read once, for a few at a time', () async {
+    final isMobile = platform.isMobile;
+    platform.isMobile = true;
+    addTearDown(() => platform.isMobile = isMobile);
+    final source = (await readEventPhoto(photo, 100))!;
+    addTearDown(source.dispose);
+    final read = <String>[];
+    final given = <ui.Image>[];
+    final photos = EventPhotosInFlight((path, longest) async {
+      read.add(path);
+      if (path == 'none') return null;
+      return (given..add(source.clone())).last;
+    });
+
+    Future<void> use(String path, [int longest = 4096]) async =>
+        (await photos.read(path, longest))?.dispose();
+    await use('a');
+    await use('b');
+    await use('a');
+    expect(read, ['a', 'b']);
+    // One that stands is smaller, and nothing to keep.
+    await use('a', 500);
+    expect(read, ['a', 'b', 'a']);
+
+    // The third is one too many: the one not used for longest goes.
+    await use('none');
+    await use('a');
+    expect(read, ['a', 'b', 'a', 'none']);
+    await use('b');
+    expect(read.last, 'b');
+
+    photos.dispose();
+    await pumpEventQueue();
+    expect(given.every((it) => it.debugDisposed), isTrue);
   });
 }

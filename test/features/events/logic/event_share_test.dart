@@ -1,8 +1,10 @@
+import 'package:flutter/painting.dart' show Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_slides.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 
 import '../event_share_fixtures.dart';
 
@@ -401,6 +403,69 @@ void main() {
         shareSummary(const EventShareChoice(hasReport: true)).isEmpty,
         isFalse,
       );
+    });
+  });
+
+  group('what is seen of a photo', () {
+    const window = Rect.fromLTWH(0.5, 0, 0.5, 0.5);
+    const choice = EventShareChoice(
+      photos: {'quay-1', 'hall-1'},
+      captions: {'quay-1', 'hall-1'},
+    );
+
+    test('has its own shape once it is cropped, and says where', () {
+      final summary = shareSummary(
+        choice
+            .cropped('quay-1', const Rect.fromLTWH(0, 0, 0.5, 1))
+            .zoomed('quay-1', const Rect.fromLTWH(0, 0, 0.3, 0.3)),
+      );
+      final photo = summary.stops.first.photos.single;
+      expect(photo.aspect, 0.75);
+      expect(photo.wholeAspect, 1.5);
+      expect(photo.part, const Rect.fromLTWH(0, 0, 0.5, 1));
+      expect(photo.detail, const Rect.fromLTWH(0, 0, 0.3, 0.3));
+      final whole = summary.stops.last.photos.single;
+      expect((whole.part, whole.detail), (wholePhoto, null));
+    });
+
+    test('its description may tell of what is cut off', () {
+      final cropped = choice.cropped('quay-1', window);
+      expect(cropped.captions, {'hall-1'});
+      // The user can have it back.
+      expect(
+        cropped.copyWith(captions: {'quay-1'}).cropped('quay-1', null),
+        isA<EventShareChoice>()
+            .having((it) => it.captions, 'captions', {'quay-1'})
+            .having((it) => it.crops, 'crops', isEmpty),
+      );
+    });
+
+    test('a detail that is cut off is gone, and one that is not stays', () {
+      const inside = Rect.fromLTWH(0.6, 0.1, 0.2, 0.2);
+      const outside = Rect.fromLTWH(0, 0.1, 0.2, 0.2);
+      final zoomed = choice.zoomed('quay-1', outside).zoomed('hall-1', inside);
+      expect(zoomed.cropped('quay-1', window).details, {'hall-1': inside});
+      expect(zoomed.cropped('hall-1', window).details, zoomed.details);
+      expect(zoomed.zoomed('quay-1', null).details, {'hall-1': inside});
+    });
+  });
+
+  test('stops are numbered and told in the order the user put them', () {
+    final choice = EventShareChoice.opening(
+      shareSource,
+    ).copyWith(order: ['hall-1', 'later-1', 'quay-1']);
+    // One that is not in it, for it was added later, comes last.
+    expect(
+      choice.ordered(shareSource.stops).map((stop) => stop.id),
+      ['hall-1', 'quay-1', 'square-1', 'later-1'],
+    );
+    final summary = shareSummary(choice);
+    expect(summary.stops.map((stop) => stop.number), [1, 2, 3]);
+    expect(summary.stops.first.photos.single.id, 'hall-1');
+    expect(eventStopNumbers(shareSource.stops, choice), {
+      'hall-1': 1,
+      'quay-1': 2,
+      'square-1': 3,
     });
   });
 }

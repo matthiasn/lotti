@@ -211,4 +211,58 @@ void main() {
       isTrue,
     );
   });
+
+  test('of a photo only its part is drawn, in any size', () async {
+    final photo = await tallPhoto();
+    addTearDown(photo.dispose);
+    Future<Color Function(int, int)> part(Rect part) async => drawn(
+      painter(
+        EventSummaryPage(
+          size: const Size(100, 200),
+          ground: const Color(0xFF00FF00),
+          marks: [
+            PhotoMark('a', const Rect.fromLTWH(0, 0, 100, 100), part: part),
+          ],
+        ),
+        photos: {'a': photo},
+      ),
+    );
+    // Its upper half is red. Nothing of the blue one is seen, whatever the
+    // shape of the box.
+    final above = await part(const Rect.fromLTWH(0, 0, 1, 0.45));
+    final below = await part(const Rect.fromLTWH(0, 0.55, 1, 0.2));
+    for (final y in [1, 50, 98]) {
+      expect(above(50, y), const Color(0xFFFF0000));
+      expect(below(50, y), const Color(0xFF0000FF));
+    }
+  });
+
+  test('words that go are half there, and then not at all', () async {
+    Future<Color> at(double shown) async => (await drawn(
+      painter(
+        EventSummaryPage(
+          size: const Size(100, 200),
+          ground: const Color(0xFFFFFFFF),
+          marks: [
+            WordsMark(
+              // A block, in the font of the tests.
+              EventSummaryWords(dsTokensLight)(
+                'x',
+                const TextStyle(
+                  fontFamily: 'FlutterTest',
+                  fontSize: 60,
+                  color: Color(0xFF000000),
+                ),
+              ),
+              Offset.zero,
+              shown: shown,
+            ),
+          ],
+        ),
+      ),
+    ))(30, 30);
+    expect((await at(1)).r, 0);
+    expect((await at(0.5)).r, closeTo(0.5, 0.02));
+    expect((await at(0)).r, 1);
+  });
 }

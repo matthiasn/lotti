@@ -13,8 +13,12 @@ import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/service/event_share_exporter.dart';
 import 'package:lotti/features/events/service/event_story_video.dart';
 import 'package:lotti/features/events/state/event_share_controller.dart';
+import 'package:lotti/features/events/state/event_share_director.dart';
+import 'package:lotti/features/events/ui/widgets/event_photo_frame.dart';
+import 'package:lotti/features/events/ui/widgets/event_share_instruction.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_options.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_preview.dart';
+import 'package:lotti/features/events/ui/widgets/event_share_proposal.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -94,8 +98,23 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
   double _done = 0;
   bool _hasFailed = false;
 
+  /// What the user says is to change.
+  final TextEditingController _words = TextEditingController();
+
   NotifierProvider<EventShareChoiceController, EventShareChoice?> get _choice =>
       eventShareChoiceProvider(widget.eventId);
+  NotifierProvider<EventShareDirector, EventShareDirection> get _direction =>
+      eventShareDirectorProvider(widget.eventId);
+  EventShareDirector get _director => ref.read(_direction.notifier);
+
+  /// Lays out the pages as they are, or will be if the user agrees.
+  void _show() {
+    final choice = ref.read(_choice);
+    if (choice == null) return;
+    _preview!
+        .show(ref.read(_direction).over(choice, widget.source))
+        .onError(_failed);
+  }
 
   /// Paper has a light map, and a story a dark one. Listened to, because tiles
   /// nobody listens to are thrown away.
@@ -128,7 +147,7 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
     super.didChangeDependencies();
     if (_preview != null) return;
     final messages = context.messages;
-    final preview = _preview = EventSharePreview(
+    _preview = EventSharePreview(
       source: widget.source,
       labels: (
         credit: messages.eventShareCredit,
@@ -138,20 +157,53 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
       tilesFor: _tilesFor,
       read: ref.read(eventPhotoReaderProvider),
     );
-    ref.listenManual(_choice, (_, choice) {
-      if (choice != null) preview.show(choice).onError(_failed);
-    }, fireImmediately: true);
+    ref
+      ..listenManual(_choice, (_, _) => _show(), fireImmediately: true)
+      ..listenManual(_direction, (before, now) {
+        // Only what is proposed changes the pages.
+        if (before?.rows != now.rows) _show();
+      });
   }
 
   @override
   void dispose() {
     _preview?.dispose();
+    _words.dispose();
     super.dispose();
   }
 
-  Future<ui.Image> _draw(EventSummaryPage page) async {
+  Future<void> _frame(EventShareItem photo) async {
+    final choice = ref.read(_choice)!;
+    final (crop, detail) = (choice.crops[photo.id], choice.details[photo.id]);
+    final framed = await EventPhotoFrame.show(
+      context,
+      EventPhotoFrame(
+        path: photo.photoPath!,
+        read: ref.read(eventPhotoReaderProvider),
+        canSwitch: true,
+        isCrop: crop != null && detail == null,
+        crop: crop,
+        detail: detail,
+      ),
+    );
+    if (framed == null || !mounted) return;
+    _director.change(
+      (it) => framed.isCrop
+          ? it.cropped(photo.id, framed.window)
+          : it.zoomed(photo.id, framed.window),
+    );
+  }
+
+  void _apply() {
+    _director.apply(widget.source);
+    _words.clear();
+  }
+
+  Future<ui.Image> _draw(EventSummaryPage page) =>
+      _drawn(page, ref.read(eventPhotoReaderProvider));
+
+  Future<ui.Image> _drawn(EventSummaryPage page, EventPhotoReader read) async {
     final tiles = _tilesFor(_preview!.format);
-    final read = ref.read(eventPhotoReaderProvider);
     return drawEventPage(
       page,
       paths: {
@@ -164,12 +216,15 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
   }
 
   Future<void> _share() async {
+    // An answer that is still to come is not to change what goes out.
+    _director.dismiss();
     setState(() {
       _isBusy = true;
       _done = 0;
       _hasFailed = false;
     });
     final preview = _preview!;
+    final inFlight = EventPhotosInFlight(ref.read(eventPhotoReaderProvider));
     try {
       // What was ticked last may still be on its way into the pages.
       await preview.settled;
@@ -178,7 +233,7 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
         preview.pages!,
         format: preview.format,
         title: widget.source.title,
-        draw: _draw,
+        draw: (page) => _drawn(page, inFlight.read),
         onProgress: (done) {
           if (mounted) setState(() => _done = done);
         },
@@ -196,6 +251,8 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
       setState(() => _isBusy = false);
     } on Object catch (error, stackTrace) {
       _failed(error, stackTrace);
+    } finally {
+      inFlight.dispose();
     }
   }
 
@@ -219,6 +276,7 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final choice = ref.watch(_choice);
+    final direction = ref.watch(_direction);
     if (choice == null) return const SizedBox.expand();
     final preview = _preview!;
     final line = Divider(
@@ -244,17 +302,28 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
                     isWide: isWide,
                   ),
                 ),
-                _Status(preview),
+                _Status(preview, isProposed: direction.isOpen),
               ],
             ),
           );
-          final list = _list(
-            choice,
-            // On a low screen, or over a keyboard, it scrolls with the rest.
-            head: !isWide && isLow
-                ? SizedBox(height: _previewHeight, child: pages)
-                : null,
-          );
+          // On a low screen, or over a keyboard, it scrolls with the rest.
+          final head = !isWide && isLow
+              ? SizedBox(height: _previewHeight, child: pages)
+              : null;
+          // One thing at a time: what is proposed is decided on first.
+          final list = direction.isOpen
+              ? ListView(
+                  children: [
+                    ?head,
+                    EventShareProposal(
+                      eventId: widget.eventId,
+                      source: widget.source,
+                      choice: choice,
+                      said: _words.text.trim(),
+                    ),
+                  ],
+                )
+              : _list(choice, head: head);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -275,7 +344,7 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
                     : list,
               ),
               line,
-              _footer(isWide: isWide),
+              _footer(direction, isWide: isWide),
             ],
           );
         },
@@ -338,7 +407,7 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
 
   Widget _list(EventShareChoice choice, {Widget? head}) {
     final tokens = context.designTokens;
-    final stops = widget.source.stops;
+    final stops = choice.ordered(widget.source.stops);
     final numbers = eventStopNumbers(
       stops,
       _preview!.drawable(choice),
@@ -347,61 +416,70 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
     final firstAfter = stops.indexWhere((stop) => stop.isAfterEvent);
     return IgnorePointer(
       ignoring: _isBusy,
-      child: ListView.builder(
-        padding: EdgeInsets.only(bottom: tokens.spacing.step5),
-        itemCount: stops.length + 1,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ?head,
-                EventShareSwitches(
-                  eventId: widget.eventId,
-                  source: widget.source,
-                  choice: choice,
-                  canMap: _preview!.canMap,
-                ),
-              ],
-            );
-          }
-          final stop = stops[index - 1];
-          return Padding(
-            padding: EdgeInsets.only(top: tokens.spacing.step5),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (index - 1 == firstAfter)
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: tokens.spacing.step5,
-                      vertical: tokens.spacing.step3,
-                    ),
-                    child: Text(
-                      context.messages.eventShareAfterEvent,
-                      style: tokens.typography.styles.subtitle.subtitle2
-                          .copyWith(color: tokens.colors.text.mediumEmphasis),
-                    ),
+      child: ExcludeFocus(
+        excluding: _isBusy,
+        child: ListView.builder(
+          padding: EdgeInsets.only(bottom: tokens.spacing.step5),
+          itemCount: stops.length + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ?head,
+                  EventShareInstruction(
+                    eventId: widget.eventId,
+                    source: widget.source,
+                    words: _words,
                   ),
-                EventShareStopSection(
-                  eventId: widget.eventId,
-                  stop: stop,
-                  choice: choice,
-                  number: numbers[stop.id],
-                ),
-              ],
-            ),
-          );
-        },
+                  EventShareSwitches(
+                    eventId: widget.eventId,
+                    source: widget.source,
+                    choice: choice,
+                    canMap: _preview!.canMap,
+                  ),
+                ],
+              );
+            }
+            final stop = stops[index - 1];
+            return Padding(
+              padding: EdgeInsets.only(top: tokens.spacing.step5),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (index - 1 == firstAfter)
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: tokens.spacing.step5,
+                        vertical: tokens.spacing.step3,
+                      ),
+                      child: Text(
+                        context.messages.eventShareAfterEvent,
+                        style: tokens.typography.styles.subtitle.subtitle2
+                            .copyWith(color: tokens.colors.text.mediumEmphasis),
+                      ),
+                    ),
+                  EventShareStopSection(
+                    eventId: widget.eventId,
+                    stop: stop,
+                    choice: choice,
+                    number: numbers[stop.id],
+                    onFrame: _frame,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _footer({required bool isWide}) {
+  Widget _footer(EventShareDirection direction, {required bool isWide}) {
     final tokens = context.designTokens;
     final messages = context.messages;
     final preview = _preview!;
-    final button = DesignSystemButton(
+    final share = DesignSystemButton(
       key: _button,
       label: isMobile ? messages.eventShareShare : messages.eventShareSave,
       size: DesignSystemButtonSize.large,
@@ -411,6 +489,33 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
           ? null
           : _share,
     );
+    // Nothing is shared before what is proposed is decided on.
+    final (left, right) = direction.isOpen
+        ? (
+            DesignSystemButton(
+              label: messages.cancelButton,
+              size: DesignSystemButtonSize.large,
+              variant: DesignSystemButtonVariant.quiet,
+              onPressed: _director.dismiss,
+            ),
+            DesignSystemButton(
+              label: messages.projectProposalApply,
+              size: DesignSystemButtonSize.large,
+              fullWidth: !isWide,
+              onPressed: direction.canApply ? _apply : null,
+            ),
+          )
+        : (
+            direction.earlier.isEmpty
+                ? null
+                : DesignSystemButton(
+                    label: messages.designSystemUndoLabel,
+                    size: DesignSystemButtonSize.large,
+                    variant: DesignSystemButtonVariant.quiet,
+                    onPressed: _isBusy ? null : _director.undo,
+                  ),
+            share,
+          );
     return SafeArea(
       top: false,
       child: Padding(
@@ -436,7 +541,14 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
                 value: _done,
                 semanticsLabel: messages.eventShareTitle,
               ),
-            button,
+            Row(
+              mainAxisSize: isWide ? MainAxisSize.min : MainAxisSize.max,
+              spacing: tokens.spacing.step3,
+              children: [
+                ?left,
+                if (isWide) right else Expanded(child: right),
+              ],
+            ),
           ],
         ),
       ),
@@ -451,9 +563,12 @@ String _minutes(Duration length) {
 
 /// How much it comes to.
 class _Status extends StatelessWidget {
-  const new(this.preview);
+  const new(this.preview, {required this.isProposed});
 
   final EventSharePreview preview;
+
+  /// Whether it is what would come of a proposal, and not yet of what is ticked.
+  final bool isProposed;
 
   @override
   Widget build(BuildContext context) {
@@ -469,6 +584,7 @@ class _Status extends StatelessWidget {
       ),
       child: Text(
         [
+          if (isProposed) messages.eventSharePreview,
           if (pages != null)
             switch (preview.format) {
               EventShareFormat.pdf => messages.eventSharePages(pages),

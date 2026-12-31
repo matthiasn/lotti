@@ -8383,13 +8383,97 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventsFromPostWeek => '± 1 semana';
 
   @override
+  String get eventShareAddCaption => 'Adicionar a descrição';
+
+  @override
+  String eventShareAddPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionar $count fotos',
+      one: 'Adicionar 1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareAddTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionar $count textos',
+      one: 'Adicionar 1 texto',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventShareAfterEvent => 'Registado depois do evento';
 
   @override
   String get eventShareAll => 'Todas';
 
   @override
+  String get eventShareChangeSpot => 'Mudar o ponto';
+
+  @override
+  String get eventShareChooseSpot => 'Escolher o ponto';
+
+  @override
   String get eventShareCredit => 'Criado com o Lotti';
+
+  @override
+  String get eventShareCrop => 'Recortar';
+
+  @override
+  String eventShareCropTo(String spot) {
+    return 'Recortar: $spot';
+  }
+
+  @override
+  String get eventShareFrameBlurred =>
+      'A foto não é nítida o suficiente para aproximar mais.';
+
+  @override
+  String get eventShareFrameLarger => 'Maior';
+
+  @override
+  String get eventShareFramePhoto => 'Aproximar ou recortar';
+
+  @override
+  String get eventShareFrameSmaller => 'Menor';
+
+  @override
+  String get eventShareFrameTitle => 'O que se deve ver?';
+
+  @override
+  String eventShareGets(Object provider) {
+    return '$provider recebe as tuas palavras, os nomes das paragens e as horas. Nenhuma foto.';
+  }
+
+  @override
+  String get eventShareHideMap => 'Ocultar o mapa';
+
+  @override
+  String get eventShareHidePeople => 'Não dizer quem esteve lá';
+
+  @override
+  String get eventShareHideReport => 'Ocultar o teu relatório';
+
+  @override
+  String eventShareMoveBefore(String stop, String other) {
+    return 'Pôr $stop antes de $other';
+  }
+
+  @override
+  String eventShareMoveFirst(Object stop) {
+    return 'Pôr $stop no início';
+  }
+
+  @override
+  String eventShareMoveLast(String stop) {
+    return 'Pôr $stop no fim';
+  }
 
   @override
   String get eventShareNameStop => 'Dá um nome a esta paragem';
@@ -8404,6 +8488,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventShareNone => 'Nenhuma';
+
+  @override
+  String get eventShareNotWritten => 'Dito ou importado';
 
   @override
   String eventSharePageNumber(int page, int pages) {
@@ -8436,6 +8523,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventSharePlay => 'Reproduzir';
 
   @override
+  String get eventSharePreview => 'Pré-visualização';
+
+  @override
+  String eventShareProposal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alterações',
+      one: '1 alteração',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventShareRemoveCaption => 'Retirar a descrição';
+
+  @override
+  String eventShareRemovePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirar $count fotos',
+      one: 'Retirar 1 foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eventShareRemoveTexts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retirar $count textos',
+      one: 'Retirar 1 texto',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventShareReport => 'O teu relatório';
 
   @override
@@ -8447,7 +8573,27 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get eventShareSayHint => 'O que deve mudar?';
+
+  @override
+  String get eventShareSayNoModel =>
+      'Configura um modelo de IA para a categoria deste evento para dizeres o que deve mudar.';
+
+  @override
+  String get eventShareSayNothing =>
+      'Daí não saiu nenhuma alteração. Diz de outra forma.';
+
+  @override
   String get eventShareShare => 'Partilhar…';
+
+  @override
+  String get eventShareShowMap => 'Mostrar o mapa';
+
+  @override
+  String get eventShareShowPeople => 'Dizer quem esteve lá';
+
+  @override
+  String get eventShareShowReport => 'Mostrar o teu relatório';
 
   @override
   String eventShareSlideNumber(int page, int pages) {
@@ -8458,11 +8604,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventShareStory => 'História';
 
   @override
+  String get eventShareThinking => 'A pensar…';
+
+  @override
   String get eventShareTitle => 'Partilhar resumo';
+
+  @override
+  String get eventShareWhichPhoto => 'Que foto?';
+
+  @override
+  String get eventShareWholePhoto => 'Mostrar a foto inteira';
 
   @override
   String eventShareWith(String people) {
     return 'com $people';
+  }
+
+  @override
+  String get eventShareZoomIn => 'Aproximar';
+
+  @override
+  String eventShareZoomInOn(String spot) {
+    return 'Aproximar: $spot';
   }
 
   @override

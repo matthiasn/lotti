@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/state/event_share_controller.dart';
 import 'package:lotti/features/events/ui/widgets/event_overlay_pill.dart';
@@ -73,9 +74,17 @@ class EventShareSwitches extends ConsumerWidget {
   }
 }
 
-/// How large a photo is that can be ticked. Decoded for that once, it serves for
-/// its description too.
+/// How large a photo is that can be ticked.
 const double _tile = 104;
+
+/// A photo decoded for that once, which serves wherever it is small.
+ImageProvider eventShareThumbnail(BuildContext context, String path) =>
+    cappedFileImage(
+      path,
+      // It covers a square, so its long side is longer.
+      size: _tile * 1.5,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
 
 /// One stop: its name, its photos and its words, each to be ticked.
 class EventShareStopSection extends ConsumerWidget {
@@ -84,6 +93,7 @@ class EventShareStopSection extends ConsumerWidget {
     required this.stop,
     required this.choice,
     required this.number,
+    required this.onFrame,
     super.key,
   });
 
@@ -94,6 +104,9 @@ class EventShareStopSection extends ConsumerWidget {
   /// Its number in the summary, null while nothing of it is in or if it was
   /// recorded after the event.
   final int? number;
+
+  /// Lets the user choose what is seen of a photo.
+  final ValueChanged<EventShareItem> onFrame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -154,23 +167,30 @@ class EventShareStopSection extends ConsumerWidget {
                 final photo = photos[index];
                 return SizedBox.square(
                   dimension: _tile,
-                  child: EventPhotoTickTile(
-                    // It covers the square, so its long side is longer.
-                    image: cappedFileImage(
-                      photo.photoPath!,
-                      size: _tile * 1.5,
-                      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-                    ),
-                    label: [
-                      messages.eventsTimelinePhoto,
-                      photo.timeLabel,
-                      if (photo.isPrivate) messages.privateLabel,
-                    ].join(', '),
-                    isChosen: choice.photos.contains(photo.id),
-                    onTap: () => controller.togglePhoto(photo.id),
-                    badge: photo.isPrivate
-                        ? EventOverlayPill(label: messages.privateLabel)
-                        : null,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      EventPhotoTickTile(
+                        image: eventShareThumbnail(context, photo.photoPath!),
+                        label: [
+                          messages.eventsTimelinePhoto,
+                          photo.timeLabel,
+                          if (photo.isPrivate) messages.privateLabel,
+                        ].join(', '),
+                        isChosen: choice.photos.contains(photo.id),
+                        onTap: () => controller.togglePhoto(photo.id),
+                        badge: photo.isPrivate
+                            ? EventOverlayPill(label: messages.privateLabel)
+                            : null,
+                      ),
+                      if (choice.photos.contains(photo.id))
+                        _FrameButton(
+                          onPressed: () => onFrame(photo),
+                          isFramed:
+                              choice.crops.containsKey(photo.id) ||
+                              choice.details.containsKey(photo.id),
+                        ),
+                    ],
                   ),
                 );
               },
@@ -195,6 +215,51 @@ class EventShareStopSection extends ConsumerWidget {
               onTap: () => controller.toggleText(item.id),
             ),
       ],
+    );
+  }
+}
+
+/// Opens a ticked photo to zoom into it or to crop it, and tells by its colour
+/// that this is so.
+class _FrameButton extends StatelessWidget {
+  const new({required this.onPressed, required this.isFramed});
+
+  final VoidCallback onPressed;
+  final bool isFramed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final colors = tokens.colors;
+    return Align(
+      alignment: AlignmentDirectional.bottomEnd,
+      child: IconButton(
+        tooltip: context.messages.eventShareFramePhoto,
+        isSelected: isFramed,
+        onPressed: onPressed,
+        padding: EdgeInsets.zero,
+        // The disc is as large as the ring over it, and the target larger.
+        icon: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isFramed
+                ? colors.interactive.enabled
+                : PhotoScrim.color.withValues(
+                    alpha: EventOverlayPill.fillAlpha,
+                  ),
+          ),
+          child: SizedBox.square(
+            dimension: tokens.spacing.step7,
+            child: Icon(
+              LottiIcons.framePhoto,
+              size: IconSizes.s,
+              color: isFramed
+                  ? colors.text.onInteractiveAlert
+                  : PhotoNeutralGlass.glyph,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -349,11 +414,7 @@ class _Words extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(tokens.radii.xs),
                   child: Image(
-                    image: cappedFileImage(
-                      path,
-                      size: _tile * 1.5,
-                      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
-                    ),
+                    image: eventShareThumbnail(context, path),
                     width: tokens.spacing.step9,
                     height: tokens.spacing.step9,
                     fit: BoxFit.cover,

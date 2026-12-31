@@ -121,8 +121,9 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   menu makes a PDF with a front page, the map and the stops, or a 9:16 video for
   a story. The user ticks what is in it and sees it change; private entries, words
   that were said, the descriptions of photos, people, and what was recorded
-  afterwards start unticked. Phones open the share sheet, computers ask where to
-  save.
+  afterwards start unticked. A photo can be cropped or zoomed into for it. The user
+  can also say or type what should change: the changes are proposed, and done once
+  they agree. Phones open the share sheet, computers ask where to save.
 - **Reads in the user's language.** Statuses and relative dates are rendered in
   the active language, so switching language changes the wording immediately.
 
@@ -140,7 +141,7 @@ infrastructure without inheriting task behaviour.
 ```text
 lib/features/events/
 ├── logic/      a report's draft: numbered sources in, sentences with sources out; the days around a post, the note of a picked moment; what of an event is shared, and its pages and slides
-├── service/    writes the report, makes an event of a post or of a picked moment, draws what is shared and hands it over
+├── service/    writes the report, makes an event of a post or of a picked moment, turns what the user says into changes to a summary, draws what is shared and hands it over
 ├── state/
 └── ui/{model,pages,widgets}
 ```

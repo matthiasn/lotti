@@ -21,11 +21,11 @@ const eventSlideScale = 3.0;
 int storyFrames(EventSummaryPage slide) =>
     (slide.seconds * videoFramesPerSecond).round();
 
-/// How many of them its map is flown over for.
+/// How many of them the way over its map, or into its photo, takes.
 int storyFlightFrames(EventSummaryPage slide) =>
     ((slide.flight?.seconds ?? 0) * videoFramesPerSecond).round();
 
-/// A [frame] of the flight over a map.
+/// A [frame] of that way.
 EventSummaryPage storyFlightAt(EventSummaryPage slide, int frame) =>
     slide.flight!.at(frame / videoFramesPerSecond);
 
@@ -243,8 +243,16 @@ VideoSlide _received(
   isLeftwards: isLeftwards,
 );
 
-/// How the ground of the map lies [now] by where it was [before].
+/// How the map or the photo lies [now] by where it was [before].
 VideoShift _shift(EventSummaryPage before, EventSummaryPage now) {
+  if (before.photos.firstOrNull case PhotoMark(:final box, part: final from)) {
+    final to = now.photos.first.part;
+    return (
+      scale: to.width / from.width,
+      x: (to.left - from.left) / from.width * box.width * eventSlideScale,
+      y: (to.top - from.top) / from.height * box.height * eventSlideScale,
+    );
+  }
   final MapMark(:box, view: from) = before.maps.single;
   final to = now.maps.single.view;
   final scale = to.span / from.span;

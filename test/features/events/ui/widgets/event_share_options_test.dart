@@ -39,6 +39,9 @@ Future<EventShareChoice Function()> _pump(
   return () => container.read(_provider)!;
 }
 
+Finder _iconOf(Finder tooltip) =>
+    find.ancestor(of: tooltip, matching: find.byType(IconButton));
+
 void main() {
   group('the switches', () {
     Future<EventShareChoice Function()> pump(
@@ -98,6 +101,7 @@ void main() {
       WidgetTester tester,
       EventShareStop stop, {
       int? number = 2,
+      ValueChanged<EventShareItem>? onFrame,
     }) => _pump(
       tester,
       (choice) => EventShareStopSection(
@@ -105,8 +109,34 @@ void main() {
         stop: stop,
         choice: choice,
         number: number,
+        onFrame: onFrame ?? (_) {},
       ),
     );
+
+    testWidgets('a photo that is in can be framed, and shows that it is', (
+      tester,
+    ) async {
+      final framed = <String>[];
+      final choice = await pump(
+        tester,
+        shareSource.stops[1],
+        onFrame: (photo) => framed.add(photo.id),
+      );
+      // One of the two is ticked.
+      final button = find.byTooltip('Zoom in or crop');
+      expect(tester.widget<IconButton>(_iconOf(button)).isSelected, isFalse);
+      await tester.tap(button);
+      expect(framed, ['square-2']);
+      expect(choice().photos, contains('square-2'), reason: 'still ticked');
+
+      ProviderScope.containerOf(tester.element(button))
+          .read(eventShareChoiceProvider('gala').notifier)
+          .change(
+            (it) => it.cropped('square-2', const Rect.fromLTWH(0, 0, 0.5, 1)),
+          );
+      await tester.pump();
+      expect(tester.widget<IconButton>(_iconOf(button)).isSelected, isTrue);
+    });
 
     testWidgets('ticks photos and words one by one', (tester) async {
       final choice = await pump(tester, shareSource.stops[1]);

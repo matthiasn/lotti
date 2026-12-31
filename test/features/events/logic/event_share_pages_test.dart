@@ -1,9 +1,11 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart' hide expect, group, setUp, test;
-import 'package:glados/glados.dart' hide any;
 import 'package:glados/glados.dart' as glados show any;
+import 'package:glados/glados.dart' hide any;
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/logic/event_share_pages.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 
 import '../event_share_fixtures.dart';
 
@@ -392,4 +394,93 @@ void main() {
     checkLayout,
     tags: 'glados',
   );
+
+  group('a photo that is looked at closely', () {
+    const detail = Rect.fromLTWH(0.6, 0.2, 0.2, 0.3);
+
+    /// The pairs of a photo and its detail, by their boxes.
+    List<(PhotoMark, PhotoMark)> pairsOn(
+      List<EventSummaryPage> pages,
+      String id,
+    ) => [
+      for (final page in pages.skip(1))
+        if (page.photos.where((it) => it.id == id).toList() case [
+          final whole,
+          final close,
+        ])
+          (whole, close),
+    ];
+
+    test('is there whole, with the detail smaller beside it', () {
+      final choice = EventShareChoice.opening(shareSource);
+      // The first is the cover, and the last closes the document otherwise.
+      for (final id in ['quay-1', 'square-2', 'hall-1']) {
+        final pages = EventSummaryPaper(
+          shareSummary(choice.zoomed(id, detail)),
+          shareLabels,
+        ).pages;
+        final (whole, close) = pairsOn(pages, id).single;
+        expect(whole.part, wholePhoto);
+        expect(isWindowIn(detail, close.part), isTrue);
+        expect(close.box.left, greaterThan(whole.box.right));
+        expect(close.box.width, lessThan(whole.box.width));
+        expect(close.box.bottom, closeTo(whole.box.bottom, 0.01));
+        // It is not stretched.
+        expect(
+          close.part.width * 1.5 / close.part.height,
+          closeTo(close.box.size.aspectRatio, 0.01),
+        );
+      }
+    });
+
+    test('a long one is as wide as there is room for, and lower', () {
+      const banner = Rect.fromLTWH(0.05, 0.4, 0.9, 0.2);
+      final pages = EventSummaryPaper(
+        shareSummary(
+          EventShareChoice.opening(shareSource).zoomed('square-2', banner),
+        ),
+        shareLabels,
+      ).pages;
+      final (whole, close) = pairsOn(pages, 'square-2').single;
+      expect(isWindowIn(banner, close.part), isTrue);
+      expect(close.box.height, lessThan(whole.box.height));
+      expect(close.box.bottom, closeTo(whole.box.bottom, 0.01));
+    });
+
+    test('cropped as well, nothing of the rest is on any page', () {
+      const crop = Rect.fromLTWH(0.5, 0, 0.5, 0.6);
+      final pages = EventSummaryPaper(
+        shareSummary(
+          EventShareChoice.opening(
+            shareSource,
+          ).cropped('quay-1', crop).zoomed('quay-1', detail),
+        ),
+        shareLabels,
+      ).pages;
+      final parts = [
+        for (final page in pages)
+          for (final mark in page.photos)
+            if (mark.id == 'quay-1') mark.part,
+      ];
+      expect(parts, hasLength(3));
+      expect(parts.every((it) => isWindowIn(it, crop)), isTrue);
+    });
+  });
+
+  test('a stop that closes the document is not announced before', () {
+    final pages = EventSummaryPaper(
+      shareSummary(
+        EventShareChoice.opening(
+          shareSource,
+        ).copyWith(names: {'hall-1': 'The hall'}),
+      ),
+      shareLabels,
+    ).pages;
+    expect(
+      wordsOn(pages.skip(1)).where((it) => it == 'The hall'),
+      hasLength(2),
+      reason: 'on the map, and where it is',
+    );
+    expect(wordsOn([pages.last]), contains('The hall'));
+  });
 }

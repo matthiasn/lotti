@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/logic/event_map_flight.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 import 'package:lotti/map/world_outline.dart';
 
 /// A slide is as wide by its height as a phone held upright.
@@ -41,7 +42,8 @@ class EventSummaryPage {
   final double spare;
   final bool isLeftwards;
 
-  /// What comes before it stands as it is here, if its map is flown over.
+  /// What comes before it stands as it is here: the way over its map, or into
+  /// its photo.
   final EventSlideFlight? flight;
 
   Iterable<PhotoMark> get photos => marks.whereType<PhotoMark>();
@@ -53,14 +55,8 @@ class EventSummaryPage {
     ground: ground,
     marks: [
       for (final mark in marks)
-        if (mark
-            case PhotoMark(
-              :final id,
-              :final box,
-              :final alignment,
-            )
-            when spare > 0)
-          PhotoMark(id, _wider(box), alignment: alignment)
+        if (mark is PhotoMark && spare > 0)
+          mark._with(box: _wider(mark.box))
         else if (mark case ShadeMark(:final box, :final gradient))
           ShadeMark(_wider(box), gradient)
         else if (_isBehind(mark))
@@ -98,6 +94,8 @@ class PhotoMark extends EventSummaryMark {
     this.box, {
     this.radius = 0,
     this.alignment = Alignment.center,
+    this.part = wholePhoto,
+    this.isFlown = false,
   });
 
   final String id;
@@ -105,21 +103,38 @@ class PhotoMark extends EventSummaryMark {
   final double radius;
   final Alignment alignment;
 
+  /// What of the photo there is to see. Nothing outside of it is ever drawn.
+  final Rect part;
+
+  /// Whether it is one of many frames on the way into the photo.
+  final bool isFlown;
+
+  PhotoMark _with({required Rect box}) => PhotoMark(
+    id,
+    box,
+    radius: radius,
+    alignment: alignment,
+    part: part,
+    isFlown: isFlown,
+  );
+
   @override
-  PhotoMark moved(Offset by) =>
-      PhotoMark(id, box.shift(by), radius: radius, alignment: alignment);
+  PhotoMark moved(Offset by) => _with(box: box.shift(by));
 }
 
 class WordsMark extends EventSummaryMark {
-  const new(this.words, this.at);
+  const new(this.words, this.at, {this.shown = 1});
 
   final TextPainter words;
   final Offset at;
 
+  /// How much of them there is to see while they come or go.
+  final double shown;
+
   Rect get box => at & words.size;
 
   @override
-  WordsMark moved(Offset by) => WordsMark(words, at + by);
+  WordsMark moved(Offset by) => WordsMark(words, at + by, shown: shown);
 }
 
 /// Darkens what is under words.

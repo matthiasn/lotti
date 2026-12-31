@@ -1,8 +1,10 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show Rect;
 import 'package:latlong2/latlong.dart';
 import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/events/logic/photo_window.dart';
 import 'package:lotti/features/tts/engine/speech_text.dart';
 import 'package:lotti/logic/event_places.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
@@ -214,6 +216,9 @@ class EventShareChoice {
     this.texts = const {},
     this.captions = const {},
     this.names = const {},
+    this.crops = const {},
+    this.details = const {},
+    this.order = const [],
     this.hasReport = false,
     this.hasMap = true,
     this.hasPeople = false,
@@ -267,6 +272,18 @@ class EventShareChoice {
   /// What the user calls the stops, by their ids. Lotti does not know the
   /// names of places.
   final Map<String, String> names;
+
+  /// What there is to see of a photo, by its id: the rest is cut off, and is
+  /// not in what is shared.
+  final Map<String, Rect> crops;
+
+  /// What of a photo is looked at closely, by its id. The whole of it is there
+  /// as well.
+  final Map<String, Rect> details;
+
+  /// The stops as the user has put them, by their ids. Empty as long as they
+  /// are in the order they were recorded.
+  final List<String> order;
   final bool hasReport;
   final bool hasMap;
   final bool hasPeople;
@@ -278,6 +295,9 @@ class EventShareChoice {
     Set<String>? texts,
     Set<String>? captions,
     Map<String, String>? names,
+    Map<String, Rect>? crops,
+    Map<String, Rect>? details,
+    List<String>? order,
     bool? hasReport,
     bool? hasMap,
     bool? hasPeople,
@@ -288,12 +308,56 @@ class EventShareChoice {
     texts: texts ?? this.texts,
     captions: captions ?? this.captions,
     names: names ?? this.names,
+    crops: crops ?? this.crops,
+    details: details ?? this.details,
+    order: order ?? this.order,
     hasReport: hasReport ?? this.hasReport,
     hasMap: hasMap ?? this.hasMap,
     hasPeople: hasPeople ?? this.hasPeople,
     hasCredit: hasCredit ?? this.hasCredit,
     format: format ?? this.format,
   );
+
+  /// Shows only [window] of a photo, or all of it again without one.
+  ///
+  /// Its caption may tell of what is cut off, so that has to be ticked again,
+  /// and so may what was looked at closely.
+  EventShareChoice cropped(String id, Rect? window) => copyWith(
+    crops: {
+      for (final MapEntry(:key, :value) in crops.entries)
+        if (key != id) key: value,
+      id: ?window,
+    },
+    details: {
+      for (final MapEntry(:key, :value) in details.entries)
+        if (key != id || window == null || isWindowIn(value, window))
+          key: value,
+    },
+    captions: window == null ? captions : captions.difference({id}),
+  );
+
+  /// Looks at [window] of a photo closely, or no longer without one.
+  EventShareChoice zoomed(String id, Rect? window) => copyWith(
+    details: {
+      for (final MapEntry(:key, :value) in details.entries)
+        if (key != id) key: value,
+      id: ?window,
+    },
+  );
+
+  /// [stops] as the user has put them. What came after the event stays there.
+  List<EventShareStop> ordered(Iterable<EventShareStop> stops) {
+    int placeOf(EventShareStop stop) => switch (order.indexOf(stop.id)) {
+      -1 => order.length,
+      final place => place,
+    };
+    return [
+      for (final isAfter in [false, true])
+        ...stops
+            .where((stop) => stop.isAfterEvent == isAfter)
+            .sortedBy<num>(placeOf),
+    ];
+  }
 }
 
 /// What is ticked of a [stop], by [choice].
@@ -315,7 +379,7 @@ Map<String, int> eventStopNumbers(
   bool canMap = true,
 }) {
   final isPlaced = {
-    for (final stop in stops)
+    for (final stop in choice.ordered(stops))
       if (!stop.isAfterEvent)
         if (_tickedOf(stop, choice) case final items when items.isNotEmpty)
           stop.id: items.any((item) => item.place != null),
@@ -331,12 +395,26 @@ Map<String, int> eventStopNumbers(
 /// A photo in the summary.
 @immutable
 class EventSummaryPhoto {
-  const new(this.id, {required this.aspect, this.time = '', this.caption});
+  const new(
+    this.id, {
+    required this.aspect,
+    this.time = '',
+    this.caption,
+    this.part = wholePhoto,
+    this.detail,
+  });
 
   final String id;
 
-  /// Its width by its height.
+  /// The width by the height of what there is to see of it.
   final double aspect;
+
+  /// What there is to see of it, and what of that is looked at closely.
+  final Rect part;
+  final Rect? detail;
+
+  /// The width by the height of the photo itself.
+  double get wholeAspect => aspect * part.height / part.width;
   final String time;
   final String? caption;
 }
@@ -404,14 +482,16 @@ class EventSummary {
           _ => null,
         };
     final stops = <EventSummaryStop>[];
-    for (final stop in source.stops) {
+    for (final stop in choice.ordered(source.stops)) {
       final photos = [
         for (final item in stop.items)
           if (item.photoPath != null && choice.photos.contains(item.id))
             if (aspects[item.id] case final aspect?)
               EventSummaryPhoto(
                 item.id,
-                aspect: aspect,
+                aspect: aspect * (choice.crops[item.id]?.size.aspectRatio ?? 1),
+                part: choice.crops[item.id] ?? wholePhoto,
+                detail: choice.details[item.id],
                 time: item.timeLabel,
                 caption: captionOf(item, isLong: false),
               ),
@@ -451,7 +531,9 @@ class EventSummary {
       stops: stops,
       report: choice.hasReport ? source.report : null,
       cover: cover,
-      coverCropX: cover?.id == source.coverId ? source.coverCropX : 0.5,
+      coverCropX: cover?.id == source.coverId && cover?.part == wholePhoto
+          ? source.coverCropX
+          : 0.5,
       hasMap:
           canMap && choice.hasMap && stops.any((stop) => stop.place != null),
       hasCredit: choice.hasCredit,
