@@ -58,6 +58,8 @@ class EventsOverviewPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The labels are worded for the day the list is looked at.
+    ref.watch(eventsTodayProvider);
     final asyncEvents = ref.watch(eventsOverviewControllerProvider);
     return asyncEvents.when(
       skipLoadingOnReload: true,
@@ -111,8 +113,8 @@ class EventsOverviewPage extends ConsumerWidget {
                 )
               // The section's heading names the year.
               : eventDateLabel(
-                  r.event.meta.dateFrom,
-                  r.event.meta.dateFrom,
+                  r.event.meta.dateFrom.toLocal(),
+                  r.event.meta.dateFrom.toLocal(),
                   locale: locale,
                 ),
           soonLabel: r.event.data.status.tookPlace

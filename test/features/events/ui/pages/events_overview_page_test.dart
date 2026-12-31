@@ -352,6 +352,23 @@ void main() {
     expect(find.text('Gala'), findsOneWidget);
   });
 
+  testWidgets('how soon it is follows the day while the page stays open', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 7, 17, 23);
+    stubPaged([_event('a', DateTime(2026, 7, 18, 18), title: 'Gala')]);
+    await withClock(Clock(() => now), () async {
+      await pumpPage(tester);
+      expect(find.text('Tomorrow'), findsOneWidget);
+
+      now = DateTime(2026, 7, 18, 0, 0, 1);
+      await tester.pump(const Duration(hours: 1, seconds: 1));
+      await tester.pump();
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Tomorrow'), findsNothing);
+    });
+  });
+
   testWidgets('says how soon an event is, for a week ahead', (tester) async {
     final now = DateTime(2026, 7, 17, 12);
     stubPaged([

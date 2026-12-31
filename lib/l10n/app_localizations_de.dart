@@ -8193,6 +8193,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die automatische Inferenz ist für die Kategorie dieses Events aus, daher werden seine Fotos nicht von selbst analysiert und seine Sprachnotizen nicht von selbst transkribiert.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abgesagt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Titelbild ändern';
 
   @override
@@ -8205,17 +8215,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventsEmptyTitle => 'Noch keine Ereignisse';
 
   @override
-  String eventsCancelledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count abgesagt',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get eventsFilterAllExceptCancelled => 'Alle außer abgesagte';
+  String get eventsFilterAllExceptCancelled => 'Alle außer abgesagten';
 
   @override
   String get eventsFilterToComplete => 'Noch abzuschließen';

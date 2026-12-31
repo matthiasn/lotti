@@ -3455,7 +3455,7 @@
   "eventShareWith": "med {people}",
   "eventShareZoomIn": "Zooma in",
   "eventShareZoomInOn": "Zooma in: {spot}",
-  "eventsInDays": "{days, plural, =0{I dag} =1{I morgon} other{Om {days} dagar}}",
+  "eventsInDays": "{days, plural, =0{Idag} =1{I morgon} other{Om {days} dagar}}",
   "eventsIntensityClear": "Tydligt",
   "eventsIntensityDeep": "Djupt",
   "eventsIntensityLight": "Lätt",

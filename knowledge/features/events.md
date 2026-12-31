@@ -176,7 +176,8 @@ keep a phone's width each, and they share a height.
 **A date leaves the year to its heading.** Section headings (`PinnedHeaderSliver`) stay at
 the top while their events scroll under them, so a past event says `16 Jul`, and an
 upcoming one names the year only when it is not the current one. Within a week an upcoming
-event also says how soon it is (`eventsInDays`, by calendar days), unless it is not
+event also says how soon it is (`eventsInDays`, by calendar days;
+`eventsTodayProvider` rebuilds the page at midnight and on resume), unless it is not
 taking place.
 
 **Search and filters are never an archive away.** The header is a `SliverFloatingHeader`,

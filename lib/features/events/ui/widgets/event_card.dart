@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
@@ -31,9 +32,6 @@ class EventCard extends StatelessWidget {
   /// Whether to show the event's note: a search matches it too, and a hit
   /// should show what it was found by.
   final bool showNote;
-
-  static String _starsLabel(double stars) =>
-      stars == stars.roundToDouble() ? '${stars.round()}' : '$stars';
 
   /// The 4:3 most cameras take.
   static const double _coverAspectRatio = 4 / 3;
@@ -98,7 +96,9 @@ class EventCard extends StatelessWidget {
                               size: textScaler.scale(IconSizes.xs),
                               color: quiet.color,
                             ),
-                            label: _starsLabel(data.stars),
+                            label: NumberFormat.decimalPattern(
+                              Localizations.localeOf(context).toString(),
+                            ).format(data.stars),
                             style: styles.others.caption.copyWith(
                               color: quiet.color,
                             ),

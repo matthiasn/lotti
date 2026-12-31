@@ -5,7 +5,7 @@ description: The browse page's shared query stack, the adaptive filter modal, th
 resource: ../../../lib/features/tasks/state/saved_filters
 tags: [tasks, filters, saved-filters, due-dates, keyboard]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-14T15:58:44Z }
+generated: { by: codex/gpt-6, at: 2026-12-31T12:00:00Z }
 stale_after: 2027-03-02
 sources:
   - id: density

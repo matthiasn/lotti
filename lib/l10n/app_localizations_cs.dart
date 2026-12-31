@@ -8263,18 +8263,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Automatická inference je pro kategorii této události vypnutá, takže její fotky se samy neanalyzují a hlasové poznámky se samy nepřepíšou.';
 
   @override
-  String get eventsChangeCover => 'Změnit obálku';
-
-  @override
-  String get eventsDeleteEvent => 'Smazat událost';
-
-  @override
-  String get eventsEditTitleLabel => 'Upravit název události';
-
-  @override
-  String get eventsEmptyTitle => 'Zatím žádné události';
-
-  @override
   String eventsCancelledCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8285,6 +8273,18 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get eventsChangeCover => 'Změnit obálku';
+
+  @override
+  String get eventsDeleteEvent => 'Smazat událost';
+
+  @override
+  String get eventsEditTitleLabel => 'Upravit název události';
+
+  @override
+  String get eventsEmptyTitle => 'Zatím žádné události';
 
   @override
   String get eventsFilterAllExceptCancelled => 'Vše kromě zrušených';

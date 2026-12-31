@@ -3103,7 +3103,7 @@
   "eventsDeleteEvent": "Ereignis löschen",
   "eventsEditTitleLabel": "Titel des Ereignisses bearbeiten",
   "eventsEmptyTitle": "Noch keine Ereignisse",
-  "eventsFilterAllExceptCancelled": "Alle außer abgesagte",
+  "eventsFilterAllExceptCancelled": "Alle außer abgesagten",
   "eventsFilterToComplete": "Noch abzuschließen",
   "eventsFilterTooltip": "Ereignisse filtern",
   "eventsFilterWithoutFinalReport": "Ohne fertigen Bericht",

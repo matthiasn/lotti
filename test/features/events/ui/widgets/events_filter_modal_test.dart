@@ -100,6 +100,21 @@ void main() {
       expect(state.clearAll().appliedCount, 0);
     });
 
+    testWidgets('names the default only while cancelled events are left out', (
+      tester,
+    ) async {
+      final context = await pumpHost(tester);
+      String? label(String query) => buildEventsFilterSheetState(
+        context,
+        filter: EventsFilter(query: query),
+        categories: const [],
+      ).statusField?.noneSelectedLabel;
+
+      expect(label(''), 'All except cancelled');
+      // A search finds them too.
+      expect(label('gala'), isNull);
+    });
+
     testWidgets('drops a selection whose category no longer exists', (
       tester,
     ) async {

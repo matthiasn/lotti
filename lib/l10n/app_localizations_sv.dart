@@ -8162,6 +8162,17 @@ class AppLocalizationsSv extends AppLocalizations {
       'Automatisk inferens är avstängd för den här händelsens kategori, så dess foton analyseras inte och dess röstmemon transkriberas inte av sig själva.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inställda',
+      one: '1 inställt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Byt omslag';
 
   @override
@@ -8172,17 +8183,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get eventsEmptyTitle => 'Inga evenemang än';
-
-  @override
-  String eventsCancelledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count inställda',
-      one: '1 inställt',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get eventsFilterAllExceptCancelled => 'Alla utom inställda';
@@ -8538,7 +8538,7 @@ class AppLocalizationsSv extends AppLocalizations {
       locale: localeName,
       other: 'Om $days dagar',
       one: 'I morgon',
-      zero: 'I dag',
+      zero: 'Idag',
     );
     return '$_temp0';
   }

@@ -8143,6 +8143,17 @@ class AppLocalizationsDa extends AppLocalizations {
       'Automatisk inferens er slået fra for denne begivenheds kategori, så dens billeder bliver ikke analyseret og dens stemmenoter ikke transskriberet af sig selv.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aflyste',
+      one: '1 aflyst',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Skift omslag';
 
   @override
@@ -8153,17 +8164,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get eventsEmptyTitle => 'Ingen begivenheder endnu';
-
-  @override
-  String eventsCancelledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count aflyste',
-      one: '1 aflyst',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get eventsFilterAllExceptCancelled => 'Alle undtagen aflyste';

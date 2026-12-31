@@ -3374,7 +3374,7 @@
   "eventsDeleteEvent": "Gebeurtenis verwijderen",
   "eventsEditTitleLabel": "Titel van de gebeurtenis bewerken",
   "eventsEmptyTitle": "Nog geen gebeurtenissen",
-  "eventsFilterAllExceptCancelled": "Alles behalve geannuleerde",
+  "eventsFilterAllExceptCancelled": "Alle behalve geannuleerde",
   "eventsFilterToComplete": "Nog te voltooien",
   "eventsFilterTooltip": "Gebeurtenissen filteren",
   "eventsFilterWithoutFinalReport": "Zonder definitief verslag",

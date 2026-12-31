@@ -8165,6 +8165,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Automatische inferentie staat uit voor de categorie van dit evenement, dus de foto\'s worden niet vanzelf geanalyseerd en de spraakmemo\'s niet vanzelf getranscribeerd.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geannuleerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Omslag wijzigen';
 
   @override
@@ -8177,17 +8187,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get eventsEmptyTitle => 'Nog geen gebeurtenissen';
 
   @override
-  String eventsCancelledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count geannuleerd',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get eventsFilterAllExceptCancelled => 'Alles behalve geannuleerde';
+  String get eventsFilterAllExceptCancelled => 'Alle behalve geannuleerde';
 
   @override
   String get eventsFilterToComplete => 'Nog te voltooien';

@@ -8237,6 +8237,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'A inferência automática está desativada para a categoria deste evento, então as fotos não serão analisadas e as notas de voz não serão transcritas sozinhas.';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cancelados',
+      one: '1 cancelado',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsChangeCover => 'Alterar capa';
 
   @override
@@ -8247,17 +8258,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventsEmptyTitle => 'Ainda não há eventos';
-
-  @override
-  String eventsCancelledCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cancelados',
-      one: '1 cancelado',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get eventsFilterAllExceptCancelled => 'Todos exceto cancelados';

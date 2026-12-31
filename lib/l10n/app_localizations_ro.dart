@@ -8297,18 +8297,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Inferența automată este dezactivată pentru categoria acestui eveniment, așa că fotografiile sale nu vor fi analizate, iar notele vocale nu vor fi transcrise automat.';
 
   @override
-  String get eventsChangeCover => 'Schimbați coperta';
-
-  @override
-  String get eventsDeleteEvent => 'Ștergeți evenimentul';
-
-  @override
-  String get eventsEditTitleLabel => 'Editați titlul evenimentului';
-
-  @override
-  String get eventsEmptyTitle => 'Încă niciun eveniment';
-
-  @override
   String eventsCancelledCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8319,6 +8307,18 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get eventsChangeCover => 'Schimbați coperta';
+
+  @override
+  String get eventsDeleteEvent => 'Ștergeți evenimentul';
+
+  @override
+  String get eventsEditTitleLabel => 'Editați titlul evenimentului';
+
+  @override
+  String get eventsEmptyTitle => 'Încă niciun eveniment';
 
   @override
   String get eventsFilterAllExceptCancelled =>

@@ -1,10 +1,31 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
+
+/// The local calendar day, renewed as it changes and when the app comes back:
+/// "Tomorrow" must not outlive the night on a window left open.
+final Provider<DateTime> eventsTodayProvider = Provider.autoDispose<DateTime>((
+  ref,
+) {
+  final now = clock.now();
+  final timer = Timer(
+    // A hair past midnight, so the clock is already on the new day.
+    DateTime(now.year, now.month, now.day + 1).difference(now) +
+        const Duration(seconds: 1),
+    ref.invalidateSelf,
+  );
+  final lifecycle = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(() {
+    timer.cancel();
+    lifecycle.dispose();
+  });
+  return DateTime(now.year, now.month, now.day);
+});
 
 /// Paged, filterable state for the Events overview: the events loaded so far
 /// (newest first), whether more pages remain, the in-flight flag for the next

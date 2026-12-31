@@ -97,7 +97,10 @@ DesignSystemTaskFilterState buildEventsFilterSheetState(
           ),
       ],
       selectedIds: filter.statusIds,
-      noneSelectedLabel: messages.eventsFilterAllExceptCancelled,
+      // A search finds cancelled events too.
+      noneSelectedLabel: filter.query.trim().isEmpty
+          ? messages.eventsFilterAllExceptCancelled
+          : null,
     ),
     categoryField: DesignSystemTaskFilterFieldState(
       label: stripTrailingColon(messages.taskCategoryLabel),

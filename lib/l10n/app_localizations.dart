@@ -13320,6 +13320,12 @@ abstract class AppLocalizations {
   /// **'Automatic inference is off for this event\'s category, so its photos won\'t be analyzed and its voice memos won\'t be transcribed on their own.'**
   String get eventsAutomaticInferenceOff;
 
+  /// At the end of a section heading in the events list: how many cancelled events it leaves out. A tap lists them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} cancelled}}'**
+  String eventsCancelledCount(int count);
+
   /// No description provided for @eventsChangeCover.
   ///
   /// In en, this message translates to:
@@ -13343,12 +13349,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No events yet'**
   String get eventsEmptyTitle;
-
-  /// At the end of a section heading in the events list: how many cancelled events it leaves out. A tap lists them.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{{count} cancelled}}'**
-  String eventsCancelledCount(int count);
 
   /// What the Status row of the events filter says while no status is picked: cancelled events are left out then.
   ///

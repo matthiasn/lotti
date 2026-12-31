@@ -363,7 +363,7 @@ EventCardData eventCardDataFromEvent(
     title: title.isEmpty ? fallbackTitle : title,
     dateLabel: dateLabel,
     soonLabel: soonLabel,
-    sortDate: event.meta.dateFrom,
+    sortDate: event.meta.dateFrom.toLocal(),
     status: event.data.status,
     stars: event.data.stars,
     categoryName: categoryName,

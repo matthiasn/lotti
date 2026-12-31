@@ -114,6 +114,22 @@ void main() {
     expect(tester.getSize(find.byType(EventCard)).height, plain);
   });
 
+  testWidgets('a half star is written the way the language does', (
+    tester,
+  ) async {
+    await pumpEventComponent(
+      tester,
+      Builder(
+        builder: (context) => Localizations.override(
+          context: context,
+          locale: const Locale('de'),
+          child: EventCard(data: buildEventCardData(stars: 4.5)),
+        ),
+      ),
+    );
+    expect(find.text('4,5'), findsOneWidget);
+  });
+
   testWidgets('a long title gets more lines when its text is enlarged', (
     tester,
   ) async {
