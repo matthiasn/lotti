@@ -7,7 +7,6 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
@@ -18,6 +17,7 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dar
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
@@ -111,7 +111,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
       date: draft.dayDate,
       start: entry.start,
       plannedMinutes: _plannedMinutesFor(entry.item),
-      whyReason: _whyReasonFor(entry.item),
       onTap: _taskTapFor(entry.item),
       onRename: onRenameItem == null
           ? null
@@ -204,12 +203,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
                   date: draft.dayDate,
                   blocks: widget.actualBlocks,
                 ),
-                // The planner's written word on the day, when asked: last,
-                // the long form of what the page already shows.
-                Padding(
-                  padding: EdgeInsets.only(top: tokens.spacing.sectionGap),
-                  child: DayBriefingCard(draft: draft),
-                ),
               ],
             ),
           ),
@@ -230,19 +223,6 @@ class _AgendaViewState extends ConsumerState<AgendaView> {
     return minutes.isEmpty ? null : minutes.fold<int>(0, (a, b) => a + b);
   }
 
-  String? _whyReasonFor(AgendaItem item) {
-    if (item.linkedBlockIds.isEmpty) return null;
-    final firstId = item.linkedBlockIds.first;
-    for (final block in draft.blocks) {
-      if (block.id == firstId &&
-          block.type == TimeBlockType.ai &&
-          block.reason != null) {
-        return block.reason;
-      }
-    }
-    return null;
-  }
-
   VoidCallback? _taskTapFor(AgendaItem item) {
     final taskId = item.taskId;
     if (taskId == null || taskId.isEmpty) return null;
@@ -258,7 +238,6 @@ class _LiveAgendaRow extends ConsumerWidget {
     required this.date,
     required this.start,
     required this.plannedMinutes,
-    required this.whyReason,
     required this.onTap,
     required this.onRename,
     super.key,
@@ -268,7 +247,6 @@ class _LiveAgendaRow extends ConsumerWidget {
   final DateTime date;
   final DateTime? start;
   final int? plannedMinutes;
-  final String? whyReason;
   final VoidCallback? onTap;
   final ValueChanged<String>? onRename;
 
@@ -297,7 +275,16 @@ class _LiveAgendaRow extends ConsumerWidget {
           ? context.messages.conflictDetailEntryNotFoundTitle
           : live.title,
       eventStatus: live.eventStatus,
-      whyReason: live.hidden ? null : whyReason,
+      oneLiner: switch (item.taskId) {
+        // Which task it was is only in the plan's words by now.
+        _? when live.missing => item.title,
+        // A private task's words show only while private entries do.
+        final taskId?
+            when !live.isPrivate ||
+                ref.watch(configFlagProvider(privateFlag)).value == true =>
+          ref.watch(taskOneLinerProvider(taskId)).value,
+        _ => null,
+      },
       onTap: onTap,
       onRename: onRename,
       focus:

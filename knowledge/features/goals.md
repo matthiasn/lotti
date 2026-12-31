@@ -3867,13 +3867,15 @@ stateDiagram-v2
   waits with that line until the first one is known: a step just marked
   done leaves its goal's row before the list of due tasks is read again.
   A count the line has shown stays while a later change is read.
-- **Offered once a day.** `goalTodaySessionOffered` is true while a goal
-  needs the user and the stored day is not today.
+- **Offered once a day on the Agenda, and as long as a goal needs the user on
+  Goals.** `goalTodaySessionOffered` asks for a goal that needs the user, and
+  on the day page that the stored day is not today. On Goals it can be opened
+  again for what was left for later.
   `goalTodaySessionDayProvider`
   ([`goal_today_session_providers.dart`](../../lib/features/goals/state/goal_today_session_providers.dart))
   keeps that day in the settings database under `goal_today_session_day`
-  and sets it when the last screen is reached, so going through it from one
-  door takes the button away on the other. Closing early leaves it offered.
+  and sets it when the last screen is reached, from either door. Closing early
+  leaves it offered.
   The day is stored per device and is not synced. Until it has been read
   the button is not drawn.
 - **Her voice.** `CoachSessionVoice`

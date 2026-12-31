@@ -157,7 +157,7 @@ abstract final class FrontVoice {
   }
 
   /// Makes a task of the inbox item [doorId], set up as the user
-  /// [choices] — their tap on create, the approval — with a coding prompt
+  /// [choices] — their tap on create, the approval — with a spec
   /// written for it when [codingPrompt], and once it is made
   /// says so aloud in [conversationId] (`frontTaskCreatedSpoken`) through [speak], so her mute, her voice and
   /// the take-over hold as for any answer. A task not made says nothing; the

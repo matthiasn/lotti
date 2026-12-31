@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 544 552" width="544" height="552" role="img" aria-labelledby="ui-surfaces-2-title ui-surfaces-2-desc" data-source-hash="edeefc3a8de591da">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 740" width="744" height="740" role="img" aria-labelledby="ui-surfaces-2-title ui-surfaces-2-desc" data-source-hash="3f92a95cb59b81a3">
 <title id="ui-surfaces-2-title">The written day briefing</title>
-<desc id="ui-surfaces-2-desc">State machine covering Unwritten, Empty, Writing, Written, Failed.</desc>
+<desc id="ui-surfaces-2-desc">State machine covering Unwritten, Written, Writing, Empty, Failed, Outdated.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,25 +83,34 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="544" height="552" rx="10"/>
-<path class="edge" d="M187,40 L187,164" marker-end="url(#ah)"/>
-<path class="edge" d="M193,40 L193,52 Q193,60 201,60 L295,60 Q303,60 303,68 L303,164" marker-end="url(#ah)"/>
-<path class="edge" d="M187,204 L187,312" marker-end="url(#ah)"/>
-<path class="edge" d="M162,352 L162,486" marker-end="url(#ah)"/>
-<path class="edge" d="M195,352 L195,378 Q195,386 203,386 L408,386 Q416,386 416,394 L416,456.5 Q416,462 410.5,462 L410.5,462 Q405,462 405,467.5 L405,486" marker-end="url(#ah)"/>
-<path class="edge" d="M192,486 L192,469.5 Q192,462 184.5,462 L184.5,462 Q177,462 177,454.5 L177,373 Q177,372 178,372 L178,372 Q179,372 179,371 L179,352" marker-end="url(#ah)"/>
-<path class="edge" d="M431,486 L431,380 Q431,372 423,372 L220,372 Q212,372 212,364 L212,352" marker-end="url(#ah)"/>
-<rect class="mask" x="53" y="92" width="128" height="20" rx="3"/><text class="label" x="117" y="105.2" text-anchor="middle">first look at the day</text>
-<rect class="mask" x="310" y="84" width="136" height="36" rx="3"/><text class="label" x="378" y="97.2" text-anchor="middle">nothing due, planned,</text><text class="label" x="378" y="113.2" text-anchor="middle">recorded or aimed at</text>
-<rect class="mask" x="101" y="248" width="80" height="20" rx="3"/><text class="label" x="141" y="261.2" text-anchor="middle">Update now</text>
-<rect class="mask" x="24" y="414" width="132" height="20" rx="3"/><text class="label" x="90" y="427.2" text-anchor="middle">the model answered</text>
-<rect class="mask" x="278" y="406" width="132" height="36" rx="3"/><text class="label" x="344" y="419.2" text-anchor="middle">no model, or the call</text><text class="label" x="344" y="435.2" text-anchor="middle">failed</text>
-<rect class="mask" x="184" y="414" width="80" height="20" rx="3"/><text class="label" x="224" y="427.2" text-anchor="middle">Update now</text>
-<rect class="mask" x="438" y="414" width="80" height="20" rx="3"/><text class="label" x="478" y="427.2" text-anchor="middle">Update now</text>
-<circle class="dot" cx="190" cy="32" r="7"/>
-<rect class="node" x="135" y="164" width="104" height="40" rx="6"/><text class="name" x="187" y="187.8" text-anchor="middle">Unwritten</text>
-<rect class="node" x="263" y="164" width="80" height="40" rx="6"/><text class="name" x="303" y="187.8" text-anchor="middle">Empty</text>
-<rect class="node" x="145" y="312" width="84" height="40" rx="6"/><text class="name" x="187" y="335.8" text-anchor="middle">Writing</text>
-<rect class="node focal" x="133" y="486" width="88" height="40" rx="6"/><text class="name" x="177" y="509.8" text-anchor="middle">Written</text>
-<rect class="node" x="378" y="486" width="80" height="40" rx="6"/><text class="name" x="418" y="509.8" text-anchor="middle">Failed</text>
+<rect class="bg" x="0" y="0" width="744" height="740" rx="10"/>
+<path class="edge" d="M272,40 L272,164" marker-end="url(#ah)"/>
+<path class="edge" d="M278,40 L278,52 Q278,60 286,60 L448,60 Q456,60 456,68 L456,164" marker-end="url(#ah)"/>
+<path class="edge" d="M255,204 L255,216 Q255,224 247,224 L122,224 Q114,224 114,232 L114,484 Q114,492 122,492 L394,492 Q402,492 402,500 L402,512" marker-end="url(#ah)"/>
+<path class="edge" d="M289,204 L289,338" marker-end="url(#ah)"/>
+<path class="edge" d="M289,378 L289,470 Q289,478 297,478 L410,478 Q418,478 418,486 L418,512" marker-end="url(#ah)"/>
+<path class="edge" d="M450,512 L450,486 Q450,478 458,478 L638,478 Q646,478 646,470 L646,246 Q646,238 638,238 L464,238 Q456,238 456,230 L456,204" marker-end="url(#ah)"/>
+<path class="edge" d="M418,552 L418,676" marker-end="url(#ah)"/>
+<path class="edge" d="M434,204 L434,338" marker-end="url(#ah)"/>
+<path class="edge" d="M478,204 L478,216 Q478,224 486,224 L653,224 Q661,224 661,232 L661,484 Q661,492 653,492 L474,492 Q466,492 466,500 L466,512" marker-end="url(#ah)"/>
+<path class="edge" d="M434,378 L434,512" marker-end="url(#ah)"/>
+<path class="edge" d="M444,676 L444,575 Q444,572 447,572 L447,572 Q450,572 450,569 L450,552" marker-end="url(#ah)"/>
+<rect class="mask" x="126" y="84" width="140" height="36" rx="3"/><text class="label" x="196" y="97.2" text-anchor="middle">nothing stored for the</text><text class="label" x="196" y="113.2" text-anchor="middle">day</text>
+<rect class="mask" x="463" y="84" width="116" height="36" rx="3"/><text class="label" x="521" y="97.2" text-anchor="middle">stored, here or on</text><text class="label" x="521" y="113.2" text-anchor="middle">another device</text>
+<rect class="mask" x="24" y="348" width="84" height="20" rx="3"/><text class="label" x="66" y="361.2" text-anchor="middle">first opening</text>
+<rect class="mask" x="135" y="258" width="148" height="36" rx="3"/><text class="label" x="209" y="271.2" text-anchor="middle">nothing due, planned or</text><text class="label" x="209" y="287.2" text-anchor="middle">aimed at</text>
+<rect class="mask" x="147" y="422" width="136" height="36" rx="3"/><text class="label" x="215" y="435.2" text-anchor="middle">Update, once there is</text><text class="label" x="215" y="451.2" text-anchor="middle">something</text>
+<rect class="mask" x="508" y="348" width="132" height="20" rx="3"/><text class="label" x="574" y="361.2" text-anchor="middle">the model answered</text>
+<rect class="mask" x="280" y="596" width="132" height="36" rx="3"/><text class="label" x="346" y="609.2" text-anchor="middle">no model, or the call</text><text class="label" x="346" y="625.2" text-anchor="middle">failed</text>
+<rect class="mask" x="304" y="266" width="124" height="20" rx="3"/><text class="label" x="366" y="279.2" text-anchor="middle">an hour has passed</text>
+<rect class="mask" x="668" y="348" width="52" height="20" rx="3"/><text class="label" x="694" y="361.2" text-anchor="middle">Update</text>
+<rect class="mask" x="376" y="430" width="52" height="20" rx="3"/><text class="label" x="402" y="443.2" text-anchor="middle">Update</text>
+<rect class="mask" x="451" y="604" width="52" height="20" rx="3"/><text class="label" x="477" y="617.2" text-anchor="middle">Update</text>
+<circle class="dot" cx="275" cy="32" r="7"/>
+<rect class="node" x="220" y="164" width="104" height="40" rx="6"/><text class="name" x="272" y="187.8" text-anchor="middle">Unwritten</text>
+<rect class="node focal" x="412" y="164" width="88" height="40" rx="6"/><text class="name" x="456" y="187.8" text-anchor="middle">Written</text>
+<rect class="node" x="386" y="512" width="96" height="40" rx="6"/><text class="name" x="434" y="535.8" text-anchor="middle">Writing</text>
+<rect class="node" x="249" y="338" width="80" height="40" rx="6"/><text class="name" x="289" y="361.8" text-anchor="middle">Empty</text>
+<rect class="node" x="391" y="676" width="80" height="40" rx="6"/><text class="name" x="431" y="699.8" text-anchor="middle">Failed</text>
+<rect class="node" x="384" y="338" width="100" height="40" rx="6"/><text class="name" x="434" y="361.8" text-anchor="middle">Outdated</text>
 </svg>

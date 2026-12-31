@@ -31,6 +31,21 @@ void main() {
       }
     });
 
+    test('the spec skill asks for a spec: no role for the reader to play, and '
+        'what is undecided stays a question', () {
+      final spec = findBuiltInSkill(skillPromptGenId)!;
+      expect(spec.name, 'Spec');
+      expect(spec.systemInstructions, startsWith('Write a spec'));
+      expect(
+        spec.systemInstructions,
+        allOf(
+          contains('Never open with a role'),
+          contains('Out of scope, Done when, Open questions'),
+          contains('Decide nothing the task and the request leave open'),
+        ),
+      );
+    });
+
     test('every skill is marked preconfigured', () {
       for (final s in builtInSkills) {
         expect(

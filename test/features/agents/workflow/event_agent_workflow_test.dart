@@ -450,6 +450,26 @@ void main() {
       verifyNever(() => mockSyncService.upsertEntity(any()));
     });
 
+    test('ends before any model reads an event that waits for a yes', () async {
+      when(
+        () => mockAgentRepository.getAgentState(agentId),
+      ).thenAnswer((_) async => testAgentState);
+      final event = eventEntity() as JournalEvent;
+      when(
+        () => mockJournalRepository.getJournalEntityById(eventId),
+      ).thenAnswer(
+        (_) async => event.copyWith(
+          data: event.data.copyWith(modelConsent: EventModelConsent.asked),
+        ),
+      );
+
+      final result = await run();
+
+      expect(result, (success: true, error: null));
+      verifyNever(() => mockSyncService.upsertEntity(any()));
+      verifyZeroInteractions(mockAiConfigRepository);
+    });
+
     test('fails when no inference provider can be resolved', () async {
       when(
         () => mockAgentRepository.getAgentState(agentId),

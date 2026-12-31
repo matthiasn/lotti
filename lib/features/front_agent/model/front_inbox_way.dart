@@ -1,5 +1,5 @@
 /// A way an inbox item may go that she offers only where it fits the words:
-/// a task with a coding prompt, a goal, a project, an event.
+/// a task with a spec, a goal, a project, an event.
 ///
 /// The other ways are the app's floor and never hers to leave out: making
 /// it a task, keeping it as a note, leaving it.

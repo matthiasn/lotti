@@ -1191,6 +1191,285 @@ as List<QuerySourceRef>,
 
 }
 
+
+/// @nodoc
+mixin _$QueryClarification {
+
+ List<String> get options; bool get forDocument;
+/// Create a copy of QueryClarification
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$QueryClarificationCopyWith<QueryClarification> get copyWith => _$QueryClarificationCopyWithImpl<QueryClarification>(this as QueryClarification, _$identity);
+
+  /// Serializes this QueryClarification to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as QueryClarification;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryClarification&&const DeepCollectionEquality().equals(other.options, _this.options)&&(identical(other.forDocument, _this.forDocument) || other.forDocument == _this.forDocument));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as QueryClarification;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.options),_this.forDocument);
+}
+
+@override
+String toString() {
+  final _this = this as QueryClarification;
+  return 'QueryClarification(options: ${_this.options}, forDocument: ${_this.forDocument})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $QueryClarificationCopyWith<$Res>  {
+  factory $QueryClarificationCopyWith(QueryClarification value, $Res Function(QueryClarification) _then) = _$QueryClarificationCopyWithImpl;
+@useResult
+$Res call({
+ List<String> options, bool forDocument
+});
+
+
+
+
+}
+/// @nodoc
+class _$QueryClarificationCopyWithImpl<$Res>
+    implements $QueryClarificationCopyWith<$Res> {
+  _$QueryClarificationCopyWithImpl(this._self, this._then);
+
+  final QueryClarification _self;
+  final $Res Function(QueryClarification) _then;
+
+/// Create a copy of QueryClarification
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? options = null,Object? forDocument = null,}) {
+  return _then(QueryClarification(
+options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as List<String>,forDocument: null == forDocument ? _self.forDocument : forDocument // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [QueryClarification].
+extension QueryClarificationPatterns on QueryClarification {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _QueryClarification value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _QueryClarification() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _QueryClarification value)  $default,){
+final _that = this;
+switch (_that) {
+case _QueryClarification():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _QueryClarification value)?  $default,){
+final _that = this;
+switch (_that) {
+case _QueryClarification() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> options,  bool forDocument)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _QueryClarification() when $default != null:
+return $default(_that.options,_that.forDocument);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> options,  bool forDocument)  $default,) {final _that = this;
+switch (_that) {
+case _QueryClarification():
+return $default(_that.options,_that.forDocument);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> options,  bool forDocument)?  $default,) {final _that = this;
+switch (_that) {
+case _QueryClarification() when $default != null:
+return $default(_that.options,_that.forDocument);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _QueryClarification implements QueryClarification {
+  const _QueryClarification({ List<String> options = const [], this.forDocument = false}): _options = options;
+  factory _QueryClarification.fromJson(Map<String, dynamic> json) => _$QueryClarificationFromJson(json);
+
+ final  List<String> _options;
+@override@JsonKey() List<String> get options {
+  if (_options is EqualUnmodifiableListView) return _options;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_options);
+}
+
+@override@JsonKey() final  bool forDocument;
+
+/// Create a copy of QueryClarification
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$QueryClarificationCopyWith<_QueryClarification> get copyWith => __$QueryClarificationCopyWithImpl<_QueryClarification>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$QueryClarificationToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryClarification&&const DeepCollectionEquality().equals(other.options, _options)&&(identical(other.forDocument, forDocument) || other.forDocument == forDocument));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_options),forDocument);
+}
+
+@override
+String toString() {
+    return 'QueryClarification(options: $options, forDocument: $forDocument)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$QueryClarificationCopyWith<$Res> implements $QueryClarificationCopyWith<$Res> {
+  factory _$QueryClarificationCopyWith(_QueryClarification value, $Res Function(_QueryClarification) _then) = __$QueryClarificationCopyWithImpl;
+@override @useResult
+$Res call({
+ List<String> options, bool forDocument
+});
+
+
+
+
+}
+/// @nodoc
+class __$QueryClarificationCopyWithImpl<$Res>
+    implements _$QueryClarificationCopyWith<$Res> {
+  __$QueryClarificationCopyWithImpl(this._self, this._then);
+
+  final _QueryClarification _self;
+  final $Res Function(_QueryClarification) _then;
+
+/// Create a copy of QueryClarification
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? options = null,Object? forDocument = null,}) {
+  return _then(_QueryClarification(
+options: null == options ? _self._options : options // ignore: cast_nullable_to_non_nullable
+as List<String>,forDocument: null == forDocument ? _self.forDocument : forDocument // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
 QueryChatEventData _$QueryChatEventDataFromJson(
   Map<String, dynamic> json
 ) {
@@ -1388,16 +1667,16 @@ return memory(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( QueryScope scope,  String title,  bool private)?  created,TResult Function( String title,  bool private)?  renamed,TResult Function( bool archived)?  archived,TResult Function( bool forget)?  deleted,TResult Function( String throughEventId)?  read,TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions)?  answer,TResult Function( String questionId,  bool approved)?  actionDecision,TResult Function( String questionId)?  failed,TResult Function( String questionId)?  cancelled,TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses)?  created,TResult Function( String title,  bool private)?  renamed,TResult Function( bool archived)?  archived,TResult Function( bool forget)?  deleted,TResult Function( String throughEventId)?  read,TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)?  answer,TResult Function( String questionId,  bool approved)?  actionDecision,TResult Function( String questionId)?  failed,TResult Function( String questionId)?  cancelled,TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case QueryChatCreated() when created != null:
-return created(_that.scope,_that.title,_that.private);case QueryChatRenamed() when renamed != null:
+return created(_that.scope,_that.title,_that.private,_that.discusses);case QueryChatRenamed() when renamed != null:
 return renamed(_that.title,_that.private);case QueryChatArchived() when archived != null:
 return archived(_that.archived);case QueryChatDeleted() when deleted != null:
 return deleted(_that.forget);case QueryChatRead() when read != null:
 return read(_that.throughEventId);case QueryChatQuestion() when question != null:
 return question(_that.text,_that.private,_that.dependencies);case QueryChatAnswer() when answer != null:
-return answer(_that.questionId,_that.text,_that.coverage,_that.summaryBased,_that.summaryOwnerIds,_that.private,_that.evidence,_that.dependencies,_that.recalledMemoryIds,_that.proposedActions);case QueryChatActionDecision() when actionDecision != null:
+return answer(_that.questionId,_that.text,_that.coverage,_that.summaryBased,_that.summaryOwnerIds,_that.private,_that.evidence,_that.dependencies,_that.recalledMemoryIds,_that.proposedActions,_that.clarification);case QueryChatActionDecision() when actionDecision != null:
 return actionDecision(_that.questionId,_that.approved);case QueryChatFailed() when failed != null:
 return failed(_that.questionId);case QueryChatCancelled() when cancelled != null:
 return cancelled(_that.questionId);case QueryChatMemory() when memory != null:
@@ -1419,16 +1698,16 @@ return memory(_that.questionId,_that.text,_that.private,_that.dependencies,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( QueryScope scope,  String title,  bool private)  created,required TResult Function( String title,  bool private)  renamed,required TResult Function( bool archived)  archived,required TResult Function( bool forget)  deleted,required TResult Function( String throughEventId)  read,required TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)  question,required TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions)  answer,required TResult Function( String questionId,  bool approved)  actionDecision,required TResult Function( String questionId)  failed,required TResult Function( String questionId)  cancelled,required TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)  memory,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses)  created,required TResult Function( String title,  bool private)  renamed,required TResult Function( bool archived)  archived,required TResult Function( bool forget)  deleted,required TResult Function( String throughEventId)  read,required TResult Function( String text,  bool private,  List<QuerySourceRef> dependencies)  question,required TResult Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)  answer,required TResult Function( String questionId,  bool approved)  actionDecision,required TResult Function( String questionId)  failed,required TResult Function( String questionId)  cancelled,required TResult Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)  memory,}) {final _that = this;
 switch (_that) {
 case QueryChatCreated():
-return created(_that.scope,_that.title,_that.private);case QueryChatRenamed():
+return created(_that.scope,_that.title,_that.private,_that.discusses);case QueryChatRenamed():
 return renamed(_that.title,_that.private);case QueryChatArchived():
 return archived(_that.archived);case QueryChatDeleted():
 return deleted(_that.forget);case QueryChatRead():
 return read(_that.throughEventId);case QueryChatQuestion():
 return question(_that.text,_that.private,_that.dependencies);case QueryChatAnswer():
-return answer(_that.questionId,_that.text,_that.coverage,_that.summaryBased,_that.summaryOwnerIds,_that.private,_that.evidence,_that.dependencies,_that.recalledMemoryIds,_that.proposedActions);case QueryChatActionDecision():
+return answer(_that.questionId,_that.text,_that.coverage,_that.summaryBased,_that.summaryOwnerIds,_that.private,_that.evidence,_that.dependencies,_that.recalledMemoryIds,_that.proposedActions,_that.clarification);case QueryChatActionDecision():
 return actionDecision(_that.questionId,_that.approved);case QueryChatFailed():
 return failed(_that.questionId);case QueryChatCancelled():
 return cancelled(_that.questionId);case QueryChatMemory():
@@ -1446,16 +1725,16 @@ return memory(_that.questionId,_that.text,_that.private,_that.dependencies,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( QueryScope scope,  String title,  bool private)?  created,TResult? Function( String title,  bool private)?  renamed,TResult? Function( bool archived)?  archived,TResult? Function( bool forget)?  deleted,TResult? Function( String throughEventId)?  read,TResult? Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult? Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions)?  answer,TResult? Function( String questionId,  bool approved)?  actionDecision,TResult? Function( String questionId)?  failed,TResult? Function( String questionId)?  cancelled,TResult? Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( QueryScope scope,  String title,  bool private,  ChangeItem? discusses)?  created,TResult? Function( String title,  bool private)?  renamed,TResult? Function( bool archived)?  archived,TResult? Function( bool forget)?  deleted,TResult? Function( String throughEventId)?  read,TResult? Function( String text,  bool private,  List<QuerySourceRef> dependencies)?  question,TResult? Function( String questionId,  String text,  QueryCoverage coverage,  bool summaryBased,  List<String> summaryOwnerIds,  bool private,  List<QueryEvidence> evidence,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds,  List<ChangeItem> proposedActions,  QueryClarification? clarification)?  answer,TResult? Function( String questionId,  bool approved)?  actionDecision,TResult? Function( String questionId)?  failed,TResult? Function( String questionId)?  cancelled,TResult? Function( String questionId,  String text,  bool private,  List<QuerySourceRef> dependencies,  List<String> recalledMemoryIds)?  memory,}) {final _that = this;
 switch (_that) {
 case QueryChatCreated() when created != null:
-return created(_that.scope,_that.title,_that.private);case QueryChatRenamed() when renamed != null:
+return created(_that.scope,_that.title,_that.private,_that.discusses);case QueryChatRenamed() when renamed != null:
 return renamed(_that.title,_that.private);case QueryChatArchived() when archived != null:
 return archived(_that.archived);case QueryChatDeleted() when deleted != null:
 return deleted(_that.forget);case QueryChatRead() when read != null:
 return read(_that.throughEventId);case QueryChatQuestion() when question != null:
 return question(_that.text,_that.private,_that.dependencies);case QueryChatAnswer() when answer != null:
-return answer(_that.questionId,_that.text,_that.coverage,_that.summaryBased,_that.summaryOwnerIds,_that.private,_that.evidence,_that.dependencies,_that.recalledMemoryIds,_that.proposedActions);case QueryChatActionDecision() when actionDecision != null:
+return answer(_that.questionId,_that.text,_that.coverage,_that.summaryBased,_that.summaryOwnerIds,_that.private,_that.evidence,_that.dependencies,_that.recalledMemoryIds,_that.proposedActions,_that.clarification);case QueryChatActionDecision() when actionDecision != null:
 return actionDecision(_that.questionId,_that.approved);case QueryChatFailed() when failed != null:
 return failed(_that.questionId);case QueryChatCancelled() when cancelled != null:
 return cancelled(_that.questionId);case QueryChatMemory() when memory != null:
@@ -1471,12 +1750,13 @@ return memory(_that.questionId,_that.text,_that.private,_that.dependencies,_that
 @JsonSerializable()
 
 class QueryChatCreated implements QueryChatEventData {
-  const QueryChatCreated({required this.scope, required this.title, this.private = false,  String? $type}): $type = $type ?? 'created';
+  const QueryChatCreated({required this.scope, required this.title, this.private = false, this.discusses,  String? $type}): $type = $type ?? 'created';
   factory QueryChatCreated.fromJson(Map<String, dynamic> json) => _$QueryChatCreatedFromJson(json);
 
  final  QueryScope scope;
  final  String title;
 @JsonKey() final  bool private;
+ final  ChangeItem? discusses;
 
 @JsonKey(name: 'runtimeType')
 final String $type;
@@ -1495,18 +1775,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCreated&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCreated&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private)&&(identical(other.discusses, discusses) || other.discusses == discusses));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,scope,title,private);
+    return Object.hash(runtimeType,scope,title,private,discusses);
 }
 
 @override
 String toString() {
-    return 'QueryChatEventData.created(scope: $scope, title: $title, private: $private)';
+    return 'QueryChatEventData.created(scope: $scope, title: $title, private: $private, discusses: $discusses)';
 }
 
 
@@ -1517,11 +1797,11 @@ abstract mixin class $QueryChatCreatedCopyWith<$Res> implements $QueryChatEventD
   factory $QueryChatCreatedCopyWith(QueryChatCreated value, $Res Function(QueryChatCreated) _then) = _$QueryChatCreatedCopyWithImpl;
 @useResult
 $Res call({
- QueryScope scope, String title, bool private
+ QueryScope scope, String title, bool private, ChangeItem? discusses
 });
 
 
-$QueryScopeCopyWith<$Res> get scope;
+$QueryScopeCopyWith<$Res> get scope;$ChangeItemCopyWith<$Res>? get discusses;
 
 }
 /// @nodoc
@@ -1534,12 +1814,13 @@ class _$QueryChatCreatedCopyWithImpl<$Res>
 
 /// Create a copy of QueryChatEventData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? scope = null,Object? title = null,Object? private = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? scope = null,Object? title = null,Object? private = null,Object? discusses = freezed,}) {
   return _then(QueryChatCreated(
 scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
 as QueryScope,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,private: null == private ? _self.private : private // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,discusses: freezed == discusses ? _self.discusses : discusses // ignore: cast_nullable_to_non_nullable
+as ChangeItem?,
   ));
 }
 
@@ -1551,6 +1832,18 @@ $QueryScopeCopyWith<$Res> get scope {
   
   return $QueryScopeCopyWith<$Res>(_self.scope, (value) {
     return _then(_self.copyWith(scope: value));
+  });
+}/// Create a copy of QueryChatEventData
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ChangeItemCopyWith<$Res>? get discusses {
+    if (_self.discusses == null) {
+    return null;
+  }
+
+  return $ChangeItemCopyWith<$Res>(_self.discusses!, (value) {
+    return _then(_self.copyWith(discusses: value));
   });
 }
 }
@@ -1946,7 +2239,7 @@ as List<QuerySourceRef>,
 @JsonSerializable()
 
 class QueryChatAnswer implements QueryChatEventData {
-  const QueryChatAnswer({required this.questionId, required this.text, required this.coverage, this.summaryBased = false,  List<String> summaryOwnerIds = const [], this.private = false,  List<QueryEvidence> evidence = const [],  List<QuerySourceRef> dependencies = const [],  List<String> recalledMemoryIds = const [],  List<ChangeItem> proposedActions = const [],  String? $type}): _summaryOwnerIds = summaryOwnerIds,_evidence = evidence,_dependencies = dependencies,_recalledMemoryIds = recalledMemoryIds,_proposedActions = proposedActions,$type = $type ?? 'answer';
+  const QueryChatAnswer({required this.questionId, required this.text, required this.coverage, this.summaryBased = false,  List<String> summaryOwnerIds = const [], this.private = false,  List<QueryEvidence> evidence = const [],  List<QuerySourceRef> dependencies = const [],  List<String> recalledMemoryIds = const [],  List<ChangeItem> proposedActions = const [], this.clarification,  String? $type}): _summaryOwnerIds = summaryOwnerIds,_evidence = evidence,_dependencies = dependencies,_recalledMemoryIds = recalledMemoryIds,_proposedActions = proposedActions,$type = $type ?? 'answer';
   factory QueryChatAnswer.fromJson(Map<String, dynamic> json) => _$QueryChatAnswerFromJson(json);
 
  final  String questionId;
@@ -1989,6 +2282,7 @@ class QueryChatAnswer implements QueryChatEventData {
   return EqualUnmodifiableListView(_proposedActions);
 }
 
+ final  QueryClarification? clarification;
 
 @JsonKey(name: 'runtimeType')
 final String $type;
@@ -2007,18 +2301,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatAnswer&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.text, text) || other.text == text)&&(identical(other.coverage, coverage) || other.coverage == coverage)&&(identical(other.summaryBased, summaryBased) || other.summaryBased == summaryBased)&&const DeepCollectionEquality().equals(other.summaryOwnerIds, _summaryOwnerIds)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other.evidence, _evidence)&&const DeepCollectionEquality().equals(other.dependencies, _dependencies)&&const DeepCollectionEquality().equals(other.recalledMemoryIds, _recalledMemoryIds)&&const DeepCollectionEquality().equals(other.proposedActions, _proposedActions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatAnswer&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.text, text) || other.text == text)&&(identical(other.coverage, coverage) || other.coverage == coverage)&&(identical(other.summaryBased, summaryBased) || other.summaryBased == summaryBased)&&const DeepCollectionEquality().equals(other.summaryOwnerIds, _summaryOwnerIds)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other.evidence, _evidence)&&const DeepCollectionEquality().equals(other.dependencies, _dependencies)&&const DeepCollectionEquality().equals(other.recalledMemoryIds, _recalledMemoryIds)&&const DeepCollectionEquality().equals(other.proposedActions, _proposedActions)&&(identical(other.clarification, clarification) || other.clarification == clarification));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,questionId,text,coverage,summaryBased,const DeepCollectionEquality().hash(_summaryOwnerIds),private,const DeepCollectionEquality().hash(_evidence),const DeepCollectionEquality().hash(_dependencies),const DeepCollectionEquality().hash(_recalledMemoryIds),const DeepCollectionEquality().hash(_proposedActions));
+    return Object.hash(runtimeType,questionId,text,coverage,summaryBased,const DeepCollectionEquality().hash(_summaryOwnerIds),private,const DeepCollectionEquality().hash(_evidence),const DeepCollectionEquality().hash(_dependencies),const DeepCollectionEquality().hash(_recalledMemoryIds),const DeepCollectionEquality().hash(_proposedActions),clarification);
 }
 
 @override
 String toString() {
-    return 'QueryChatEventData.answer(questionId: $questionId, text: $text, coverage: $coverage, summaryBased: $summaryBased, summaryOwnerIds: $summaryOwnerIds, private: $private, evidence: $evidence, dependencies: $dependencies, recalledMemoryIds: $recalledMemoryIds, proposedActions: $proposedActions)';
+    return 'QueryChatEventData.answer(questionId: $questionId, text: $text, coverage: $coverage, summaryBased: $summaryBased, summaryOwnerIds: $summaryOwnerIds, private: $private, evidence: $evidence, dependencies: $dependencies, recalledMemoryIds: $recalledMemoryIds, proposedActions: $proposedActions, clarification: $clarification)';
 }
 
 
@@ -2029,11 +2323,11 @@ abstract mixin class $QueryChatAnswerCopyWith<$Res> implements $QueryChatEventDa
   factory $QueryChatAnswerCopyWith(QueryChatAnswer value, $Res Function(QueryChatAnswer) _then) = _$QueryChatAnswerCopyWithImpl;
 @useResult
 $Res call({
- String questionId, String text, QueryCoverage coverage, bool summaryBased, List<String> summaryOwnerIds, bool private, List<QueryEvidence> evidence, List<QuerySourceRef> dependencies, List<String> recalledMemoryIds, List<ChangeItem> proposedActions
+ String questionId, String text, QueryCoverage coverage, bool summaryBased, List<String> summaryOwnerIds, bool private, List<QueryEvidence> evidence, List<QuerySourceRef> dependencies, List<String> recalledMemoryIds, List<ChangeItem> proposedActions, QueryClarification? clarification
 });
 
 
-$QueryCoverageCopyWith<$Res> get coverage;
+$QueryCoverageCopyWith<$Res> get coverage;$QueryClarificationCopyWith<$Res>? get clarification;
 
 }
 /// @nodoc
@@ -2046,7 +2340,7 @@ class _$QueryChatAnswerCopyWithImpl<$Res>
 
 /// Create a copy of QueryChatEventData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? questionId = null,Object? text = null,Object? coverage = null,Object? summaryBased = null,Object? summaryOwnerIds = null,Object? private = null,Object? evidence = null,Object? dependencies = null,Object? recalledMemoryIds = null,Object? proposedActions = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? questionId = null,Object? text = null,Object? coverage = null,Object? summaryBased = null,Object? summaryOwnerIds = null,Object? private = null,Object? evidence = null,Object? dependencies = null,Object? recalledMemoryIds = null,Object? proposedActions = null,Object? clarification = freezed,}) {
   return _then(QueryChatAnswer(
 questionId: null == questionId ? _self.questionId : questionId // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
@@ -2058,7 +2352,8 @@ as bool,evidence: null == evidence ? _self._evidence : evidence // ignore: cast_
 as List<QueryEvidence>,dependencies: null == dependencies ? _self._dependencies : dependencies // ignore: cast_nullable_to_non_nullable
 as List<QuerySourceRef>,recalledMemoryIds: null == recalledMemoryIds ? _self._recalledMemoryIds : recalledMemoryIds // ignore: cast_nullable_to_non_nullable
 as List<String>,proposedActions: null == proposedActions ? _self._proposedActions : proposedActions // ignore: cast_nullable_to_non_nullable
-as List<ChangeItem>,
+as List<ChangeItem>,clarification: freezed == clarification ? _self.clarification : clarification // ignore: cast_nullable_to_non_nullable
+as QueryClarification?,
   ));
 }
 
@@ -2070,6 +2365,18 @@ $QueryCoverageCopyWith<$Res> get coverage {
   
   return $QueryCoverageCopyWith<$Res>(_self.coverage, (value) {
     return _then(_self.copyWith(coverage: value));
+  });
+}/// Create a copy of QueryChatEventData
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$QueryClarificationCopyWith<$Res>? get clarification {
+    if (_self.clarification == null) {
+    return null;
+  }
+
+  return $QueryClarificationCopyWith<$Res>(_self.clarification!, (value) {
+    return _then(_self.copyWith(clarification: value));
   });
 }
 }

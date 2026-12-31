@@ -71,6 +71,7 @@ class EventDetailView extends StatelessWidget {
     this.onAddCover,
     this.onChangeCover,
     this.onShowInTunnel,
+    this.onShare,
     this.onSetCover,
     this.onDelete,
     this.onOpenTimelineEntry,
@@ -132,6 +133,10 @@ class EventDetailView extends StatelessWidget {
 
   /// Opens the time tunnel at the event. Null for one it does not hold.
   final VoidCallback? onShowInTunnel;
+
+  /// Lets the user pick what of the event to share. Null for one that holds
+  /// nothing yet.
+  final VoidCallback? onShare;
 
   /// Makes the linked photo with this id the cover, from the photo gallery:
   /// the full-screen viewer's "Set cover" pill reports the photo in view,
@@ -251,6 +256,7 @@ class EventDetailView extends StatelessWidget {
                     onDelete: onDelete,
                     onChangeCover: onChangeCover,
                     onShowInTunnel: onShowInTunnel,
+                    onShare: onShare,
                   ),
                 ),
                 ViewportStableSliver(

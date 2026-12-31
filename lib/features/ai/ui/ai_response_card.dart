@@ -23,8 +23,8 @@ import 'package:material_ui/material_ui.dart';
 /// it would only nest boxes.
 ///
 /// Top to bottom it lays out the optional [header], the optional [body], the
-/// "Show more"/"Show less" toggle when [collapsed] is non-null, and always the
-/// attribution caption naming the model that wrote the response.
+/// "Show more"/"Show less" toggle when [collapsed] is non-null, and, unless
+/// collapsed, the attribution caption naming the model that wrote the response.
 class AiResponseCard extends StatelessWidget {
   const new({
     required this.aiResponse,
@@ -67,8 +67,8 @@ class AiResponseCard extends StatelessWidget {
   static double actionsReserve(DsTokens tokens, {required int count}) =>
       count * actionExtent(tokens) - tokens.spacing.step4;
 
-  /// The response content. Null renders a card that is only the toggle and
-  /// the caption — a collapsed response with no short version to show.
+  /// The response content. Null renders a card that is only the header and the
+  /// toggle — a collapsed response with no short version to show.
   final Widget? body;
 
   /// Whether the response is currently collapsed. Null hides the toggle: the
@@ -108,16 +108,17 @@ class AiResponseCard extends StatelessWidget {
             collapsed: isCollapsed,
             onTap: onToggleCollapsed!,
           ),
-        AiAttributionSummary(
-          artifact: AiArtifactReference(
-            type: AiArtifactType.journalAiResponse,
-            id: aiResponse.meta.id,
+        if (isCollapsed != true)
+          AiAttributionSummary(
+            artifact: AiArtifactReference(
+              type: AiArtifactType.journalAiResponse,
+              id: aiResponse.meta.id,
+            ),
+            attribution: aiResponse.data.aiAttribution,
+            asCaption: true,
+            // A response older than attribution still names its model.
+            unrecordedModel: aiResponse.data.model,
           ),
-          attribution: aiResponse.data.aiAttribution,
-          asCaption: true,
-          // A response older than attribution still names its model.
-          unrecordedModel: aiResponse.data.model,
-        ),
       ],
     );
     if (!framed) return content;

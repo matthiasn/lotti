@@ -11,8 +11,12 @@ import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/ui/chat/chat_amplitude_history.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_state.dart';
+import 'package:lotti/features/agents/ui/chat/chat_streamed_take.dart';
+import 'package:lotti/features/agents/ui/chat/chat_take_keeper.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/audio_transcription_service.dart';
+import 'package:lotti/features/ai/speech/live_transcriber.dart';
+import 'package:lotti/features/ai/util/audio_converter_channel.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
@@ -23,10 +27,13 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/platform.dart';
 import 'package:lotti/utils/recording_levels.dart';
+import 'package:meta/meta.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart' as record;
 
 export 'package:lotti/features/agents/ui/chat/chat_recorder_state.dart';
+export 'package:lotti/features/agents/ui/chat/chat_take_keeper.dart'
+    show ChatFailedTakeKeeper;
 
 /// Resolves an explicit transcription route immediately before submission.
 /// A failing resolver never falls back to automatic model discovery.
@@ -47,12 +54,15 @@ typedef ChatCorrectionProposer = Future<List<TranscriptCorrection>> Function(
   ResolvedInferenceProvider heardBy,
 );
 
-/// Saves the take at a temp path to the journal as a recording, answering
-/// whether it is now safely there.
-typedef ChatFailedTakeKeeper = Future<bool> Function(String filePath);
-
 /// Drives the shared AI voice-input recorder — record to a temp `.m4a` file,
 /// then batch-transcribe — exposing a single [ChatRecorderState] to the UI.
+///
+/// Where the take's model can follow speech as it is spoken
+/// ([liveTranscriberProvider]), the take is a [ChatStreamedTake] instead: a
+/// temp `.wav` file, with the words so far in
+/// [ChatRecorderState.partialTranscript] while recording. Those words are a
+/// preview; the transcript comes from the finished file as for any other
+/// take, and the file becomes an `.m4a` if it is kept.
 ///
 /// **A take is never thrown away because its words could not be read.** The
 /// temp file exists only to be transcribed, and is deleted once its words
@@ -84,6 +94,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     ChatRecorderConfig? config,
     AudioTranscriptionService? transcriptionService,
     ChatFailedTakeKeeper? keepFailedTake,
+    this._encodeM4a = convertWavToM4a,
   }) : _keepFailedTakeOverride = keepFailedTake,
        _recorderFactory = recorderFactory ?? record.AudioRecorder.new,
        _nowMillisProvider =
@@ -100,12 +111,19 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   final AudioTranscriptionService? _transcriptionServiceOverride;
   late final AudioTranscriptionService _transcriptionService;
   final ChatFailedTakeKeeper? _keepFailedTakeOverride;
+  final AudioPathConverter _encodeM4a;
 
   late DomainLogger _logger;
+  late ChatTakeKeeper _keeper;
 
   @override
   ChatRecorderState build() {
     _logger = ref.watch(domainLoggerProvider);
+    _keeper = ChatTakeKeeper(
+      logger: _logger,
+      encodeM4a: _encodeM4a,
+      keep: _keepFailedTakeOverride ?? _keepInJournal,
+    );
     _transcriptionService =
         _transcriptionServiceOverride ??
         ref.read(audioTranscriptionServiceProvider);
@@ -122,6 +140,10 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   StreamSubscription<record.Amplitude>? _ampSub;
   Directory? _tempDir;
   String? _filePath;
+
+  /// The running take when its words are followed live, and those words.
+  ChatStreamedTake? _streamedTake;
+  String? _liveWords;
   bool _isStarting = false;
   Future<void>? _startFuture;
   ChatTranscriptionTargetResolver? _resolveTranscriptionTarget;
@@ -134,6 +156,8 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
   Future<void>? _cleanupFuture;
   Future<void>? _cancelFuture;
 
+  /// How long looking for a live model may hold up the microphone.
+  static const _liveLookupTimeout = Duration(seconds: 1);
   static const int _cleanupTimeoutSeconds = 2;
   static const int _fileDeleteTimeoutSeconds = 2;
 
@@ -151,13 +175,20 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     final recorder = _recorder;
     final filePath = _filePath;
     final tempDir = _tempDir;
+    final streamedTake = _streamedTake;
     _ampSub = null;
     _recorder = null;
     _filePath = null;
     _tempDir = null;
+    _streamedTake = null;
 
     try {
       await ampSub?.cancel();
+    } catch (_) {
+      // Teardown: each step runs whether or not the previous one did.
+    }
+    try {
+      await streamedTake?.close();
     } catch (_) {
       // Teardown: each step runs whether or not the previous one did.
     }
@@ -186,13 +217,43 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     }
   }
 
+  /// What follows this take's speech as it is spoken, with the route it reads
+  /// it by; null when its model cannot, or none is found in time. Never
+  /// throws: a route that fails is reported when the take is transcribed.
+  @visibleForTesting
+  Future<({LiveTranscriber transcribe, ResolvedInferenceProvider route})?>
+  findLiveTranscriber(ChatTranscriptionTargetResolver? resolveTarget) async {
+    Future<({LiveTranscriber transcribe, ResolvedInferenceProvider route})?>
+    find() async {
+      // Nobody else waits for a route before the microphone opens.
+      if (!await ref.read(canTranscribeLiveProvider)()) return null;
+      if (!ref.mounted) return null;
+      final route = resolveTarget == null
+          ? await _transcriptionService.discoverTarget()
+          : await resolveTarget();
+      if (!ref.mounted) return null;
+      final transcribe = await ref.read(liveTranscriberProvider)(
+        route.provider.inferenceProviderType,
+        route.model.providerModelId,
+      );
+      return transcribe == null ? null : (transcribe: transcribe, route: route);
+    }
+
+    try {
+      return await find().timeout(_liveLookupTimeout, onTimeout: () => null);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Begins a batch recording: checks mic permission, records to a temp `.m4a`
-  /// file, and streams throttled amplitude into
-  /// [ChatRecorderState.amplitudeHistory]. The take runs until it is stopped,
+  /// file (or a followed `.wav`, see the class), and streams throttled
+  /// amplitude into [ChatRecorderState.amplitudeHistory]. The take runs until it is stopped,
   /// as a recording on a task does. No-op unless idle; records an error message if a
   /// start is already in flight. On any failure the partial recording is
   /// cleaned up. An optional [resolveTranscriptionTarget] belongs to this
-  /// recording and resolves the caller's current route when recording stops;
+  /// recording and resolves the caller's current route when recording stops —
+  /// a take followed live keeps the route it was followed by;
   /// an optional [proposeCorrections], used only with that route, then says
   /// where those words may be misheard — without it, or that route, sound and
   /// spelling alone do — and an optional
@@ -231,6 +292,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     // This startup's own partial file, deleted by name if the startup is
     // abandoned: the directory is only removed when empty.
     String? abandonedPath;
+    ChatStreamedTake? streamedTake;
     var nativeStartAttempted = false;
     var transferred = false;
     Object? startError;
@@ -252,9 +314,10 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         '${baseTemp.path}/lotti_chat_rec',
       ).create(recursive: true);
       if (!ref.mounted || currentOpId != _operationId) return;
-      final fileName = 'chat_${_nowMillisProvider()}.m4a';
-      final filePath = '${tempDir.path}/$fileName';
-      abandonedPath = filePath;
+      final live = await findLiveTranscriber(resolveTranscriptionTarget);
+      if (!ref.mounted || currentOpId != _operationId) return;
+      final fileStem = '${tempDir.path}/chat_${_nowMillisProvider()}';
+      var filePath = '$fileStem.m4a';
 
       // Talking over the voice stops it: the microphone never records what
       // the app itself is saying.
@@ -266,22 +329,43 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
       if (!ref.mounted || currentOpId != _operationId) return;
 
       nativeStartAttempted = true;
-      await recorder.start(
-        record.RecordConfig(
-          sampleRate: _config.sampleRate,
-          // Not on iOS: see AudioRecorderRepository.startRecording.
-          autoGain: !isIOS,
-        ),
-        path: filePath,
-      );
-      if (!ref.mounted || currentOpId != _operationId) return;
+      _liveWords = null;
+      if (live != null) {
+        abandonedPath = '$fileStem.wav';
+        streamedTake = await _startStreamedTake(
+          recorder,
+          abandonedPath,
+          live.transcribe,
+          currentOpId,
+        );
+        if (!ref.mounted || currentOpId != _operationId) return;
+      }
+      if (streamedTake != null) {
+        filePath = abandonedPath!;
+      } else {
+        abandonedPath = filePath;
+        await recorder.start(
+          record.RecordConfig(
+            sampleRate: _config.sampleRate,
+            // Not on iOS: see AudioRecorderRepository.startRecording.
+            autoGain: !isIOS,
+          ),
+          path: filePath,
+        );
+        if (!ref.mounted || currentOpId != _operationId) return;
+      }
 
       _recorder = recorder;
       _tempDir = tempDir;
       _filePath = filePath;
-      _resolveTranscriptionTarget = resolveTranscriptionTarget;
-      _proposeCorrections = proposeCorrections;
-      _resolveDictionaryCategory = resolveDictionaryCategory;
+      _streamedTake = streamedTake;
+      _resolveTranscriptionTarget = streamedTake == null
+          ? resolveTranscriptionTarget
+          : () async => live!.route;
+      // These belong to the caller's own route, not to a discovered one.
+      final ownRoute = resolveTranscriptionTarget != null;
+      _proposeCorrections = ownRoute ? proposeCorrections : null;
+      _resolveDictionaryCategory = ownRoute ? resolveDictionaryCategory : null;
       _onTake = onTake;
       transferred = true;
 
@@ -293,6 +377,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         status: ChatRecorderStatus.recording,
         elapsed: Duration.zero,
         amplitudeHistory: [], // Clear old history
+        partialTranscript: _liveWords,
       );
 
       // Amplitude stream (throttled)
@@ -314,6 +399,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
                 state.amplitudeHistory,
                 dBFS,
               ),
+              partialTranscript: _liveWords,
             );
           });
 
@@ -336,6 +422,11 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
           } catch (_) {
             // Teardown: each step runs whether or not the previous one did.
           }
+        }
+        try {
+          await streamedTake?.close();
+        } catch (_) {
+          // Teardown: each step runs whether or not the previous one did.
         }
         try {
           await recorder.dispose();
@@ -362,6 +453,54 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     }
   }
 
+  /// Starts a take that is followed as it is spoken; null when this
+  /// microphone cannot stream, so the take is recorded the usual way.
+  Future<ChatStreamedTake?> _startStreamedTake(
+    record.AudioRecorder recorder,
+    String path,
+    LiveTranscriber transcribe,
+    int operationId,
+  ) async {
+    void report(Object error, StackTrace stackTrace) => _logger.error(
+      LogDomain.chat,
+      error,
+      stackTrace: stackTrace,
+      subDomain: 'streamedTake',
+    );
+    try {
+      return await ChatStreamedTake.start(
+        recorder: recorder,
+        config: record.RecordConfig(
+          encoder: record.AudioEncoder.pcm16bits,
+          sampleRate: _config.sampleRate,
+          numChannels: 1,
+          autoGain: !isIOS,
+        ),
+        path: path,
+        transcribe: transcribe,
+        onWords: (words) {
+          if (operationId != _operationId || !ref.mounted) return;
+          _liveWords = words.isEmpty ? null : words;
+          if (state.status != ChatRecorderStatus.recording) return;
+          state = state.copyWith(partialTranscript: _liveWords);
+        },
+        onError: report,
+        // Ends the take in the open: what was recorded is kept, and said so.
+        onCutShort: () {
+          if (operationId == _operationId) stopAndTranscribe().ignore();
+        },
+      );
+    } catch (error, stackTrace) {
+      report(error, stackTrace);
+      try {
+        await File(path).delete();
+      } catch (_) {
+        // The file may never have been made.
+      }
+      return null;
+    }
+  }
+
   /// Stops and transcribes this recording, keeping its recorder, path and
   /// route bound to the captured operation. Cleanup finishes before publishing
   /// idle; a cancelled operation never cleans up a later recording's resources.
@@ -380,9 +519,13 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
       milliseconds: math.max(0, _nowMillisProvider() - startedAtMillis),
     );
     final ampSub = _ampSub;
+    final streamedTake = _streamedTake;
     ChatRecorderState? completed;
 
-    state = state.copyWith(status: ChatRecorderStatus.processing);
+    state = state.copyWith(
+      status: ChatRecorderStatus.processing,
+      partialTranscript: _liveWords,
+    );
     try {
       try {
         await ampSub?.cancel();
@@ -396,6 +539,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
           subDomain: 'stopAndTranscribe.stop',
         );
       }
+      await streamedTake?.finish();
       if (!ref.mounted || currentOpId != _operationId) return;
       if (filePath == null) {
         completed = state.copyWith(
@@ -404,6 +548,14 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
           errorKind: ChatRecorderErrorKind.noAudioFile,
         );
         return;
+      }
+      if (streamedTake != null) {
+        await _keeper.shrinkLong(filePath);
+        if (!ref.mounted || currentOpId != _operationId) {
+          // The cleanup may have run before the smaller file took its place.
+          await _keeper.discard(filePath);
+          return;
+        }
       }
       List<AudioTimedSegment>? segments;
       final (:transcript, :corrections, :heardBy) = await _transcribe(
@@ -422,9 +574,14 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         );
         if (onTake != null && transcript.isNotEmpty) {
           if (_filePath == filePath) _filePath = null;
+          final handedPath = await _keeper.handOver(
+            filePath,
+            wanted: () => currentOpId == _operationId && ref.mounted,
+          );
+          if (handedPath == null) return;
           onTake(
             SpokenTake(
-              filePath: filePath,
+              filePath: handedPath,
               transcript: transcript,
               startedAt: DateTime.fromMillisecondsSinceEpoch(startedAtMillis),
               duration: duration,
@@ -447,7 +604,7 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
       // dropping the path first means neither the cleanup below nor a
       // teardown racing this await can delete it.
       if (_filePath == filePath) _filePath = null;
-      final kept = filePath != null && await _keepFailedTake(filePath);
+      final kept = filePath != null && await _keeper.keepFailed(filePath);
       if (currentOpId != _operationId || !ref.mounted) return;
       completed = state.copyWith(
         status: ChatRecorderStatus.idle,
@@ -473,55 +630,6 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         }
       }
     }
-  }
-
-  /// Saves a take whose transcription failed to the journal, unlinked — it
-  /// was words for a text field, not a check-in on anything. Never throws.
-  ///
-  /// The caller has handed the file over: nothing else deletes it. Once the
-  /// journal holds its own copy the temp file is removed here. When the
-  /// journal cannot take it, the file is moved beside the recorder's temp
-  /// directory; and if even that fails it is left where it is — the
-  /// directory is only ever removed when empty, so it stays on disk.
-  Future<bool> _keepFailedTake(String filePath) async {
-    try {
-      final keep = _keepFailedTakeOverride ?? _keepInJournal;
-      if (await keep(filePath)) {
-        try {
-          await File(filePath).delete();
-        } catch (_) {
-          // The journal has its copy; a leftover temp file loses nothing.
-        }
-        return true;
-      }
-    } catch (e, s) {
-      _logger.error(
-        LogDomain.chat,
-        e,
-        stackTrace: s,
-        subDomain: 'keepFailedTake',
-        message: 'Could not save a failed dictation take to the journal',
-      );
-    }
-    try {
-      final file = File(filePath);
-      final aside =
-          '${file.parent.parent.path}/lotti_unsaved_${file.uri.pathSegments.last}';
-      await file.rename(aside);
-      _logger.error(
-        LogDomain.chat,
-        'A dictation take could not be saved to the journal; left at $aside',
-        subDomain: 'keepFailedTake',
-      );
-    } catch (e, s) {
-      _logger.error(
-        LogDomain.chat,
-        e,
-        stackTrace: s,
-        subDomain: 'keepFailedTake.setAside',
-      );
-    }
-    return false;
   }
 
   Future<bool> _keepInJournal(String filePath) async =>
@@ -647,7 +755,8 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
       if (operationId == _operationId && ref.mounted) {
         state = state.copyWith(
           status: ChatRecorderStatus.processing,
-          partialTranscript: buffer.toString(),
+          // The words already shown stay until all of them are read again.
+          partialTranscript: _liveWords ?? buffer.toString(),
         );
       }
     }
@@ -707,10 +816,13 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     final recorder = _recorder;
     final filePath = _filePath;
     final tempDir = _tempDir;
+    final streamedTake = _streamedTake;
     _ampSub = null;
     _recorder = null;
     _filePath = null;
     _tempDir = null;
+    _streamedTake = null;
+    _liveWords = null;
     try {
       await ampSub?.cancel();
     } catch (e, s) {
@@ -719,6 +831,16 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
         e,
         stackTrace: s,
         subDomain: 'cleanup.ampSub',
+      );
+    }
+    try {
+      await streamedTake?.close();
+    } catch (e, s) {
+      _logger.error(
+        LogDomain.chat,
+        e,
+        stackTrace: s,
+        subDomain: 'cleanup.streamedTake',
       );
     }
     try {

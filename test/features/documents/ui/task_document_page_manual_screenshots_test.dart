@@ -12,21 +12,31 @@ library;
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
+import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
+import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/clip_story.dart';
+import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../../ai_consumption/test_utils.dart';
 import '../../daily_os_next/screenshot_harness.dart';
 
 const ({String taskId, String documentId}) _key = (
@@ -83,6 +93,58 @@ final String _secondMarkdown = clipStoryText(
   'Book the Thursday swim check for the whole colony.',
 );
 
+/// A document the agent wrote from nothing, with the writing skill.
+const ({String taskId, String documentId}) _specKey = (
+  taskId: 'task-1',
+  documentId: 'doc-heater-spec',
+);
+
+final TaskDocumentVersionEntry _spec = () {
+  final version = taskDocumentVersionEntry(
+    id: 'version-spec',
+    documentId: _specKey.documentId,
+    author: TaskDocumentAuthor.agent,
+    markdown:
+        'Keep the habitat between -2 and 1 °C through the night cycle.\n\n'
+        '## Requirements\n\n'
+        '- Each ice-floe heater reads its own sensor once a minute\n'
+        '- A heater that stops answering is reported to Mission Control\n\n'
+        '## Done when\n\n'
+        '- One night passes without a manual correction',
+  );
+  return version.copyWith(
+    data: version.data.copyWith(
+      skillId: skillPromptGenId,
+      oneLiner: 'How the ice-floe heaters hold the temperature overnight.',
+      summary: 'Requirements and checks for the heater control.',
+    ),
+  );
+}();
+
+/// The provider's name for the model that wrote the agent's versions.
+const _modelId = 'mistral-large-4';
+
+/// The usage record of the call that wrote each of the agent's versions.
+MockConsumptionRepository _consumption() {
+  final repository = MockConsumptionRepository();
+  when(() => repository.getAttributionForArtifact(any())).thenAnswer(
+    (_) async => makeAiWorkAttribution(attributionId: 'written'),
+  );
+  when(() => repository.interactionsForAttribution('written')).thenAnswer(
+    (_) async => [
+      AiConsumptionEvent(
+        id: 'call',
+        createdAt: taskDocFixtureEpoch,
+        providerType: InferenceProviderType.mistral,
+        responseType: AiConsumptionResponseType.textGeneration,
+        vectorClock: null,
+        providerModelId: _modelId,
+      ),
+    ],
+  );
+  return repository;
+}
+
 /// The paragraph under the agent's heading, which the page shows: the demo's
 /// or the clip's, whichever story is told.
 final String _agentParagraph = _secondMarkdown.split('\n\n')[1];
@@ -97,7 +159,10 @@ void main() {
     return;
   }
 
-  setUpAll(loadScreenshotFonts);
+  setUpAll(() async {
+    registerAllFallbackValues();
+    await loadScreenshotFonts();
+  });
 
   for (final device in [proDevice, desktopDevice]) {
     for (final (brightness, largeText) in [
@@ -146,6 +211,36 @@ void main() {
         }
         expect(find.text('Ask about this task'), findsNothing);
         await capture(tester, 'page');
+      });
+
+      _testAtCaptureTime('$viewport task document first version — $theme', (
+        tester,
+      ) async {
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+          key: _specKey,
+          title: 'Ice-floe heater control',
+          versions: [_spec],
+        );
+        expect(find.textContaining('reads its own sensor'), findsOneWidget);
+        await capture(tester, 'first_page');
+      });
+
+      _testAtCaptureTime('$viewport task documents section — $theme', (
+        tester,
+      ) async {
+        await _pumpPage(
+          tester,
+          device: device,
+          brightness: brightness,
+          largeText: largeText,
+          section: true,
+        );
+        expect(find.text('Ice-floe heater control'), findsOneWidget);
+        await capture(tester, 'section');
       });
 
       // A clip shows the document its narrator asked for, as the agent
@@ -244,7 +339,12 @@ Future<void> _pumpPage(
   required ScreenshotDevice device,
   required Brightness brightness,
   required bool largeText,
+  ({String taskId, String documentId}) key = _key,
+  String? title,
+  List<TaskDocumentVersionEntry>? versions,
+  bool section = false,
 }) async {
+  final shown = versions ?? [_second, _first];
   applyScreenshotDevice(tester, device);
   if (largeText) {
     tester.platformDispatcher.textScaleFactorTestValue = _largeTextScale;
@@ -252,9 +352,36 @@ Future<void> _pumpPage(
   }
   final document = taskDocumentEntry(
     clock: {'a': 1},
-    id: _key.documentId,
-    title: _title,
-    current: _second.ref,
+    id: key.documentId,
+    title: title ?? _title,
+    current: shown.first.ref,
+  );
+  final spec = taskDocumentEntry(
+    clock: {'a': 1},
+    id: _specKey.documentId,
+    title: 'Ice-floe heater control',
+    current: _spec.ref,
+  );
+  final navService = MockNavService();
+  final openDocument = ValueNotifier<({String taskId, String documentId})?>(
+    null,
+  );
+  addTearDown(openDocument.dispose);
+  when(() => navService.desktopTaskDocument).thenReturn(openDocument);
+  final aiConfig = MockAiConfigRepository();
+  when(() => aiConfig.watchConfigsByType(any())).thenAnswer(
+    (_) => Stream.value([
+      AiConfig.model(
+        id: 'model-large',
+        name: 'Mistral Large 4',
+        providerModelId: _modelId,
+        inferenceProviderId: 'provider',
+        createdAt: taskDocFixtureEpoch,
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      ),
+    ]),
   );
   final repository = MockTaskDocumentRepository();
   when(() => repository.version('version-1')).thenAnswer((_) async => _first);
@@ -264,24 +391,48 @@ Future<void> _pumpPage(
       key: screenshotBoundaryKey,
       // The shared test host, sized by the device the harness applied.
       child: makeTestableWidgetNoScroll(
-        TaskDocumentPage(
-          taskId: _key.taskId,
-          documentId: _key.documentId,
-        ),
+        section
+            ? Scaffold(
+                body: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: TaskDocumentsSection(taskId: _key.taskId),
+                    ),
+                  ),
+                ),
+              )
+            : TaskDocumentPage(
+                taskId: key.taskId,
+                documentId: key.documentId,
+              ),
         theme: brightness == Brightness.dark
             ? DesignSystemTheme.dark()
             : DesignSystemTheme.light(),
         locale: manualScreenshotLocale,
         overrides: [
           taskDocumentRepositoryProvider.overrideWithValue(repository),
-          taskDocumentProvider(_key).overrideWith((ref) => document),
-          taskDocumentGoneProvider(_key).overrideWith((ref) => false),
+          navServiceProvider.overrideWithValue(navService),
+          consumptionRepositoryProvider.overrideWithValue(_consumption()),
+          aiConfigRepositoryProvider.overrideWithValue(aiConfig),
+          taskDocumentsProvider(
+            _key.taskId,
+          ).overrideWith((ref) => [document, spec]),
+          taskDocumentProvider(key).overrideWith((ref) => document),
+          taskDocumentGoneProvider(key).overrideWith((ref) => false),
           taskDocumentCurrentVersionProvider(
-            _key,
-          ).overrideWith((ref) async => _second),
+            key,
+          ).overrideWith((ref) async => shown.first),
+          if (section) ...[
+            taskDocumentProvider(_specKey).overrideWith((ref) => spec),
+            taskDocumentCurrentVersionProvider(
+              _specKey,
+            ).overrideWith((ref) async => _spec),
+          ],
           taskDocumentVersionsProvider(
-            _key,
-          ).overrideWith((ref) async => [_second, _first]),
+            key,
+          ).overrideWith((ref) async => shown),
           // The task's chat on, as for anyone who uses it.
           queryChatEnabledProvider.overrideWithValue(true),
         ],

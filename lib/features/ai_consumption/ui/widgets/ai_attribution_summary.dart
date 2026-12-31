@@ -264,7 +264,7 @@ class _AttributionRow extends StatelessWidget {
     final secondary = isLoading
         ? '…'
         : context.messages.aiAttributionSecondary(
-            _firstModel(details) ?? context.messages.aiAttributionUnknownModel,
+            details?.modelId ?? context.messages.aiAttributionUnknownModel,
             _formatTimestamp(context, attribution.completedAt),
             details?.interactions.length ?? 0,
           );
@@ -272,7 +272,7 @@ class _AttributionRow extends StatelessWidget {
     if (asCaption) {
       final model = isLoading
           ? '…'
-          : _firstModel(details) ?? context.messages.aiAttributionUnknownModel;
+          : details?.modelId ?? context.messages.aiAttributionUnknownModel;
       return _AttributionCaption(
         label: isLoading
             ? '$model · $cost'
@@ -815,14 +815,6 @@ class _FullWidthDetail extends StatelessWidget {
       style: context.designTokens.typography.styles.body.bodySmall,
     ),
   );
-}
-
-String? _firstModel(AiAttributionDetails? details) {
-  for (final event in details?.interactions ?? const <AiConsumptionEvent>[]) {
-    final model = event.providerModelId ?? event.modelId;
-    if (model != null) return model;
-  }
-  return null;
 }
 
 String _formatTotalCost(

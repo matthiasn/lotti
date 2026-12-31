@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
@@ -70,6 +71,19 @@ void main() {
     );
   });
 
+  test('an event that waits for a yes is not read, nor quoted again', () {
+    JournalEntity event(EventModelConsent? consent) =>
+        testRehearsalEvent.copyWith(
+          meta: note.meta,
+          data: testRehearsalEvent.data.copyWith(modelConsent: consent),
+        );
+    expect(snapshot(source: event(null)).allowsReference(ref), isTrue);
+    for (final consent in EventModelConsent.values) {
+      final held = snapshot(source: event(consent), showPrivate: true);
+      expect(held.allowsReference(ref), isFalse);
+    }
+  });
+
   test('category moves preserve quotes while privacy still wins', () {
     final movedCategory = category.copyWith(id: 'another-category');
     final moved = note.copyWith(
@@ -134,7 +148,8 @@ void main() {
   });
 
   test(
-    'saved action proposals require live, visible owners in the saved category',
+    'saved action proposals require visible owners, and stay readable when '
+    'one is deleted',
     () {
       final answer = QueryChatAnswer(
         questionId: 'q',
@@ -156,12 +171,14 @@ void main() {
       for (final source in [
         note.copyWith(meta: note.meta.copyWith(private: true)),
         note.copyWith(meta: note.meta.copyWith(categoryId: 'foreign')),
-        note.copyWith(
-          meta: note.meta.copyWith(deletedAt: DateTime(2026, 9, 13)),
-        ),
       ]) {
         expect(snapshot(source: source).allowsEvent(saved), isFalse);
       }
+      // Applying it is refused then: see the action service's tests.
+      final deleted = note.copyWith(
+        meta: note.meta.copyWith(deletedAt: DateTime(2026, 9, 13)),
+      );
+      expect(snapshot(source: deleted).allowsEvent(saved), isTrue);
     },
   );
 

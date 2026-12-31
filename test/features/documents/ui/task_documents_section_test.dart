@@ -106,6 +106,10 @@ void main() {
         overrides: [
           navServiceProvider.overrideWithValue(navService),
           taskDocumentRepositoryProvider.overrideWithValue(repository),
+          taskDocumentModelProvider((
+            versionId: version3.id,
+            modelId: 'glm-5',
+          )).overrideWith((ref) async => 'GLM 5'),
           taskDocumentsProvider(taskId).overrideWith(
             (ref) => documents ?? [first ?? withVersion, empty],
           ),
@@ -348,6 +352,26 @@ void main() {
       );
     },
   );
+
+  testWidgets('the row names the model that wrote the version', (tester) async {
+    current = version3.copyWith(
+      data: version3.data.copyWith(
+        author: TaskDocumentAuthor.agent,
+        modelId: 'glm-5',
+      ),
+    );
+    await withClock(
+      Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
+      () async {
+        await pump(tester);
+        // The version is read after the first frame, its model after that.
+        await tester.pump();
+        await tester.pump();
+      },
+    );
+
+    expect(find.text('v3 · Edited 2 h ago · Written by GLM 5'), findsOneWidget);
+  });
 
   testWidgets(
     'a version the agent wrote says so on its row, since nobody was asked '

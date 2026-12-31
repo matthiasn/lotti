@@ -4,6 +4,8 @@ import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/goals/logic/goal_home.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 
+import '../helpers/goal_habit_fixtures.dart';
+import '../helpers/goal_home_fixtures.dart';
 import '../helpers/goal_task_fixtures.dart';
 
 void main() {
@@ -300,6 +302,44 @@ void main() {
       expect(row.group, GoalHomeGroup.anyDay);
       expect(row.openHabits.single.habitId, 'stretch');
     });
+  });
+
+  test('while private entries are hidden a row names only public habits and '
+      'steps', () {
+    GoalHomeRow row({required bool private}) {
+      final step = goalTestTask('goggles');
+      return goalTestOpenRow(
+        'swim',
+        today: DateTime.utc(2026, 6, 8),
+        nextStep: step.copyWith(meta: step.meta.copyWith(private: private)),
+        nextStepDue: true,
+      );
+    }
+
+    final public = goalTestHabit('swim', 'Swim');
+    final all = row(private: false).withoutPrivate([public]);
+    expect(all.openHabits.single.habitId, 'swim');
+    expect(all.nextStep?.meta.id, 'goggles');
+    expect(all.nextStepDue, isTrue);
+
+    for (final habits in [
+      [goalTestHabit('swim', 'Swim', private: true)],
+      // Read again already, so the private habit is gone.
+      <HabitDefinition>[],
+    ]) {
+      final hidden = row(private: true).withoutPrivate(habits);
+      expect(hidden.openHabits, isEmpty);
+      expect(hidden.nextStep, isNull);
+      expect(hidden.nextStepDue, isFalse);
+      expect(hidden.count, all.count);
+    }
+
+    final done = GoalHomeRow(
+      group: GoalHomeGroup.today,
+      doneToday: all.openHabits.single,
+    );
+    expect(done.withoutPrivate([public]).doneToday?.habitId, 'swim');
+    expect(done.withoutPrivate(const []).doneToday, isNull);
   });
 
   group('the next step', () {

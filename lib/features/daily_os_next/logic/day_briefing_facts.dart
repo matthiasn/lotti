@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/daily_os_next/logic/day_agenda_order.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_due_tasks.dart';
@@ -14,8 +15,10 @@ const dayBriefingMaxTasks = 12;
 /// How many checklist items of one task the briefing is told about.
 const dayBriefingMaxChecklistItems = 8;
 
-/// One task as the day briefing knows it: its title and latest status, the
-/// minutes worked on it this day, and its checklist items by title.
+/// One task as the day briefing knows it: its title and latest status, when
+/// it is planned and due, the minutes worked on it this day and in all beside
+/// its estimate, the one line its own agent last said about it, and its
+/// checklist items by title.
 typedef DayBriefingTask = ({
   String id,
   String title,
@@ -23,17 +26,23 @@ typedef DayBriefingTask = ({
   String priority,
   bool dueToday,
   bool focus,
+  DateTime? due,
+  DateTime? plannedAt,
   int? plannedMinutes,
   int spentMinutes,
+  int totalMinutes,
+  int estimateMinutes,
+  String? agentLine,
   List<String> openItems,
   List<String> checkedToday,
 });
 
 /// One goal as the day briefing knows it: its title and whether the day met
 /// it, and — today only — what it still asks for: the habits open today by
-/// name, how far its period is ("1 of 3"), whether it is behind, and its
-/// next step.
+/// name, how far its period is ("1 of 3"), whether it is behind, its next
+/// step, and the minute of the day its habits ask to be shown from.
 typedef DayBriefingGoal = ({
+  String id,
   String title,
   bool met,
   bool needsYou,
@@ -41,6 +50,7 @@ typedef DayBriefingGoal = ({
   List<String> openToday,
   ({int done, int target})? count,
   ({String title, bool dueToday})? nextStep,
+  int? shownFrom,
 });
 
 /// What the day briefing's model may know about a day: titles, statuses,
@@ -48,11 +58,11 @@ typedef DayBriefingGoal = ({
 ///
 /// The type is the privacy boundary. Nothing here can hold an entry's text,
 /// a transcript, a recording or a meeting's notes, so neither can the prompt
-/// built from it: tasks give only their title, status and priority, time
-/// only its minutes per task and category (never a block's title, which
-/// falls back to an entry's first line), checklists only their items'
-/// titles, goals only what [DayBriefingGoal] lists: titles, names and
-/// counts.
+/// built from it: tasks give only what [DayBriefingTask] lists, among it the
+/// one line their agent wrote for their card, never its report; time only its
+/// minutes per task and category (never a block's title, which falls back to
+/// an entry's first line), checklists only their items' titles, goals only
+/// what [DayBriefingGoal] lists: titles, names and counts.
 class DayBriefingFacts {
   const new({
     required this.day,
@@ -69,7 +79,7 @@ class DayBriefingFacts {
   /// the planned and worked-on tasks loaded by id; [checklists] their
   /// checklist items by task id. [goalsToday] is what the goals ask for
   /// today, as the Goals page places them: empty for a day that is not
-  /// today.
+  /// today. [totals] and [agentLines] are by task id, [shownFrom] by goal.
   factory of({
     required DateTime day,
     required DateTime now,
@@ -81,6 +91,9 @@ class DayBriefingFacts {
     required Map<String, List<ChecklistItem>> checklists,
     String? focusTaskId,
     List<GoalHomeEntry> goalsToday = const [],
+    Map<String, ({int spent, int estimate})> totals = const {},
+    Map<String, String> agentLines = const {},
+    Map<String, int> shownFrom = const {},
   }) {
     final today = {for (final entry in goalsToday) entry.agentId: entry};
     final spentByTask = <String, int>{};
@@ -111,6 +124,10 @@ class DayBriefingFacts {
         ))
           id: minutes,
     };
+    final plannedAt = {
+      for (final (:item, :start) in agendaItemsByStart(draft).reversed)
+        ?item.taskId: ?start,
+    };
     final dueIds = {
       for (final task in [...due.notDone, ...due.done]) task.meta.id,
     };
@@ -140,8 +157,13 @@ class DayBriefingFacts {
             priority: task.data.priority.short,
             dueToday: dueIds.contains(task.meta.id),
             focus: task.meta.id == focusTaskId,
+            due: task.data.due,
+            plannedAt: plannedAt[task.meta.id],
             plannedMinutes: plannedByTask[task.meta.id],
             spentMinutes: spentByTask[task.meta.id] ?? 0,
+            totalMinutes: totals[task.meta.id]?.spent ?? 0,
+            estimateMinutes: totals[task.meta.id]?.estimate ?? 0,
+            agentLine: agentLines[task.meta.id],
             openItems: [
               for (final item
                   in checklists[task.meta.id] ?? const <ChecklistItem>[])
@@ -170,6 +192,7 @@ class DayBriefingFacts {
       goals: [
         for (final goal in [...goals.open, ...goals.achieved])
           (
+            id: goal.agentId,
             title: goal.title,
             met: dayGoalAchieved(goal),
             needsYou: today[goal.agentId]?.row.needsYou ?? false,
@@ -191,6 +214,7 @@ class DayBriefingFacts {
               ),
               _ => null,
             },
+            shownFrom: shownFrom[goal.agentId],
           ),
       ],
     );
@@ -225,20 +249,27 @@ class DayBriefingFacts {
       minutesByCategory.isEmpty &&
       goals.isEmpty;
 
-  /// The facts as the prompt carries them.
+  /// The facts as the prompt carries them. Tasks and goals are numbered from
+  /// 1, which is how the answer names them: no id goes along.
   Map<String, Object?> toJson() => {
     'day': _date(day),
-    'now': '${_date(now)}T${_two(now.hour)}:${_two(now.minute)}',
+    'now': '${_date(now)}T${_time(now)}',
     'tasks': [
-      for (final task in tasks)
+      for (final (index, task) in tasks.indexed)
         {
+          'task': index + 1,
           'title': task.title,
           'status': task.status,
           'priority': task.priority,
           'dueToday': task.dueToday,
           if (task.focus) 'focus': true,
+          if (task.due case final due?) 'due': _date(due),
+          if (task.plannedAt case final at?) 'plannedAt': _time(at),
           'plannedMinutes': ?task.plannedMinutes,
           'spentMinutesToday': task.spentMinutes,
+          if (task.totalMinutes > 0) 'spentMinutesInAll': task.totalMinutes,
+          if (task.estimateMinutes > 0) 'estimateMinutes': task.estimateMinutes,
+          'itsAgentSays': ?task.agentLine,
           if (task.openItems.isNotEmpty) 'openChecklistItems': task.openItems,
           if (task.checkedToday.isNotEmpty)
             'checkedOffToday': task.checkedToday,
@@ -251,8 +282,9 @@ class DayBriefingFacts {
     'minutesRecordedByCategory': minutesByCategory,
     'minutesRecordedTotal': minutesByCategory.values.sum,
     'goals': [
-      for (final goal in goals)
+      for (final (index, goal) in goals.indexed)
         {
+          'goal': index + 1,
           'title': goal.title,
           'metToday': goal.met,
           if (goal.needsYou) 'needsYouToday': true,
@@ -264,11 +296,15 @@ class DayBriefingFacts {
           },
           if (goal.nextStep case final step?)
             'nextStep': {'title': step.title, 'dueToday': step.dueToday},
+          if (goal.shownFrom case final from?)
+            'worthRaisingFrom': '${_two(from ~/ 60)}:${_two(from % 60)}',
         },
     ],
   };
 
   static String _two(int value) => value.toString().padLeft(2, '0');
+
+  static String _time(DateTime at) => '${_two(at.hour)}:${_two(at.minute)}';
 
   static String _date(DateTime at) =>
       '${at.year}-${_two(at.month)}-${_two(at.day)}';

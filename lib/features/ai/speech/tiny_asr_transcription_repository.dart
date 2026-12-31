@@ -3,7 +3,7 @@ import 'package:lotti/features/ai/speech/embedded_transcription_repository.dart'
 import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_worker.dart';
 
-/// Transcribes with the downloaded TinyASR model.
+/// Transcribes with a downloaded TinyASR model, in its language.
 class TinyAsrTranscriptionRepository extends EmbeddedTranscriptionRepository {
   new({
     required this.models,
@@ -25,7 +25,11 @@ class TinyAsrTranscriptionRepository extends EmbeddedTranscriptionRepository {
     required String modelDirectory,
     required String modelId,
   }) => decode(
-    TinyAsrWorkerRequest(wavPath: wavPath, modelDirectory: modelDirectory),
+    TinyAsrWorkerRequest(
+      wavPath: wavPath,
+      modelDirectory: modelDirectory,
+      model: models.model(modelId),
+    ),
   );
 }
 

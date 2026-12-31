@@ -501,6 +501,22 @@ void main() {
     },
   );
 
+  test('says which model answers: the chat model where one is selected', () {
+    String? modelOf({String? chat}) => QueryTextInference.forProfile(
+      cloud: MockCloudInferenceRepository(),
+      profile: ResolvedProfile(
+        thinkingModelId: 'agent-model',
+        thinkingProvider: testInferenceProvider(),
+        chatModelId: chat,
+        chatProvider: chat == null ? null : testInferenceProvider(),
+      ),
+      agentId: 'agent',
+      chatId: 'chat',
+    ).modelId;
+    expect(modelOf(), 'agent-model');
+    expect(modelOf(chat: 'chat-model'), 'chat-model');
+  });
+
   test('an unavailable selected chat model never invokes thinking', () {
     final cloud = MockCloudInferenceRepository();
     expect(

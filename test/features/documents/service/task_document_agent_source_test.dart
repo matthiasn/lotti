@@ -62,6 +62,7 @@ void main() {
     newTitle: newTitle,
     baseVersionId: baseVersionId,
     changeSummary: 'Tightens the tone.',
+    modelId: 'mistral-large-4',
     changeEffectKey: effectKey,
     documentUuidV5Input: 'change-effect:$effectKey:task-document',
     versionUuidV5Input: 'change-effect:$effectKey:task-document-version',
@@ -202,6 +203,7 @@ void main() {
       expect(current.data.author, TaskDocumentAuthor.agent);
       expect(current.data.changeSummary, 'Tightens the tone.');
       expect(current.data.changeEffectKey, 'change-set-1:0');
+      expect(current.data.modelId, 'mistral-large-4');
     },
   );
 
@@ -385,6 +387,7 @@ class _WritesWith extends TaskDocumentRepository {
     String? oneLiner,
     String? skillRevision,
     List<String>? sources,
+    String? modelId,
     String? title,
     List<DocumentPassage>? passages,
     List<String>? sourceIds,

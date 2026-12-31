@@ -18,12 +18,17 @@ class EventsOverviewState {
   const new({
     required this.events,
     required this.hasMore,
+    this.cancelled = 0,
     this.isLoadingMore = false,
     this.filter = const EventsFilter(),
   });
 
   final List<ResolvedEvent> events;
   final bool hasMore;
+
+  /// How many cancelled events the default list leaves out, over the whole
+  /// archive ([ResolvedEventsPage]).
+  final int cancelled;
   final bool isLoadingMore;
 
   /// Applied at load time so filtering is correct across the whole archive,
@@ -38,6 +43,7 @@ class EventsOverviewState {
     return EventsOverviewState(
       events: events ?? this.events,
       hasMore: hasMore ?? this.hasMore,
+      cancelled: cancelled,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       filter: filter,
     );
@@ -129,8 +135,9 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
       filter: filter,
     );
     return EventsOverviewState(
-      events: page,
-      hasMore: page.length == eventsPageSize,
+      events: page.events,
+      hasMore: page.events.length == eventsPageSize,
+      cancelled: page.cancelled,
       filter: filter,
     );
   }
@@ -138,7 +145,7 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
   /// [loadResolvedEventsPage], counted in [_loadsInFlight]. The first of
   /// overlapping loads starts a fresh [_notifiedDuringLoad]: anything notified
   /// before it began is already in what it reads.
-  Future<List<ResolvedEvent>> _loadPage({
+  Future<ResolvedEventsPage> _loadPage({
     required int limit,
     required int offset,
     required EventsFilter filter,
@@ -164,7 +171,7 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
     final generation = _generation;
     state = AsyncData(current.copyWith(isLoadingMore: true));
     try {
-      final next = await _loadPage(
+      final (events: next, cancelled: _) = await _loadPage(
         limit: eventsPageSize,
         offset: current.events.length,
         filter: current.filter,
@@ -241,8 +248,9 @@ class EventsOverviewController extends AsyncNotifier<EventsOverviewState> {
       if (!ref.mounted || generation != _generation) return;
       state = AsyncData(
         EventsOverviewState(
-          events: reloaded,
-          hasMore: reloaded.length == count,
+          events: reloaded.events,
+          hasMore: reloaded.events.length == count,
+          cancelled: reloaded.cancelled,
           filter: filter,
         ),
       );

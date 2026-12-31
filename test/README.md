@@ -135,6 +135,9 @@ LottiGym's offline orchestration checks run with
 `python3 -m unittest tool.lotti_gym_test tool.lotti_gym_results_test
 tool.lotti_gym_billing_test tool.lotti_gym_history_test`.
 Its Dart catalog is checked by `test/tool/lotti_gym_catalog_test.dart`.
+The spoken-note tools in `tool/small_model/` have a `*_test.py` beside each
+module; run one with `python3 -m unittest tool.small_model.score_test`. Their
+model is a local fake (`fake_model.py`).
 These checks make no model calls. A live eval harness (`*_eval_live_test.dart`)
 takes its provider, address and key from `liveEvalProvider(prefix)` in
 `helpers/live_eval_provider.dart` and never parses those variables itself, so

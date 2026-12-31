@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T11:08:05Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T12:00:00Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -16,10 +16,26 @@ sources:
     resource: ../../lib/features/events/service/post_event_maker.dart
     title: PostEventMaker — an event of an imported post, its photos and notes
     last_modified: 2026-12-29
+  - id: from-a-moment
+    resource: ../../lib/features/events/service/moment_maker.dart
+    title: MomentMaker — an event of a moment picked from Apple's suggestions
+    last_modified: 2026-12-30
+  - id: apple-moments
+    resource: ../../lib/logic/apple_moments.dart
+    title: AppleMoments — the picker of Apple's Journaling Suggestions
+    last_modified: 2026-12-30
   - id: photo-library
     resource: ../../lib/logic/photo_library.dart
     title: PhotoLibrary — the photos of the device, asked by date
     last_modified: 2026-12-29
+  - id: story-video
+    resource: ../../lib/logic/video/slide_video.dart
+    title: encodeSlide — slides that move past and fade, as H.264 in Dart
+    last_modified: 2026-12-31
+  - id: share-director
+    resource: ../../lib/features/events/state/event_share_director.dart
+    title: EventShareDirector — changes to what is shared, proposed from what the user says
+    last_modified: 2026-12-31
   - id: timeline
     resource: ../../lib/features/events/ui/widgets/event_timeline.dart
     title: EventTimeline — the event's rows on DesignSystemTimelineRow, its photo thumbnail and the unlink menu
@@ -48,6 +64,14 @@ sources:
     resource: ../../lib/features/events/ui/pages/event_report_page.dart
     title: EventReportPage — reading, checking, closing and editing the report
     last_modified: 2026-12-24
+  - id: share-pages
+    resource: ../../lib/features/events/logic/event_share_pages.dart
+    title: EventSummaryPaper — a shared event on as few A4 pages as it takes
+    last_modified: 2026-12-30
+  - id: share-files
+    resource: ../../lib/features/events/service/event_share_exporter.dart
+    title: What is ticked of an event as files, and how they are handed over
+    last_modified: 2026-12-30
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
     title: Event agent record plan — image analysis, on-device search, person links
@@ -89,7 +113,7 @@ flowchart TD
     subgraph Overview
       ESP[eventsOverviewControllerProvider<br/>EventsFilter<br/>EVENT + LINK_CHANGED + pending cover refresh<br/>loadResolvedEventsPage paged] -->|ResolvedEvent page| OP[EventsOverviewPage]
       OP -->|eventCardDataFromEvent<br/>+ groupEventsIntoSections| OV[EventsOverviewView]
-      OV --> CARD[EventCard / EventFeatureCard]
+      OV --> CARD[EventCard]
     end
 
     subgraph Detail
@@ -121,8 +145,9 @@ language updates both surfaces immediately without migrating an event.
 # Finding an event
 
 The overview header is the shared `TabSectionHeader` the Projects and
-Logbook tabs use — title and bell, a full-width search field, and a *Filters*
-chip leading the lane beneath it — and the page, header and card grid share one content column
+Logbook tabs use — title and bell, a full-width search field, and the *Filters*
+pill (`TabFiltersPill`, the one Tasks shows too) leading the lane beneath it, with the
+chips of what narrows the list after it — and the page, header and card grid share one content column
 (`detailContentInsets` at `kEventsContentMaxWidth`, wider than the reading
 column because the page is pictures), so the title, the field and the first card start on
 the same edge. There is no events-only chip row: the filters work the
@@ -134,24 +159,36 @@ pane beside the sidebar keeps the floating button, and a compact window hands th
 action to the menu button's row (`mobileNavigationLauncherOwnsPageActions`). With no
 events and no filter the page says so and offers the first one.
 
-**An upcoming event shows weekday, date, year and hour** (`eventWhenLabel`, the
+**An upcoming event shows weekday, date and hour** (`eventWhenLabel`, the
 label of its own page). A past one shows the day alone (`eventDateLabel`).
 Its card names every status but *Completed*, so a past event still *Planned* says
 so. Under *Upcoming*, *Planned* and *Tentative* go without saying (`EventCard.upcoming`).
 
-**A card is only as tall as what it has to show.** An event with a cover gets
-the photo: a 21:9 banner of the column's width in the featured *Upcoming* section
-(`EventFeatureCard`), a 3:2 cover above the content block in the grid
-(`EventCard`). An event without one gets no cover area: the wide banner
-shrinks to its words over the category tint (`EventCoverImage` with a null
-`icon`, so no glyph sits behind the title), and `EventCard` is its content
-block alone, the category moving from the pill over the cover to
-`EventCardCategoryLine` above the title. The test is `EventCardData.coverImage`:
-a cover whose file has not synced yet still counts, so the card holds its size
-while the photo arrives, but one whose image *entry* has not synced is no cover
-yet, and the card grows when it lands. Reserving the room for it would bring
-the empty box back for every event whose chosen cover was deleted.
-Grid rows align their cards to the top, so a row can mix both heights.
+**Every event is the same card**, whatever its section and the window's width
+(`EventCard`): title, date with the rating, and one quiet line of how soon it is, status
+and category, each only when there is something to say. The titles share one edge, so the
+list can be scanned down. A date is prominent only while it is ahead. A cover is a small
+photo at the card's end, sized to the three lines beside it, so a card is as tall with one as without; an event without a cover gets no
+stand-in. The status is an icon and a word, never a colour alone. A note shows only while
+a search is on, which may have matched it. A row seats up to three cards, as many as
+keep a phone's width each, and they share a height.
+
+**Two looks, one list.** The switch at the end of the first section heading
+(where the Tasks tab has its own) shows every event of every section as a photo tile
+(`EventTile`) instead: the cover at 16:9 with the category on it, then title, date, note,
+rating and status. `eventsListDensityControllerProvider` keeps the choice on the device
+(`EVENTS_LIST_COMPACT`), apart from the filter, as it is how events are shown and not
+which. Compact is the default.
+
+**A date leaves the year to its heading.** Section headings (`PinnedHeaderSliver`) stay at
+the top while their events scroll under them, so a past event says `16 Jul`, and an
+upcoming one names the year only when it is not the current one. Within a week an upcoming
+event also says how soon it is (`eventsInDays`, by calendar days;
+`taskDueDayProvider` rebuilds the page at midnight), unless it is not
+taking place.
+
+**Search and filters are never an archive away.** The header is a `SliverFloatingHeader`,
+as on the Tasks tab: it leaves with a scroll down and returns with the first scroll up.
 
 ![Finding an event](diagrams/events-2.svg)
 
@@ -162,7 +199,7 @@ Grid rows align their cards to the top, so a row can mix both heights.
 flowchart LR
   %% draw: {"focal":["AF"]}
     Field[Search field] -->|every edit| SQ[setQuery]
-    Funnel[Filter funnel] --> Modal[showEventsFilterModal<br/>status, category,<br/>no final report]
+    Funnel[Filters pill] --> Modal[showEventsFilterModal<br/>status, category,<br/>without a final report]
     Modal -->|Apply| SC[changeFilter]
     Chip[ActiveFilterChip] -->|remove one| SC
     ClearAll["Clear all"] --> CF[clearFilters]
@@ -178,9 +215,9 @@ flowchart LR
 **Search is a substring match over the title and the note text, run in Dart.**
 The full-text index does not carry event titles (`Fts5Db.insertText` indexes a
 title only for tasks), so matching there would miss the one field a user
-searches by. With a query, a status or *No final report*,
-`loadResolvedEventsPage` reads the whole category scope, keeps the hits and pages
-*those*; without any of them it pages in the database. Covers resolve only for the returned page either way.
+searches by. `loadResolvedEventsPage` always reads the whole category scope, keeps the
+hits and pages *those*: even the unfiltered list leaves cancelled events out, so a page
+of the database would not be a page of the list. Covers resolve only for the returned page.
 
 **Every keystroke reloads, and only the newest one lands.** Like the Tasks
 search there is no debounce; `_applyFilters` bumps the generation that already
@@ -203,8 +240,16 @@ a switch:
   first stands for what took place or is to (`EventStatus.tookPlace`) and is not
   completed, the same events the Day page asks about; a cancelled, missed or postponed
   one is found by its own status. Several add up.
+  **With none picked the list holds every status but *Cancelled***, and the sheet's row
+  says so (*All except cancelled*, `DesignSystemTaskFilterFieldState.noneSelectedLabel`).
+  The status page has the same default as its first row, checked while nothing else is.
+  Picking *Cancelled* lists them, and so does a tap on the *N cancelled* pill beside
+  *Filters*: `loadResolvedEventsPage` returns how many match in all but being cancelled,
+  so an archive of cancelled events never reads as empty. A search with no status picked finds
+  them too, named as cancelled on the card, so that one looked for by name does not seem
+  to be gone (`EventsFilter.matchesStatus`).
 - **Category**, multi-select: Unassigned (`''`) first, then each with its icon and colour.
-- ***No final report***, whatever the status. A report is final while the version on
+- ***Without a final report***, whatever the status. A report is final while the version on
   show is the one the user closed (`TaskDocumentData.isClosed`), so a draft and a report
   changed since count as none. Of two on one event the newer decides, as on its page. `JournalDb.getHolderIdsOfClosedDocuments` reads this
   through the same links the event's page does, and does not leave out private reports:
@@ -212,7 +257,7 @@ a switch:
   need not write the event, and one unlinked belongs to an event that is not on the list,
   so while this is on the list also reloads on `TASK_DOCUMENT` and on any link change.
 
-What is applied shows as `ActiveFilterChip`s in the order of the sheet, the Filters chip
+What is applied shows as `ActiveFilterChip`s in the order of the sheet, the Filters pill
 is selected, and from two narrowings up — the query counts as one — a **Clear all** chip
 ends the session. *Clear* in the sheet takes back the switch too, as its toggle
 `narrows`.
@@ -290,16 +335,97 @@ stateDiagram-v2
 
 An event of several days shows its first and last day in the header and no time.
 
+# From a moment
+
+On an iPhone (iOS 17.2) or iPad (iPadOS 26) the Add menu has *Pick a moment*
+([ADR 0240](../../docs/adr/0240-an-event-of-a-picked-moment-waits-for-a-yes.md)). It opens the picker
+of Apple's Journaling Suggestions (`ios/Runner/AppleMoments.swift`), and what is picked
+there becomes the draft of an event, or for one of Apple's questions the draft of an entry.
+
+![From a moment](diagrams/events-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Picking: Pick a moment
+  Picking --> [*]: closed without a choice, which Apple does not report
+  Picking --> Draft: picked
+  Draft --> Draft: name, category, photos, videos, place, people, note
+  Draft --> Closed: sheet closed, Reopen offered
+  Closed --> Draft: Reopen
+  Closed --> [*]: another moment picked, copies deleted
+  Draft --> Saving: Save
+  Saving --> Draft: not stored, says so
+  Saving --> [*]: stored and opened, copies deleted
+```
+
+</details>
+
+- **`AppleMoments` answers with what is picked.** The native `pick` only says whether the picker opened; the
+  moment comes later as `picked`, with the number of its `pick`, so a slow answer is not taken for a later one's. A picker that was closed ends the wait with the next `pick`.
+- **One draft at a time** (`momentControllerProvider`), kept until it is saved or replaced. Its photos and videos are copies
+  among the temporary files, so whoever ends the draft deletes them, with the preview pictures of the videos.
+- **A video is a `MomentPhoto` with `isVideo`** ([ADR 0244](../../docs/adr/0244-a-video-of-a-picked-moment-comes-along.md)),
+  imported by [`VideoImporter`](journal/videos.md) under the path of its copy, so a deleted one can be picked again.
+- **What an event has no field for becomes its note** (`momentNotes`): steps, workouts, what was heard, the
+  mood, contacts who are not people in Lotti, and at saving the name of the place.
+- **`MomentMaker` logs what fails after the event is stored** and goes on: missing photos, videos and people are counted and said.
+- **The parts of the sheet are shared** with that of a post (`event_draft_parts.dart`).
+
+## From a notification
+
+From iOS 26 on a tap on Apple's own journaling notification opens Lotti
+([ADR 0242](../../docs/adr/0242-apples-journaling-notification-opens-lotti.md)), if the user chose it under
+*Settings › Notifications › Journaling Suggestions › Customize Notifications › Open Notifications With*.
+
+- **The link is a universal link** (`JSNotificationURLFormat` in `Info.plist`). Its host, path and parameter are
+  in the entitlements and in `AppleMoments.swift` as well; `ios_moment_link_test.dart` compares them.
+- **The native side keeps the tap** until `takeTapped` asks for it, once. `MomentNotificationHost` asks after the
+  first frame, on each return to the app and when told `tapped`, and only with the app in front.
+- **It opens the picker, not a draft.** The id of the moment goes along with `pick`; without one the picker opens
+  as from the Add menu. While a draft is open (`MomentController.isShown`), or without the events flag, nothing opens.
+
+## Held back from models
+
+`EventData.modelConsent` says whether a model may read the event. Without it the event is like any other.
+
+![Held back from models](diagrams/events-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> asked: made of a picked moment
+  asked --> declined: Not now
+  asked --> free: Yes, or an agent assigned
+  declined --> free: Let an agent read it
+  free --> [*]
+```
+
+</details>
+
+`isHeldFromModels` is true for `asked` and `declined`, and for a value this version does not
+know. **Whatever hands events to a model on its own has to ask it.** These do:
+
+- `categoryAutomationLookupProvider` and `autoAssignCategoryEventAgentWith`, so nothing starts on its own;
+- `EventAgentWorkflow`, whose wake ends at once, for an agent an older version made on another device;
+- `QueryAccessSnapshot` for the front chat and the biographer;
+- `DayAgentChatContextService` for the planner, and the picker of a block's event, as the block takes its title;
+- the episode facts of the project agent, whose log renders no events, and the relationship agent.
+
+`EventConsentCard` asks on the page and stands in place of the recap card. A yes gives the event the agent of its
+category and lets the photos catch up; without such an agent the picker opens, and the event
+is free only once one is chosen. An agent the event has already is kept, and wakes on the change.
+
 # Back returns to where the event was opened
 
 An event opened from another tab — a person, the Day page, a task — goes back to that
-tab, as it was left. `NavService.beamToNamed` notes the tab it came from, and
-`returnFromEvent` brings it back. The event page's `onPopPage` in `EventsLocation` calls
-it, so the arrow, the system's back button and the edge swipe agree; deleting the event
-goes through `beamBack` to the same place. The Events tab is left at its list.
-
-Looking at one of the event's entries keeps the way back. Opening another event from
-within Events, or choosing any other tab, ends it, and Back then uncovers the list.
+tab, as it was left, and the Events tab is left at its list. Looking at one of its
+entries keeps the way back. A task does the same
+([how](../architecture/navigation.md#back-returns-to-where-a-task-or-event-was-opened)).
 
 # The hero is the interaction surface
 
@@ -580,7 +706,7 @@ merge without a user-facing conflict. An event has one. The section
 (`EventReportSection`) shows above the agent's recap;
 `eventReportProvider` is the document.
 
-![The report](diagrams/events-4.svg)
+![The report](diagrams/events-6.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -670,7 +796,7 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
-![What a photo shows](diagrams/events-5.svg)
+![What a photo shows](diagrams/events-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -775,7 +901,7 @@ one fact. Once the event has begun and took place it is contact with each of
 them: their check-in cadence counts from it as from a check-in
 ([ADR 0200](../../docs/adr/0200-an-event-with-a-person-counts-as-contact.md)).
 
-![Who it was with](diagrams/events-6.svg)
+![Who it was with](diagrams/events-8.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -830,7 +956,7 @@ An event belongs to at most one project, and needs no task in between
 link is the `BasicLink` from the project to the event which the plus button on a
 project page writes, so an event created there belongs to the project already.
 
-![What it was part of](diagrams/events-7.svg)
+![What it was part of](diagrams/events-9.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -910,6 +1036,104 @@ window's bottom edge under it. And the mobile shell **unmounts the launcher on
 alike — so the bar docks flush with the home indicator
 ([navigation](../architecture/navigation.md#chrome-rules-are-pure-functions-of-router-state)).
 Go back to reach the overview and its launcher, as on a task or an entry.
+
+# Shown to somebody else
+
+*Share summary* in the header's menu makes a PDF of the event, or a 9:16 video for a
+story ([ADR 0243](../../docs/adr/0243-only-what-was-ticked-leaves-an-event.md),
+[ADR 0245](../../docs/adr/0245-a-story-of-an-event-is-a-video-made-in-dart.md)). It is
+there once the event holds something. `showEventShareSheet` is the one sheet for both.
+What goes out is picked by ticks, by framing a photo, or by saying what should change
+([ADR 0246](../../docs/adr/0246-a-summary-is-changed-by-saying-so-and-agreeing.md)).
+
+![Shown to somebody else](diagrams/events-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+  [*] --> Choosing: Share summary
+  Choosing --> Choosing: tick, name a stop, frame a photo, undo, PDF or story
+  Choosing --> Thinking: said or typed what should change
+  Thinking --> Choosing: stopped, failed, or nothing to change
+  Thinking --> Deciding: changes proposed
+  Deciding --> Deciding: take one off, pick a photo, draw its frame
+  Deciding --> Choosing: Apply or Cancel
+  Thinking --> Making: Share or Save, the answer is dropped
+  Choosing --> Making: Share or Save
+  Making --> [*]: closed, nothing handed over
+  Making --> HandingOver: file made
+  Making --> Choosing: failed, and says so
+  HandingOver --> Choosing: dialog dismissed
+  HandingOver --> [*]: shared or saved
+```
+
+</details>
+
+- **`eventShareStops` puts the linked entries into stops**: a new one begins more than
+  100 m on, on another day, or once the event is over; where a place is missing, after
+  an hour without an entry. A stop goes by the id of its first entry, and has no
+  name unless the user gives it one: Lotti does not know what places are called.
+- **`EventShareChoice` is what the user ticked, `EventSummary` what comes of it.** Both
+  formats are laid out from the summary, which holds nothing that was not ticked. The
+  choice is kept until the app ends (`eventShareChoiceProvider`, one per event).
+- **What starts unticked is a rule, not a taste**: private entries, words that were said
+  or imported, what a model wrote about a photo, people, a report that is not closed, and
+  what was recorded after the event. *All* leaves private photos out.
+- **A photo's description is ticked by itself, and goes only with its photo**
+  (`EventShareChoice.captions`). `EventSummary` drops it with the photo.
+- **With a map, only the stops on it have a number** (`eventStopNumbers`). Without one,
+  all stops of the event do.
+- **A dot needs something ticked that was recorded there**, by the rule of
+  [the places](#where-it-was) and without its fallback. A place with a `reach` gets none.
+- **A page is a list of marks** (`EventSummaryPage`), painted by `EventSummaryPainter` on the
+  screen and into the file. The page is 1.4 units to a point, so the app's own text styles
+  print at 8 to 25 pt.
+- **`EventSummaryPaper` lays out a front, pages and a close.** Rows of a stop stay
+  together: the pages are cut where the rows come closest to the size they want to
+  have, and a row is only cut in two when a stop is longer than a page. A photo on the
+  front is on its page too, but for the cover.
+- **A slide is two pages one over the other**: `back` holds the photo or map, as wide as
+  it is, and `front` the words. `EventStoryView` plays them on the screen,
+  `eventStoryVideo` in the file, both by `videoOffset`, `videoShare` and `videoWords`.
+- **`EventMapFlight` says where the camera over the map is at a moment.** The slide of the
+  map has a `flight`, which gives a whole page for each frame, and then stands as the
+  page itself. The first frame and the last must be what the slides before and after
+  fade with. Street names come only once the ground stands, and `mapLevelBlend` takes
+  the tiles from one level to the next without a jump.
+- **What is said becomes a proposal, never a change.** `EventShareInstructor` turns it into
+  `EventShareEdit`s, `eventShareRows` into the rows to decide on, and `applied` makes them.
+  `EventShareDirector` holds the rows, and the choices to go back to. The preview shows
+  `EventShareDirection.over`, the same function *Apply* uses. The sheet's footer has either
+  *Apply* or *Share*, never both.
+- **The prompt holds stop names, times and handles** (`P1`, `T1`, `S1`), and no id, photo,
+  text, caption, title or place. Private entries are left out of it altogether, so no handle can
+  mean one. An unknown handle is dropped.
+- **`EventShareCaution` is why a row starts off**: what is said or imported, from after
+  the event, or people. A new kind of entry that starts unticked needs one too.
+- **The voice is `ChatRecorderController` without `onTake`**, which drops the
+  recording. `EventShareInstruction` takes only what it started itself (`_isOwn`), for the
+  recorder is shared by the whole app. The words land in the field, and wait there to be sent.
+- **What is seen of a photo is `PhotoMark.part`**, from 0 to 1 of its width and height
+  (`photo_window.dart`). A crop, the detail in a PDF and each frame of a way into a photo are
+  such a part, and the painter draws nothing else. `EventPhotoFrame` lets the user
+  draw one, no closer than the photo is sharp.
+- **`PhotoWay` says what is seen at a moment of the way into a detail and back.** It is a
+  `flight` like the one over the map, and ends where the photo then stands or moves past.
+  `EventPhotosInFlight` keeps the photo for it: reading one takes longer than drawing a frame.
+- **The preview keeps its pages** while the photos of the next are read, four at a time.
+  Tiles that do not come within 15 seconds, or not at all, mean a page without a map, and
+  the *Map* switch says why.
+- **`drawEventPage` reads each photo again**, as large as its box needs at 300 dpi, and
+  only pixels go on: the camera's metadata does not. `picturesToPdf` wraps a JPEG per page.
+- **A video is encoded slide by slide**, each in an isolate and with the start of the next
+  one for the fade, two at a time on phones and four on computers. `mp4Of` puts the
+  parts together. The frames of a flight are drawn one by one and go to a `FrameIsolate`,
+  never more than two at a time. `H264Encoder` is told the motion of each place, in even
+  steps, and searches for none. Filmed scenes would come out large.
+- **Phones share from a folder that is emptied before the next time**, not after: the
+  app that gets the files may still be reading. Computers save through a dialog.
 
 # Related
 

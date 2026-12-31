@@ -13,6 +13,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
@@ -149,14 +150,23 @@ Future<void> showAssignEventAgentPicker(
     // Read before the await: the CTA leaves the tree as soon as the agent
     // appears, and its ref goes with it.
     final backfill = ref.read(inferenceBackfillQueueProvider.notifier);
-    final agent = await ref
-        .read(eventAgentServiceProvider)
-        .createEventAgent(
-          eventId: eventId,
-          templateId: result.templateId,
-          profileId: result.profileId,
-          allowedCategoryIds: allowedCategoryIds,
-        );
+    final service = ref.read(eventAgentServiceProvider);
+    final journal = ref.read(journalRepositoryProvider);
+    // Giving it an agent is the yes an event held back from models waits for.
+    final event = await journal.getJournalEntityById(eventId);
+    if ((event?.isHeldFromModels ?? false) &&
+        !await journal.changeEventData(
+          eventId,
+          (data) => data.copyWith(modelConsent: null),
+        )) {
+      throw StateError('The answer for event $eventId was not stored');
+    }
+    final agent = await service.createEventAgent(
+      eventId: eventId,
+      templateId: result.templateId,
+      profileId: result.profileId,
+      allowedCategoryIds: allowedCategoryIds,
+    );
     // Only waits for the scan; the runs themselves queue behind it.
     await backfill.enqueueAllMissing(eventId);
     return agent;
@@ -192,6 +202,10 @@ Future<void> _assignAgent(
   final allowedCategoryIds = categoryId != null ? {categoryId} : <String>{};
 
   final logger = ref.read(domainLoggerProvider);
+  if (!context.mounted) return;
+  // Kept for an error at the end: what offered this can be gone by then.
+  final messenger = ScaffoldMessenger.of(context);
+  final messages = context.messages;
   try {
     final templates = await assignableAgentTemplates(
       ref.read(agentTemplateServiceProvider),
@@ -227,10 +241,10 @@ Future<void> _assignAgent(
       subDomain: 'AssignAgentCta',
       message: 'Failed to create ${kind.name}',
     );
-    if (context.mounted) {
-      context.showToast(
+    if (messenger.mounted) {
+      messenger.showDesignSystemToast(
         tone: DesignSystemToastTone.error,
-        title: context.messages.taskAgentCreateError(e.toString()),
+        title: messages.taskAgentCreateError(e.toString()),
       );
     }
   }

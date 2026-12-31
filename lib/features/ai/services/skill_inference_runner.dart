@@ -204,7 +204,7 @@ class SkillInferenceRunner {
       ? AiWorkType.codingPrompt
       : AiWorkType.textGeneration;
 
-  /// The task's pull requests for a coding prompt, refreshed now, or null
+  /// The task's pull requests for a spec, refreshed now, or null
   /// when there are none or nothing supplies them. A failure here never
   /// fails the prompt: it is logged, and the prompt goes out without the
   /// section.

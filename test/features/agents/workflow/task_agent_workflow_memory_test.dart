@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
+import 'package:lotti/classes/agents/task_chat_line.dart';
 import 'package:lotti/features/agents/projection/content_digest.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
@@ -195,6 +196,141 @@ void main() {
           // The workflow rendered the linked journal entry into a source.
           expect(capture.sources.map((s) => s.contentEntryId), ['linked-1']);
           expect(capture.sources.single.content['text'], 'a captured note');
+        },
+      );
+
+      test(
+        'what was said in the chat is captured as part of the log',
+        () async {
+          final capture = RecordingCaptureService();
+          final linkedEntry = makeLinkedTimeEntry(
+            id: 'linked-1',
+            dateFrom: DateTime(2024, 6),
+            dateTo: DateTime(2024, 6),
+            text: 'a captured note',
+          );
+          when(
+            () => mockJournalDb.getLinkedEntities(taskId),
+          ).thenAnswer((_) async => [linkedEntry]);
+
+          final workflow = createTestWorkflow(
+            agentRepository: mockAgentRepository,
+            conversationRepository: mockConversationRepository,
+            aiInputRepository: mockAiInputRepository,
+            aiConfigRepository: mockAiConfigRepository,
+            journalDb: mockJournalDb,
+            cloudInferenceRepository: mockCloudInferenceRepository,
+            journalRepository: mockJournalRepository,
+            checklistRepository: mockChecklistRepository,
+            labelsRepository: mockLabelsRepository,
+            syncService: mockSyncService,
+            templateService: mockTemplateService,
+            inputCaptureService: capture,
+            readTaskChat: (id) async => [
+              TaskChatLine(
+                id: 'said',
+                at: DateTime(2024, 6, 2),
+                text: 'Mention the delay on $id.',
+                byUser: true,
+              ),
+              TaskChatLine(
+                id: 'answered',
+                at: DateTime(2024, 6, 2, 0, 1),
+                text: 'Which tone?',
+                byUser: false,
+              ),
+            ],
+          );
+          stubFullExecutePath(
+            mockAgentRepository: mockAgentRepository,
+            mockAiInputRepository: mockAiInputRepository,
+            mockAiConfigRepository: mockAiConfigRepository,
+            mockConversationManager: mockConversationManager,
+            testAgentState: testAgentState,
+            geminiModel: geminiModel,
+            geminiProvider: geminiProvider,
+            agentId: agentId,
+            taskId: taskId,
+          );
+
+          final result = await workflow.execute(
+            agentIdentity: testAgentIdentity,
+            runKey: runKey,
+            triggerTokens: {},
+            threadId: threadId,
+          );
+
+          expect(result.success, isTrue);
+          expect(
+            [
+              for (final source in capture.sources)
+                (source.contentEntryId, source.content['entryType']),
+            ],
+            [
+              ('linked-1', 'text'),
+              ('said', 'chat_user'),
+              ('answered', 'chat_agent'),
+            ],
+          );
+          expect(
+            capture.sources[1].content['text'],
+            'Mention the delay on $taskId.',
+          );
+          expect(capture.sources[1].sourceCreatedAt, DateTime(2024, 6, 2));
+        },
+      );
+
+      test(
+        'a chat that cannot be read captures nothing, rather than withdrawing '
+        'what the log holds',
+        () async {
+          final capture = RecordingCaptureService();
+          final linkedEntry = makeLinkedTimeEntry(
+            id: 'linked-1',
+            dateFrom: DateTime(2024, 6),
+            dateTo: DateTime(2024, 6),
+            text: 'a captured note',
+          );
+          when(
+            () => mockJournalDb.getLinkedEntities(taskId),
+          ).thenAnswer((_) async => [linkedEntry]);
+
+          final workflow = createTestWorkflow(
+            agentRepository: mockAgentRepository,
+            conversationRepository: mockConversationRepository,
+            aiInputRepository: mockAiInputRepository,
+            aiConfigRepository: mockAiConfigRepository,
+            journalDb: mockJournalDb,
+            cloudInferenceRepository: mockCloudInferenceRepository,
+            journalRepository: mockJournalRepository,
+            checklistRepository: mockChecklistRepository,
+            labelsRepository: mockLabelsRepository,
+            syncService: mockSyncService,
+            templateService: mockTemplateService,
+            inputCaptureService: capture,
+            readTaskChat: (_) async => throw StateError('unreadable'),
+          );
+          stubFullExecutePath(
+            mockAgentRepository: mockAgentRepository,
+            mockAiInputRepository: mockAiInputRepository,
+            mockAiConfigRepository: mockAiConfigRepository,
+            mockConversationManager: mockConversationManager,
+            testAgentState: testAgentState,
+            geminiModel: geminiModel,
+            geminiProvider: geminiProvider,
+            agentId: agentId,
+            taskId: taskId,
+          );
+
+          final result = await workflow.execute(
+            agentIdentity: testAgentIdentity,
+            runKey: runKey,
+            triggerTokens: {},
+            threadId: threadId,
+          );
+
+          expect(result.success, isTrue);
+          expect(capture.callCount, 0);
         },
       );
 

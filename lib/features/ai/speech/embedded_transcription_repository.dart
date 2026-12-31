@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/speech/speech_model_repository.dart';
+import 'package:lotti/features/ai/speech/speech_text_spacing.dart';
 import 'package:lotti/features/ai/util/audio_converter_channel.dart';
 import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
@@ -57,18 +58,18 @@ abstract class EmbeddedTranscriptionRepository {
       final file = File('${scratch.path}/audio.wav');
       await file.writeAsBytes(wav, flush: true);
       final id = '$engine-${const Uuid().v4()}';
-      var hasText = false;
+      var before = '';
       await for (final text in decodeWav(
         wavPath: file.path,
         modelDirectory: await models.modelDirectory(model),
         modelId: model,
       )) {
         if (text.trim().isEmpty) continue;
-        final content = !hasText
+        final content = before.isEmpty
             ? text.trim()
             : text.startsWith('\n')
             ? text.trimRight()
-            : ' ${text.trim()}';
+            : '${speechTextGap(before, text.trim())}${text.trim()}';
         yield ChatStreamEvent(
           id: id,
           model: model,
@@ -78,9 +79,9 @@ abstract class EmbeddedTranscriptionRepository {
             ChatStreamChoice(index: 0, delta: ChatDelta(content: content)),
           ],
         );
-        hasText = true;
+        before = content;
       }
-      if (!hasText) {
+      if (before.isEmpty) {
         throw TranscriptionException(
           'No speech was recognized in this recording.',
           provider: engine,

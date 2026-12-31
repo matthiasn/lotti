@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/task_chat_line.dart';
 import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
+import 'package:lotti/features/ai/state/task_chat_reader_provider.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -87,6 +89,16 @@ void main() {
           ),
           domainLoggerProvider.overrideWithValue(MockDomainLogger()),
           updateNotificationsProvider.overrideWithValue(notifications),
+          taskChatReaderProvider.overrideWithValue(
+            (taskId) async => [
+              TaskChatLine(
+                id: taskId,
+                at: DateTime(2026, 12, 29),
+                text: 'Said.',
+                byUser: true,
+              ),
+            ],
+          ),
           // Repositories that would otherwise resolve deep GetIt graphs.
           aiInputRepositoryProvider.overrideWithValue(
             MockAiInputRepository(),
@@ -109,7 +121,7 @@ void main() {
 
     tearDown(tearDownTestGetIt);
 
-    test('taskAgentWorkflowProvider wires resolved dependencies', () {
+    test('taskAgentWorkflowProvider wires resolved dependencies', () async {
       final subscription = container.listen(
         taskAgentWorkflowProvider,
         (_, _) {},
@@ -123,6 +135,7 @@ void main() {
       expect(workflow.agentRepository, same(repository));
       expect(workflow.syncService, same(syncService));
       expect(workflow.templateService, same(templateService));
+      expect((await workflow.readTaskChat!('task-1')).single.id, 'task-1');
     });
 
     test('the task agent writes in the language chosen for the app, or else '

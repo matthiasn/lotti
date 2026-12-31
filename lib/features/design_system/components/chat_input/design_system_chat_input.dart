@@ -61,8 +61,9 @@ abstract final class DesignSystemChatInputKeys {
 /// and Done. Done ends the take; the host puts what was said in the field
 /// (through [controller]) to be read, corrected and sent like typed words —
 /// nothing is sent until Send. While [phase] is transcribing, a spinner holds
-/// the controls and [partialTranscript], when the host has one, shows where
-/// the words will land. Escape cancels a take.
+/// the controls. [partialTranscript], when the host has one, shows where the
+/// words will land, during the take already if they are followed live. Escape
+/// cancels a take.
 ///
 /// Typing `@` offers [mentionOptions] above the card, filtered as the word
 /// goes on; arrows and Enter, or a tap, put `@Label` in the text, Escape
@@ -130,7 +131,7 @@ class DesignSystemChatInput extends StatefulWidget {
   /// Ends the take, for its words to land in the field.
   final VoidCallback? onFinishRecording;
 
-  /// The words as they arrive while transcribing.
+  /// The words as they arrive, while recording or transcribing.
   final String? partialTranscript;
 
   /// What the host wants said under the field — only what it supports.
@@ -407,8 +408,9 @@ class _DesignSystemChatInputState extends State<DesignSystemChatInput> {
     );
   }
 
-  /// The words: the field while composing; while transcribing, what has
-  /// arrived so far, quieter, where it will land.
+  /// The words: the field while composing; once spoken ones arrive, and while
+  /// transcribing, what is there so far with the new ones quieter where they
+  /// will land.
   Widget _words(
     BuildContext context, {
     required bool transcribing,
@@ -416,17 +418,16 @@ class _DesignSystemChatInputState extends State<DesignSystemChatInput> {
   }) {
     final tokens = context.designTokens;
     final style = widget.textStyle ?? tokens.typography.styles.body.bodyMedium;
-    if (transcribing) {
-      final partial = widget.partialTranscript?.trim() ?? '';
+    final partial = widget.partialTranscript?.trim() ?? '';
+    if (transcribing || (recording && partial.isNotEmpty)) {
       final draft = widget.controller.text.trim();
       final shown = [draft, partial].where((s) => s.isNotEmpty).join(' ');
       // Holds focus while the field is gone, so Escape still cancels.
       return Focus(
         autofocus: true,
-        child: Text(
+        child: _SpokenWords(
           shown.isEmpty ? context.messages.timelineTranscribing : shown,
           maxLines: widget.maxLines,
-          overflow: TextOverflow.ellipsis,
           style: style.copyWith(color: tokens.colors.text.mediumEmphasis),
         ),
       );
@@ -479,6 +480,39 @@ class _DesignSystemChatInputState extends State<DesignSystemChatInput> {
       ),
     );
   }
+}
+
+/// Words that are still arriving. Past [maxLines] the oldest leave at the top,
+/// so the ones just spoken are always in view.
+class _SpokenWords extends StatelessWidget {
+  const new(this.words, {required this.maxLines, required this.style});
+
+  final String words;
+  final int maxLines;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final line = TextPainter(
+        text: TextSpan(text: ' ', style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final height = line.height * maxLines;
+      line.dispose();
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: height),
+        child: SingleChildScrollView(
+          reverse: true,
+          child: SizedBox(
+            width: constraints.maxWidth,
+            child: Text(words, style: style),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// The row under the words while composing or transcribing: the helper,

@@ -270,7 +270,11 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
           '${messages.taskDocumentsVersion(version.data.number)} · '
           '${documentTrailLabel(messages, step)}',
       titleMaxLines: 3,
-      subtitle: taskDocumentAuthorAndTime(context, version),
+      subtitle: taskDocumentAuthorAndTime(
+        context,
+        version,
+        model: watchTaskDocumentModel(ref, version),
+      ),
       subtitleEmphasis: tokens.colors.text.mediumEmphasis,
       subtitleMaxLines: 2,
       size: DesignSystemListItemSize.small,

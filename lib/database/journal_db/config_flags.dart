@@ -37,8 +37,8 @@ Future<void> initConfigFlags(
   await db.insertFlagIfNotExists(
     const ConfigFlag(
       name: enableQueryChatFlag,
-      description: 'Enable experimental task, project and category chat?',
-      status: false,
+      description: 'Enable task, project and category chat?',
+      status: true,
     ),
   );
   await db.insertFlagIfNotExists(
@@ -279,14 +279,16 @@ Future<void> initConfigFlags(
 }
 
 /// Flags that older builds seeded off and that are on by default now: task
-/// documents (ADR 0190), and Goals, the companion, read-aloud and the Day
-/// page, which the goal coaching is made of (ADR 0197).
+/// documents (ADR 0190), Goals, the companion, read-aloud and the Day page,
+/// which the goal coaching is made of (ADR 0197), and the task chat
+/// (ADR 0237).
 const defaultOnSinceSeededOff = <String>[
   enableTaskDocumentsFlag,
   enableUnifiedGoalsFlag,
   enableCompanionFlag,
   enableAiSummaryTtsFlag,
   enableDailyOsPageFlag,
+  enableQueryChatFlag,
 ];
 
 /// An install that seeded one of [defaultOnSinceSeededOff] off still holds

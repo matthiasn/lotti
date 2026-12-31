@@ -20,6 +20,7 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
+import 'package:lotti/features/ai/state/task_chat_reader_provider.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
@@ -37,6 +38,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../helpers/path_provider.dart';
+import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/template_factories.dart';
@@ -90,6 +92,15 @@ class TaskAgentWorkflowEvalHarness {
   final String agentId;
   final String threadId;
   final PenguinWakeScenario scenario;
+
+  /// The container [start] reads through: the getIt services, and a task
+  /// without chats, as the seeded world has none.
+  static ProviderContainer newContainer() => ProviderContainer(
+    overrides: [
+      ...getItServiceOverrides(),
+      taskChatReaderProvider.overrideWithValue((_) async => const []),
+    ],
+  );
 
   /// Builds the harness, seeds the wake world, and leaves everything ready for
   /// a [TaskAgentWorkflow] to run against it.

@@ -1,6 +1,17 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-31
+* **Update**: [Navigation](architecture/navigation.md),
+  [Events](features/events.md) and
+  [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — back from a task
+  returns to the tab it was opened from, as from an event, a task in the written
+  briefing is one row that opens it, and the Agenda shows each task's own one-liner
+  (ADR 0247). On a phone a row's time stands above its words.
+
 ## 2026-12-30
+* **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the written
+  briefing covers tasks and goals, unfolds in the Agenda's first card and is stored with
+  the day (ADR 0241).
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md),
   [Capture and planning](features/daily_os_next/capture-and-planning.md) and
   [Events](features/events.md) — a planned block can hold an event, which the planner
@@ -11,6 +22,9 @@
   becomes entries, one per play, with a page of its own (ADR 0234).
 * **Update**: [Browse and linking](features/journal/browse-and-linking.md) — quiet entry
   types stay out of the Logbook until they are chosen.
+* **Update**: [Scoped query conversations](features/agents/query-chat.md) — a task's
+  chat is part of the task: the agent's log and every document written read it. The chat
+  asks what is unclear with replies to tap, and is on by default (ADR 0237).
 
 ## 2026-12-28
 * **Update**: [Daily OS UI surfaces](features/daily_os_next/ui-surfaces.md) — the Map tab

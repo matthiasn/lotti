@@ -3,14 +3,15 @@ import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/empty_states/design_system_empty_state.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
+import 'package:lotti/features/design_system/components/search/design_system_search.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_card.dart';
-import 'package:lotti/features/events/ui/widgets/event_feature_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_tile.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,7 @@ const _desktop = Size(1280, 900);
 List<EventSection> _sections() => [
   EventSection(
     title: 'Upcoming',
-    featured: true,
+    upcoming: true,
     events: [
       buildEventCardData(
         id: 'u1',
@@ -60,17 +61,15 @@ EventsActiveFilter _friends({VoidCallback? onRemove}) => EventsActiveFilter(
 EventsActiveFilter _family({VoidCallback? onRemove}) => EventsActiveFilter(
   label: 'Family',
   color: eventBlue,
-  icon: LottiIcons.calendar,
   onRemove: onRemove ?? () {},
 );
 
-bool _funnelActive(WidgetTester tester) => tester
-    .widget<DesignSystemChip>(find.byKey(tabSectionHeaderFiltersKey))
-    .selected;
+bool _filtersSelected(WidgetTester tester) =>
+    tester.widget<DsPill>(find.byKey(tabSectionHeaderFiltersKey)).selected;
 
 void main() {
   group('EventsOverviewView', () {
-    testWidgets('uses the shared tab header with a resting filter funnel', (
+    testWidgets('uses the shared tab header with a resting Filters pill', (
       tester,
     ) async {
       await pumpEventScreen(
@@ -82,7 +81,7 @@ void main() {
       expect(find.byType(TabSectionHeader), findsOneWidget);
       expect(find.text('Events'), findsOneWidget);
       expect(find.text('Search events'), findsOneWidget);
-      expect(_funnelActive(tester), isFalse);
+      expect(_filtersSelected(tester), isFalse);
       expect(find.byType(ActiveFilterChip), findsNothing);
     });
 
@@ -139,7 +138,7 @@ void main() {
       );
     });
 
-    testWidgets('the funnel opens the filter', (tester) async {
+    testWidgets('the Filters pill opens the filter', (tester) async {
       var opened = 0;
       await pumpEventScreen(
         tester,
@@ -156,7 +155,7 @@ void main() {
     });
 
     testWidgets(
-      'active filters tint the funnel and render removable chips',
+      'active filters select the pill and stand beside it as chips',
       (tester) async {
         var removed = 0;
         await pumpEventScreen(
@@ -169,14 +168,17 @@ void main() {
           size: _desktop,
         );
 
-        expect(_funnelActive(tester), isTrue);
+        expect(_filtersSelected(tester), isTrue);
         final chip = tester.widget<ActiveFilterChip>(
           find.byType(ActiveFilterChip),
         );
         expect(chip.label, 'Family');
         // The chip wears the category's own colour, as its cards do.
         expect(chip.accentColor, eventBlue);
-        expect(chip.leadingIcon, LottiIcons.calendar);
+        expect(
+          tester.getCenter(find.byType(ActiveFilterChip)).dy,
+          tester.getCenter(find.byKey(tabSectionHeaderFiltersKey)).dy,
+        );
         // A single narrowing is ended by its own chip — no "Clear all".
         expect(find.text('Clear all'), findsNothing);
 
@@ -334,30 +336,37 @@ void main() {
         );
 
         final title = tester.getRect(find.text('Events'));
-        final search = tester.getRect(find.byType(TextField));
-        final firstCard = tester.getRect(find.byType(EventCard).first);
-        final lastCard = tester.getRect(find.byType(EventCard).last);
-        // One left edge for the title, the search field and the cards.
-        expect(firstCard.left, title.left);
-        expect(search.left, greaterThanOrEqualTo(title.left));
+        final search = tester.getRect(find.byType(DesignSystemSearch));
+        final marathon = tester.getRect(find.byType(EventCard).at(0));
+        final offsite = tester.getRect(find.byType(EventCard).at(1));
+        final wedding = tester.getRect(find.byType(EventCard).at(2));
+        // One left edge for the title, the search field and the cards, and
+        // room for three cards in a row.
+        expect(search.left, title.left);
+        expect(marathon.left, title.left);
+        expect(offsite.left, title.left);
+        expect(
+          wedding.width * 3 + 2 * (wedding.left - offsite.right),
+          moreOrLessEquals(search.width),
+        );
         // The column is capped and centred rather than spanning the window.
-        final banner = tester.getRect(find.byType(EventFeatureCard));
         final gutter = tester
             .element(find.byType(EventCard).first)
             .designTokens
             .spacing
             .step5;
-        expect(banner.width, kEventsContentMaxWidth - 2 * gutter);
-        expect(banner.center.dx, wide.width / 2);
-        expect(firstCard.left, banner.left);
-        expect(lastCard.right, lessThanOrEqualTo(banner.right));
+        expect(search.width, kEventsContentMaxWidth - 2 * gutter);
+        expect(search.center.dx, wide.width / 2);
+        // A lone event keeps to its column.
+        expect(marathon.width, offsite.width);
+        expect(offsite.top, wedding.top);
       },
     );
 
     testWidgets('a full row of cards stays clear of a notch at the side', (
       tester,
     ) async {
-      const size = Size(874, 1400);
+      const size = Size(940, 1400);
       const notch = EdgeInsets.symmetric(horizontal: 44);
       await pumpEventScreen(
         tester,
@@ -373,28 +382,96 @@ void main() {
           .designTokens
           .spacing
           .step5;
-      final first = tester.getRect(find.byType(EventCard).first);
+      final first = tester.getRect(find.byType(EventCard).at(1));
       final last = tester.getRect(find.byType(EventCard).last);
       expect(first.left, notch.left + gutter);
       expect(last.top, first.top);
       expect(last.right, moreOrLessEquals(size.width - notch.right - gutter));
     });
 
-    testWidgets('renders section headers, featured banner and grid cards', (
-      tester,
-    ) async {
-      await pumpEventScreen(
-        tester,
-        EventsOverviewView(sections: _sections()),
-        size: _desktop,
-      );
+    testWidgets('renders every section with the same card, in one column on '
+        'a phone', (tester) async {
+      await pumpEventScreen(tester, EventsOverviewView(sections: _sections()));
 
       expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('2026'), findsOneWidget);
-      expect(find.byType(EventFeatureCard), findsOneWidget);
-      // The two non-featured 2026 events render as grid cards.
-      expect(find.byType(EventCard), findsNWidgets(2));
-      expect(find.text('Team Offsite'), findsOneWidget);
+      final cards = find.byType(EventCard);
+      expect(cards, findsNWidgets(3));
+      expect(
+        [for (final card in tester.widgetList<EventCard>(cards)) card.upcoming],
+        [true, false, false],
+      );
+      expect(
+        tester.getTopLeft(cards.at(2)).dy,
+        greaterThan(tester.getBottomLeft(cards.at(1)).dy),
+      );
+      expect(
+        tester.getSize(cards.at(0)).width,
+        tester.getSize(cards.at(1)).width,
+      );
+    });
+
+    testWidgets('the count of cancelled events is as tall as the Filters pill, '
+        'also with enlarged text', (tester) async {
+      await pumpEventScreen(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(390, 844),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: EventsOverviewView(sections: _sections(), cancelled: 3),
+        ),
+      );
+      expect(
+        tester.getSize(find.widgetWithText(DsPill, '3 cancelled')).height,
+        tester.getSize(find.byKey(tabSectionHeaderFiltersKey)).height,
+      );
+    });
+
+    testWidgets('as tiles, every section has the same ones, and the switch '
+        'stands once', (tester) async {
+      var compact = true;
+      await pumpEventScreen(
+        tester,
+        StatefulBuilder(
+          builder: (context, setState) => EventsOverviewView(
+            sections: _sections(),
+            compact: compact,
+            onToggleCompact: () => setState(() => compact = !compact),
+          ),
+        ),
+        size: const Size(1600, 1400),
+      );
+      expect(find.byType(EventTile), findsNothing);
+      await tester.tap(find.byTooltip('Photo tiles'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EventCard), findsNothing);
+      final tiles = find.byType(EventTile);
+      expect(tiles, findsNWidgets(3));
+      expect(
+        {for (final it in tiles.evaluate()) it.size!.width},
+        hasLength(1),
+      );
+
+      final heading = tester.getRect(find.text('Upcoming'));
+      final toggle = find.byTooltip('Compact list');
+      expect(tester.getRect(toggle).center.dy, heading.center.dy);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.byType(EventCard), findsNWidgets(3));
+    });
+
+    testWidgets('a search shows the note it may have matched', (tester) async {
+      await pumpEventScreen(tester, EventsOverviewView(sections: _sections()));
+      expect(find.text('Goal: sub-4:00.'), findsNothing);
+
+      await pumpEventScreen(
+        tester,
+        EventsOverviewView(sections: _sections(), query: 'goal'),
+      );
+      expect(find.text('Goal: sub-4:00.'), findsOneWidget);
     });
 
     testWidgets('invokes onOpenEvent with the tapped event', (tester) async {

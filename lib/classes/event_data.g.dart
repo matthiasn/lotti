@@ -30,6 +30,11 @@ _EventData _$EventDataFromJson(Map<String, dynamic> json) => _EventData(
     json['intensity'],
     unknownValue: JsonKey.nullForUndefinedEnumValue,
   ),
+  modelConsent: $enumDecodeNullable(
+    _$EventModelConsentEnumMap,
+    json['modelConsent'],
+    unknownValue: EventModelConsent.declined,
+  ),
 );
 
 Map<String, dynamic> _$EventDataToJson(_EventData instance) =>
@@ -43,6 +48,7 @@ Map<String, dynamic> _$EventDataToJson(_EventData instance) =>
       'languageSource': _$ChangeSourceEnumMap[instance.languageSource]!,
       'novelty': ?_$EventNoveltyEnumMap[instance.novelty],
       'intensity': ?_$EventIntensityEnumMap[instance.intensity],
+      'modelConsent': ?_$EventModelConsentEnumMap[instance.modelConsent],
     };
 
 const _$EventStatusEnumMap = {
@@ -71,4 +77,9 @@ const _$EventIntensityEnumMap = {
   EventIntensity.light: 'light',
   EventIntensity.clear: 'clear',
   EventIntensity.deep: 'deep',
+};
+
+const _$EventModelConsentEnumMap = {
+  EventModelConsent.asked: 'asked',
+  EventModelConsent.declined: 'declined',
 };

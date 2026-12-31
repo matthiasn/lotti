@@ -7677,13 +7677,13 @@ abstract class AppLocalizations {
   /// No description provided for @configFlagEnableQueryChat.
   ///
   /// In en, this message translates to:
-  /// **'Experimental task chat'**
+  /// **'Task chat'**
   String get configFlagEnableQueryChat;
 
   /// No description provided for @configFlagEnableQueryChatDescription.
   ///
   /// In en, this message translates to:
-  /// **'Show chat for tasks, projects and categories. Disabled by default.'**
+  /// **'Show chats for tasks, projects and categories.'**
   String get configFlagEnableQueryChatDescription;
 
   /// No description provided for @configFlagEnableRelationships.
@@ -8784,11 +8784,23 @@ abstract class AppLocalizations {
   /// **'The briefing couldn\'t be written: {reason}'**
   String dailyOsBriefingFailed(String reason);
 
+  /// Heading in the day briefing over the goals worth thinking of at this hour.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals for now'**
+  String get dailyOsBriefingGoalsNow;
+
   /// Day briefing card before any briefing was written: what the card does when asked.
   ///
   /// In en, this message translates to:
   /// **'Where the day stands and what remains, written when you ask.'**
   String get dailyOsBriefingIntro;
+
+  /// Under the goals of the day briefing: those it raises later in the day, by name, separated by commas.
+  ///
+  /// In en, this message translates to:
+  /// **'Later today: {goals}'**
+  String dailyOsBriefingLaterToday(String goals);
 
   /// Day briefing card when no model is set up for Daily OS to write with.
   ///
@@ -8796,17 +8808,29 @@ abstract class AppLocalizations {
   /// **'Set up a model for Daily OS to write the briefing.'**
   String get dailyOsBriefingNoModel;
 
-  /// Day briefing section label: what got done or moved this day.
+  /// Button on the Agenda's top card that unfolds the day briefing.
   ///
   /// In en, this message translates to:
-  /// **'Done so far'**
-  String get dailyOsBriefingProgressLabel;
+  /// **'Briefing'**
+  String get dailyOsBriefingOpen;
 
-  /// Day briefing section label: what is still open for the day.
+  /// Button under a goal of the day briefing that opens the goal's page.
   ///
   /// In en, this message translates to:
-  /// **'Still open'**
-  String get dailyOsBriefingRemainingLabel;
+  /// **'Open goal'**
+  String get dailyOsBriefingOpenGoal;
+
+  /// Above a day briefing written a while ago; {time} is a clock time, or a date and a time.
+  ///
+  /// In en, this message translates to:
+  /// **'Written: {time}. The day has moved on.'**
+  String dailyOsBriefingOutdated(String time);
+
+  /// Tooltip of the button that reads the day briefing aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read briefing aloud'**
+  String get dailyOsBriefingReadAloud;
 
   /// Day briefing section label: where the day's recorded time went.
   ///
@@ -8814,17 +8838,17 @@ abstract class AppLocalizations {
   /// **'Time'**
   String get dailyOsBriefingTimeLabel;
 
-  /// Title of the Daily OS day briefing card, written by the planner's model on request.
-  ///
-  /// In en, this message translates to:
-  /// **'Day briefing'**
-  String get dailyOsBriefingTitle;
-
   /// No description provided for @dailyOsBriefingUnreadable.
   ///
   /// In en, this message translates to:
   /// **'The model\'s answer held no briefing. Try again.'**
   String get dailyOsBriefingUnreadable;
+
+  /// Read to assistive technology while the day briefing is written.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the briefing'**
+  String get dailyOsBriefingWriting;
 
   /// No description provided for @dailyOsDayPlan.
   ///
@@ -12492,6 +12516,18 @@ abstract class AppLocalizations {
   /// **'{value} · default'**
   String documentProposalDefaultValue(String value);
 
+  /// Button on a proposed document's card that opens the task chat about it
+  ///
+  /// In en, this message translates to:
+  /// **'Discuss'**
+  String get documentProposalDiscuss;
+
+  /// First message of the chat a proposed document is talked through in, from the user to the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s go through “{title}” before you write it.'**
+  String documentProposalDiscussMessage(String title);
+
   /// Button that rejects a proposed document
   ///
   /// In en, this message translates to:
@@ -12570,7 +12606,7 @@ abstract class AppLocalizations {
   /// **'Its project'**
   String get documentProposalSourceProject;
 
-  /// A proposed document's review card: switch for reading the task's pull requests (coding prompts)
+  /// A proposed document's review card: switch for reading the task's pull requests (specs)
   ///
   /// In en, this message translates to:
   /// **'Its pull requests'**
@@ -12690,16 +12726,16 @@ abstract class AppLocalizations {
   /// **'Customized'**
   String get documentSkillCustomizedBadge;
 
-  /// Name of the default writing skill for prompts to an AI coding assistant.
+  /// Name of the default writing skill for software specs.
   ///
   /// In en, this message translates to:
-  /// **'Coding prompt'**
+  /// **'Spec'**
   String get documentSkillDefaultCodingName;
 
-  /// When to use the coding prompt skill.
+  /// When to use the spec skill.
   ///
   /// In en, this message translates to:
-  /// **'Instructions for an AI coding assistant such as Claude Code or Codex.'**
+  /// **'What to build, why, and how to tell it is done. For a person or a coding agent such as Claude Code or Codex.'**
   String get documentSkillDefaultCodingWhen;
 
   /// Name of the default writing skill for follow-up emails.
@@ -13188,6 +13224,48 @@ abstract class AppLocalizations {
   /// **'Writes a recap from the event\'s photos and notes with built-in AI.'**
   String get eventAgentAssignHint;
 
+  /// What the agent would get to read.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{It gets the name, your notes, the place and who was there.} =1{It gets the name, your notes, the place, who was there and 1 photo.} other{It gets the name, your notes, the place, who was there and {count} photos.}} That includes voice notes, tasks and whatever else you add later, and your other agents can read it too. With a cloud model, all of it goes to the provider.'**
+  String eventConsentBody(int count);
+
+  /// No description provided for @eventConsentLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Let an agent read it'**
+  String get eventConsentLater;
+
+  /// No description provided for @eventConsentNoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here goes to a model on its own.'**
+  String get eventConsentNoBody;
+
+  /// Heading once the user said not now.
+  ///
+  /// In en, this message translates to:
+  /// **'No agent on this event'**
+  String get eventConsentNoTitle;
+
+  /// No description provided for @eventConsentNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get eventConsentNotNow;
+
+  /// Asked on an event made of a picked moment, before any model reads it.
+  ///
+  /// In en, this message translates to:
+  /// **'Let an agent read this event?'**
+  String get eventConsentTitle;
+
+  /// No description provided for @eventConsentYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, let it read'**
+  String get eventConsentYes;
+
   /// No description provided for @eventNameLabel.
   ///
   /// In en, this message translates to:
@@ -13446,6 +13524,12 @@ abstract class AppLocalizations {
   /// **'Automatic inference is off for this event\'s category, so its photos won\'t be analyzed and its voice memos won\'t be transcribed on their own.'**
   String get eventsAutomaticInferenceOff;
 
+  /// At the end of a section heading in the events list: how many cancelled events it leaves out. A tap lists them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} cancelled}}'**
+  String eventsCancelledCount(int count);
+
   /// No description provided for @eventsChangeCover.
   ///
   /// In en, this message translates to:
@@ -13470,6 +13554,12 @@ abstract class AppLocalizations {
   /// **'No events yet'**
   String get eventsEmptyTitle;
 
+  /// What the Status row of the events filter says while no status is picked: cancelled events are left out then.
+  ///
+  /// In en, this message translates to:
+  /// **'All except cancelled'**
+  String get eventsFilterAllExceptCancelled;
+
   /// A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed.
   ///
   /// In en, this message translates to:
@@ -13485,7 +13575,7 @@ abstract class AppLocalizations {
   /// A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final.
   ///
   /// In en, this message translates to:
-  /// **'No final report'**
+  /// **'Without a final report'**
   String get eventsFilterWithoutFinalReport;
 
   /// Confirmation after a post went into an event.
@@ -13601,6 +13691,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'± 1 week'**
   String get eventsFromPostWeek;
+
+  /// A proposed change: say with a photo what is on it
+  ///
+  /// In en, this message translates to:
+  /// **'Add the description'**
+  String get eventShareAddCaption;
+
+  /// No description provided for @eventShareAddPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 photo} other{Add {count} photos}}'**
+  String eventShareAddPhotos(int count);
+
+  /// Texts of the event that go into what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 text} other{Add {count} texts}}'**
+  String eventShareAddTexts(int count);
+
+  /// Heading over entries recorded once the event was over
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded after the event'**
+  String get eventShareAfterEvent;
+
+  /// Ticks all photos of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get eventShareAll;
+
+  /// The same once a frame is drawn
+  ///
+  /// In en, this message translates to:
+  /// **'Change the spot'**
+  String get eventShareChangeSpot;
+
+  /// Button that opens a photo to draw a frame on it
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the spot'**
+  String get eventShareChooseSpot;
+
+  /// Small line at the foot of what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Generated with Lotti'**
+  String get eventShareCredit;
+
+  /// No description provided for @eventShareCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get eventShareCrop;
+
+  /// A proposed change; spot is what the user called it
+  ///
+  /// In en, this message translates to:
+  /// **'Crop: {spot}'**
+  String eventShareCropTo(String spot);
+
+  /// No description provided for @eventShareFrameBlurred.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is not sharp enough to go closer.'**
+  String get eventShareFrameBlurred;
+
+  /// Makes that frame larger
+  ///
+  /// In en, this message translates to:
+  /// **'Larger'**
+  String get eventShareFrameLarger;
+
+  /// Button on a photo that opens that page
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in or crop'**
+  String get eventShareFramePhoto;
+
+  /// Makes that frame smaller
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller'**
+  String get eventShareFrameSmaller;
+
+  /// Title of the page to draw a frame on a photo
+  ///
+  /// In en, this message translates to:
+  /// **'What should be seen?'**
+  String get eventShareFrameTitle;
+
+  /// No description provided for @eventShareGets.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} gets your words, stop names and times. No photos.'**
+  String eventShareGets(Object provider);
+
+  /// No description provided for @eventShareHideMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the map'**
+  String get eventShareHideMap;
+
+  /// No description provided for @eventShareHidePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out who was there'**
+  String get eventShareHidePeople;
+
+  /// No description provided for @eventShareHideReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide your report'**
+  String get eventShareHideReport;
+
+  /// A proposed change: the stop comes before the other one
+  ///
+  /// In en, this message translates to:
+  /// **'Move {stop} before {other}'**
+  String eventShareMoveBefore(String stop, String other);
+
+  /// No description provided for @eventShareMoveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {stop} to the start'**
+  String eventShareMoveFirst(Object stop);
+
+  /// A proposed change: the stop comes last
+  ///
+  /// In en, this message translates to:
+  /// **'Move {stop} to the end'**
+  String eventShareMoveLast(String stop);
+
+  /// Hint in the empty name field of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'Name this stop'**
+  String get eventShareNameStop;
+
+  /// What a screen reader says of that field
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the stop at {time}'**
+  String eventShareNameStopAt(String time);
+
+  /// Under the map switch, when the map cannot be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a connection'**
+  String get eventShareNoConnection;
+
+  /// Unticks all photos of a stop
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get eventShareNone;
+
+  /// Under words that the user did not write, so has to add by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Said or imported'**
+  String get eventShareNotWritten;
+
+  /// No description provided for @eventSharePageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {pages}'**
+  String eventSharePageNumber(int page, int pages);
+
+  /// Printed at the foot of a page
+  ///
+  /// In en, this message translates to:
+  /// **'{page} of {pages}'**
+  String eventSharePageOf(int page, int pages);
+
+  /// No description provided for @eventSharePages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String eventSharePages(int count);
+
+  /// Tooltip of the button that stops the story of an event for a moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get eventSharePause;
+
+  /// Format of a shared event: a PDF
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get eventSharePdf;
+
+  /// Tooltip of the button that plays the story of an event before it is shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get eventSharePlay;
+
+  /// No description provided for @eventSharePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get eventSharePreview;
+
+  /// Heading over the proposed changes
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String eventShareProposal(int count);
+
+  /// No description provided for @eventShareRemoveCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the description'**
+  String get eventShareRemoveCaption;
+
+  /// No description provided for @eventShareRemovePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 photo} other{Remove {count} photos}}'**
+  String eventShareRemovePhotos(int count);
+
+  /// No description provided for @eventShareRemoveTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Remove 1 text} other{Remove {count} texts}}'**
+  String eventShareRemoveTexts(int count);
+
+  /// Switch that puts the report on the event into what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Your report'**
+  String get eventShareReport;
+
+  /// Button that opens a save dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Save…'**
+  String get eventShareSave;
+
+  /// The name of the file or folder it was saved to
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {name}'**
+  String eventShareSaved(String name);
+
+  /// Hint in the field where the user types or says what to change in a shared event
+  ///
+  /// In en, this message translates to:
+  /// **'What should change?'**
+  String get eventShareSayHint;
+
+  /// In place of the field, without a model
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an AI model for this event\'s category to say what should change.'**
+  String get eventShareSayNoModel;
+
+  /// When what the user said changes nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No change came out of that. Say it another way.'**
+  String get eventShareSayNothing;
+
+  /// Button that opens the share sheet of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get eventShareShare;
+
+  /// No description provided for @eventShareShowMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the map'**
+  String get eventShareShowMap;
+
+  /// No description provided for @eventShareShowPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Say who was there'**
+  String get eventShareShowPeople;
+
+  /// No description provided for @eventShareShowReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your report'**
+  String get eventShareShowReport;
+
+  /// No description provided for @eventShareSlideNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide {page} of {pages}'**
+  String eventShareSlideNumber(int page, int pages);
+
+  /// Format of a shared event: images of 9 by 16 for the story of a social app
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get eventShareStory;
+
+  /// While a model works out what the user asked to change
+  ///
+  /// In en, this message translates to:
+  /// **'Working it out…'**
+  String get eventShareThinking;
+
+  /// Menu item and title of the sheet that makes a PDF or story images from an event
+  ///
+  /// In en, this message translates to:
+  /// **'Share summary'**
+  String get eventShareTitle;
+
+  /// Asked when it is not clear which photo is meant
+  ///
+  /// In en, this message translates to:
+  /// **'Which photo?'**
+  String get eventShareWhichPhoto;
+
+  /// No description provided for @eventShareWholePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole photo'**
+  String get eventShareWholePhoto;
+
+  /// Follows the date of the event in what is shared
+  ///
+  /// In en, this message translates to:
+  /// **'with {people}'**
+  String eventShareWith(String people);
+
+  /// No description provided for @eventShareZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get eventShareZoomIn;
+
+  /// A proposed change; spot is what the user called it
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in: {spot}'**
+  String eventShareZoomInOn(String spot);
+
+  /// How soon an event in the list is, by calendar days
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}'**
+  String eventsInDays(int days);
 
   /// Answer to how strongly an event was felt: the middle one.
   ///
@@ -13745,6 +14183,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos'**
   String get eventsPhotosSection;
+
+  /// No description provided for @eventsPhotoTilesTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo tiles'**
+  String get eventsPhotoTilesTooltip;
 
   /// No description provided for @eventsPlacesNoneDuringEvent.
   ///
@@ -14469,13 +14913,13 @@ abstract class AppLocalizations {
   /// No description provided for @frontDoorMakePrompt.
   ///
   /// In en, this message translates to:
-  /// **'Task with a coding prompt'**
+  /// **'Task with a spec'**
   String get frontDoorMakePrompt;
 
   /// No description provided for @frontDoorMakePromptHint.
   ///
   /// In en, this message translates to:
-  /// **'A task, and a prompt from your words'**
+  /// **'A task, and a spec from your words'**
   String get frontDoorMakePromptHint;
 
   /// No description provided for @frontDoorMakeTask.
@@ -14535,7 +14979,7 @@ abstract class AppLocalizations {
   /// No description provided for @frontDoorPromptRequested.
   ///
   /// In en, this message translates to:
-  /// **'coding prompt requested'**
+  /// **'spec requested'**
   String get frontDoorPromptRequested;
 
   /// No description provided for @frontDoorProposal.
@@ -14667,19 +15111,19 @@ abstract class AppLocalizations {
   /// No description provided for @frontPreviewPromptFailed.
   ///
   /// In en, this message translates to:
-  /// **'The coding prompt could not be written'**
+  /// **'The spec could not be written'**
   String get frontPreviewPromptFailed;
 
-  /// Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate
+  /// Line on a task card in the companion chat while the spec asked for waits on the task's card for the user to review and generate
   ///
   /// In en, this message translates to:
-  /// **'Coding prompt ready to review on the task'**
+  /// **'Spec ready to review on the task'**
   String get frontPreviewPromptToReview;
 
   /// No description provided for @frontPreviewPromptWriting.
   ///
   /// In en, this message translates to:
-  /// **'Writing the coding prompt…'**
+  /// **'Writing the spec…'**
   String get frontPreviewPromptWriting;
 
   /// Chart toggle and series name under the companion's answer about pull requests: lines the pull requests opened that day added.
@@ -22652,6 +23096,156 @@ abstract class AppLocalizations {
   /// **'{count} model{count, plural, =1{} other{s}} selected'**
   String modelManagementSelectedCount(int count);
 
+  /// No description provided for @momentAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take your time'**
+  String get momentAnswerHint;
+
+  /// No description provided for @momentAnswerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get momentAnswerLabel;
+
+  /// No description provided for @momentAnswerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer is not saved.'**
+  String get momentAnswerNotSaved;
+
+  /// No description provided for @momentAnswerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save entry'**
+  String get momentAnswerSave;
+
+  /// Warning after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person could not be added} other{{count} people could not be added}}'**
+  String momentMissingPeople(int count);
+
+  /// Warning in the draft and after an event was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video could not be added} other{{count} photos or videos could not be added}}'**
+  String momentMissingPictures(int count);
+
+  /// Line in the note of an event: the state of mind logged in Apple Health.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood: {mood, select, veryUnpleasant{very unpleasant} unpleasant{unpleasant} slightlyUnpleasant{slightly unpleasant} slightlyPleasant{slightly pleasant} pleasant{pleasant} veryPleasant{very pleasant} other{neutral}}'**
+  String momentNoteMood(String mood);
+
+  /// Line in the note of an event: what the places are called.
+  ///
+  /// In en, this message translates to:
+  /// **'Place: {places}'**
+  String momentNotePlace(String places);
+
+  /// No description provided for @momentNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to add?'**
+  String get momentNotesLabel;
+
+  /// Line in the note of an event: steps walked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String momentNoteSteps(int count);
+
+  /// Line in the note of an event: contacts who were there and are not among the people in Lotti.
+  ///
+  /// In en, this message translates to:
+  /// **'With: {names}'**
+  String momentNoteWith(String names);
+
+  /// Line in the note of an event: a workout whose kind is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get momentNoteWorkout;
+
+  /// No description provided for @momentNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft is not saved.'**
+  String get momentNotSaved;
+
+  /// Screen reader label of the button on a photo in a draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out photo {number}'**
+  String momentPhotoRemove(int number);
+
+  /// Row of the Add menu that opens Apple's Journaling Suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a moment'**
+  String get momentPick;
+
+  /// No description provided for @momentPickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The suggestions could not be opened'**
+  String get momentPickFailed;
+
+  /// No description provided for @momentPickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Apple’s journaling suggestions. Lotti sees only what you pick.'**
+  String get momentPickHint;
+
+  /// No description provided for @momentPicturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos'**
+  String get momentPicturesTitle;
+
+  /// A place in a draft that has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'A place on the map'**
+  String get momentPlaceOnMap;
+
+  /// No description provided for @momentPlaceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out the place'**
+  String get momentPlaceRemove;
+
+  /// Title of the sheet with a question Apple suggested to think about.
+  ///
+  /// In en, this message translates to:
+  /// **'A question for you'**
+  String get momentQuestionTitle;
+
+  /// No description provided for @momentReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get momentReopen;
+
+  /// On the save button while photos and videos are added.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding {number} of {total}'**
+  String momentSaving(int number, int total);
+
+  /// Spoken by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out video {number}'**
+  String momentVideoRemove(int number);
+
+  /// No description provided for @momentWhoIsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is coming?'**
+  String get momentWhoIsComing;
+
   /// No description provided for @multiSelectAddButton.
   ///
   /// In en, this message translates to:
@@ -23282,6 +23876,12 @@ abstract class AppLocalizations {
   /// **'Recommended'**
   String get onboardingConnectRecommended;
 
+  /// No description provided for @onboardingConnectTinyAsrTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device · speech to text'**
+  String get onboardingConnectTinyAsrTagline;
+
   /// No description provided for @onboardingFirstTaskCreatedTitle.
   ///
   /// In en, this message translates to:
@@ -23347,6 +23947,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'yes'**
   String get onboardingMetricsYes;
+
+  /// Label of the picker for the language TinyASR transcribes, in onboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Language you speak'**
+  String get onboardingSpeechModelLanguage;
+
+  /// No description provided for @onboardingSpeechModelText.
+  ///
+  /// In en, this message translates to:
+  /// **'With TinyASR I write down what you say, on this device and in one language. For everything else I do with AI, add another provider later in Settings.'**
+  String get onboardingSpeechModelText;
+
+  /// No description provided for @onboardingSpeechModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No key needed, just one download.'**
+  String get onboardingSpeechModelTitle;
 
   /// No description provided for @onboardingStageProgress.
   ///
@@ -25244,12 +25862,6 @@ abstract class AppLocalizations {
   /// **'Close chat'**
   String get queryCloseChat;
 
-  /// No description provided for @queryCollapseChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Collapse chat'**
-  String get queryCollapseChat;
-
   /// No description provided for @queryCopied.
   ///
   /// In en, this message translates to:
@@ -25346,6 +25958,12 @@ abstract class AppLocalizations {
   /// **'Ask about decisions and earlier work. Answers distinguish summaries from exact passages.'**
   String get queryEmptyBody;
 
+  /// What an empty chat about a task is for, and that its words belong to the task
+  ///
+  /// In en, this message translates to:
+  /// **'Ask about this task, or have something changed or written. What you say here counts as part of the task, like a note.'**
+  String get queryEmptyBodyTask;
+
   /// No description provided for @queryExactStoredText.
   ///
   /// In en, this message translates to:
@@ -25375,12 +25993,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Was that a decision or a suggestion?'**
   String get queryExampleSuggestion;
-
-  /// No description provided for @queryExpandChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Expand chat'**
-  String get queryExpandChat;
 
   /// No description provided for @queryExpanding.
   ///
@@ -25711,6 +26323,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask {agentName} about this task'**
   String queryWelcomeTask(String agentName);
+
+  /// Reply the user can tap instead of answering the agent's question about a document; also sent as their message
+  ///
+  /// In en, this message translates to:
+  /// **'Write it now'**
+  String get queryWriteItNow;
 
   /// No description provided for @queueCatchUpNowButton.
   ///
@@ -30744,6 +31362,264 @@ abstract class AppLocalizations {
   /// **'with {names}'**
   String socialPostWith(String names);
 
+  /// Name of a spoken language: Afrikaans
+  ///
+  /// In en, this message translates to:
+  /// **'Afrikaans'**
+  String get speechLanguageAfrikaans;
+
+  /// Name of a spoken language: Albanian
+  ///
+  /// In en, this message translates to:
+  /// **'Albanian'**
+  String get speechLanguageAlbanian;
+
+  /// Name of a spoken language: Amharic
+  ///
+  /// In en, this message translates to:
+  /// **'Amharic'**
+  String get speechLanguageAmharic;
+
+  /// Name of a spoken language: Armenian
+  ///
+  /// In en, this message translates to:
+  /// **'Armenian'**
+  String get speechLanguageArmenian;
+
+  /// Name of a spoken language: Assamese
+  ///
+  /// In en, this message translates to:
+  /// **'Assamese'**
+  String get speechLanguageAssamese;
+
+  /// Name of a spoken language: Azerbaijani
+  ///
+  /// In en, this message translates to:
+  /// **'Azerbaijani'**
+  String get speechLanguageAzerbaijani;
+
+  /// Name of a spoken language: Bashkir
+  ///
+  /// In en, this message translates to:
+  /// **'Bashkir'**
+  String get speechLanguageBashkir;
+
+  /// Name of a spoken language: Belarusian
+  ///
+  /// In en, this message translates to:
+  /// **'Belarusian'**
+  String get speechLanguageBelarusian;
+
+  /// Name of a spoken language: Bosnian
+  ///
+  /// In en, this message translates to:
+  /// **'Bosnian'**
+  String get speechLanguageBosnian;
+
+  /// Name of a spoken language: Burmese
+  ///
+  /// In en, this message translates to:
+  /// **'Burmese'**
+  String get speechLanguageBurmese;
+
+  /// Name of a spoken language: Chinese (Simplified)
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese (Simplified)'**
+  String get speechLanguageChineseSimplified;
+
+  /// Name of a spoken language: Chinese (Traditional)
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese (Traditional)'**
+  String get speechLanguageChineseTraditional;
+
+  /// Name of a spoken language: Georgian
+  ///
+  /// In en, this message translates to:
+  /// **'Georgian'**
+  String get speechLanguageGeorgian;
+
+  /// Name of a spoken language: Gujarati
+  ///
+  /// In en, this message translates to:
+  /// **'Gujarati'**
+  String get speechLanguageGujarati;
+
+  /// Name of a spoken language: Icelandic
+  ///
+  /// In en, this message translates to:
+  /// **'Icelandic'**
+  String get speechLanguageIcelandic;
+
+  /// Name of a spoken language: Kannada
+  ///
+  /// In en, this message translates to:
+  /// **'Kannada'**
+  String get speechLanguageKannada;
+
+  /// Name of a spoken language: Kazakh
+  ///
+  /// In en, this message translates to:
+  /// **'Kazakh'**
+  String get speechLanguageKazakh;
+
+  /// Name of a spoken language: Khmer
+  ///
+  /// In en, this message translates to:
+  /// **'Khmer'**
+  String get speechLanguageKhmer;
+
+  /// Name of a spoken language: Kurdish (Kurmanji)
+  ///
+  /// In en, this message translates to:
+  /// **'Kurdish (Kurmanji)'**
+  String get speechLanguageKurdishKurmanji;
+
+  /// Name of a spoken language: Kurdish (Sorani)
+  ///
+  /// In en, this message translates to:
+  /// **'Kurdish (Sorani)'**
+  String get speechLanguageKurdishSorani;
+
+  /// Name of a spoken language: Kyrgyz
+  ///
+  /// In en, this message translates to:
+  /// **'Kyrgyz'**
+  String get speechLanguageKyrgyz;
+
+  /// Name of a spoken language: Lao
+  ///
+  /// In en, this message translates to:
+  /// **'Lao'**
+  String get speechLanguageLao;
+
+  /// Name of a spoken language: Macedonian
+  ///
+  /// In en, this message translates to:
+  /// **'Macedonian'**
+  String get speechLanguageMacedonian;
+
+  /// Name of a spoken language: Malay
+  ///
+  /// In en, this message translates to:
+  /// **'Malay'**
+  String get speechLanguageMalay;
+
+  /// Name of a spoken language: Malayalam
+  ///
+  /// In en, this message translates to:
+  /// **'Malayalam'**
+  String get speechLanguageMalayalam;
+
+  /// Name of a spoken language: Marathi
+  ///
+  /// In en, this message translates to:
+  /// **'Marathi'**
+  String get speechLanguageMarathi;
+
+  /// Name of a spoken language: Mongolian
+  ///
+  /// In en, this message translates to:
+  /// **'Mongolian'**
+  String get speechLanguageMongolian;
+
+  /// Name of a spoken language: Norwegian Bokmål
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian Bokmål'**
+  String get speechLanguageNorwegianBokmal;
+
+  /// Name of a spoken language: Norwegian Nynorsk
+  ///
+  /// In en, this message translates to:
+  /// **'Norwegian Nynorsk'**
+  String get speechLanguageNorwegianNynorsk;
+
+  /// Name of a spoken language: Odia
+  ///
+  /// In en, this message translates to:
+  /// **'Odia'**
+  String get speechLanguageOdia;
+
+  /// Name of a spoken language: Persian
+  ///
+  /// In en, this message translates to:
+  /// **'Persian'**
+  String get speechLanguagePersian;
+
+  /// Name of a spoken language: Punjabi
+  ///
+  /// In en, this message translates to:
+  /// **'Punjabi'**
+  String get speechLanguagePunjabi;
+
+  /// Name of a spoken language: Serbian (Cyrillic)
+  ///
+  /// In en, this message translates to:
+  /// **'Serbian (Cyrillic)'**
+  String get speechLanguageSerbianCyrillic;
+
+  /// Name of a spoken language: Serbian (Latin)
+  ///
+  /// In en, this message translates to:
+  /// **'Serbian (Latin)'**
+  String get speechLanguageSerbianLatin;
+
+  /// Name of a spoken language: Sinhala
+  ///
+  /// In en, this message translates to:
+  /// **'Sinhala'**
+  String get speechLanguageSinhala;
+
+  /// Name of a spoken language: Tajik
+  ///
+  /// In en, this message translates to:
+  /// **'Tajik'**
+  String get speechLanguageTajik;
+
+  /// Name of a spoken language: Tamil
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil'**
+  String get speechLanguageTamil;
+
+  /// Name of a spoken language: Tatar
+  ///
+  /// In en, this message translates to:
+  /// **'Tatar'**
+  String get speechLanguageTatar;
+
+  /// Name of a spoken language: Telugu
+  ///
+  /// In en, this message translates to:
+  /// **'Telugu'**
+  String get speechLanguageTelugu;
+
+  /// Name of a spoken language: Turkmen
+  ///
+  /// In en, this message translates to:
+  /// **'Turkmen'**
+  String get speechLanguageTurkmen;
+
+  /// Name of a spoken language: Urdu
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get speechLanguageUrdu;
+
+  /// Name of a spoken language: Uzbek (Cyrillic)
+  ///
+  /// In en, this message translates to:
+  /// **'Uzbek (Cyrillic)'**
+  String get speechLanguageUzbekCyrillic;
+
+  /// Name of a spoken language: Uzbek (Latin)
+  ///
+  /// In en, this message translates to:
+  /// **'Uzbek (Latin)'**
+  String get speechLanguageUzbekLatin;
+
   /// No description provided for @speechModalSelectLanguage.
   ///
   /// In en, this message translates to:
@@ -33143,17 +34019,17 @@ abstract class AppLocalizations {
   /// **'Written by the agent'**
   String get taskDocumentsWrittenByAgent;
 
+  /// Who wrote a document version: the named AI model.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by {model}'**
+  String taskDocumentsWrittenByModel(String model);
+
   /// Who wrote a document version: the user, by hand.
   ///
   /// In en, this message translates to:
   /// **'Written by you'**
   String get taskDocumentsWrittenByYou;
-
-  /// Who wrote a document version: the task agent, with the named writing skill.
-  ///
-  /// In en, this message translates to:
-  /// **'{skill} by the agent'**
-  String taskDocumentsWrittenWithSkill(String skill);
 
   /// No description provided for @taskDueDateLabel.
   ///
@@ -35198,14 +36074,20 @@ abstract class AppLocalizations {
   /// No description provided for @tinyAsrModelSize.
   ///
   /// In en, this message translates to:
-  /// **'{size} MB · English'**
+  /// **'{size} MB'**
   String tinyAsrModelSize(String size);
 
   /// No description provided for @tinyAsrProviderDescription.
   ///
   /// In en, this message translates to:
-  /// **'Transcribe spoken English on this device without a server. Download the model, then select it in your inference profile.'**
+  /// **'Transcribe speech on this device without a server. Download the languages you speak, then select one in your inference profile.'**
   String get tinyAsrProviderDescription;
+
+  /// Hint of the search field over the languages TinyASR can be downloaded in.
+  ///
+  /// In en, this message translates to:
+  /// **'Search languages'**
+  String get tinyAsrSearchHint;
 
   /// Error toast when accepting or rejecting a transcript correction could not be stored.
   ///
@@ -35500,24 +36382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The year in space needs 3D graphics, which did not start on this device.'**
   String get yearInSpaceUnavailable;
-
-  /// No description provided for @onboardingConnectTinyAsrTagline.
-  ///
-  /// In en, this message translates to:
-  /// **'On this device · speech to text, English'**
-  String get onboardingConnectTinyAsrTagline;
-
-  /// No description provided for @onboardingSpeechModelTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No key needed, just one download.'**
-  String get onboardingSpeechModelTitle;
-
-  /// No description provided for @onboardingSpeechModelText.
-  ///
-  /// In en, this message translates to:
-  /// **'With TinyASR I write down spoken English on this device. For everything else I do with AI, add another provider later in Settings.'**
-  String get onboardingSpeechModelText;
 }
 
 class _AppLocalizationsDelegate

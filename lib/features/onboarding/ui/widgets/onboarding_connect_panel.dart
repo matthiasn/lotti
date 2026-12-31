@@ -1,6 +1,6 @@
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/speech/tiny_asr_model.dart';
 import 'package:lotti/features/ai/ui/settings/util/ai_provider_visual.dart';
-import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_choice_chip.dart';
@@ -39,7 +39,7 @@ String onboardingProviderName(AppLocalizations m, InferenceProviderType type) {
     InferenceProviderType.alibaba => m.onboardingConnectQwenName,
     InferenceProviderType.openAi => m.onboardingConnectOpenAiName,
     InferenceProviderType.ollama => m.onboardingConnectOllamaName,
-    InferenceProviderType.tinyAsr => tinyAsrSpeechModels.single.name,
+    InferenceProviderType.tinyAsr => TinyAsrModel.provider,
     _ => aiProviderDisplayName(type: type, messages: m),
   };
 }

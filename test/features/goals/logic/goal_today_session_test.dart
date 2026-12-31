@@ -42,6 +42,7 @@ void main() {
         'today', () {
       expect(
         goalTodaySessionOffered(
+          door: GoalTodayDoor.day,
           entries: [quiet, open],
           today: now,
           goneThrough: null,
@@ -52,6 +53,7 @@ void main() {
       // Yesterday's session does not settle today.
       expect(
         goalTodaySessionOffered(
+          door: GoalTodayDoor.day,
           entries: [open],
           today: now,
           goneThrough: '2027-01-06',
@@ -61,21 +63,25 @@ void main() {
       );
     });
 
-    test('gone once gone through today, from either door', () {
-      expect(
-        goalTodaySessionOffered(
-          entries: [open],
-          today: now,
-          goneThrough: '2027-01-07',
-          known: true,
-        ),
-        isFalse,
-      );
+    test('gone through today, it is gone from the day page and can be opened '
+        'again on Goals', () {
+      bool offered(GoalTodayDoor door, List<GoalHomeEntry> entries) =>
+          goalTodaySessionOffered(
+            door: door,
+            entries: entries,
+            today: now,
+            goneThrough: '2027-01-07',
+            known: true,
+          );
+      expect(offered(GoalTodayDoor.day, [open]), isFalse);
+      expect(offered(GoalTodayDoor.goals, [open]), isTrue);
+      expect(offered(GoalTodayDoor.goals, const []), isFalse);
     });
 
     test('not offered when nothing needs the user', () {
       expect(
         goalTodaySessionOffered(
+          door: GoalTodayDoor.day,
           entries: [quiet],
           today: now,
           goneThrough: null,
@@ -89,6 +95,7 @@ void main() {
         'and then goes', () {
       expect(
         goalTodaySessionOffered(
+          door: GoalTodayDoor.day,
           entries: [open],
           today: now,
           goneThrough: null,

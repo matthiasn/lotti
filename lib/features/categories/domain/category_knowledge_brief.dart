@@ -4,7 +4,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 ///
 /// A brief is a framing paragraph or two in front of every prompt for the
 /// category, not a document: past this it is pure prefill cost on every wake
-/// and every coding prompt.
+/// and every spec.
 const categoryKnowledgeBriefMaxLength = 4000;
 
 /// The brief the prompts for [category]'s tasks carry, or null when there is

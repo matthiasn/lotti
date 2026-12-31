@@ -111,14 +111,14 @@ void main() {
     });
 
     test(
-      'future-dated events form a featured Upcoming section, soonest first',
+      'future-dated events form an Upcoming section, soonest first',
       () {
         final sections = sectionsFor([
           card('a', date: DateTime(2026, 9)),
           card('b', date: DateTime(2026, 7)),
         ]);
         expect(sections.single.title, 'Upcoming');
-        expect(sections.single.featured, isTrue);
+        expect(sections.single.upcoming, isTrue);
         expect(sections.single.events.map((e) => e.id), ['b', 'a']);
       },
     );
@@ -130,7 +130,7 @@ void main() {
         card('2026b', date: DateTime(2026, 2)),
       ]);
       expect(sections.map((s) => s.title), ['Earlier in 2026', '2025']);
-      expect(sections.first.featured, isFalse);
+      expect(sections.first.upcoming, isFalse);
       expect(sections.first.events.map((e) => e.id), ['2026a', '2026b']);
       expect(sections.last.events.single.id, '2025a');
     });
@@ -144,7 +144,7 @@ void main() {
     test('undated past events go to the undated section when titled', () {
       final sections = sectionsFor([card('done')], undatedTitle: 'Undated');
       expect(sections.single.title, 'Undated');
-      expect(sections.single.featured, isFalse);
+      expect(sections.single.upcoming, isFalse);
     });
 
     test('drops undated past events when no undated title is given', () {
@@ -179,7 +179,7 @@ void main() {
         sections.map((s) => s.title),
         ['Upcoming', 'Earlier in 2026', '2025'],
       );
-      expect(sections.first.featured, isTrue);
+      expect(sections.first.upcoming, isTrue);
     });
   });
 
@@ -192,6 +192,16 @@ void main() {
         ),
         'Mon, 3 Aug 2026 · 14:00',
       );
+    });
+
+    test('leaves the current year unsaid, and names any other', () {
+      String label(DateTime now) => eventWhenLabel(
+        DateTime(2026, 8, 3, 14),
+        now: now,
+        formatTime: DateFormat('HH:mm').format,
+      );
+      expect(label(DateTime(2026, 7, 17)), 'Mon, 3 Aug · 14:00');
+      expect(label(DateTime(2025, 12, 31)), 'Mon, 3 Aug 2026 · 14:00');
     });
 
     test('an instant stored in UTC reads in local time in both halves', () {

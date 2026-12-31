@@ -29,6 +29,7 @@ class LiveTaskMetadata {
     this.closed = false,
     this.eventStatus,
     this.isPrivateEvent = false,
+    this.isPrivate = false,
     this.hidden = false,
   });
 
@@ -65,6 +66,9 @@ class LiveTaskMetadata {
     null => closed,
     final status => status == EventStatus.completed || !status.tookPlace,
   };
+
+  /// Whether the task or event is marked as private.
+  final bool isPrivate;
 
   /// Whether this is an event marked as private.
   final bool isPrivateEvent;
@@ -151,6 +155,7 @@ final FutureProviderFamily<LiveTaskMetadata, String> liveTaskMetadataProvider =
         categoryColorHex: category?.color,
         closed: entity is Task && isClosedTask(entity),
         eventStatus: entity is JournalEvent ? entity.data.status : null,
+        isPrivate: entity.meta.private == true,
         isPrivateEvent: entity is JournalEvent && entity.meta.private == true,
       );
     });

@@ -315,7 +315,12 @@ void main() {
       );
       expect(find.byType(TaskActionBar), findsOneWidget);
       expect(tester.element(find.byType(TaskActionBar)), same(taskActions));
-      await tester.tap(find.byIcon(LottiIcons.close).first);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(QueryChatPane),
+          matching: find.byIcon(LottiIcons.back),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(QueryChatPane), findsNothing);
       expect(find.text(testTask.data.title), findsOneWidget);
@@ -329,7 +334,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(TaskActionBar), findsNothing);
       expect(tester.state(find.byType(QueryChatPane)), same(chatState));
-      await tester.tap(find.byIcon(LottiIcons.close).first);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(QueryChatPane),
+          matching: find.byIcon(LottiIcons.back),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(container.read(queryPaneOpenProvider(scope)), isFalse);
       expect(find.byType(QueryChatPane), findsNothing);

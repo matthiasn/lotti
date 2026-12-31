@@ -105,6 +105,7 @@ class QueryTextInference {
   const new({
     required this._generate,
     this._generateSynthesis,
+    this.modelId,
   });
 
   factory forProfile({
@@ -181,11 +182,15 @@ class QueryTextInference {
     }
 
     return QueryTextInference(
+      modelId: profile.effectiveChatModelId,
       generate: generate,
       generateSynthesis: (system, prompt) =>
           generate(system, prompt, synthesis: true),
     );
   }
+
+  /// The model that answers, by its provider's id for it.
+  final String? modelId;
 
   final QueryTextStream _generate;
   final QueryTextStream? _generateSynthesis;

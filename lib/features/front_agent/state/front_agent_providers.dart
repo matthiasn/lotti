@@ -308,7 +308,7 @@ Future<bool> frontCoverArtAvailable(
   return fallback?.imageGenerationProvider != null;
 }
 
-/// How cover art or a coding prompt is started for a task made from the
+/// How cover art or a spec is started for a task made from the
 /// user's words.
 ///
 /// Cover art is the skill the AI popup runs, on the copy of the words filed

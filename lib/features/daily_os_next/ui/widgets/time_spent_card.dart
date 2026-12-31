@@ -207,9 +207,6 @@ class _TimeSpentRow extends ConsumerWidget {
       ),
       child: Text(
         live.title ?? block.title,
-        // Two lines, as every list's names take.
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
         // The session's name in the weight its block and its agenda row
         // use, so one item reads the same in every list.
         style: tokens.typography.styles.body.bodySmall.copyWith(

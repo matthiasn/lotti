@@ -180,28 +180,32 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
                   child: HomeWidgetHost(
                     navigatorContext: () =>
                         routerDelegate.navigatorKey.currentContext,
-                    child: DesktopMenuWrapper(
-                      onOpenManual: () async => openManualInBrowser(
-                        systemLocale:
-                            WidgetsBinding.instance.platformDispatcher.locale,
-                        override: languageOverride,
-                        appVersion: await ref.read(appVersionProvider.future),
-                      ),
-                      onZoomIn: zoomController.zoomIn,
-                      onZoomOut: zoomController.zoomOut,
-                      onZoomReset: zoomController.resetZoom,
-                      closing: closing,
-                      // The demo banner sits above the router's navigator, so
-                      // it survives every route change; the exit sheet needs a
-                      // context INSIDE that navigator to push from.
-                      child: DemoModeScaffold(
-                        sheetContext: () =>
-                            routerDelegate.navigatorKey.currentContext ??
-                            context,
-                        child: ZoomWrapper(
-                          scale: ref.watch(zoomControllerProvider),
-                          child: DeviceFormatsScope(
-                            child: child ?? const SizedBox.shrink(),
+                    child: MomentNotificationHost(
+                      navigatorContext: () =>
+                          routerDelegate.navigatorKey.currentContext,
+                      child: DesktopMenuWrapper(
+                        onOpenManual: () async => openManualInBrowser(
+                          systemLocale:
+                              WidgetsBinding.instance.platformDispatcher.locale,
+                          override: languageOverride,
+                          appVersion: await ref.read(appVersionProvider.future),
+                        ),
+                        onZoomIn: zoomController.zoomIn,
+                        onZoomOut: zoomController.zoomOut,
+                        onZoomReset: zoomController.resetZoom,
+                        closing: closing,
+                        // The demo banner sits above the router's navigator, so
+                        // it survives every route change; the exit sheet needs a
+                        // context INSIDE that navigator to push from.
+                        child: DemoModeScaffold(
+                          sheetContext: () =>
+                              routerDelegate.navigatorKey.currentContext ??
+                              context,
+                          child: ZoomWrapper(
+                            scale: ref.watch(zoomControllerProvider),
+                            child: DeviceFormatsScope(
+                              child: child ?? const SizedBox.shrink(),
+                            ),
                           ),
                         ),
                       ),

@@ -27,13 +27,24 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
       } catch (e) {
         logError('failed to fetch image AI responses for capture', error: e);
       }
-      final sources = renderTaskSources(
-        linked,
-        // A running timer's duration is still ticking; capturing it would
-        // mint a new content version every wake (see renderTaskSources).
-        runningEntryId: getIt<TimeService>().getCurrent()?.meta.id,
-        aiResponsesByEntryId: imageAiResponses,
-      );
+      final sources = [
+        ...renderTaskSources(
+          linked,
+          // A running timer's duration is still ticking; capturing it would
+          // mint a new content version every wake (see renderTaskSources).
+          runningEntryId: getIt<TimeService>().getCurrent()?.meta.id,
+          aiResponsesByEntryId: imageAiResponses,
+        ),
+        // A failed read skips capture like any other: a line that is missing
+        // from the sources is withdrawn from the log.
+        for (final line
+            in await readTaskChat?.call(taskId) ?? const <TaskChatLine>[])
+          RenderedSource(
+            contentEntryId: line.id,
+            sourceCreatedAt: line.at,
+            content: {'entryType': line.entryType, 'text': line.text},
+          ),
+      ];
       return (
         sources: sources,
         linkedEntries: List<JournalEntity>.unmodifiable(linked),

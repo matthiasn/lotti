@@ -1,13 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
+import 'package:lotti/features/daily_os_next/state/day_briefing_controller.dart';
+import 'package:lotti/features/daily_os_next/state/day_briefing_task_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_panel.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +26,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_utils/screenshot_harness.dart' show loadAppFonts;
 import '../../../../widget_test_utils.dart';
 import '../../../goals/helpers/goal_home_fixtures.dart';
+import '../../../habits/test_utils.dart';
 
 const _category = DayAgentCategory(id: 'c', name: 'Work', colorHex: '5ED4B7');
 final _day = DateTime(2026, 6, 8);
@@ -55,7 +65,10 @@ Future<void> _pump(
   bool tracked = true,
   Size size = const Size(1280, 900),
   bool goalNeedsUser = false,
+  bool briefingOpen = false,
+  double textScale = 1,
 }) async {
+  setTestSurfaceSize(tester, size);
   final now = DateTime(2026, 6, 8, 9);
   final settings = MockSettingsDb();
   when(
@@ -72,6 +85,20 @@ Future<void> _pump(
       overrides: [
         habitsNowProvider.overrideWithValue(() => now),
         settingsDbProvider.overrideWithValue(settings),
+        dayBriefingControllerProvider.overrideWithBuild(
+          (_, _) => (open: briefingOpen, writing: false, error: null),
+        ),
+        dayBriefingProvider.overrideWith((ref, day) async => null),
+        dayFocusProvider.overrideWith((ref, day) async => null),
+        dayBriefingTaskProvider.overrideWith((ref, id) async => null),
+        dayGoalsProvider.overrideWith(
+          (ref, day) async =>
+              (open: const <DayGoal>[], achieved: const <DayGoal>[]),
+        ),
+        agentResolvedSetupProvider.overrideWith((ref, id) async => null),
+        habitsControllerProvider.overrideWith(
+          () => FakeHabitsController(HabitsState.initial()),
+        ),
         dayDueTasksProvider.overrideWith(
           (ref, date) async => (notDone: const <Task>[], done: const <Task>[]),
         ),
@@ -86,7 +113,10 @@ Future<void> _pump(
           ],
         )),
       ],
-      mediaQueryData: MediaQueryData(size: size),
+      mediaQueryData: MediaQueryData(
+        size: size,
+        textScaler: TextScaler.linear(textScale),
+      ),
     ),
   );
   await tester.pump();
@@ -163,7 +193,6 @@ void main() {
     final wide = tester.getSize(find.byType(DayAgendaSummary)).height;
     expect(tester.getTopLeft(toggle).dx, greaterThan(640));
 
-    setTestSurfaceSize(tester, const Size(390, 844));
     await _pump(tester, _plan(done: 1, open: 1), size: const Size(390, 844));
     expect(
       tester.getTopLeft(toggle).dy,
@@ -174,5 +203,44 @@ void main() {
       greaterThan(wide),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('on a phone the briefing button is beside the words, and under '
+      'them at a large text size', (tester) async {
+    const phone = Size(390, 844);
+    final button = find.byType(DayBriefingButton);
+    await _pump(tester, _plan(done: 1, open: 1), size: phone);
+    expect(
+      tester.getTopLeft(button).dx,
+      greaterThan(tester.getTopRight(line).dx),
+    );
+    final beside = tester.getSize(line).width;
+
+    await _pump(tester, _plan(done: 1, open: 1), size: phone, textScale: 2);
+    expect(
+      tester.getTopLeft(button).dy,
+      greaterThan(tester.getBottomLeft(line).dy),
+    );
+    expect(tester.getSize(line).width, greaterThan(beside));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the briefing unfolds in the card, under the controls, and its '
+      'button is there on a day with nothing planned too', (tester) async {
+    await _pump(tester, _plan(done: 0, open: 0), tracked: false);
+    expect(find.byType(DayBriefingButton), findsOneWidget);
+    expect(find.byType(DayBriefingPanel), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(tester, _plan(done: 1, open: 1), briefingOpen: true);
+    final card = tester.getRect(find.byType(DesignSystemSectionCard));
+    final panel = tester.getRect(find.byType(DayBriefingPanel));
+    // Its rows reach the card's edges.
+    expect((panel.left, panel.right), (card.left, card.right));
+    expect(panel.bottom, lessThanOrEqualTo(card.bottom));
+    expect(
+      panel.top,
+      greaterThan(tester.getRect(find.byType(DayBriefingButton)).bottom),
+    );
   });
 }

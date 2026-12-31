@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
@@ -13,7 +14,11 @@ import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 
-JournalEvent _event(String title, DateTime from) => testRehearsalEvent.copyWith(
+JournalEvent _event(
+  String title,
+  DateTime from, {
+  EventModelConsent? consent,
+}) => testRehearsalEvent.copyWith(
   meta: testRehearsalEvent.meta.copyWith(
     id: title,
     dateFrom: from,
@@ -22,6 +27,7 @@ JournalEvent _event(String title, DateTime from) => testRehearsalEvent.copyWith(
   data: testRehearsalEvent.data.copyWith(
     title: title,
     status: EventStatus.planned,
+    modelConsent: consent,
   ),
 );
 
@@ -38,6 +44,12 @@ void main() {
         _event('Fish market', DateTime(2026, 6, 1, 9)),
         _event('Ice walk', DateTime(2026, 6, 8, 18)),
         _event(' ', DateTime(2026, 6, 10, 9)),
+        // Waits for the user's yes, and the planner reads a block's event.
+        _event(
+          'Picked moment',
+          DateTime(2026, 6, 8, 17),
+          consent: EventModelConsent.asked,
+        ),
       ],
     );
     final block = TimeBlock(

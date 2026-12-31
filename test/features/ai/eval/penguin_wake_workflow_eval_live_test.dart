@@ -4,7 +4,6 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -30,7 +29,6 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/live_eval_provider.dart';
-import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
 import 'support/penguin_wake_scenarios.dart';
@@ -80,7 +78,7 @@ void main() {
       );
       final provider = liveEvalProvider('PENGUIN_WAKE_EVAL');
 
-      final container = ProviderContainer(overrides: getItServiceOverrides());
+      final container = TaskAgentWorkflowEvalHarness.newContainer();
       addTearDown(container.dispose);
 
       final attribution = AiInteractionCaptureTestBench.create();

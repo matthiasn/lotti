@@ -48,13 +48,14 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   the plan is done and the time spent so far. Its switch shows everything or
   only what is left, over the plan, events, due tasks and goals alike, and
   *Go through today* is there today while a goal still needs you, until you
-  have gone through it once.
-- **Briefs the day when asked.** A folded card at the foot of the Agenda
-  holds the written briefing: where the day stands and what remains. Unfold
-  it and *Update now* writes it with the planner profile's model, from
-  titles, statuses, minutes, checklist items and goals only; no recording,
-  transcript or note is sent
-  ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
+  have gone through it once; the Goals tab opens it again.
+- **Briefs the day when asked.** *Briefing* in the Agenda's first card
+  unfolds where the day stands, then each task in one row that opens it, with
+  its own one-liner, and the goals worth raising at this hour. The first opening writes it, *Update* writes it again at any
+  hour, with the planner profile's model. It is kept with the day, on every
+  device. No recording, transcript or note is sent
+  ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md),
+  [ADR 0241](../../../docs/adr/0241-the-day-briefing-is-kept-with-the-day.md)).
 - **Remembers what you did on each task.** Once a day is over, each task you
   tracked time on gets one line on what you did, from that day's notes,
   recordings and checked-off items, wherever its category allows automatic AI.

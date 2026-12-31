@@ -1,7 +1,7 @@
 # Documents
 
 Lets a task hold markdown documents, such as a client one-pager, a meeting
-summary or a coding prompt. A writing skill writes a new one from what the
+summary or a spec. A writing skill writes a new one from what the
 task already holds: at once when the user asks for it from the task, and
 after the user checks its proposal card when the task's agent, its chat or
 the companion suggests it. The agent revises a document at once, with no
@@ -14,7 +14,7 @@ The feature is being built in steps (ADR 0167). Today a user can write a
 document by hand, read it, edit it, look back through its versions, restore
 one, delete it and copy it out, and the task's agent writes and revises
 documents when a voice note, a note or the task's chat asks it to. A new
-document is written by the writing skill that fits — a coding prompt, a
+document is written by the writing skill that fits — a spec, a
 meeting summary, a status report — on the model and from the sources the
 user confirms: on the agent's or the chat's proposal card (ADR 0187,
 ADR 0189, ADR 0190), or on the New document sheet the user opens from the
@@ -31,7 +31,7 @@ All of it sits behind the `enable_task_documents` flag (Settings → Advanced �
 Config Flags, "Task documents"), which is on by default: an install that
 seeded it off and never changed it is switched on once, and a value someone
 set is kept (ADR 0190). Off, the section, the Add sheet row, the
-companion's coding prompt and the agent's document tools are all hidden;
+companion's spec and the agent's document tools are all hidden;
 documents already written stay stored and keep syncing.
 
 - **Shows a Documents section on the task** while the task holds a

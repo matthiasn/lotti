@@ -24,6 +24,7 @@ import 'package:lotti/features/ai/skills/transcript_correction_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_name_correction_tool.dart';
 import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
+import 'package:lotti/features/ai/util/profile_seeding_service.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/speech_dictionary/domain/speech_dictionary_terms.dart';
 import 'package:lotti/get_it.dart';
@@ -201,7 +202,17 @@ class AudioTranscriptionService {
       throw Exception('No audio-capable models configured');
     }
 
-    final model = _selectBatchAudioModel(audioModels, allProviders);
+    // Among TinyASR's languages, the one its profile was set to.
+    final tinyAsrProfile = audioModels.length > 1
+        ? await aiRepo.getConfigById(profileTinyAsrId)
+        : null;
+    final model = _selectBatchAudioModel(
+      audioModels,
+      allProviders,
+      tinyAsrChoice: tinyAsrProfile is AiConfigInferenceProfile
+          ? tinyAsrProfile.transcriptionModelId
+          : null,
+    );
     return (
       provider: allProviders.firstWhere(
         (p) => p.id == model.inferenceProviderId,
@@ -475,8 +486,9 @@ List<ToolCall> _toolCallsOf(
 
 AiConfigModel _selectBatchAudioModel(
   List<AiConfigModel> candidates,
-  Iterable<AiConfigInferenceProvider> providers,
-) {
+  Iterable<AiConfigInferenceProvider> providers, {
+  required String? tinyAsrChoice,
+}) {
   final providersById = {
     for (final provider in providers) provider.id: provider,
   };
@@ -521,14 +533,21 @@ AiConfigModel _selectBatchAudioModel(
         ..sort((left, right) => left.name.compareTo(right.name));
   if (embedded.isNotEmpty) return embedded.first;
 
-  // TinyASR writes down whatever it hears as English. Nobody chose it here,
-  // so any model that recognizes the language spoken goes first.
+  // TinyASR writes down whatever it hears in one language. Nobody chose it
+  // here, so any model that recognizes the language spoken goes first.
   final multilingual = audioModels
       .whereNot(
         (model) => hasProviderType(model, InferenceProviderType.tinyAsr),
       )
       .toList();
-  if (multilingual.isEmpty) return audioModels.first;
+  if (multilingual.isEmpty) {
+    return audioModels.firstWhereOrNull(
+          (model) =>
+              model.id == tinyAsrChoice ||
+              model.providerModelId == tinyAsrChoice,
+        ) ??
+        audioModels.first;
+  }
 
   final mistralChatAudio = multilingual.firstWhereOrNull(
     (model) =>

@@ -518,9 +518,9 @@ class ProfileSeedingService {
     // (`ResolvedProfile.canThink`) until the user picks a thinking model.
     AiConfigInferenceProfile(
       id: profileTinyAsrId,
-      name: 'TinyASR',
-      thinkingModelId: tinyAsrModel.id,
-      transcriptionModelId: tinyAsrModel.id,
+      name: TinyAsrModel.provider,
+      thinkingModelId: tinyAsrEnglish.id,
+      transcriptionModelId: tinyAsrEnglish.id,
       skillAssignments: const [
         SkillAssignment(skillId: skillTranscribeId, automate: true),
       ],

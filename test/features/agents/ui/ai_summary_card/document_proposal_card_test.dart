@@ -5,9 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
+import 'package:lotti/features/agents/query/query_chat_controller.dart';
+import 'package:lotti/features/agents/query/query_chat_projection.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
@@ -24,6 +29,7 @@ import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_
 import 'package:lotti/features/ai/ui/inference_profile_thinking_level_field.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -37,6 +43,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai/test_utils.dart';
 import '../../fake_task_document_source.dart';
+import '../../query/query_test_utils.dart';
 import '../../test_data/change_set_factories.dart';
 
 void main() {
@@ -176,6 +183,8 @@ void main() {
     TaskDocumentSource? documents,
     String? taskProfileId,
     List<JournalImage> images = const [],
+    bool chat = false,
+    MockQueryChatStore? chats,
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -196,6 +205,16 @@ void main() {
           notifications ?? MockUpdateNotifications(),
         ),
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        queryChatEnabledProvider.overrideWithValue(chat),
+        if (chats != null) queryChatStoreProvider.overrideWithValue(chats),
+        querySourceAccessProvider.overrideWithValue(
+          QueryTestBench().crawler.access,
+        ),
+        queryChatDataProvider.overrideWith((ref, _) => const Stream.empty()),
+        queryBuilderFactoryProvider.overrideWithValue(
+          (_, _, _) async => throw const QueryInferenceUnavailable(),
+        ),
+        configFlagProvider.overrideWith((ref, _) => Stream.value(false)),
         taskDocumentSourceProvider.overrideWithValue(documents),
         subjectProfileIdProvider.overrideWith(
           (ref, taskId) async => taskProfileId,
@@ -229,6 +248,84 @@ void main() {
       tester.widget<DesignSystemButton>(
         find.byKey(DocumentProposalCardKeys.generate),
       );
+
+  group('Discuss', () {
+    final scope = QueryScope(
+      kind: QueryScopeKind.task,
+      id: changeSet.taskId,
+    );
+    final discuss = find.byKey(DocumentProposalCardKeys.discuss);
+
+    testWidgets('opens the task chat about this document and says so there', (
+      tester,
+    ) async {
+      final suggestion = proposal();
+      final chats = MockQueryChatStore();
+      when(
+        () => chats.load(changeSet.agentId),
+      ).thenAnswer((_) async => QueryChatProjection(const []));
+      when(
+        () => chats.create(
+          changeSet.agentId,
+          scope,
+          any(),
+          discusses: suggestion.item,
+        ),
+      ).thenAnswer((_) async => 'chat');
+      final container = await pump(
+        tester,
+        suggestion,
+        chat: true,
+        chats: chats,
+      );
+      expect(container.read(queryPaneOpenProvider(scope)), isFalse);
+
+      await tester.tap(discuss);
+      await tester.pump();
+
+      expect(container.read(queryPaneOpenProvider(scope)), isTrue);
+      verify(
+        () => chats.create(
+          changeSet.agentId,
+          scope,
+          'Colony roll-call notes',
+          discusses: suggestion.item,
+        ),
+      ).called(1);
+      final session = container.read(
+        queryChatControllerProvider((
+          agentId: changeSet.agentId,
+          scope: scope,
+        )),
+      );
+      expect(session.selectedId, 'chat');
+      // No model is set up here: the message was sent and is told as such.
+      expect(session.local('chat').status, QueryTurnStatus.unavailable);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tells when the chat cannot be opened', (tester) async {
+      final chats = MockQueryChatStore();
+      when(() => chats.load(any())).thenThrow(StateError('unreadable'));
+      await pump(tester, proposal(), chat: true, chats: chats);
+
+      await tester.tap(discuss);
+      await tester.pump();
+
+      expect(find.byType(DesignSystemToast), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 10));
+    });
+
+    testWidgets('is not there while the chat is off, nor once a draft is '
+        'written', (tester) async {
+      await pump(tester, proposal());
+      expect(discuss, findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      await pump(tester, proposal(), chat: true, draftSaved: true);
+      expect(discuss, findsNothing);
+    });
+  });
 
   testWidgets(
     "a proposal that stores no profile, as a chat's, is written on the "
@@ -278,7 +375,7 @@ void main() {
       expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
       expect(chip(tester, DocumentSource.project).selected, isTrue);
       expect(find.text('Its project'), findsOneWidget);
-      // Only a coding prompt reads pull requests.
+      // Only a spec reads pull requests.
       expect(
         find.byKey(
           DocumentProposalCardKeys.source(DocumentSource.pullRequests),
@@ -320,7 +417,7 @@ void main() {
 
   testWidgets(
     'without a skill Generate waits for one, and confirms with the one '
-    'chosen; a coding prompt names the pull requests among its sources',
+    'chosen; a spec names the pull requests among its sources',
     (tester) async {
       await pump(tester, proposal(skillId: null));
 
@@ -329,7 +426,7 @@ void main() {
 
       await tester.tap(find.text('Choose a skill'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Coding prompt').last);
+      await tester.tap(find.text('Spec').last);
       await tester.pumpAndSettle();
 
       expect(generate(tester).onPressed, isNotNull);

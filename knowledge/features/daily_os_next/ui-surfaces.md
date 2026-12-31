@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T14:40:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T09:31:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -32,10 +32,14 @@ sources:
     resource: ../../../lib/features/daily_os_next/state/day_focus_provider.dart
     title: The day's focus, the must-do of its evening-plan register
     last_modified: 2026-12-13
-  - id: day-briefing-card
-    resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_card.dart
-    title: The written day briefing, folded at the foot of the Agenda
-    last_modified: 2026-12-18
+  - id: day-briefing-panel
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_panel.dart
+    title: The written day briefing, unfolded in the Agenda's first card
+    last_modified: 2026-12-30
+  - id: day-briefing-task
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_task.dart
+    title: One task in the briefing, a row that opens it
+    last_modified: 2026-12-30
   - id: day-agenda-summary
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_agenda_summary.dart
     title: What the Agenda opens on — the plan's count, the time spent and the switch
@@ -47,7 +51,7 @@ sources:
   - id: day-briefing-facts
     resource: ../../../lib/features/daily_os_next/logic/day_briefing_facts.dart
     title: What the day briefing's model may know — the privacy boundary
-    last_modified: 2026-12-17
+    last_modified: 2026-12-30
   - id: day-goals
     resource: ../../../lib/features/daily_os_next/state/day_goals_provider.dart
     title: The active goals as they stand on one day
@@ -295,6 +299,8 @@ window size. It needs no model.
   needs the user and it was not gone through today; its last line counts the
   due tasks that are not done and not a goal's step
   (`dayOpenDueCountProvider`).
+- **Briefing** (`DayBriefingButton`) is always there, on any day, and unfolds
+  the written briefing in the card, under a divider.
 
 ## The written day briefing
 
@@ -306,64 +312,89 @@ window size. It needs no model.
 ```mermaid
 stateDiagram-v2
   %% draw: {"focal":["Written"]}
-    [*] --> Unwritten: first look at the day
-    [*] --> Empty: nothing due, planned, recorded or aimed at
-    Unwritten --> Writing: Update now
+    [*] --> Unwritten: nothing stored for the day
+    [*] --> Written: stored, here or on another device
+    Unwritten --> Writing: first opening
+    Unwritten --> Empty: nothing due, planned or aimed at
+    Empty --> Writing: Update, once there is something
     Writing --> Written: the model answered
     Writing --> Failed: no model, or the call failed
-    Written --> Writing: Update now
-    Failed --> Writing: Update now
+    Written --> Outdated: an hour has passed
+    Written --> Writing: Update
+    Outdated --> Writing: Update
+    Failed --> Writing: Update
 ```
 
 </details>
 
-`DayBriefingCard` (`ui/widgets/day_briefing_card.dart`) is the last thing on
-the Agenda: the planner's model says where the day stands and what remains,
-on request only — a morning briefing before any time is recorded, an update
-report after. It is [`AgentCardShell`](../agents/ui-surfaces.md#the-shared-card)
-and opens on the headline; the time, what got done and what remains are behind
-*more*. The opened state is the card's own: it stays as the user left it
-through reloads and is folded again on the next visit.
+`DayBriefingPanel` (`ui/widgets/day_briefing_panel.dart`) is one briefing over
+tasks and goals, on the page and not in a sheet
+([ADR 0241](../../../docs/adr/0241-the-day-briefing-is-kept-with-the-day.md)).
+Whether it is open is held per day in `dayBriefingControllerProvider`
+(`state/day_briefing_controller.dart`), in memory.
 
-- **Asked, never unasked.** *Update* on the card's edge writes, and it stays
-  under a current briefing (`alwaysOffersUpdate`), because the card cannot tell
-  when the day has moved on. The briefing has no model or provider of its own:
-  it runs as the planner's profile does, which *Agent details* in the menu
-  names and changes (ADR 0216). Without a model the card says so before the
-  first tap. A day with nothing due, planned,
-  recorded or aimed at says so and offers no tap; a briefing already written
-  stays shown, and the controller checks the gathered facts again, so a day
-  emptied since the tap sends nothing either. The tap also waits for the
-  recorded sessions to load, so a briefing never omits them for being early.
-- **The facts are the boundary.** `DayBriefingController.write`
-  (`state/day_briefing_controller.dart`) gathers the agenda's due grouping
-  (`dayDueTasksProvider`, unchanged), the goals (`dayGoalsProvider`), the
-  planned and worked-on tasks, their checklist items and the day's recorded
-  sessions into `DayBriefingFacts` (`logic/day_briefing_facts.dart`). That
-  type holds titles, statuses, priorities, minutes, category names, checklist
-  item titles and whether each goal was met — nothing else, so no entry text,
-  transcript, recording or meeting note can reach the prompt. On today each
-  goal also says what the card shows for it (`DayBriefingGoal`): whether it
-  needs the user, whether it is behind, the habits open today by name, the
-  period's count and the next step. They are the whole reading the card
-  shows, never half a list, and the prompt tells the model the goals are already shown, so it
-  weighs the day against them instead of listing them. A goal's promise is
-  not sent. A session's own
-  title is never read: an untitled entry's is its first line
+- **Asked, never unasked.** The first opening of a day writes the briefing;
+  after that only *Update* does, at any hour. It has no model of its own: it
+  runs as the planner's profile does, which *Agent details* at its foot names
+  and changes (ADR 0216). A day with nothing to brief sends nothing. The write
+  waits for the recorded sessions and the day's goals, and up to ten seconds
+  for what each goal asks for today; past that, the goals are told without it.
+- **Sentences from the model, facts from the app.** The model answers a lead,
+  one line per goal and an hour per goal, each held to a sentence
+  by the tool's descriptions (`agents/service/day_briefing_writer.dart`). What
+  stands beside a line is read live (`dayBriefingTaskProvider`).
+- **One row each, and a task's tap opens the task.** Tasks and goals are
+  `DayBriefingRow`s (`ui/widgets/day_briefing_row.dart`) on the Agenda's own
+  grid. A task (`DayBriefingTaskItem`, `ui/widgets/day_briefing_task.dart`)
+  shows its time (or priority, unplanned) and name, under it the task's own one-liner
+  (`taskOneLinerProvider`), as at the head of its page, and then *Due today* or
+  overdue. Each has a line to itself and none is cut, so a large text size loses
+  nothing; the one under way carries the Agenda's *Now* mark. Its status, budget
+  and checklist are on its page and are not shown a second time here. Back from
+  there returns to the day
+  ([where a task or event returns to](../../architecture/navigation.md#back-returns-to-where-a-task-or-event-was-opened)).
+  A goal's tap unfolds what records it and *Open goal*. Finished tasks and
+  goals wait behind one *N items done* row each. Do not add to a row: everything
+  shown at once was a wall of text nobody read.
+- **The list is today's, not the briefing's.** `dayBriefingEntries`
+  (`logic/day_briefing_entries.dart`) takes the plan's tasks and those due, so
+  a task added since shows without a line. *What's left* leaves out what is
+  done.
+- **A goal waits for its hour.** `goalShownFrom` (`logic/day_goal_hours.dart`)
+  is the earliest "show from" of the goal's habits open today, which outweighs
+  the hour the model gave. Where one of them has none, the model's hour counts,
+  and without that the goal shows at any hour. A goal held back is named in *Later today: …* and
+  stays in the Goals section.
+- **An hour later it is outdated.** The page says when it was written and puts
+  *Update* first. The goals' lines go, since they spoke of an hour now past; the
+  tasks' lines stay. The hour is counted only to the end of the briefing's day:
+  one written in its last hour stays the last word on it. A minute timer moves this on while the panel
+  is open.
+- **The facts are the boundary.** `DayBriefingController.write` gathers
+  `DayBriefingFacts` (`logic/day_briefing_facts.dart`), which holds titles,
+  statuses, priorities, dates, minutes, category names, checklist item titles,
+  the one-line summary by the task's own agent, and how each goal stands. No
+  entry text, transcript, recording or meeting note can be put in it. A
+  session's own title is never read: an untitled entry's is its first line
   ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md)).
 - **One forced tool call.** `writeDayBriefing`
   (`agents/service/day_briefing_writer.dart`) sends the facts as JSON with
   `generateToolCalls`, the `write_day_briefing` tool pinned, in the app's
-  language; the answer is a headline, a sentence on the time, and up to five
-  lines each of progress and what remains. The card draws each section only
-  when it has something.
-- **Kept until written again.** `dayBriefingControllerProvider` is a
-  keep-alive family per day: the briefing stays through reloads and day
-  switches, and a failed write keeps it and says why in the provider's words.
-  It is not stored: a restart, or another device, starts unwritten.
-- **The companion briefs it.** She stands on the card's border as on every
-  agent card, dressed as the header's bust is for the day, and speaks it
-  through the planner's voice, as `day-briefing-report:<yyyy-MM-dd>`.
+  language. Tasks and goals are numbered; an answer about a number that was
+  not sent is dropped.
+- **Kept with the day.** The answer is stored as `DayBriefingEntity`
+  (`day_briefing:<dayId>`, owned by the coordinator) and syncs; the last
+  writer wins. A failed write keeps the words shown and says why, in the
+  provider's own words. A briefing written while private entries were shown is
+  marked `mayNamePrivate`, and its words are hidden while private entries are.
+  While words are awaited only their place is held: the tasks and goals are
+  live and stay on screen. A stored briefing that cannot be read says so, and
+  *Update* reads it again.
+  Private tasks and events are left out of the facts while private entries
+  are hidden, by the plan's stored name too. Hiding private entries also stops
+  the briefing's voice.
+- **Read aloud** through the planner's voice, each line after its title, as
+  `day-briefing-report:<yyyy-MM-dd>`.
 
 ## Tracked time
 
@@ -674,6 +705,15 @@ circle in the category's colour, named by its tooltip.
   time. The row under way (`active`) has a `step1` teal edge.
 - Rows are at least `TapTargets.minimum` tall, inset by `cardPadding`
   (`step4` on a phone, `DayRowScaffold.inset`).
+- **A phone stacks the row** (`DayRowScaffold.isStacked`; a narrow list on a wide
+  window does above a text scale of 1.3). The mark, the time, "Now" and the trailing
+  share a first line, and the name and `below` get the full width under it: the time
+  column cost them about a quarter, and half at double text size. A row without a time
+  has its figure in the time's place, and one with only a mark and a chevron stays on
+  one line. Above 1.3 on a phone (`isCramped`) the summary card's Briefing button and
+  a section's summary go under what they stand beside. The name of a
+  row is never cut, at any size; only a recording's words in Activity and the index
+  beside the map are previews.
 
 Groups are named by `DaySectionHeader`
 ([day_section_header.dart](../../../lib/features/daily_os_next/ui/widgets/day_section_header.dart)),
@@ -696,8 +736,8 @@ sentence, line and its planned/free captions, without the legend.
 ## The Agenda list
 
 The groups come in one order on every day: Plan, Events, "Due and not
-planned", Goals, "Time spent today", and the written briefing last. A task or
-an event the plan has is under Plan only, done or not.
+planned", Goals, "Time spent today". A task or an event the plan has is under
+Plan only, done or not.
 
 On macOS the list does not pull past its ends (`_NoOverscrollPhysics`): dragged
 away from the header standing still above it, it looked like a pull to refresh.
@@ -722,7 +762,7 @@ keyed by item id.
   value, which a reload keeps on screen after the scope changed. It is out
   of sight while its task is private and private entries are hidden, or
   while a lockdown does not allow its category. In sight, the plan row and
-  the due row of its task (`watchDayFocusTaskId`) lead their meta line with
+  the due row of its task (`watchDayFocusTaskId`) lead the line of what stands out with
   "Focus" in semibold `interactive.enabled` ink (`dayFocusLabel`), and the
   readout names it; nothing else repeats it. The page's ⋮ menu picks it
   ("Pick the day's focus", the block task picker, today and the days
@@ -737,14 +777,16 @@ keyed by item id.
   ([day_done_fold_row.dart](../../../lib/features/daily_os_next/ui/widgets/day_done_fold_row.dart))
   — the first one's time, the check, "N items done", a fold arrow — that
   unfolds them in place.
-- **The task's own name leads.** A linked row's name is the task's live title;
-  the agenda's wording joins the outcome on one meta line only when it says
-  something the name does not (when every one of its words, short ones and
-  negations included, is already in the name, it is omitted). The agent's reason follows, up to two
-  low-emphasis lines behind the `aiCard.accent` spark. The figure is the
-  item's linked blocks' minutes.
+- **The task's own words.** A linked row's name is the task's live title, and under
+  it stands the task's own one-liner (`taskOneLinerProvider`), never cut, only while
+  private entries show for a private task. Neither the plan's wording for the item nor
+  why the planner placed it is shown
+  ([ADR 0247](../../../docs/adr/0247-the-agenda-shows-a-tasks-own-one-liner.md)). What
+  stands out follows on a line of its own: the minutes of the item's linked blocks,
+  *Focus*, an event's status, *Overdue*. Nothing shares the name's line: at double
+  text size a duration beside it left room for one letter.
 - **States.** In progress: "Now" and the teal edge. Done: low-emphasis words
-  struck through, the check as its mark, no reason.
+  struck through, the check as its mark, no one-liner.
 - **No plan is one row** under the same header: "No plan yet for today." and
   a chevron that opens the day's planning chat.
 - **What the day had due and the plan does not have.** `DayDueTasksSection`

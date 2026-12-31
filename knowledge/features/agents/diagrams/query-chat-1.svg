@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 668 444" width="668" height="444" role="img" aria-labelledby="query-chat-1-title query-chat-1-desc" data-source-hash="4bc48a33a10dcd99">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 492 480" width="492" height="480" role="img" aria-labelledby="query-chat-1-title query-chat-1-desc" data-source-hash="720754bef988df86">
 <title id="query-chat-1-title">Ownership and entry points</title>
-<desc id="query-chat-1-desc">State machine covering Closed, Docked, Sheet, ExpandedSheet.</desc>
+<desc id="query-chat-1-desc">State machine covering Closed, Docked, Page.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,29 +83,22 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="668" height="444" rx="10"/>
-<path class="edge" d="M527,154 L527,180 Q527,188 519,188 L439,188 Q431,188 431,196 L431,208" marker-end="url(#ah)"/>
-<path class="edge" d="M381,208 L381,196 Q381,188 373,188 L372,188 Q364,188 364,180 L364,106 Q364,98 356,98 L221,98 Q213,98 213,90 L213,64" marker-end="url(#ah)"/>
-<path class="edge" d="M392,248 L392,380" marker-end="url(#ah)"/>
-<path class="edge" d="M178,64 L178,338 Q178,346 186,346 L362,346 Q370,346 370,354 L370,380" marker-end="url(#ah)"/>
-<path class="edge" d="M381,380 L381,340 Q381,332 373,332 L201,332 Q193,332 193,324 L193,85 Q193,84 194,84 L194,84 Q195,84 195,83 L195,64" marker-end="url(#ah)"/>
-<path class="edge" d="M413,380 L413,354 Q413,346 421,346 L547,346 Q555,346 555,338 L555,92 Q555,84 547,84 L542,84 Q534,84 534,76 L534,64" marker-end="url(#ah)"/>
-<path class="edge" d="M570,64 L570,352 Q570,360 562,360 L432,360 Q424,360 424,368 L424,380" marker-end="url(#ah)"/>
-<path class="edge" d="M230,64 L230,76 Q230,84 238,84 L371,84 Q379,84 379,92 L379,166 Q379,174 387,174 L390,174 Q398,174 398,182 L398,208" marker-end="url(#ah)"/>
-<path class="edge" d="M402,380 L402,340 Q402,332 410,332 L412,332 Q420,332 420,324 L420,248" marker-end="url(#ah)"/>
-<path class="edge" d="M498,64 L498,82 Q498,84 496,84 L496,84 Q494,84 494,86 L494,166 Q494,174 486,174 L422,174 Q414,174 414,182 L414,208" marker-end="url(#ah)"/>
-<rect class="mask" x="214" y="118" width="144" height="36" rx="3"/><text class="label" x="286" y="131.2" text-anchor="middle">Ask with room for two</text><text class="label" x="286" y="147.2" text-anchor="middle">reading columns</text>
-<rect class="mask" x="250" y="292" width="136" height="20" rx="3"/><text class="label" x="318" y="305.2" text-anchor="middle">Ask in a smaller host</text>
-<rect class="mask" x="24" y="218" width="148" height="20" rx="3"/><text class="label" x="98" y="231.2" text-anchor="middle">available width shrinks</text>
-<rect class="mask" x="200" y="218" width="140" height="20" rx="3"/><text class="label" x="270" y="231.2" text-anchor="middle">available width grows</text>
-<rect class="mask" x="493" y="218" width="56" height="20" rx="3"/><text class="label" x="521" y="231.2" text-anchor="middle">Expand</text>
-<rect class="mask" x="577" y="218" width="64" height="20" rx="3"/><text class="label" x="609" y="231.2" text-anchor="middle">Collapse</text>
-<rect class="mask" x="386" y="126" width="44" height="20" rx="3"/><text class="label" x="408" y="139.2" text-anchor="middle">Close</text>
-<rect class="mask" x="427" y="292" width="44" height="20" rx="3"/><text class="label" x="449" y="305.2" text-anchor="middle">Close</text>
-<rect class="mask" x="444" y="126" width="44" height="20" rx="3"/><text class="label" x="466" y="139.2" text-anchor="middle">Close</text>
-<circle class="dot" cx="527" cy="146" r="7"/>
-<rect class="node" x="364" y="208" width="84" height="40" rx="6"/><text class="name" x="406" y="231.8" text-anchor="middle">Closed</text>
-<rect class="node focal" x="160" y="24" width="88" height="40" rx="6"/><text class="name" x="204" y="47.8" text-anchor="middle">Docked</text>
-<rect class="node" x="359" y="380" width="76" height="40" rx="6"/><text class="name" x="397" y="403.8" text-anchor="middle">Sheet</text>
-<rect class="node" x="462" y="24" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="534" y="47.8" text-anchor="middle">ExpandedSheet</text>
+<rect class="bg" x="0" y="0" width="492" height="480" rx="10"/>
+<path class="edge" d="M218,40 L218,84" marker-end="url(#ah)"/>
+<path class="edge" d="M193,124 L193,136.5 Q193,144 185.5,144 L185.5,144 Q178,144 178,151.5 L178,258" marker-end="url(#ah)"/>
+<path class="edge" d="M226,124 L226,150 Q226,158 234,158 L395,158 Q403,158 403,166 L403,374 Q403,382 395,382 L230,382 Q222,382 222,390 L222,416" marker-end="url(#ah)"/>
+<path class="edge" d="M178,298 L178,374 Q178,382 186,382 L187,382 Q195,382 195,390 L195,416" marker-end="url(#ah)"/>
+<path class="edge" d="M208,416 L208,298" marker-end="url(#ah)"/>
+<path class="edge" d="M208,258 L208,145 Q208,144 209,144 L209,144 Q210,144 210,143 L210,124" marker-end="url(#ah)"/>
+<path class="edge" d="M235,416 L235,404 Q235,396 243,396 L410,396 Q418,396 418,388 L418,152 Q418,144 410,144 L251,144 Q243,144 243,136 L243,124" marker-end="url(#ah)"/>
+<rect class="mask" x="28" y="178" width="144" height="36" rx="3"/><text class="label" x="100" y="191.2" text-anchor="middle">Ask with room for two</text><text class="label" x="100" y="207.2" text-anchor="middle">reading columns</text>
+<rect class="mask" x="261" y="268" width="136" height="20" rx="3"/><text class="label" x="329" y="281.2" text-anchor="middle">Ask in a smaller host</text>
+<rect class="mask" x="24" y="342" width="148" height="20" rx="3"/><text class="label" x="98" y="355.2" text-anchor="middle">available width shrinks</text>
+<rect class="mask" x="215" y="342" width="140" height="20" rx="3"/><text class="label" x="285" y="355.2" text-anchor="middle">available width grows</text>
+<rect class="mask" x="215" y="186" width="44" height="20" rx="3"/><text class="label" x="237" y="199.2" text-anchor="middle">Close</text>
+<rect class="mask" x="425" y="268" width="40" height="20" rx="3"/><text class="label" x="445" y="281.2" text-anchor="middle">Back</text>
+<circle class="dot" cx="218" cy="32" r="7"/>
+<rect class="node" x="176" y="84" width="84" height="40" rx="6"/><text class="name" x="218" y="107.8" text-anchor="middle">Closed</text>
+<rect class="node focal" x="149" y="258" width="88" height="40" rx="6"/><text class="name" x="193" y="281.8" text-anchor="middle">Docked</text>
+<rect class="node" x="181" y="416" width="68" height="40" rx="6"/><text class="name" x="215" y="439.8" text-anchor="middle">Page</text>
 </svg>

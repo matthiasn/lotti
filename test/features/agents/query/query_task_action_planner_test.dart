@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
+import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/query/query_task_action_planner.dart';
 import 'package:lotti/features/agents/query/query_text_inference.dart';
@@ -37,7 +38,7 @@ void main() {
     timeEntryIds: {'session', 'timer'},
     runningTimerId: 'timer',
   );
-  Future<({String text, List<ChangeItem> items})> plan(
+  Future<QueryTaskPlan> plan(
     List<Map<String, Object?>> actions,
   ) =>
       QueryTaskActionPlanner(
@@ -1098,6 +1099,179 @@ void main() {
     });
   });
 
+  group('asking first', () {
+    /// Plans with [notes], the model answering with [reply]; what it was
+    /// sent comes with the plan.
+    Future<({QueryTaskPlan plan, Map<String, dynamic> input})> ask(
+      Map<String, Object?> reply, {
+      List<Map<String, Object?>> notes = const [],
+      Map<String, TaskDocumentText>? documents = const {},
+      bool replying = false,
+      int maxInputBytes = 64000,
+    }) async {
+      Map<String, dynamic>? sent;
+      final plan =
+          await QueryTaskActionPlanner(
+            inference: QueryTextInference(
+              generate: (_, prompt) {
+                sent ??= jsonDecode(prompt) as Map<String, dynamic>;
+                return Stream.value(jsonEncode(reply));
+              },
+            ),
+          ).plan(
+            context: QueryTaskActionContext(
+              taskId: 'habitat',
+              input: const {'title': 'Inspect orbital penguin habitat'},
+              dependencies: const [],
+              documents: documents,
+              notes: notes,
+            ),
+            question: 'Write the sponsors a letter.',
+            conversation: [],
+            cancellation: QueryCancellation(),
+            replying: replying,
+            maxInputBytes: maxInputBytes,
+          );
+      return (plan: plan, input: sent!);
+    }
+
+    Map<String, Object?> question(Object? clarification) => {
+      'answer': 'Which tone?',
+      'actions': <Object?>[],
+      'clarification': clarification,
+    };
+
+    test('a question comes with its replies, tidied, and none when fewer '
+        'than two are left', () async {
+      final asked = await ask(
+        question({
+          'options': [' Formal ', 'Friendly', 'Formal', '', 7, 'x' * 81],
+          'forDocument': true,
+        }),
+      );
+      expect(asked.plan.text, 'Which tone?');
+      expect(asked.plan.items, isEmpty);
+      expect(
+        asked.plan.clarification,
+        const QueryClarification(
+          options: ['Formal', 'Friendly'],
+          forDocument: true,
+        ),
+      );
+
+      final lone = await ask(
+        question({
+          'options': ['Formal'],
+        }),
+      );
+      expect(lone.plan.clarification, const QueryClarification());
+    });
+
+    test('a reply that asks nothing carries no question, and neither does '
+        'one that proposes', () async {
+      expect((await ask(question(null))).plan.clarification, isNull);
+
+      final proposing = await ask({
+        ...question({'options': <String>[], 'forDocument': true}),
+        'actions': [
+          {
+            'name': 'propose_document',
+            'arguments': {'newTitle': 'Letter', 'request': 'To the sponsors.'},
+            'summary': 'Write it',
+          },
+        ],
+      });
+      expect(proposing.plan.items, hasLength(1));
+      expect(proposing.plan.clarification, isNull);
+    });
+
+    test(
+      'a question is never about a document where none can be written',
+      () async {
+        final asked = await ask(
+          question({'forDocument': true}),
+          documents: null,
+        );
+        expect(asked.plan.clarification, const QueryClarification());
+      },
+    );
+
+    test('only a reply can turn out to be about something else', () async {
+      const elsewhere = {
+        'answer': '',
+        'actions': <Object?>[],
+        'subjectChanged': true,
+      };
+      expect(
+        (await ask(elsewhere, replying: true)).plan.subjectChanged,
+        isTrue,
+      );
+      await expectLater(ask(elsewhere), throwsFormatException);
+    });
+
+    test('the prompt asks for no number of questions, and for none the notes '
+        'answer', () {
+      expect(
+        QueryTaskActionPlanner.system,
+        allOf(
+          contains('a simple one, "undecided" is empty and you ask nothing'),
+          contains('There is no number of questions to reach'),
+          contains('never ask what they already say'),
+          contains('asks to have it written now'),
+          contains('While "undecided" is not empty, ask'),
+          // The writer cannot ask: it is told what is still open.
+          contains('names what they chose to leave open'),
+          contains('one that changes the document most first'),
+        ),
+      );
+    });
+
+    group('notes', () {
+      Map<String, Object?> note(String id, String text) => {
+        'id': id,
+        'at': '2026-12-29T09:00:00',
+        'type': 'recording',
+        'text': text,
+      };
+      final reply = question(null);
+
+      test('all of them are read when they fit', () async {
+        final notes = [note('new', 'Opens Friday.'), note('old', 'Wednesday.')];
+        final sent = (await ask(reply, notes: notes)).input;
+        expect(sent['taskNotes'], notes);
+        expect(sent, isNot(contains('taskNotesOmitted')));
+        expect((await ask(reply)).input, isNot(contains('taskNotes')));
+      });
+
+      test('a long one is cut, the older ones are counted, and half the room '
+          'is left to the documents', () async {
+        final sent = (await ask(
+          reply,
+          notes: [
+            note('new', 'Opens Friday.'),
+            // Its start weighs more a character than the rest.
+            note('long', '${'ü' * 20000}${'u' * 60000}'),
+            note('old', 'Wednesday.'),
+          ],
+          documents: {
+            'brief': TaskDocumentText(
+              summary: const TaskDocumentSummary(id: 'brief', title: 'Brief'),
+              markdown: 'b' * 12000,
+            ),
+          },
+        )).input;
+
+        final listed = (sent['taskNotes'] as List).cast<Map<String, dynamic>>();
+        expect(listed.map((n) => n['id']), ['new', 'long']);
+        expect(listed.last['textTruncated'], isTrue);
+        expect((listed.last['text'] as String).length, greaterThan(5000));
+        expect(sent['taskNotesOmitted'], 1);
+        expect((sent['documents'] as List).single, contains('text'));
+        expect(utf8.encode(jsonEncode(sent)).length, lessThan(64000));
+      });
+    });
+  });
+
   group('document proposals', () {
     TaskDocumentText doc(String id, String title, int? version, String text) =>
         TaskDocumentText(
@@ -1111,11 +1285,20 @@ void main() {
         );
     final withDocuments = QueryTaskActionContext(
       taskId: 'habitat',
-      input: const {'title': 'Inspect orbital penguin habitat'},
+      input: const {
+        'title': 'Inspect orbital penguin habitat',
+        'writingSkills': [
+          {
+            'id': 'document-skill-follow-up-email',
+            'name': 'Follow-up email',
+            'when': 'After a meeting.',
+          },
+        ],
+      },
       dependencies: const [],
       documents: {
         'brief': doc('brief', 'Habitat brief', 2, '# Brief\n\nFeed at noon.'),
-        'log': doc('log', 'Dive log', 1, 'x' * 40000),
+        'log': doc('log', 'Dive log', 1, 'x' * 80000),
       },
     );
 
@@ -1151,6 +1334,7 @@ void main() {
       final result =
           await QueryTaskActionPlanner(
             inference: QueryTextInference(
+              modelId: 'mistral-large-4',
               generate: (_, prompt) {
                 sent ??= jsonDecode(prompt) as Map<String, dynamic>;
                 return Stream.value(
@@ -1240,7 +1424,7 @@ void main() {
               documents: {
                 'brief': doc('brief', 'Habitat brief', 2, '# Brief'),
                 // A title longer than the whole input budget.
-                'huge': doc('huge', 'y' * 40000, 1, 'Short.'),
+                'huge': doc('huge', 'y' * 80000, 1, 'Short.'),
                 'log': doc('log', 'Dive log', 1, 'Logged.'),
               },
             ),
@@ -1262,7 +1446,7 @@ void main() {
     });
 
     test('records a revision with the title and base version from the '
-        'context, never the model', () async {
+        'context, and the model that wrote it', () async {
       final result = await planWith([
         {
           'name': 'write_document_version',
@@ -1281,6 +1465,7 @@ void main() {
         'baseVersionId': 'brief-v2',
         'markdown': '# Brief',
         'changeSummary': 'Shorter.',
+        'modelId': 'mistral-large-4',
       });
       // What confirmation re-validates on fresh context passes the schema.
       await QueryTaskActionPlanner.validateItem(
@@ -1312,6 +1497,22 @@ void main() {
       expect(item.humanSummary, 'Write document "Follow-up email"');
     });
 
+    test('leaves out a skill it was not supplied: the user picks one on the '
+        'proposal', () async {
+      final result = await planWith([
+        {
+          'name': 'propose_document',
+          'arguments': {
+            'newTitle': 'Follow-up email',
+            'request': 'Thank the team.',
+            'skillId': 'made-up',
+          },
+          'summary': 'New email',
+        },
+      ]);
+      expect(result.items.single.args, isNot(contains('skillId')));
+    });
+
     test('proposes each of several documents asked for at once as its own '
         'item, in the order asked', () async {
       final result = await planWith([
@@ -1320,7 +1521,7 @@ void main() {
             'name': 'propose_document',
             'arguments': {
               'newTitle': title,
-              'request': 'A coding prompt for $title.',
+              'request': 'A spec for $title.',
             },
             'summary': 'New prompt',
           },

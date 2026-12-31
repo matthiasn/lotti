@@ -65,6 +65,30 @@ class GoalHomeRow {
   bool get needsYou =>
       group == GoalHomeGroup.today &&
       ((openHabits.isNotEmpty && !openCanWait) || nextStepDue);
+
+  /// This row while private entries are hidden: without a private next step,
+  /// and only with habits [habits] holds as public. A row read before they
+  /// were hidden can still name both until it is read again.
+  GoalHomeRow withoutPrivate(Iterable<HabitDefinition> habits) {
+    final public = {
+      for (final habit in habits)
+        if (!habit.private) habit.id,
+    };
+    final hidesStep = nextStep?.meta.private ?? false;
+    return GoalHomeRow(
+      group: group,
+      count: count,
+      openHabits: [
+        for (final habit in openHabits)
+          if (public.contains(habit.habitId)) habit,
+      ],
+      doneToday: public.contains(doneToday?.habitId) ? doneToday : null,
+      catchUp: catchUp,
+      openCanWait: openCanWait,
+      nextStep: hidesStep ? null : nextStep,
+      nextStepDue: nextStepDue && !hidesStep,
+    );
+  }
 }
 
 /// One goal as the Goals page lists it: what the coach's line and each row

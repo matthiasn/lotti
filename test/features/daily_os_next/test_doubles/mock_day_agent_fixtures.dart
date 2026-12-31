@@ -1,5 +1,5 @@
 // Scripted fixture data for the mock day agent — categories, the demo
-// task corpus, per-task scripted outcomes, and the shared agenda roll-up.
+// task corpus, and the shared agenda roll-up.
 //
 // A standalone library (no longer a `part`) so the capture and planning
 // collaborators can share the same scripted data without a part-file web.
@@ -26,19 +26,6 @@ const mockBufferCategory = DayAgentCategory(
   colorHex: '8E8E8E',
 );
 
-/// Scripted shutdown outcome blurb for [taskId], or `null` when none.
-String? scriptedOutcome(String taskId) {
-  switch (taskId) {
-    case 't_deck_review':
-      return 'Deck reviewed by Sarah, sent to leadership.';
-    case 't_onboarding_doc':
-      return 'Onboarding doc back on track — picked up where you left off.';
-    case 't_morning_run':
-      return '5 km logged before the day starts.';
-  }
-  return null;
-}
-
 /// Scripted progress fraction for [taskId], or `null` when none.
 double? scriptedProgress(String taskId) {
   switch (taskId) {
@@ -62,7 +49,6 @@ List<AgendaItem> agendaFor(List<TimeBlock> blocks) {
   }
 
   AgendaItem buildItem(String taskId, List<TimeBlock> linked) {
-    final outcome = scriptedOutcome(taskId);
     final estimate = linked.fold<int>(
       0,
       (acc, b) => acc + b.duration.inMinutes,
@@ -76,7 +62,6 @@ List<AgendaItem> agendaFor(List<TimeBlock> blocks) {
       title: linked.first.title,
       category: linked.first.category,
       linkedBlockIds: linked.map((b) => b.id).toList(),
-      outcome: outcome,
       totalEstimateMinutes: estimate,
       progress: scriptedProgress(taskId),
       state: state,

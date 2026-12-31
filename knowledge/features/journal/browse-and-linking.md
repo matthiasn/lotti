@@ -5,7 +5,7 @@ description: One page controller shared by two tabs, one search that lists the w
 resource: ../../../lib/features/journal/state/journal_page_controller.dart
 tags: [journal, search, pagination, linked-entries, focus]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T17:04:11Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T08:48:26Z }
 stale_after: 2027-02-01
 sources:
   - id: page-controller
@@ -274,7 +274,8 @@ Runtime details that matter:
   reads in the agent's violet behind its sparkle; the transcript's opening
   line, which is what the user said, stays in neutral ink.
 - **A collapsed photo is its thumbnail and one line.** Which model described it,
-  and what that used and cost, is on the opened card only.
+  and what that used and cost, is on the opened card only. The same goes for a
+  collapsed response card under an entry: *Show more* brings the caption.
 - In a task, opening the recording reveals the player and six lines of
   transcript. `FoldedWords` measures at the available reading width and text
   scale. Short transcripts keep the editor directly. Longer ones offer

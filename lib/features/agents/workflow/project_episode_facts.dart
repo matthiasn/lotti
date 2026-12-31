@@ -50,6 +50,7 @@ class ProjectEpisodeFacts {
     // A private entry stays out of what is written about a shared project.
     bool mayShow(JournalEntity entity) =>
         entity.meta.deletedAt == null &&
+        !entity.isHeldFromModels &&
         (!(entity.meta.private ?? false) || (project.meta.private ?? false));
 
     final linked = await _journal.getLinkedEntities(linkedTo: project.meta.id);

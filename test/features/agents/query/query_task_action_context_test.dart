@@ -1,14 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/task_chat_line.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/checklist_data.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_task_action_context.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../fake_task_document_source.dart';
 import 'query_test_utils.dart';
@@ -252,5 +258,135 @@ void main() {
       documents: source,
     ).load('task');
     expect(context.documents, {'brief': briefText});
+  });
+
+  test('supplies the writing skills a document can be proposed with, and none '
+      'where there are no documents', () async {
+    final configs = MockAiConfigRepository();
+    when(
+      () => configs.getConfigsByType(AiConfigType.skill),
+    ).thenAnswer((_) async => []);
+    Future<Map<String, Object?>> inputWith(
+      TaskDocumentSource? documents,
+    ) async => (await QueryTaskActionContextLoader(
+      access: bench.crawler.access,
+      documents: documents,
+      readSkills: DocumentSkillLibrary(configs).list,
+    ).load('task')).input;
+
+    final skills =
+        (await inputWith(FakeTaskDocumentSource()))['writingSkills']! as List;
+    final spec = skills.singleWhere(
+      (skill) => (skill as Map)['id'] == skillPromptGenId,
+    ) as Map;
+    expect(spec['name'], 'Spec');
+    expect(spec['when'], contains('What usually decides one'));
+    expect(await inputWith(null), isNot(contains('writingSkills')));
+  });
+
+  test("reads the task's own notes, recordings and chat lines, newest first, "
+      "and no neighbour's", () async {
+    final base = testTask.meta.copyWith(categoryId: null, private: false);
+    Metadata meta(String id, int hour) => base.copyWith(
+      id: id,
+      dateFrom: DateTime(2026, 12, 29, hour),
+      dateTo: DateTime(2026, 12, 29, hour),
+    );
+    JournalAudio recording(String id, int hour, {String? edited}) =>
+        JournalAudio(
+          meta: meta(id, hour),
+          entryText: edited == null ? null : EntryText(plainText: edited),
+          data: testAudioEntry.data.copyWith(
+            transcripts: [
+              for (final (index, text) in ['First try.', 'Heard $id.'].indexed)
+                AudioTranscript(
+                  created: DateTime(2026, 12, 29, hour, index),
+                  library: 'l',
+                  model: 'm',
+                  detectedLanguage: 'en',
+                  transcript: text,
+                ),
+            ],
+          ),
+        );
+    final task = bench.entries['task']! as Task;
+    bench.entries['task'] = task.copyWith(
+      meta: meta('task', 7),
+      entryText: const EntryText(plainText: 'Open the slide.'),
+    );
+    bench.entries['heard'] = recording('heard', 9);
+    bench.entries['edited'] = recording('edited', 10, edited: 'Friday.');
+    bench.entries['typed'] = JournalEntry(
+      meta: meta('typed', 8),
+      entryText: const EntryText(plainText: ' Sponsors: two. '),
+    );
+    // Drawn on by the other chat, not linked here.
+    bench
+      ..add('elsewhere')
+      ..add('unread')
+      ..add('gone');
+    final gone = bench.entries['gone']!;
+    bench.entries['gone'] = gone.copyWith(
+      meta: gone.meta.copyWith(deletedAt: DateTime(2026, 12, 29)),
+    );
+    bench.entries['empty'] = JournalEntry(
+      meta: meta('empty', 11),
+      entryText: const EntryText(plainText: ' '),
+    );
+    bench.entries['secret'] = JournalEntry(
+      meta: meta('secret', 12).copyWith(private: true),
+      entryText: const EntryText(plainText: 'Hidden.'),
+    );
+    bench.entries['neighbour'] = task.copyWith(
+      meta: meta('neighbour', 13),
+      entryText: const EntryText(plainText: 'Elsewhere.'),
+    );
+    for (final id in [
+      'heard',
+      'edited',
+      'typed',
+      'empty',
+      'secret',
+      'neighbour',
+    ]) {
+      bench.link('task', id);
+    }
+
+    final context = await QueryTaskActionContextLoader(
+      access: bench.crawler.access,
+      readChats: (taskId) async => [
+        TaskChatLine(
+          id: 'line',
+          at: DateTime(2026, 12, 29, 9, 30),
+          text: 'Mention the $taskId.',
+          byUser: true,
+          sourceIds: const {'elsewhere', 'gone'},
+        ),
+        TaskChatLine(
+          id: 'reply',
+          at: DateTime(2026, 12, 29, 9, 31),
+          text: 'Noted.',
+          byUser: false,
+          sourceIds: const {'unread'},
+        ),
+      ],
+    ).load('task');
+
+    expect(
+      [for (final n in context.notes) (n['id'], n['type'], n['text'])],
+      [
+        ('edited', 'recording', 'Friday.'),
+        ('line', 'chat', 'Mention the task.'),
+        ('heard', 'recording', 'Heard heard.'),
+        ('typed', 'note', 'Sponsors: two.'),
+        ('task', 'task description', 'Open the slide.'),
+      ],
+    );
+    expect(context.notes.first['at'], '2026-12-29T10:00:00.000');
+    // An answer made from another chat's words rests on what those rest on.
+    final ids = context.dependencies.map((source) => source.id);
+    expect(ids, contains('elsewhere'));
+    expect(ids, isNot(contains('unread')));
+    expect(ids, isNot(contains('gone')));
   });
 }

@@ -264,6 +264,9 @@ class MeasuredQueryInference implements QueryTextInference {
   final calls = <Map<String, Object?>>[];
 
   @override
+  String? get modelId => delegate.modelId;
+
+  @override
   Future<Map<String, dynamic>> complete({
     required String system,
     required Map<String, Object?> input,

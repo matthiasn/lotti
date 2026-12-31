@@ -48,6 +48,8 @@
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>JSNotificationURLFormat</key>
+	<string>https://matthiasn.github.io/lotti/moment?suggestion={journaling-suggestion-id}</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>

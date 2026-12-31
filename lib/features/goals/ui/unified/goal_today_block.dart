@@ -76,9 +76,14 @@ class GoalTodayAction extends ConsumerStatefulWidget {
     required this.today,
     this.primary = false,
     this.enabled = true,
+    this.stacked = false,
     this.onWrite,
     super.key,
   });
+
+  /// Whether the button goes under the words, as it does at a large text
+  /// size: for a column too narrow for both.
+  final bool stacked;
 
   final String agentId;
   final GoalHomeRow home;
@@ -211,22 +216,23 @@ class _GoalTodayActionState extends ConsumerState<GoalTodayAction> {
       ),
     };
     if (line == null && action == null) return const SizedBox.shrink();
-    final largeText =
+    final stacked =
+        widget.stacked ||
         MediaQuery.textScalerOf(context).scale(1) >= TextScales.large;
     // Beside each other, the item wrapping in what the button leaves; under
     // each other once the text is large.
     return Flex(
-      direction: largeText ? Axis.vertical : Axis.horizontal,
+      direction: stacked ? Axis.vertical : Axis.horizontal,
       // Stacked, it sits in a scrolling column: it takes its own height.
-      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
-      crossAxisAlignment: largeText
+      mainAxisSize: stacked ? MainAxisSize.min : MainAxisSize.max,
+      crossAxisAlignment: stacked
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       spacing: tokens.spacing.step3,
       children: [
         if (line != null)
           Flexible(
-            fit: largeText ? FlexFit.loose : FlexFit.tight,
+            fit: stacked ? FlexFit.loose : FlexFit.tight,
             // Announced when it turns into "Marked done".
             child: Semantics(
               liveRegion: home.doneToday != null,
@@ -255,9 +261,13 @@ class GoalStepDue extends ConsumerStatefulWidget {
     required this.line,
     this.primary = false,
     this.enabled = true,
+    this.stacked = false,
     this.onWrite,
     super.key,
   });
+
+  /// As [GoalTodayAction.stacked].
+  final bool stacked;
 
   final Task step;
 
@@ -323,18 +333,19 @@ class _GoalStepDueState extends ConsumerState<GoalStepDue> {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final largeText =
+    final stacked =
+        widget.stacked ||
         MediaQuery.textScalerOf(context).scale(1) >= TextScales.large;
     return Flex(
-      direction: largeText ? Axis.vertical : Axis.horizontal,
-      mainAxisSize: largeText ? MainAxisSize.min : MainAxisSize.max,
-      crossAxisAlignment: largeText
+      direction: stacked ? Axis.vertical : Axis.horizontal,
+      mainAxisSize: stacked ? MainAxisSize.min : MainAxisSize.max,
+      crossAxisAlignment: stacked
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       spacing: tokens.spacing.step3,
       children: [
         Flexible(
-          fit: largeText ? FlexFit.loose : FlexFit.tight,
+          fit: stacked ? FlexFit.loose : FlexFit.tight,
           // Whole, never cut: it is the one thing to do next.
           child: Text(
             widget.line,

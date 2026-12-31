@@ -1,5 +1,5 @@
 /// Dart bindings for the parts of tinyasr (`rust/include/tinyasr.h`) that
-/// transcribe a recording.
+/// transcribe a recording, finished or still being made.
 library;
 
 import 'dart:convert';
@@ -11,6 +11,8 @@ import 'package:ffi/ffi.dart';
 final class _Models extends Opaque {}
 
 final class _File extends Opaque {}
+
+final class _Session extends Opaque {}
 
 @Native<
   Pointer<_Models> Function(
@@ -79,6 +81,39 @@ external Pointer<Utf8> _fileNext(Pointer<_File> file);
 @Native<Void Function(Pointer<_File>)>(symbol: 'tinyasr_file_free')
 external void _fileFree(Pointer<_File> file);
 
+@Native<
+  Pointer<_Session> Function(
+    Pointer<_Models>,
+    Pointer<Utf8>,
+    Pointer<Void>,
+    Uint32,
+    Int,
+    Pointer<Utf8>,
+    Size,
+  )
+>(symbol: 'tinyasr_session_new')
+external Pointer<_Session> _sessionNew(
+  Pointer<_Models> models,
+  Pointer<Utf8> language,
+  Pointer<Void> clock,
+  int beam,
+  int lowCpu,
+  Pointer<Utf8> error,
+  int errorLength,
+);
+
+@Native<Pointer<Utf8> Function(Pointer<_Session>, Pointer<Float>, Size)>(
+  symbol: 'tinyasr_session_push',
+)
+external Pointer<Utf8> _sessionPush(
+  Pointer<_Session> session,
+  Pointer<Float> samples,
+  int count,
+);
+
+@Native<Void Function(Pointer<_Session>)>(symbol: 'tinyasr_session_free')
+external void _sessionFree(Pointer<_Session> session);
+
 /// The sample rate of the mono audio every recognition takes.
 const tinyAsrSampleRate = 16000;
 
@@ -93,7 +128,7 @@ class TinyAsrException implements Exception {
 }
 
 /// A loaded recognizer. Native memory: call [close] when done, after closing
-/// every [TinyAsrTranscription] made from it.
+/// every [TinyAsrTranscription] and [TinyAsrSession] made from it.
 class TinyAsrModels {
   TinyAsrModels._(this._pointer);
 
@@ -147,6 +182,22 @@ class TinyAsrModels {
     return TinyAsrTranscription._(file);
   });
 
+  /// Starts recognizing speech in [language] while it is being spoken.
+  TinyAsrSession listen({required String language}) => using((arena) {
+    final error = arena<Uint8>(_errorLength).cast<Utf8>();
+    final session = _sessionNew(
+      _pointer,
+      language.toNativeUtf8(allocator: arena),
+      nullptr,
+      0,
+      0,
+      error,
+      _errorLength,
+    );
+    if (session == nullptr) throw TinyAsrException(error.toDartString());
+    return TinyAsrSession._(session);
+  });
+
   void close() => _free(_pointer);
 }
 
@@ -170,16 +221,63 @@ class TinyAsrTranscription {
   /// The words of the next piece that is ready, or null when more audio is
   /// needed or, after [finish], when everything was returned. A line or
   /// paragraph break is a word of its own: `"\n"` or `"\n\n"`.
-  List<String>? next() {
+  List<TinyAsrWord>? next() {
     final json = _fileNext(_pointer);
     if (json == nullptr) return null;
-    return [
-      for (final word in jsonDecode(json.toDartString()) as List<dynamic>)
-        (word as Map<String, dynamic>)['text'] as String,
-    ];
+    return _words(jsonDecode(json.toDartString()));
   }
 
   void close() => _fileFree(_pointer);
+}
+
+/// A recognized word. `joined` when it is written without a space before it:
+/// Chinese characters and Korean and Khmer syllables come as words of their own.
+typedef TinyAsrWord = ({String text, bool joined});
+
+List<TinyAsrWord> _words(Object? words) => [
+  for (final word in words as List<dynamic>? ?? const <dynamic>[])
+    if (word case {'text': final String text})
+      (text: text, joined: word['join'] == true),
+];
+
+/// What [TinyAsrSession.push] changed: the words that are now `settled`, to
+/// add to the ones before, and the `open` ones after them, which may still
+/// change and replace the last open ones. `open` is null when it is as it was.
+typedef TinyAsrHeard = ({List<TinyAsrWord> settled, List<TinyAsrWord>? open});
+
+/// Speech recognized while it is being spoken.
+class TinyAsrSession {
+  TinyAsrSession._(this._pointer);
+
+  final Pointer<_Session> _pointer;
+
+  /// Adds mono samples at [tinyAsrSampleRate], each in -1..1. A line or
+  /// paragraph break is a word of its own, as in [TinyAsrTranscription.next].
+  TinyAsrHeard push(Float32List samples) => using((arena) {
+    final copy = arena<Float>(samples.length);
+    copy.asTypedList(samples.length).setAll(0, samples);
+    final json = _sessionPush(_pointer, copy, samples.length);
+    return parseTinyAsrEvents(json == nullptr ? '[]' : json.toDartString());
+  });
+
+  void close() => _sessionFree(_pointer);
+}
+
+/// Reads the events of `tinyasr_session_push`.
+TinyAsrHeard parseTinyAsrEvents(String json) {
+  final settled = <TinyAsrWord>[];
+  List<TinyAsrWord>? open;
+  for (final event in jsonDecode(json) as List<dynamic>) {
+    final fields = event as Map<String, dynamic>;
+    switch (fields['type']) {
+      case 'commit':
+        settled.addAll(_words(fields['words']));
+        open = const [];
+      case 'partial':
+        open = [..._words(fields['open']), ..._words(fields['tail'])];
+    }
+  }
+  return (settled: settled, open: open);
 }
 
 const _errorLength = 512;

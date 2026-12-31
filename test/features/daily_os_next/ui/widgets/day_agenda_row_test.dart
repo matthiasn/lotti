@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
@@ -22,7 +23,6 @@ AgendaItem _item({
   AgendaItemState state = AgendaItemState.open,
   int? estimate = 120,
   double? progress,
-  String? outcome,
 }) => AgendaItem(
   id: 'a1',
   title: title,
@@ -31,7 +31,6 @@ AgendaItem _item({
   taskId: taskId,
   totalEstimateMinutes: estimate,
   progress: progress,
-  outcome: outcome,
   state: state,
 );
 
@@ -42,7 +41,7 @@ Future<void> _pump(
   AgendaItem item, {
   DateTime? start,
   String? displayTitle,
-  String? whyReason,
+  String? oneLiner,
   VoidCallback? onTap,
   ValueChanged<String>? onRename,
   double textScale = 1,
@@ -57,7 +56,7 @@ Future<void> _pump(
             item: item,
             start: start,
             displayTitle: displayTitle,
-            whyReason: whyReason,
+            oneLiner: oneLiner,
             onTap: onTap,
             onRename: onRename,
             focus: focus,
@@ -65,7 +64,7 @@ Future<void> _pump(
         ),
       ),
       mediaQueryData: MediaQueryData(
-        size: const Size(600, 800),
+        size: const Size(1200, 800),
         textScaler: TextScaler.linear(textScale),
       ),
     ),
@@ -74,6 +73,15 @@ Future<void> _pump(
 
 DsTokens _tokens(WidgetTester tester) =>
     tester.element(find.byType(DayAgendaRow)).designTokens;
+
+TextStyle _spanStyle(WidgetTester tester, String text) {
+  TextStyle? style;
+  tester.widget<Text>(find.text(text)).textSpan!.visitChildren((span) {
+    if (span is TextSpan && span.text == text) style = span.style;
+    return style == null;
+  });
+  return style!;
+}
 
 TextStyle _styleOf(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style!;
@@ -111,8 +119,7 @@ void main() {
       expect(
         dot.dx - row.dx,
         closeTo(
-          // A phone-width row: the tighter step4 inset.
-          tokens.spacing.step4 +
+          tokens.spacing.cardPadding +
               DayRowScaffold.timeColumnWidth(
                 tester.element(find.byType(DayRowScaffold)),
               ) +
@@ -165,19 +172,28 @@ void main() {
       expect(style.decoration, isNull);
     });
 
-    testWidgets('the estimate sits at the right, tabular and medium-emphasis', (
+    testWidgets('the estimate stands under the name, tabular and '
+        'medium-emphasis, and takes no width from it at a large text size', (
       tester,
     ) async {
-      await _pump(tester, _item());
+      const name = 'Deep work on the migration';
+      double nameWidth() =>
+          tester.renderObject<RenderBox>(find.text(name)).constraints.maxWidth;
+      await _pump(tester, _item(estimate: null), textScale: 2);
+      final alone = nameWidth();
+      await _pump(tester, _item(), textScale: 2);
 
+      expect(nameWidth(), alone);
       final estimate = find.text('2h');
       expect(
         tester.getTopLeft(estimate).dx,
-        greaterThan(
-          tester.getTopRight(find.text('Deep work on the migration')).dx,
-        ),
+        tester.getTopLeft(find.text(name)).dx,
       );
-      final style = _styleOf(tester, '2h');
+      expect(
+        tester.getTopLeft(estimate).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
+      );
+      final style = _spanStyle(tester, '2h');
       expect(style.color, _tokens(tester).colors.text.mediumEmphasis);
       expect(style.fontFeatures, dayFigures);
     });
@@ -200,7 +216,7 @@ void main() {
     testWidgets('a one-line row is centred in the touch target', (
       tester,
     ) async {
-      await _pump(tester, _item());
+      await _pump(tester, _item(estimate: null));
 
       final row = tester.getRect(find.byType(DayAgendaRow));
       final title = tester.getRect(find.text('Deep work on the migration'));
@@ -227,88 +243,41 @@ void main() {
     testWidgets('a row has one line when there is nothing more to say', (
       tester,
     ) async {
-      await _pump(tester, _item());
+      await _pump(tester, _item(estimate: null));
 
       expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
-      expect(find.byType(RichText), findsNWidgets(3)); // time, title, estimate
+      expect(find.byType(RichText), findsNWidgets(2)); // time, title
     });
   });
 
   group('DayAgendaRow second line', () {
-    testWidgets("the agent's reason: a violet spark, quiet words, two lines", (
-      tester,
-    ) async {
+    testWidgets("is the task's one-liner, whole at a large text size, and "
+        'nothing of the plan', (tester) async {
+      const line =
+          'The schema is agreed and two of the three tables are moved; the '
+          'last one waits for the backup that runs overnight.';
       await _pump(
         tester,
-        _item(),
-        whyReason: 'Your best hours; nothing else until noon.',
+        _item(taskId: 'task-1'),
+        displayTitle: 'Migration project',
+        oneLiner: line,
+        textScale: 2,
       );
-      final accent = _tokens(tester).colors.aiCard.accent;
 
+      final words = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(line), matching: find.byType(RichText)),
+      );
+      expect(words.maxLines, isNull);
+      expect(words.didExceedMaxLines, isFalse);
       expect(
-        tester.widget<Icon>(find.byIcon(LottiIcons.aiSpark)).color,
-        accent,
+        _styleOf(tester, line).color,
+        _tokens(tester).colors.text.mediumEmphasis,
       );
-      final reason = tester.widget<Text>(
-        find.text('Your best hours; nothing else until noon.'),
-      );
-      expect(reason.style?.color, _tokens(tester).colors.text.lowEmphasis);
-      expect(reason.maxLines, 2);
-      expect(reason.overflow, TextOverflow.ellipsis);
+      expect(find.text('Migration project'), findsOneWidget);
+      // The plan's own wording for it is not repeated.
+      expect(find.text('Deep work on the migration'), findsNothing);
+      expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
     });
-
-    testWidgets(
-      "a linked row leads with its task's name; the agenda's wording joins "
-      'the outcome on the meta line',
-      (tester) async {
-        await _pump(
-          tester,
-          _item(taskId: 'task-1', outcome: 'Schema shipped'),
-          displayTitle: 'Migration project',
-        );
-
-        expect(find.text('Migration project'), findsOneWidget);
-        expect(
-          find.text('Schema shipped · Deep work on the migration'),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets(
-      "the agenda's wording stays off the meta line when the task's name "
-      'already says it',
-      (tester) async {
-        await _pump(
-          tester,
-          _item(taskId: 'task-1', outcome: 'Schema shipped'),
-          displayTitle: 'Plan the deep work on the migration this week',
-        );
-
-        expect(
-          find.text('Plan the deep work on the migration this week'),
-          findsOneWidget,
-        );
-        // Only the outcome: "Deep work on the migration" is inside the name.
-        expect(find.text('Schema shipped'), findsOneWidget);
-        expect(find.textContaining('· Deep work'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      "the agenda's wording stays when it negates the task's name",
-      (tester) async {
-        await _pump(
-          tester,
-          _item(taskId: 'task-1', title: 'Do not call the vendor'),
-          displayTitle: 'Call the vendor',
-        );
-
-        expect(find.text('Call the vendor'), findsOneWidget);
-        // Dropping "not" would turn the row into the opposite instruction.
-        expect(find.text('Do not call the vendor'), findsOneWidget);
-      },
-    );
 
     testWidgets('a linked task named like the item is not repeated', (
       tester,
@@ -330,37 +299,52 @@ void main() {
       expect(find.text('Something else'), findsNothing);
     });
 
-    testWidgets("the day's focus leads the meta line in interactive ink", (
-      tester,
-    ) async {
-      await _pump(
+    testWidgets(
+      'the planned time and what stands out share a line under the one-liner',
+      (
         tester,
-        _item(taskId: 'task-1', outcome: 'Schema shipped'),
-        focus: true,
-      );
-      final tokens = _tokens(tester);
-      final messages = tester.element(find.byType(DayAgendaRow)).messages;
+      ) async {
+        await _pump(
+          tester,
+          _item(taskId: 'task-1', state: AgendaItemState.overdue),
+          focus: true,
+          oneLiner: 'Two tables are moved.',
+        );
+        final tokens = _tokens(tester);
+        final messages = tester.element(find.byType(DayAgendaRow)).messages;
 
-      final line = tester.widget<RichText>(
-        find.textContaining('Schema shipped', findRichText: true),
-      );
-      final spans = <TextSpan>[];
-      line.text.visitChildren((span) {
-        if (span is TextSpan && span.text != null) spans.add(span);
-        return true;
-      });
-      expect(spans.first.text, messages.dailyOsNextAgendaFocus);
-      expect(spans.first.style!.color, tokens.colors.interactive.enabled);
-      expect(
-        line.text.toPlainText(),
-        '${messages.dailyOsNextAgendaFocus} · Schema shipped',
-      );
-    });
+        final marks = find.text(
+          '2h · ${messages.dailyOsNextAgendaFocus} · Overdue',
+          findRichText: true,
+        );
+        final spans = <TextSpan>[];
+        tester.widget<RichText>(marks).text.visitChildren((span) {
+          if (span is TextSpan && span.text != null) spans.add(span);
+          return true;
+        });
+        expect(
+          spans
+              .singleWhere(
+                (span) => span.text == messages.dailyOsNextAgendaFocus,
+              )
+              .style!
+              .color,
+          tokens.colors.interactive.enabled,
+        );
+        expect(spans.last.style!.color, tokens.colors.alert.error.ink);
+        expect(
+          tester.getTopLeft(marks).dy,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.text('Two tables are moved.')).dy,
+          ),
+        );
+      },
+    );
 
     testWidgets('a focus with nothing else to say still gets its line', (
       tester,
     ) async {
-      await _pump(tester, _item(), focus: true);
+      await _pump(tester, _item(estimate: null), focus: true);
       final messages = tester.element(find.byType(DayAgendaRow)).messages;
 
       expect(
@@ -369,29 +353,11 @@ void main() {
       );
     });
 
-    testWidgets('overdue joins the meta line in error ink', (tester) async {
+    testWidgets('overdue alone is the whole meta line', (tester) async {
       await _pump(
         tester,
-        _item(state: AgendaItemState.overdue, outcome: 'Schema shipped'),
+        _item(state: AgendaItemState.overdue, estimate: null),
       );
-
-      final rich = tester.widget<RichText>(
-        find.byWidgetPredicate(
-          (w) =>
-              w is RichText &&
-              w.text.toPlainText() == 'Schema shipped · Overdue',
-        ),
-      );
-      TextSpan? overdue;
-      rich.text.visitChildren((span) {
-        if (span is TextSpan && span.text == 'Overdue') overdue = span;
-        return true;
-      });
-      expect(overdue?.style?.color, _tokens(tester).colors.alert.error.ink);
-    });
-
-    testWidgets('overdue alone is the whole meta line', (tester) async {
-      await _pump(tester, _item(state: AgendaItemState.overdue));
 
       expect(find.text('Overdue'), findsOneWidget);
     });
@@ -455,64 +421,6 @@ void main() {
         expect(find.byType(LinearProgressIndicator), findsNothing);
       });
     }
-
-    testWidgets(
-      'every item keeps one meta line and up to two of reason, under way '
-      'or not',
-      (tester) async {
-        for (final state in [
-          AgendaItemState.inProgress,
-          AgendaItemState.open,
-        ]) {
-          await _pump(
-            tester,
-            _item(state: state, outcome: 'Shipped'),
-            whyReason: 'Because the morning is quiet',
-          );
-
-          expect(tester.widget<Text>(find.text('Shipped')).maxLines, 1);
-          expect(
-            tester
-                .widget<Text>(find.text('Because the morning is quiet'))
-                .maxLines,
-            2,
-          );
-        }
-      },
-    );
-
-    testWidgets(
-      'the meta and the reason run under the figure, not beside it',
-      (tester) async {
-        await _pump(
-          tester,
-          _item(outcome: 'Shipped'),
-          whyReason: 'Because the morning is quiet',
-        );
-
-        // The meta starts under the name …
-        expect(
-          tester.getTopLeft(find.text('Shipped')).dx,
-          closeTo(
-            tester.getTopLeft(find.text('Deep work on the migration')).dx,
-            0.01,
-          ),
-        );
-        // … and the reason's line box reaches past where the figure starts.
-        final reasonBox = tester.getRect(
-          find
-              .ancestor(
-                of: find.text('Because the morning is quiet'),
-                matching: find.byType(Expanded),
-              )
-              .first,
-        );
-        expect(
-          reasonBox.right,
-          greaterThan(tester.getTopLeft(find.text('2h')).dx),
-        );
-      },
-    );
   });
 
   group('DayAgendaRow done', () {
@@ -522,7 +430,7 @@ void main() {
       await _pump(
         tester,
         _item(state: AgendaItemState.done),
-        whyReason: 'A reason it no longer needs',
+        oneLiner: 'Words it no longer needs',
       );
       final tokens = _tokens(tester);
 
@@ -531,14 +439,14 @@ void main() {
       final title = _styleOf(tester, 'Deep work on the migration');
       expect(title.decoration, TextDecoration.lineThrough);
       expect(title.color, tokens.colors.text.lowEmphasis);
-      // A finished item drops its reason.
-      expect(find.text('A reason it no longer needs'), findsNothing);
+      // A finished item drops its one-liner.
+      expect(find.text('Words it no longer needs'), findsNothing);
       // The check in the time's own ink: green would read as a category.
       expect(
         tester.widget<Icon>(find.byIcon(LottiIcons.confirm)).color,
         tokens.colors.text.mediumEmphasis,
       );
-      // The check takes the category dot's place; the time stays trailing.
+      // The check takes the category dot's place; the time stays.
       expect(
         find.byKey(const Key('daily_os_agenda_row_dot')),
         findsNothing,

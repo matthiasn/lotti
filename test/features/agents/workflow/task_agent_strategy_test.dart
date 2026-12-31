@@ -3915,12 +3915,14 @@ void main() {
           Future<TaskDocumentText?> Function(String id)? read,
           List<TaskDocumentSummary> documents = const [brief],
           DocumentSkillLibrary? skills,
+          ResolvedProfile? profile,
         }) => _createStrategy(
           executor: mockExecutor,
           syncService: mockSyncService,
           taskDocuments: documents,
           readTaskDocument: read,
           documentSkills: skills,
+          profile: profile,
         );
 
         test(
@@ -4102,6 +4104,10 @@ void main() {
           final b = docBench(
             read: (_) async =>
                 const TaskDocumentText(summary: moved, markdown: '# Brief'),
+            profile: ResolvedProfile(
+              thinkingModelId: 'mistral-large-4',
+              thinkingProvider: testInferenceProvider(),
+            ),
           );
 
           await b.strategy.processToolCalls(
@@ -4122,6 +4128,8 @@ void main() {
             'baseVersionId': 'version-4',
             'markdown': '# Brief v5',
             'changeSummary': 'Adds dates.',
+            // The user reads on the version which model wrote it.
+            'modelId': 'mistral-large-4',
           });
           expect(b.builder.items, isEmpty);
           expect(

@@ -53,6 +53,7 @@ Future<ToolExecutionResult> applyDocumentVersion({
   }
   final baseVersionId = args['baseVersionId'];
   final changeSummary = args['changeSummary'];
+  final modelId = args['modelId'];
   final effectOrOwn =
       effect ?? ChangeEffect(key: 'document-write:${const Uuid().v4()}');
 
@@ -64,6 +65,7 @@ Future<ToolExecutionResult> applyDocumentVersion({
     baseVersionId: baseVersionId is String ? baseVersionId : null,
     changeSummary: changeSummary is String ? changeSummary : null,
     changeEffectKey: effect?.key,
+    modelId: modelId is String ? modelId : null,
     documentUuidV5Input: effectOrOwn.entityInput(taskDocumentEffectRole),
     versionUuidV5Input: effectOrOwn.entityInput(taskDocumentVersionEffectRole),
   );

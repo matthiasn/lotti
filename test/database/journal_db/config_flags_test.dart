@@ -72,7 +72,8 @@ void main() {
         enableAiSummaryTtsFlag: true,
         enableCompanionFlag: true,
         enableFrontAgentFlag: false,
-        enableQueryChatFlag: false,
+        // On: a task's chat is part of the task (ADR 0237).
+        enableQueryChatFlag: true,
         recordLocationFlag: false,
         resendAttachments: false,
         enableLoggingFlag: false,
@@ -172,7 +173,7 @@ void main() {
           isTrue,
         );
       } finally {
-        await db.upsertConfigFlag(flag.copyWith(status: false));
+        await db.upsertConfigFlag(flag);
       }
     });
 

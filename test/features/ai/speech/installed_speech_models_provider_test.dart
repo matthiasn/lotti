@@ -151,7 +151,7 @@ void main() {
         (call) async => installed.contains(call.positionalArguments.single),
       );
       final tinyAsr = MockTinyAsrModelRepository();
-      when(() => tinyAsr.models).thenReturn(const [tinyAsrModel]);
+      when(() => tinyAsr.models).thenReturn([tinyAsrEnglish]);
       when(
         () => tinyAsr.isAvailable('tinyasr'),
       ).thenAnswer((_) async => installed.contains('tinyasr'));
@@ -178,7 +178,7 @@ void main() {
   );
 
   test('no two embedded engines share a model id', () {
-    final ids = [for (final model in sherpaModels) model.id, tinyAsrModel.id];
+    final ids = [for (final model in sherpaModels) model.id, tinyAsrEnglish.id];
     expect(ids.toSet(), hasLength(ids.length));
   });
 

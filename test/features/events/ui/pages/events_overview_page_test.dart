@@ -10,13 +10,18 @@ import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
+import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/components/task_filters/design_system_task_filter_sheet.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
+import 'package:lotti/features/events/state/events_list_density_controller.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
+import 'package:lotti/features/events/ui/widgets/event_card.dart';
+import 'package:lotti/features/events/ui/widgets/event_tile.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -25,6 +30,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
@@ -127,7 +133,7 @@ void main() {
     ).thenAnswer((invocation) async {
       await after;
       final limit = invocation.namedArguments[#limit] as int;
-      final offset = invocation.namedArguments[#offset] as int;
+      final offset = invocation.namedArguments[#offset] as int? ?? 0;
       final categoryIds =
           invocation.namedArguments[#categoryIds] as Set<String>?;
       final filtered = categoryIds == null
@@ -150,6 +156,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       ProviderScope(
+        overrides: getItServiceOverrides(),
         child: makeTestableWidget2(
           const EventsOverviewPage(),
           mediaQueryData: MediaQueryData(size: size),
@@ -188,6 +195,27 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the switch shows photo tiles and remembers it', (tester) async {
+    final settings = MockSettingsDb();
+    when(() => settings.itemByKey(any())).thenAnswer((_) async => null);
+    when(
+      () => settings.saveSettingsItem(any(), any()),
+    ).thenAnswer((_) async => 1);
+    getIt.registerSingleton<SettingsDb>(settings);
+    stubPaged([_event('hike', DateTime(2024, 5, 3), title: 'Hike')]);
+    await pumpPage(tester);
+    expect(find.byType(EventCard), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Photo tiles'));
+    await tester.pump();
+
+    expect(find.byType(EventCard), findsNothing);
+    expect(find.byType(EventTile), findsOneWidget);
+    verify(
+      () => settings.saveSettingsItem(eventsListCompactSettingsKey, 'false'),
+    ).called(1);
+  });
 
   testWidgets('shows a loading indicator before events arrive', (tester) async {
     final completer = Completer<List<JournalEntity>>();
@@ -275,7 +303,7 @@ void main() {
     expect(find.text('Upcoming'), findsOneWidget);
     // Ahead, the weekday and the hour are the question; behind, the day is.
     expect(
-      find.textContaining('Mon, 3 Aug 2026 · 2:00'),
+      find.textContaining('Mon, 3 Aug · 2:00\u00A0'),
       findsOneWidget,
     );
     expect(find.text('2 Jun'), findsOneWidget);
@@ -289,6 +317,109 @@ void main() {
       tester.getTopLeft(find.text('Launch review')).dy,
       greaterThan(tester.getTopLeft(find.text('2026')).dy),
     );
+  });
+
+  testWidgets('a date leaves the year to its heading, which stays in view', (
+    tester,
+  ) async {
+    stubPaged([
+      for (var day = 28; day > 0; day--)
+        _event('e$day', DateTime(2020, 3, day), title: 'Event $day'),
+    ]);
+    await pumpPage(tester, size: const Size(390, 844));
+    expect(find.text('28 Mar'), findsOneWidget);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.pump();
+    expect(find.text('Events').hitTestable(), findsNothing);
+    expect(find.text('2020').hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(find.text('2020')).dy, lessThan(48));
+
+    // Scrolling back a little brings search and filters, not the whole way up.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    expect(
+      find.byKey(tabSectionHeaderFiltersKey).hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.text('28 Mar').hitTestable(), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('2020')).dy,
+      greaterThan(
+        tester.getBottomLeft(find.byKey(tabSectionHeaderFiltersKey)).dy,
+      ),
+    );
+  });
+
+  testWidgets('an archive of nothing but cancelled events is not called '
+      'empty', (tester) async {
+    stubPaged([
+      _event(
+        'off',
+        DateTime(2020, 4),
+        title: 'Picnic',
+        status: EventStatus.cancelled,
+      ),
+      _event(
+        'off-2',
+        DateTime(2099),
+        title: 'Gala',
+        status: EventStatus.cancelled,
+      ),
+    ]);
+    await pumpPage(tester);
+    expect(find.text('No events yet'), findsNothing);
+    // Nothing to clear, but one tap to them.
+    expect(find.text('Clear all'), findsNothing);
+    await tester.tap(find.text('2 cancelled'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Picnic'), findsOneWidget);
+    expect(find.text('Gala'), findsOneWidget);
+  });
+
+  testWidgets('how soon it is follows the day while the page stays open', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 7, 17, 23);
+    stubPaged([_event('a', DateTime(2026, 7, 18, 18), title: 'Gala')]);
+    await withClock(Clock(() => now), () async {
+      await pumpPage(tester);
+      expect(find.text('Tomorrow'), findsOneWidget);
+
+      now = DateTime(2026, 7, 18, 0, 0, 1);
+      await tester.pump(const Duration(hours: 1, seconds: 1));
+      await tester.pump();
+      expect(find.text('Today'), findsOneWidget);
+      expect(find.text('Tomorrow'), findsNothing);
+    });
+  });
+
+  testWidgets('says how soon an event is, for a week ahead', (tester) async {
+    final now = DateTime(2026, 7, 17, 12);
+    stubPaged([
+      _event('a', DateTime(2026, 7, 17, 18), title: 'Tonight'),
+      _event('b', DateTime(2026, 7, 18, 8), title: 'Next'),
+      _event('c', DateTime(2026, 7, 23, 8), title: 'Six days on'),
+      _event('d', DateTime(2026, 7, 24, 18), title: 'A week on'),
+      _event('e', DateTime(2026, 7, 17, 9), title: 'This morning'),
+      _event(
+        'f',
+        DateTime(2026, 7, 19, 9),
+        title: 'Put off',
+        status: EventStatus.postponed,
+      ),
+    ]);
+    await withClock(Clock.fixed(now), () => pumpPage(tester));
+
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('Tomorrow'), findsOneWidget);
+    expect(find.text('In 6 days'), findsOneWidget);
+    // Nothing to get ready for.
+    expect(find.text('Put off'), findsOneWidget);
+    expect(find.text('In 2 days'), findsNothing);
+    expect(find.text('In 7 days'), findsNothing);
   });
 
   testWidgets('typing in the search field narrows the list', (tester) async {
@@ -430,23 +561,29 @@ void main() {
 
     await pumpPage(tester);
     await openFilter(tester);
-    await tester.tap(find.text('No final report'));
+    await tester.tap(find.text('Without a final report'));
     await tester.pump();
     await apply(tester);
-    expect(shown(), ['Untold', 'Open', 'Called off']);
+    expect(shown(), ['Untold', 'Open']);
 
     await openFilter(tester);
     await pick(tester, 'status', EventsFilter.toCompleteId);
     await pick(tester, 'status', 'completed');
     await apply(tester);
-    expect(chips(), ['Still to complete', 'Completed', 'No final report']);
+    expect(chips(), [
+      'Still to complete',
+      'Completed',
+      'Without a final report',
+    ]);
     expect(shown(), ['Untold', 'Open']);
 
     await tester.tap(find.widgetWithText(ActiveFilterChip, 'Completed'));
     await tester.pumpAndSettle();
     expect(shown(), ['Open']);
 
-    await tester.tap(find.widgetWithText(ActiveFilterChip, 'No final report'));
+    await tester.tap(
+      find.widgetWithText(ActiveFilterChip, 'Without a final report'),
+    );
     await tester.pumpAndSettle();
     expect(chips(), ['Still to complete']);
 
@@ -455,7 +592,49 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(chips(), isEmpty);
-    expect(shown(), ['Told', 'Untold', 'Open', 'Called off']);
+    expect(shown(), ['Told', 'Untold', 'Open']);
+  });
+
+  testWidgets('cancelled events are left out until asked for, by their '
+      'status or by name', (tester) async {
+    stubPaged([
+      _event('on', DateTime(2020, 5), title: 'Gala'),
+      _event(
+        'off',
+        DateTime(2020, 4),
+        title: 'Picnic',
+        status: EventStatus.cancelled,
+      ),
+    ]);
+    await pumpPage(tester);
+    expect(find.text('Gala'), findsOneWidget);
+    expect(find.text('Picnic'), findsNothing);
+
+    // The year says that it leaves one out, and a tap lists it.
+    await tester.tap(find.text('1 cancelled'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gala'), findsNothing);
+    expect(find.text('Picnic'), findsOneWidget);
+    expect(find.text('1 cancelled'), findsNothing);
+
+    // So does the filter, where picking nothing is a choice of its own.
+    await openFilter(tester);
+    await pick(tester, 'status', 'none-selected');
+    await apply(tester);
+    expect(find.byType(ActiveFilterChip), findsNothing);
+    expect(find.text('Picnic'), findsNothing);
+
+    await openFilter(tester);
+    await pick(tester, 'status', 'cancelled');
+    await apply(tester);
+    expect(find.text('Gala'), findsNothing);
+    expect(find.text('Picnic'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ActiveFilterChip, 'Cancelled'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'picn');
+    await tester.pumpAndSettle();
+    expect(find.text('Picnic'), findsOneWidget);
   });
 
   testWidgets('the sheet starts from the filter asked for, also while its list '
@@ -495,7 +674,7 @@ void main() {
     await pumpPage(tester);
     await openFilter(tester);
     await pick(tester, 'status', 'completed');
-    await tester.tap(find.text('No final report'));
+    await tester.tap(find.text('Without a final report'));
     await tester.pump();
     await apply(tester);
     expect(find.text('No matching events'), findsOneWidget);

@@ -47,6 +47,27 @@ void main() {
       expect(newer.languageSource, ChangeSource.user);
     });
 
+    test('whether a model may read it survives, and what a newer version says '
+        'reads as no', () {
+      const d = EventData(
+        title: 'Ice garden picnic',
+        stars: 0,
+        status: EventStatus.completed,
+      );
+      expect(d.isHeldFromModels, isFalse);
+      expect(d.toJson(), isNot(contains('modelConsent')));
+      for (final consent in EventModelConsent.values) {
+        final held = d.copyWith(modelConsent: consent);
+        expect(roundTrip(held), held);
+        expect(held.isHeldFromModels, isTrue);
+      }
+      expect(
+        EventData.fromJson({...d.toJson(), 'modelConsent': 'later'})
+            .modelConsent,
+        EventModelConsent.declined,
+      );
+    });
+
     test('how new it was survives, and is left out while unsaid', () {
       const d = EventData(
         title: 'First sledge ride',

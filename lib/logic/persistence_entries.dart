@@ -2,6 +2,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
@@ -155,6 +156,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     DateTime? dateFrom,
     DateTime? dateTo,
     bool? private,
+    Geolocation? geolocation,
   }) => logic.createEventEntryImpl(
     data: data,
     entryText: entryText,
@@ -163,6 +165,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
     dateFrom: dateFrom,
     dateTo: dateTo,
     private: private,
+    geolocation: geolocation,
   );
 
   /// Links [fromId] to [toId]; false when nothing was written, as the link is

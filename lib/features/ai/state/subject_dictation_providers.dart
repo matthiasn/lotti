@@ -66,14 +66,39 @@ class SubjectDictation {
 /// entry, a person). Everything is read when a take needs it, not when a
 /// chat builds: a category or a profile changed meanwhile is the one that
 /// runs, and a surface that is never dictated into resolves nothing.
-final ProviderFamily<SubjectDictation, String>
-subjectDictationProvider = Provider.family<SubjectDictation, String>((
-  ref,
-  subjectId,
-) {
+final ProviderFamily<SubjectDictation, String> subjectDictationProvider =
+    Provider.family<SubjectDictation, String>(
+      (ref, subjectId) => _dictation(
+        ref,
+        id: subjectId,
+        subjectId: subjectId,
+        categoryOf: () => ref
+            .read(profileAutomationResolverProvider)
+            .categoryOfSubject(subjectId),
+      ),
+      name: 'subjectDictationProvider',
+    );
+
+/// The [SubjectDictation] for a surface about a whole category: its profile,
+/// else the Settings default.
+final ProviderFamily<SubjectDictation, String> categoryDictationProvider =
+    Provider.family<SubjectDictation, String>(
+      (ref, categoryId) =>
+          _dictation(ref, id: categoryId, categoryOf: () async => categoryId),
+      name: 'categoryDictationProvider',
+    );
+
+/// Dictation about [id] — a subject when [subjectId] names it — filed under
+/// what [categoryOf] reads.
+SubjectDictation _dictation(
+  Ref ref, {
+  required String id,
+  required Future<String?> Function() categoryOf,
+  String? subjectId,
+}) {
   Future<({ResolvedProfile? profile, String? categoryId})> resolve() async {
     final resolver = ref.read(profileAutomationResolverProvider);
-    final categoryId = await resolver.categoryOfSubject(subjectId);
+    final categoryId = await categoryOf();
     return (
       profile: await resolver.resolveTranscriptionProfile(
         subjectId: subjectId,
@@ -84,9 +109,7 @@ subjectDictationProvider = Provider.family<SubjectDictation, String>((
   }
 
   return SubjectDictation(
-    dictionaryCategory: () => ref
-        .read(profileAutomationResolverProvider)
-        .categoryOfSubject(subjectId),
+    dictionaryCategory: categoryOf,
     resolveTarget: () async {
       final (:profile, :categoryId) = await resolve();
       // Once per take: which profile a dictation goes through, by
@@ -97,8 +120,8 @@ subjectDictationProvider = Provider.family<SubjectDictation, String>((
             LogDomain.speech,
             profile == null
                 ? 'no transcription profile for dictation about '
-                      '${DomainLogger.sanitizeId(subjectId)}'
-                : 'dictation about ${DomainLogger.sanitizeId(subjectId)} '
+                      '${DomainLogger.sanitizeId(id)}'
+                : 'dictation about ${DomainLogger.sanitizeId(id)} '
                       'through profile '
                       '${DomainLogger.sanitizeId(profile.profileId ?? '')} '
                       '(${categoryId == null ? 'no category' : 'category ${DomainLogger.sanitizeId(categoryId)}'})',
@@ -130,13 +153,13 @@ subjectDictationProvider = Provider.family<SubjectDictation, String>((
               subDomain: _logTag,
               message:
                   'Could not check dictation for '
-                  '${DomainLogger.sanitizeId(subjectId)}',
+                  '${DomainLogger.sanitizeId(id)}',
             );
         return const [];
       }
     },
   );
-}, name: 'subjectDictationProvider');
+}
 
 /// Dictation into a surface no category owns — the companion's chat — on
 /// the Settings default profile's transcription slot, resolved when a take

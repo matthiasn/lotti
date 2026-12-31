@@ -1,4 +1,5 @@
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 
 /// A chat's durable projection. Drafts, scroll positions and running requests
@@ -13,6 +14,7 @@ class QueryChatHistory {
     required this.lastActivity,
     required this.events,
     required this.unread,
+    this.discusses,
   });
 
   final String id;
@@ -23,6 +25,9 @@ class QueryChatHistory {
   final DateTime lastActivity;
   final List<AgentQueryChatEventEntity> events;
   final bool unread;
+
+  /// The document proposal this chat was opened to talk through.
+  final ChangeItem? discusses;
 
   List<AgentQueryChatEventEntity> get questions => events
       .where((event) => event.data is QueryChatQuestion)
@@ -129,6 +134,7 @@ class QueryChatProjection {
           lastActivity: lastActivity,
           events: List.unmodifiable(rows),
           unread: lastAnswer != null && rows.indexOf(lastAnswer) > readIndex,
+          discusses: created.discusses,
         ),
       );
     }

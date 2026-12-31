@@ -9,6 +9,7 @@ import 'package:lotti/features/design_system/components/spinners/design_system_s
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/logic/post_event_days.dart';
 import 'package:lotti/features/events/state/post_event_controller.dart';
+import 'package:lotti/features/events/ui/widgets/event_photo_tick_tile.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/photo_library.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
@@ -378,9 +379,12 @@ class _PostEventPhotoStripState extends State<PostEventPhotoStrip> {
                   padding: EdgeInsetsDirectional.only(
                     end: tokens.spacing.step2,
                   ),
-                  child: _Tile(
+                  child: EventPhotoTickTile(
                     key: ValueKey(photo.id),
-                    photo: photo,
+                    image: photo.thumbnail,
+                    label:
+                        '${context.messages.eventsTimelinePhoto}, '
+                        '${DateFormat.MMMd(locale).add_jm().format(photo.at)}',
                     isChosen: widget.chosen.contains(photo.id),
                     onTap: () => widget.onToggle(photo),
                   ),
@@ -390,112 +394,6 @@ class _PostEventPhotoStripState extends State<PostEventPhotoStrip> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const new({
-    required this.photo,
-    required this.isChosen,
-    required this.onTap,
-    super.key,
-  });
-
-  final LibraryPhoto photo;
-  final bool isChosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final colors = tokens.colors;
-    final locale = Localizations.localeOf(context).toString();
-    return Semantics(
-      container: true,
-      label:
-          '${context.messages.eventsTimelinePhoto}, '
-          '${DateFormat.MMMd(locale).add_jm().format(photo.at)}',
-      checked: isChosen,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: Material(
-        color: isChosen ? colors.surface.selected : colors.surface.enabled,
-        borderRadius: BorderRadius.circular(tokens.radii.s),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              AnimatedPadding(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : MotionDurations.short3,
-                padding: EdgeInsets.all(isChosen ? tokens.spacing.step3 : 0),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    isChosen ? tokens.radii.xs : 0,
-                  ),
-                  child: Image(
-                    image: photo.thumbnail,
-                    fit: BoxFit.cover,
-                    gaplessPlayback: true,
-                    errorBuilder: (_, _, _) => Icon(
-                      LottiIcons.imageBroken,
-                      color: colors.text.lowEmphasis,
-                    ),
-                  ),
-                ),
-              ),
-              Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Padding(
-                  padding: EdgeInsets.all(tokens.spacing.step2),
-                  child: _Check(isChosen: isChosen),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The ring on a photo, filled once it is chosen.
-class _Check extends StatelessWidget {
-  const new({required this.isChosen});
-
-  final bool isChosen;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final colors = tokens.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isChosen
-            ? colors.interactive.enabled
-            : dsTokensDark.colors.background.level01.withValues(alpha: 0.4),
-        border: Border.all(
-          color: isChosen
-              ? colors.interactive.enabled
-              : dsTokensDark.colors.text.highEmphasis,
-          width: tokens.spacing.step1,
-        ),
-      ),
-      child: SizedBox.square(
-        dimension: tokens.spacing.step6,
-        child: isChosen
-            ? Icon(
-                LottiIcons.confirm,
-                size: tokens.spacing.step5,
-                color: colors.text.onInteractiveAlert,
-              )
-            : null,
-      ),
     );
   }
 }

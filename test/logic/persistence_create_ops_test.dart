@@ -3,6 +3,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/geolocation.dart';
 import 'package:lotti/classes/health.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
@@ -434,6 +435,25 @@ void main() {
     verify(
       () => logic.createDbEntity(any(), shouldAddGeolocation: false),
     ).called(1);
+  });
+
+  test('an event keeps the spot it is given', () async {
+    final place = Geolocation(
+      createdAt: DateTime(2026, 7, 16),
+      latitude: 64.18,
+      longitude: -51.72,
+      geohashString: 'gh',
+    );
+    final event = await ops.createEventEntryImpl(
+      data: const EventData(
+        title: 'Nuuk',
+        status: EventStatus.completed,
+        stars: 0,
+      ),
+      entryText: const EntryText(plainText: ''),
+      geolocation: place,
+    );
+    expect(event!.geolocation, place);
   });
 
   test('createEventEntryImpl returns null when the event was not '

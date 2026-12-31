@@ -5,7 +5,7 @@ description: Eleven independent Beamer stacks behind one IndexedStack, how the a
 resource: ../../lib/beamer
 tags: [architecture, navigation, beamer, routing, app-shell]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T22:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T08:20:00Z }
 stale_after: 2027-04-03
 sources:
   - id: route-mirror
@@ -232,9 +232,9 @@ stateDiagram-v2
 
 </details>
 
-**Back continues to mean history**, inside one tab. An event is the exception: it goes
-back to the tab it was opened from
-([where an event returns to](../features/events.md#back-returns-to-where-the-event-was-opened)). A Projects detail embedded in the desktop
+**Back continues to mean history**, inside one tab. A task and an event are the
+exception: they go
+[back to where they were opened](#back-returns-to-where-a-task-or-event-was-opened). A Projects detail embedded in the desktop
 split never shows Back; its sibling list or Show list control owns lateral
 movement. A Tasks detail shows Back only when a linked task was pushed above the
 base task in `desktopTaskDetailStack`. Show list is a separate control and stays
@@ -368,6 +368,26 @@ root above it — a push would leave the detail underneath, and the next back
 would drop the user straight back into the page they just escaped. The tab root
 is therefore terminal: `canBeamBack` stays false and further backs are no-ops.
 
+## Back returns to where a task or event was opened
+
+A task or event opened from another tab — the Day page, a person, a project — goes
+back to that tab, as it was left. `beamToNamed` notes for the tab it beams into
+which page was opened there and the tab the user came from; `returnFrom(page)`
+brings that tab back. One note per tab, so the way from the day to a task, on to its
+event and back leads through each of them.
+
+- `popAndReturn` (`lib/beamer/locations/pop_and_return.dart`) is the `onPopPage` of
+  the task page and the event page, so the system's back button and the edge swipe
+  return too. The arrow and a delete go through `beamBack` to the same place.
+- What lies over the page keeps the note: an event's entry, a task's document. The
+  document names its task as `popToNamed`, since one path segment up is no route.
+- Opening another task or event inside the same tab, its root, or any tab chosen by
+  hand (`setIndex`) ends it, and Back then uncovers the list.
+- On desktop a task sits beside its list without an arrow; only a delete returns.
+- A linked task has no route of its own, so leaving it uncovers the task beneath:
+  `beamBack` pops the desktop stack, and a delete on a phone pops the pushed page
+  (`ExtendedHeaderModal`).
+
 ## A pageless push is invisible to the router
 
 `Navigator.of(context).push(MaterialPageRoute(...))` from inside a tab lands
@@ -400,13 +420,14 @@ form factor: on a phone `TasksLocation` stacks `TaskDetailsPage` above the tab
 root with a history entry behind it, on desktop it returns the root page alone
 and selects the task in the split through `resetDesktopTaskDetail`. The beam
 stacks on whatever the Tasks tab already held, like every other beam into a
-tab: a Tasks tab parked on `/tasks/A` while the bell is tapped elsewhere walks
-back through A before reaching the list. That is deliberate — a notification
-tap must not discard the tab's history — and `beamBack` always has a step to
-take. To show one task **by id** as the only task in view — the task list,
-the history page and the palette do — `NavService.openTask` resets the desktop detail stack to that id and
-then beams, so a linked task pushed above an earlier visit does not survive
-the unchanged-base guard. `openLinkedTaskDetail` remains what its name says: a linked task layered
+tab: back from it returns to where the bell was tapped. A Tasks tab that was
+parked on `/tasks/A` stands on A again after the arrow, which walks the history,
+and on its list after the system's back button, which pops the page. That is
+deliberate — a notification tap must not discard the tab's history — and
+`beamBack` always has a step to take. On desktop `beamToNamed` also makes the
+detail stack the one task it was asked for, so a linked task pushed above an
+earlier visit does not survive the unchanged-base guard; `NavService.openTask`
+is that beam **by id**. `openLinkedTaskDetail` remains what its name says: a linked task layered
 on top of an *open* task detail, where the base task's own history still gives
 `beamBack` something to pop.
 
