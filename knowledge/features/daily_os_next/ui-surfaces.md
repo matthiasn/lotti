@@ -5,7 +5,7 @@ description: The Day page — its masthead and week strip — the planning chat 
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-31T09:02:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T09:14:00Z }
 stale_after: 2027-03-06
 sources:
   - id: ui
@@ -710,7 +710,9 @@ circle in the category's colour, named by its tooltip.
   "Now" and the trailing share a first line, and the name and `below` get the full
   width under it: beside the time column they kept about half. A row with only a
   mark and a chevron stays on one line. The summary card's Briefing button and a
-  section's summary make room by the same rule. Names are never cut, at any size.
+  section's summary make room by the same rule. The name of a
+  row is never cut, at any size; only a recording's words in Activity and the index
+  beside the map are previews.
 
 Groups are named by `DaySectionHeader`
 ([day_section_header.dart](../../../lib/features/daily_os_next/ui/widgets/day_section_header.dart)),
