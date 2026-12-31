@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart' hide expect, group, setUp, test;
 import 'package:glados/glados.dart' hide any;
 import 'package:glados/glados.dart' as glados show any;
@@ -27,37 +26,122 @@ List<EventSummaryPhoto> _photos(
   String name,
   int count, [
   double aspect = 1.5,
-]) => [for (var i = 0; i < count; i++) (id: '$name-$i', aspect: aspect)];
+]) => [
+  for (var i = 0; i < count; i++) EventSummaryPhoto('$name-$i', aspect: aspect),
+];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a day with a few photos is one page, without a page number', () {
-    final paper = EventSummaryPaper(
+  test('opens with a front, and closes with the last photo', () {
+    final pages = EventSummaryPaper(
       shareSummary(EventShareChoice.opening(shareSource)),
       shareLabels,
-    );
+    ).pages;
 
-    final page = paper.pages.single;
-    expect(page.size, EventSummaryPaper.size);
-    expect(paper.photosTooMany, isNull);
-    expect(photosOn([page]), {'quay-1', 'square-2', 'hall-1'});
+    expect(pages.map((it) => it.size).toSet(), {EventSummaryPaper.size});
+    // The cover, and then one of each stop to look forward to.
     expect(
-      wordsOn([page]),
+      photosOn(pages.take(1)),
+      ['quay-1', 'quay-2', 'square-2', 'hall-1'],
+    );
+    expect(
+      wordsOn(pages.take(1)),
       containsAll([
         'Waddle Launch Gala',
         'Thu, 16 Jul 2026',
         'The band was early.',
-        'Crates were late.',
-        '© OpenStreetMap',
-        'Generated with Lotti',
       ]),
     );
-    expect(wordsOn([page]), isNot(contains('1 of 1')));
+    // Neither a number nor the credit there.
+    expect(wordsOn(pages.take(1)), isNot(contains('1 of ${pages.length}')));
+    expect(wordsOn(pages), contains('2 of ${pages.length}'));
+
+    final inside = pages.sublist(1, pages.length - 1);
+    expect(wordsOn(inside), contains('Crates were late.'));
+    expect(inside.first.maps, hasLength(1));
+    expect(photosOn(inside), ['quay-2', 'square-2']);
+
+    expect(photosOn([pages.last]), ['hall-1']);
+    expect(pages.last.photos.single.box.width, EventSummaryPaper.size.width);
+    expect(wordsOn([pages.last]).last, isNot(contains('Lotti')));
+    expect(wordsOn([pages.last]).join(), contains('Generated with Lotti'));
     expect(
-      page.marks.whereType<NumberMark>().map((it) => it.words.plainText),
+      pages
+          .expand((it) => it.marks)
+          .whereType<NumberMark>()
+          .map(
+            (it) => it.words.plainText,
+          ),
       containsAll(['1', '2', '3']),
     );
+  });
+
+  group('the front', () {
+    List<String> front(List<EventSummaryStop> stops) =>
+        wordsOn(EventSummaryPaper(_summary(stops), shareLabels).pages.take(1));
+
+    test('shows one photo of each stop', () {
+      final page = EventSummaryPaper(
+        _summary([
+          for (final name in ['a', 'b', 'c'])
+            EventSummaryStop(
+              name: 'At $name',
+              time: '16:05',
+              photos: _photos(name, 4),
+            ),
+        ]),
+        shareLabels,
+      ).pages.first;
+      // The cover is not one of them.
+      expect(photosOn([page]), ['a-0', 'a-1', 'b-0', 'c-0']);
+      expect(wordsOn([page]), containsAll(['At a', 'At b', 'At c']));
+    });
+
+    test('of a few lists where it went, if that has a name', () {
+      final stop = EventSummaryStop(time: '16:05', photos: _photos('a', 2));
+      expect(front([stop]), isNot(contains('16:05')));
+      expect(
+        front([
+          stop,
+          EventSummaryStop(
+            name: 'The quay',
+            time: '17:30',
+            photos: _photos('b', 1),
+          ),
+        ]),
+        containsAllInOrder(['16:05', '17:30  The quay']),
+      );
+    });
+  });
+
+  test('a caption is under its photo and no wider', () {
+    final pages = EventSummaryPaper(
+      _summary([
+        EventSummaryStop(
+          time: '16:05',
+          photos: [
+            ..._photos('a', 1),
+            const EventSummaryPhoto(
+              'b',
+              aspect: 1.5,
+              time: '16:20',
+              caption: 'A band on a floe.',
+            ),
+            ..._photos('c', 2),
+          ],
+        ),
+      ]),
+      shareLabels,
+    ).pages;
+    final marks = pages.expand((page) => page.marks);
+    final photo = marks.whereType<PhotoMark>().firstWhere((it) => it.id == 'b');
+    final words = marks.whereType<WordsMark>().firstWhere(
+      (it) => it.words.plainText == '16:20 · A band on a floe.',
+    );
+    expect(words.box.top, greaterThan(photo.box.bottom));
+    expect(words.box.top - photo.box.bottom, lessThan(12));
+    expect(words.box.right, lessThanOrEqualTo(photo.box.right + 1));
   });
 
   test('the credit is only there if it is wanted', () {
@@ -71,47 +155,17 @@ void main() {
   });
 
   test('without photos the title is on the paper itself', () {
-    final page = EventSummaryPaper(
+    final pages = EventSummaryPaper(
       _summary([
         const EventSummaryStop(time: '16:05', number: 1, texts: ['Crates.']),
       ]),
       shareLabels,
-    ).pages.single;
-    expect(page.photos, isEmpty);
-    expect(page.marks.whereType<ShadeMark>(), isEmpty);
-    expect(wordsOn([page]), containsAll(['Waddle Launch Gala', 'Crates.']));
+    ).pages;
+    expect(photosOn(pages), isEmpty);
+    expect(wordsOn(pages), containsAll(['Waddle Launch Gala', 'Crates.']));
   });
 
-  test('too many photos take more pages, and it says how many too many', () {
-    final summary = _summary([
-      for (final stop in ['a', 'b', 'c'])
-        EventSummaryStop(time: '16:05', number: 1, photos: _photos(stop, 14)),
-    ]);
-    final paper = EventSummaryPaper(summary, shareLabels);
-
-    expect(paper.pages.length, greaterThan(1));
-    expect(wordsOn(paper.pages), contains('2 of ${paper.pages.length}'));
-    // Without that many it is one page, and with one more it is not.
-    final tooMany = paper.photosTooMany!;
-    int pagesWithout(int fewer) {
-      final stops = [...summary.stops];
-      for (var i = 0; i < fewer; i++) {
-        stops.sort((a, b) => b.photos.length.compareTo(a.photos.length));
-        stops[0] = stops[0].copyWith(
-          photos: stops[0].photos.sublist(0, stops[0].photos.length - 1),
-        );
-      }
-      return EventSummaryPaper(
-        summary.withStops(stops),
-        shareLabels,
-      ).pages.length;
-    }
-
-    expect(pagesWithout(tooMany), 1);
-    expect(pagesWithout(tooMany - 1), greaterThan(1));
-  });
-
-  test('a long report begins on the first page and is there in full', () {
+  test('a long report opens the pages after the front, in full', () {
     final report = [for (var i = 0; i < 400; i++) 'Sentence number $i.'];
     final pages = EventSummaryPaper(
       _summary([
@@ -121,7 +175,7 @@ void main() {
     ).pages;
 
     expect(pages.length, greaterThan(1));
-    expect(wordsOn(pages.take(1)).join(' '), contains(report.first));
+    expect(wordsOn(pages.skip(1).take(1)).join(' '), contains(report.first));
     expect(
       wordsOn(pages).join(' ').replaceAll(RegExp(r'\s+'), ' '),
       contains(report[200]),
@@ -130,44 +184,26 @@ void main() {
     expect(report.where((it) => !said.contains(it)), isEmpty);
   });
 
-  group('rows of photos', () {
-    test('are as many as asked for, about as high as each other', () {
-      final photos = [
-        for (final (index, aspect) in [3.0, 1.0, 1.0, 1.5].indexed)
-          (id: '$index', aspect: aspect),
-      ];
-      expect(
-        [
-          for (final rows in photoRows(photos))
-            [for (final row in rows) row.length],
-        ],
-        [
-          [4],
-          [1, 3],
-          [1, 2, 1],
-          [1, 1, 1, 1],
-        ],
-      );
-    });
-  });
-
-  Glados3(
-    glados.any.listWithLengthInRange(0, 7, glados.any.intInRange(0, 16)),
-    glados.any.intInRange(0, 60),
-    glados.any.doubleInRange(0.4, 3),
-    ExploreConfig(numRuns: 60),
-  ).test('nothing is lost, doubled, cut off or laid over another', (
-    counts,
-    sentences,
-    aspect,
-  ) {
+  void checkLayout(List<int> counts, int sentences, double aspect) {
     final stops = [
       for (final (index, count) in counts.indexed)
         EventSummaryStop(
           time: '16:05',
           number: index + 1,
+          name: index.isOdd ? 'The $index. quay of the penguins' : null,
+          place: index % 3 == 0 ? quay : null,
           texts: ['Note $index. ${'It was loud. ' * (sentences % 9)}'.trim()],
-          photos: _photos('$index', count, aspect),
+          photos: [
+            for (var i = 0; i < count; i++)
+              EventSummaryPhoto(
+                '$index-$i',
+                aspect: i.isEven ? aspect : 1 / aspect,
+                time: '16:0$index',
+                caption: (i + sentences) % 3 == 0
+                    ? 'A crate of fish on a quay in the snow.'
+                    : null,
+              ),
+          ],
         ),
     ];
     final pages = EventSummaryPaper(
@@ -178,24 +214,17 @@ void main() {
       shareLabels,
     ).pages;
 
-    expect(
-      photosOn(pages)..sort(),
-      [for (final stop in stops) ...stop.photos.map((it) => it.id)]..sort(),
-    );
+    // Those on the front are there to look forward to, but for the cover.
+    final all = [for (final stop in stops) ...stop.photos.map((it) => it.id)];
+    expect(all, containsAll(photosOn(pages.take(1))));
+    expect(photosOn(pages.skip(1))..sort(), all.skip(1).toList()..sort());
     final words = wordsOn(pages);
     for (var i = 0; i < stops.length; i++) {
       expect(words.where((it) => it.startsWith('Note $i.')), hasLength(1));
     }
     for (final page in pages) {
       final whole = (Offset.zero & page.size).inflate(0.01);
-      // The title lies on the cover on purpose.
-      final cover = pages.first == page && page.photos.isNotEmpty
-          ? page.photos.first.box
-          : Rect.zero;
-      final boxes = [
-        for (final box in boxesOn(page))
-          if (box != cover && !cover.overlaps(box)) box.deflate(0.01),
-      ];
+      final boxes = [for (final box in boxesOn(page)) box.deflate(0.01)];
       for (final (index, box) in boxes.indexed) {
         expect(whole.contains(box.topLeft), isTrue);
         expect(whole.contains(box.bottomRight), isTrue);
@@ -204,5 +233,20 @@ void main() {
         }
       }
     }
-  }, tags: 'glados');
+  }
+
+  test('three stops whose words need more than their share of a page', () {
+    checkLayout([3, 1, 3], 33, 1);
+  });
+
+  Glados3(
+    glados.any.listWithLengthInRange(0, 7, glados.any.intInRange(0, 16)),
+    glados.any.intInRange(0, 60),
+    glados.any.doubleInRange(0.4, 3),
+    ExploreConfig(numRuns: 60),
+  ).test(
+    'nothing is lost, doubled, cut off or laid over another',
+    checkLayout,
+    tags: 'glados',
+  );
 }

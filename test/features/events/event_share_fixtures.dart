@@ -89,6 +89,7 @@ EventShareItem shareItem(
   bool isPrivate = false,
   Geolocation? place,
   String time = '16:05',
+  String? caption,
 }) => EventShareItem(
   id: id,
   at: galaTime(16, 5),
@@ -98,6 +99,7 @@ EventShareItem shareItem(
   isNote: isNote,
   isPrivate: isPrivate,
   place: place,
+  caption: caption,
 );
 
 /// Three stops, one private photo, words said, and a note from the day after.

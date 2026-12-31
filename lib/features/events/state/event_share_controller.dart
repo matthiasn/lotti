@@ -18,9 +18,9 @@ final eventPhotoReaderProvider = Provider<EventPhotoReader>(
   (ref) => readEventPhoto,
   name: 'eventPhotoReaderProvider',
 );
-final eventShareFilesProvider = Provider<EventShareFileMaker>(
-  (ref) => eventShareFiles,
-  name: 'eventShareFilesProvider',
+final eventShareFileProvider = Provider<EventShareFileMaker>(
+  (ref) => eventShareFile,
+  name: 'eventShareFileProvider',
 );
 final eventShareHandoverProvider = Provider<EventShareHandover>(
   (ref) => handOverEventShare,
@@ -58,6 +58,10 @@ class EventShareChoiceController extends Notifier<EventShareChoice?> {
 
   void togglePhoto(String id) =>
       change((it) => it.copyWith(photos: _flipped(it.photos, id)));
+
+  /// Whether what is on a photo is said with it.
+  void toggleCaption(String id) =>
+      change((it) => it.copyWith(captions: _flipped(it.captions, id)));
 
   void toggleText(String id) =>
       change((it) => it.copyWith(texts: _flipped(it.texts, id)));
@@ -116,10 +120,6 @@ class EventSharePreview extends ChangeNotifier {
   EventShareFormat _format = EventShareFormat.pdf;
   int get photoCount =>
       _summary?.stops.fold<int>(0, (sum, it) => sum + it.photos.length) ?? 0;
-
-  /// How many photos fewer would fit on one page.
-  int? get photosTooMany => _photosTooMany;
-  int? _photosTooMany;
 
   /// Whether there is a map to be had: not without a connection, unless it was
   /// looked at before.
@@ -213,21 +213,14 @@ class EventSharePreview extends ChangeNotifier {
       return (
         summary: summary,
         pages: eventSummarySlides(summary, credit: labels.credit),
-        photosTooMany: null,
       );
     }
-    final paper = EventSummaryPaper(summary, labels);
-    return (
-      summary: summary,
-      pages: paper.pages,
-      photosTooMany: paper.photosTooMany,
-    );
+    return (summary: summary, pages: EventSummaryPaper(summary, labels).pages);
   }
 
   void _use(_Laid laid, EventShareFormat format) {
     _pages = laid.pages;
     _summary = laid.summary;
-    _photosTooMany = laid.photosTooMany;
     _format = format;
     notifyListeners();
   }
@@ -248,5 +241,4 @@ class EventSharePreview extends ChangeNotifier {
 typedef _Laid = ({
   EventSummary summary,
   List<EventSummaryPage> pages,
-  int? photosTooMany,
 });

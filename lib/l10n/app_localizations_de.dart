@@ -8334,11 +8334,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventShareCredit => 'Erstellt mit Lotti';
 
   @override
-  String eventShareFewerPhotos(int count) {
-    return 'eine Seite mit $count weniger';
-  }
-
-  @override
   String get eventShareNameStop => 'Gib diesem Halt einen Namen';
 
   @override
@@ -8374,7 +8369,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get eventSharePause => 'Pausieren';
+
+  @override
   String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventSharePlay => 'Abspielen';
 
   @override
   String get eventShareReport => 'Dein Bericht';
@@ -8393,17 +8394,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String eventShareSlideNumber(int page, int pages) {
     return 'Bild $page von $pages';
-  }
-
-  @override
-  String eventShareSlides(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Bilder',
-      one: '1 Bild',
-    );
-    return '$_temp0';
   }
 
   @override

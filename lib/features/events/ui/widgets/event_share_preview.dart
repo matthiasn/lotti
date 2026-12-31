@@ -8,6 +8,7 @@ import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/service/event_share_painter.dart';
 import 'package:lotti/features/events/state/event_share_controller.dart';
+import 'package:lotti/features/events/ui/widgets/event_story_view.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_image_widget.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/map/world_outline.dart';
@@ -100,12 +101,18 @@ class EventSharePages extends ConsumerWidget {
       Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
-          builder: (_) => EventSharePageView(
-            pages: preview.pages!,
-            format: preview.format,
-            first: index,
-            draw: draw,
-          ),
+          builder: (_) => switch (preview.format) {
+            EventShareFormat.pdf => EventSharePageView(
+              pages: preview.pages!,
+              first: index,
+              draw: draw,
+            ),
+            EventShareFormat.story => EventStoryView(
+              slides: preview.pages!,
+              first: index,
+              draw: draw,
+            ),
+          },
         ),
       );
 }
@@ -178,14 +185,12 @@ class _PageButton extends StatelessWidget {
 class EventSharePageView extends StatefulWidget {
   const new({
     required this.pages,
-    required this.format,
     required this.first,
     required this.draw,
     super.key,
   });
 
   final List<EventSummaryPage> pages;
-  final EventShareFormat format;
   final int first;
   final Future<ui.Image> Function(EventSummaryPage page) draw;
 
@@ -230,10 +235,8 @@ class _EventSharePageViewState extends State<EventSharePageView> {
                   maxScale: PhotoViewComputedScale.covered * 3,
                   child: Semantics(
                     image: true,
-                    label: _pageLabel(
-                      context,
-                      widget.format,
-                      index,
+                    label: messages.eventSharePageNumber(
+                      index + 1,
                       pages.length,
                     ),
                     child: _DrawnPage(page: pages[index], draw: widget.draw),

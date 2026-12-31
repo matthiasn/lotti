@@ -13530,12 +13530,6 @@ abstract class AppLocalizations {
   /// **'Generated with Lotti'**
   String get eventShareCredit;
 
-  /// Follows the number of photos: it would fit on one page with so many fewer
-  ///
-  /// In en, this message translates to:
-  /// **'one page with {count} fewer'**
-  String eventShareFewerPhotos(int count);
-
   /// Hint in the empty name field of a stop
   ///
   /// In en, this message translates to:
@@ -13578,11 +13572,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 page} other{{count} pages}}'**
   String eventSharePages(int count);
 
+  /// Tooltip of the button that stops the story of an event for a moment.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get eventSharePause;
+
   /// Format of a shared event: a PDF
   ///
   /// In en, this message translates to:
   /// **'PDF'**
   String get eventSharePdf;
+
+  /// Tooltip of the button that plays the story of an event before it is shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get eventSharePlay;
 
   /// Switch that puts the report on the event into what is shared
   ///
@@ -13613,12 +13619,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slide {page} of {pages}'**
   String eventShareSlideNumber(int page, int pages);
-
-  /// How many story images it will be
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 slide} other{{count} slides}}'**
-  String eventShareSlides(int count);
 
   /// Format of a shared event: images of 9 by 16 for the story of a social app
   ///

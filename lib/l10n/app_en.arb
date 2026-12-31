@@ -6254,15 +6254,6 @@
   "@eventShareCredit": {
     "description": "Small line at the foot of what is shared"
   },
-  "eventShareFewerPhotos": "one page with {count} fewer",
-  "@eventShareFewerPhotos": {
-    "description": "Follows the number of photos: it would fit on one page with so many fewer",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "eventShareNameStop": "Name this stop",
   "@eventShareNameStop": {
     "description": "Hint in the empty name field of a stop"
@@ -6315,9 +6306,17 @@
       }
     }
   },
+  "eventSharePause": "Pause",
+  "@eventSharePause": {
+    "description": "Tooltip of the button that stops the story of an event for a moment."
+  },
   "eventSharePdf": "PDF",
   "@eventSharePdf": {
     "description": "Format of a shared event: a PDF"
+  },
+  "eventSharePlay": "Play",
+  "@eventSharePlay": {
+    "description": "Tooltip of the button that plays the story of an event before it is shared."
   },
   "eventShareReport": "Your report",
   "@eventShareReport": {
@@ -6347,15 +6346,6 @@
         "type": "int"
       },
       "pages": {
-        "type": "int"
-      }
-    }
-  },
-  "eventShareSlides": "{count, plural, =1{1 slide} other{{count} slides}}",
-  "@eventShareSlides": {
-    "description": "How many story images it will be",
-    "placeholders": {
-      "count": {
         "type": "int"
       }
     }

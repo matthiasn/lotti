@@ -17,6 +17,7 @@ class EventShareItem {
     required this.timeLabel,
     this.photoPath,
     this.text,
+    this.caption,
     this.isNote = false,
     this.isPrivate = false,
     this.place,
@@ -27,8 +28,12 @@ class EventShareItem {
   final String timeLabel;
   final String? photoPath;
 
-  /// What the user wrote or said. Never what a model saw in a photo.
+  /// What the user wrote or said.
   final String? text;
+
+  /// What a model saw in the photo, in a line. It is in only where the user
+  /// asks for it, photo by photo.
+  final String? caption;
 
   /// Whether the user wrote [text]: said and imported words start unticked.
   final bool isNote;
@@ -112,6 +117,7 @@ List<EventShareStop> eventShareStops({
   required String Function(DateTime at) timeLabel,
   required String Function(JournalImage photo) photoPath,
   required String? Function(JournalAudio recording) said,
+  String? Function(JournalImage photo)? captionOf,
 }) {
   final hasSpan = event.meta.dateTo.isAfter(event.meta.dateFrom);
   final groups = <({List<EventShareItem> items, bool isAfter})>[];
@@ -126,6 +132,7 @@ List<EventShareStop> eventShareStops({
       timeLabel: timeLabel(entity.meta.dateFrom.toLocal()),
       photoPath: entity is JournalImage ? photoPath(entity) : null,
       text: text == null || text.isEmpty ? null : text,
+      caption: entity is JournalImage ? captionOf?.call(entity) : null,
       isNote: entity is JournalEntry || entity is JournalImage,
       isPrivate: entity.meta.private ?? false,
       place: _placeOf(event, entity),
@@ -205,6 +212,7 @@ class EventShareChoice {
   const new({
     this.photos = const {},
     this.texts = const {},
+    this.captions = const {},
     this.names = const {},
     this.hasReport = false,
     this.hasMap = true,
@@ -213,23 +221,33 @@ class EventShareChoice {
     this.format = EventShareFormat.pdf,
   });
 
-  /// What is ticked at the start: one photo of each stop, so that the first
-  /// page is worth sending as it is, and what the user wrote. Nothing private,
-  /// nothing said, nobody's name, and nothing from after the event.
+  /// What is ticked at the start: the cover and one photo of each stop, so that
+  /// the first pages are worth sending as they are, and what the user wrote. Of
+  /// the last stop it is the last one, for that is how it ended. Nothing
+  /// private, nothing said, nobody's name, and nothing from after the event.
   factory opening(EventShareSource source) {
     final during = [
       for (final stop in source.stops)
         if (!stop.isAfterEvent)
           stop.items.where((item) => !item.isPrivate).toList(),
     ];
+    final photos = [
+      for (final items in during)
+        [
+          for (final item in items)
+            if (item.photoPath != null) item.id,
+        ],
+    ].where((photos) => photos.isNotEmpty).toList();
+    final cover =
+        photos.flattened.firstWhereOrNull((id) => id == source.coverId) ??
+        photos.firstOrNull?.first;
     return EventShareChoice(
       photos: {
-        for (final items in during)
-          if (items.where((item) => item.photoPath != null) case final photos
-              when photos.isNotEmpty)
-            (photos.firstWhereOrNull((it) => it.id == source.coverId) ??
-                    photos.first)
-                .id,
+        ?cover,
+        for (final (index, ids) in photos.indexed)
+          if (ids.where((id) => id != cover) case final others
+              when others.isNotEmpty)
+            if (index == photos.length - 1) others.last else others.first,
       },
       texts: {
         for (final item in during.flattened)
@@ -243,6 +261,9 @@ class EventShareChoice {
   final Set<String> photos;
   final Set<String> texts;
 
+  /// The photos that say what is on them, by their ids.
+  final Set<String> captions;
+
   /// What the user calls the stops, by their ids. Lotti does not know the
   /// names of places.
   final Map<String, String> names;
@@ -255,6 +276,7 @@ class EventShareChoice {
   EventShareChoice copyWith({
     Set<String>? photos,
     Set<String>? texts,
+    Set<String>? captions,
     Map<String, String>? names,
     bool? hasReport,
     bool? hasMap,
@@ -264,6 +286,7 @@ class EventShareChoice {
   }) => EventShareChoice(
     photos: photos ?? this.photos,
     texts: texts ?? this.texts,
+    captions: captions ?? this.captions,
     names: names ?? this.names,
     hasReport: hasReport ?? this.hasReport,
     hasMap: hasMap ?? this.hasMap,
@@ -273,28 +296,50 @@ class EventShareChoice {
   );
 }
 
+/// What is ticked of a [stop], by [choice].
+Iterable<EventShareItem> _tickedOf(
+  EventShareStop stop,
+  EventShareChoice choice,
+) => stop.items.where(
+  (item) =>
+      item.photoPath != null && choice.photos.contains(item.id) ||
+      item.text != null && choice.texts.contains(item.id),
+);
+
 /// The numbers of the stops something is ticked of, by their ids. What came
-/// after the event has none.
+/// after the event has none. With a map, neither has what is not on it, for
+/// there it would look as if one had been forgotten.
 Map<String, int> eventStopNumbers(
   Iterable<EventShareStop> stops,
-  EventShareChoice choice,
-) {
-  final numbered = stops.where(
-    (stop) =>
-        !stop.isAfterEvent &&
-        stop.items.any(
-          (item) =>
-              item.photoPath != null && choice.photos.contains(item.id) ||
-              item.text != null && choice.texts.contains(item.id),
-        ),
-  );
+  EventShareChoice choice, {
+  bool canMap = true,
+}) {
+  final isPlaced = {
+    for (final stop in stops)
+      if (!stop.isAfterEvent)
+        if (_tickedOf(stop, choice) case final items when items.isNotEmpty)
+          stop.id: items.any((item) => item.place != null),
+  };
+  final hasMap = canMap && choice.hasMap && isPlaced.values.contains(true);
+  var number = 0;
   return {
-    for (final (index, stop) in numbered.indexed) stop.id: index + 1,
+    for (final MapEntry(key: id, value: isPlaced) in isPlaced.entries)
+      if (!hasMap || isPlaced) id: ++number,
   };
 }
 
-/// A photo in the summary; `aspect` is its width by its height.
-typedef EventSummaryPhoto = ({String id, double aspect});
+/// A photo in the summary.
+@immutable
+class EventSummaryPhoto {
+  const new(this.id, {required this.aspect, this.time = '', this.caption});
+
+  final String id;
+
+  /// Its width by its height.
+  final double aspect;
+  final String time;
+  final String? caption;
+}
 
 /// A stop as it is printed.
 @immutable
@@ -311,7 +356,7 @@ class EventSummaryStop {
 
   final String time;
 
-  /// Null for what was recorded after the event.
+  /// Null for what was recorded after the event or is missing on the map.
   final int? number;
   final String? name;
   final List<String> texts;
@@ -363,14 +408,28 @@ class EventSummary {
     required String Function(String people) withPeople,
     bool canMap = true,
   }) {
-    var number = 0;
+    final numbers = eventStopNumbers(
+      source.stops,
+      // One that cannot be drawn is not in.
+      choice.copyWith(
+        photos: choice.photos.where(aspects.containsKey).toSet(),
+      ),
+      canMap: canMap,
+    );
     final stops = <EventSummaryStop>[];
     for (final stop in source.stops) {
       final photos = [
         for (final item in stop.items)
           if (item.photoPath != null && choice.photos.contains(item.id))
             if (aspects[item.id] case final aspect?)
-              (id: item.id, aspect: aspect),
+              EventSummaryPhoto(
+                item.id,
+                aspect: aspect,
+                time: item.timeLabel,
+                caption: choice.captions.contains(item.id)
+                    ? item.caption
+                    : null,
+              ),
       ];
       final texts = [
         for (final item in stop.items)
@@ -381,15 +440,13 @@ class EventSummary {
       stops.add(
         EventSummaryStop(
           time: stop.timeLabel,
-          number: stop.isAfterEvent ? null : ++number,
+          number: numbers[stop.id],
           name: name == null || name.isEmpty ? null : name,
           texts: texts,
           photos: photos,
-          place: stop.items
+          place: _tickedOf(stop, choice)
               .where(
-                (item) =>
-                    photos.any((photo) => photo.id == item.id) ||
-                    item.text != null && choice.texts.contains(item.id),
+                (item) => item.text != null || aspects.containsKey(item.id),
               )
               .map((item) => item.place)
               .nonNulls
@@ -429,17 +486,6 @@ class EventSummary {
   final bool hasCredit;
 
   bool get isEmpty => stops.isEmpty && report == null;
-
-  EventSummary withStops(List<EventSummaryStop> stops) => EventSummary(
-    title: title,
-    when: when,
-    stops: stops,
-    report: report,
-    cover: cover,
-    coverCropX: coverCropX,
-    hasMap: hasMap,
-    hasCredit: hasCredit,
-  );
 
   /// The stops with a dot on the map.
   List<EventSummaryStop> get placed => [

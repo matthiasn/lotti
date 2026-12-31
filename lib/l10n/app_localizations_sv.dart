@@ -8307,11 +8307,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventShareCredit => 'Skapad med Lotti';
 
   @override
-  String eventShareFewerPhotos(int count) {
-    return 'en sida med $count färre';
-  }
-
-  @override
   String get eventShareNameStop => 'Ge det här stoppet ett namn';
 
   @override
@@ -8347,7 +8342,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get eventSharePause => 'Pausa';
+
+  @override
   String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventSharePlay => 'Spela upp';
 
   @override
   String get eventShareReport => 'Din rapport';
@@ -8366,17 +8367,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String eventShareSlideNumber(int page, int pages) {
     return 'Bild $page av $pages';
-  }
-
-  @override
-  String eventShareSlides(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count bilder',
-      one: '1 bild',
-    );
-    return '$_temp0';
   }
 
   @override

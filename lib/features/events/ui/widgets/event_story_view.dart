@@ -1,0 +1,312 @@
+import 'dart:ui' as ui;
+
+import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
+import 'package:lotti/features/events/logic/event_share_marks.dart';
+import 'package:lotti/features/events/service/event_story_video.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_image_widget.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/video/slide_video.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Plays a story over the whole screen before its video is made: of the same
+/// pictures, moved in the same way.
+class EventStoryView extends StatefulWidget {
+  const new({
+    required this.slides,
+    required this.first,
+    required this.draw,
+    super.key,
+  });
+
+  final List<EventSummaryPage> slides;
+
+  /// The slide it starts with.
+  final int first;
+  final EventPageDrawer draw;
+
+  @override
+  State<EventStoryView> createState() => _EventStoryViewState();
+}
+
+typedef _Layers = ({ui.Image back, ui.Image? words});
+
+class _EventStoryViewState extends State<EventStoryView>
+    with SingleTickerProviderStateMixin {
+  late final List<int> _frames = widget.slides.map(storyFrames).toList();
+
+  /// The frame each slide begins to come in at.
+  late final List<int> _starts = () {
+    var at = 0;
+    return [
+      for (final frames in _frames)
+        (at += frames - videoFade) - frames + videoFade,
+    ];
+  }();
+  late final AnimationController _time = AnimationController(
+    vsync: this,
+    duration: storyLength(widget.slides),
+  );
+  final Map<int, _Layers> _drawn = {};
+  final Set<int> _asked = {};
+  bool _isPlaying = false;
+  bool _hasFailed = false;
+
+  int get _frame => (_time.value * (videoLength(_frames) - 1)).round();
+
+  int _slideAt(int frame) {
+    var slide = 0;
+    while (slide + 1 < _starts.length &&
+        frame >= _starts[slide + 1] + videoFade) {
+      slide++;
+    }
+    return slide;
+  }
+
+  /// Whether what is seen now, and what it goes over to, is drawn.
+  bool get _isReady {
+    final slide = _slideAt(_frame);
+    return _drawn.containsKey(slide) &&
+        (slide + 1 == _frames.length || _drawn.containsKey(slide + 1));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _seek(widget.first);
+    _time
+      ..addListener(_follow)
+      ..addStatusListener((status) {
+        if (status.isCompleted) setState(() => _isPlaying = false);
+      });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Who wants no movement starts it.
+    if (_asked.isEmpty) {
+      _isPlaying = !MediaQuery.disableAnimationsOf(context);
+      _follow();
+    }
+  }
+
+  @override
+  void dispose() {
+    _time.dispose();
+    _drawn.values.forEach(_forget);
+    super.dispose();
+  }
+
+  void _forget(_Layers layers) {
+    layers.back.dispose();
+    layers.words?.dispose();
+  }
+
+  void _seek(int slide) {
+    // Where it is all there is to see.
+    final frame = slide == 0 ? 0 : _starts[slide] + videoFade;
+    _time.value = frame / (videoLength(_frames) - 1);
+  }
+
+  /// Draws what comes next, forgets what is over, and waits if it has to.
+  void _follow() {
+    final slide = _slideAt(_frame);
+    for (var i = slide; i < _frames.length && i < slide + 2; i++) {
+      // It shows itself what goes wrong.
+      if (_asked.add(i)) _draw(i).ignore();
+    }
+    for (final i in _drawn.keys.toList()) {
+      if (i >= slide && i < slide + 2) continue;
+      _forget(_drawn.remove(i)!);
+      _asked.remove(i);
+    }
+    if (_isPlaying && _isReady) {
+      if (!_time.isAnimating) _time.forward();
+    } else if (_time.isAnimating) {
+      _time.stop();
+      setState(() {});
+    }
+  }
+
+  Future<void> _draw(int slide) async {
+    final page = widget.slides[slide];
+    try {
+      final back = await widget.draw(page.back);
+      final front = page.front;
+      final words = front == null ? null : await widget.draw(front);
+      final layers = (back: back, words: words);
+      if (!mounted || !_asked.contains(slide) || _drawn.containsKey(slide)) {
+        return _forget(layers);
+      }
+      setState(() => _drawn[slide] = layers);
+      _follow();
+    } on Object {
+      if (mounted) setState(() => _hasFailed = true);
+    }
+  }
+
+  void _toggle() {
+    if (!_isPlaying && _time.isCompleted) _seek(0);
+    setState(() => _isPlaying = !_isPlaying);
+    _follow();
+  }
+
+  void _go(int by) {
+    _seek((_slideAt(_frame) + by).clamp(0, _frames.length - 1));
+    // Setting the time stops it.
+    _follow();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    return Scaffold(
+      backgroundColor: PhotoScrim.color,
+      body: Stack(
+        children: [
+          Center(
+            child: AspectRatio(
+              aspectRatio: eventSlideSize.aspectRatio,
+              child: AnimatedBuilder(
+                animation: _time,
+                builder: (context, _) {
+                  final slide = _slideAt(_frame);
+                  return Semantics(
+                    image: true,
+                    label: messages.eventShareSlideNumber(
+                      slide + 1,
+                      _frames.length,
+                    ),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      excludeFromSemantics: true,
+                      onTap: _toggle,
+                      child: _hasFailed
+                          ? const Icon(LottiIcons.imageBroken)
+                          : _isReady
+                          ? CustomPaint(
+                              size: Size.infinite,
+                              painter: _StoryPainter(
+                                now: _shown(slide),
+                                next: slide + 1 < _frames.length
+                                    ? _shown(slide + 1)
+                                    : null,
+                                fade:
+                                    _frame -
+                                    (_starts[slide] +
+                                        _frames[slide] -
+                                        videoFade),
+                              ),
+                            )
+                          : const Center(child: DesignSystemSpinner()),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.all(tokens.spacing.step3),
+              child: Row(
+                spacing: tokens.spacing.step2,
+                children: [
+                  ImageViewerIconButton(
+                    tooltip: messages.imageViewerPreviousTooltip,
+                    icon: LottiIcons.chevronLeft,
+                    onPressed: () => _go(-1),
+                  ),
+                  ImageViewerIconButton(
+                    tooltip: _isPlaying
+                        ? messages.eventSharePause
+                        : messages.eventSharePlay,
+                    icon: _isPlaying ? LottiIcons.pause : LottiIcons.play,
+                    onPressed: _toggle,
+                  ),
+                  ImageViewerIconButton(
+                    tooltip: messages.imageViewerNextTooltip,
+                    icon: LottiIcons.chevronRight,
+                    onPressed: () => _go(1),
+                  ),
+                  const Spacer(),
+                  ImageViewerIconButton(
+                    tooltip: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    icon: LottiIcons.close,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  _Shown _shown(int slide) {
+    final layers = _drawn[slide]!;
+    final page = widget.slides[slide];
+    final spare = (page.spare * eventSlideScale).round();
+    final moved = videoOffset(
+      _frame - _starts[slide],
+      _frames[slide],
+      spare,
+    );
+    return (
+      layers: layers,
+      offset: page.isLeftwards ? spare - moved : moved,
+    );
+  }
+}
+
+typedef _Shown = ({_Layers layers, int offset});
+
+class _StoryPainter extends CustomPainter {
+  const new({required this.now, required this.next, required this.fade});
+
+  final _Shown now;
+  final _Shown? next;
+
+  /// How many frames it has been going over into the next one, less than none
+  /// before.
+  final int fade;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..clipRect(Offset.zero & size)
+      ..scale(size.width / (eventSlideSize.width * eventSlideScale));
+    _back(canvas, now, 1);
+    final next = this.next;
+    if (next == null || fade < 0) return _words(canvas, now, 1);
+    final share = videoShare(fade);
+    final (:leaving, :coming) = videoWords(share);
+    _back(canvas, next, share);
+    _words(canvas, now, leaving);
+    _words(canvas, next, coming);
+  }
+
+  void _back(Canvas canvas, _Shown slide, double strength) => canvas.drawImage(
+    slide.layers.back,
+    Offset(-slide.offset.toDouble(), 0),
+    _paint(strength),
+  );
+
+  void _words(Canvas canvas, _Shown slide, double strength) {
+    if (slide.layers.words case final words?) {
+      canvas.drawImage(words, Offset.zero, _paint(strength));
+    }
+  }
+
+  static Paint _paint(double strength) => Paint()
+    ..filterQuality = FilterQuality.medium
+    ..color = PhotoScrim.color.withValues(alpha: strength);
+
+  @override
+  bool shouldRepaint(_StoryPainter old) => true;
+}

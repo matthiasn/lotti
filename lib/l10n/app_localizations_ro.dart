@@ -8445,11 +8445,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventShareCredit => 'Creat cu Lotti';
 
   @override
-  String eventShareFewerPhotos(int count) {
-    return 'o pagină cu $count mai puține';
-  }
-
-  @override
   String get eventShareNameStop => 'Denumiți această oprire';
 
   @override
@@ -8486,7 +8481,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get eventSharePause => 'Pauză';
+
+  @override
   String get eventSharePdf => 'PDF';
+
+  @override
+  String get eventSharePlay => 'Redați';
 
   @override
   String get eventShareReport => 'Raportul dvs.';
@@ -8505,18 +8506,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String eventShareSlideNumber(int page, int pages) {
     return 'Imaginea $page din $pages';
-  }
-
-  @override
-  String eventShareSlides(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de imagini',
-      few: '$count imagini',
-      one: '1 imagine',
-    );
-    return '$_temp0';
   }
 
   @override

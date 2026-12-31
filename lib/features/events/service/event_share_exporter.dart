@@ -12,6 +12,7 @@ import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/logic/pictures_to_pdf.dart';
 import 'package:lotti/features/events/service/event_share_painter.dart';
+import 'package:lotti/features/events/service/event_story_video.dart';
 import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/services/share_service.dart';
 import 'package:lotti/utils/platform.dart';
@@ -44,10 +45,8 @@ Future<ui.Image?> readEventPhoto(String path, int longest) async {
   }
 }
 
-/// How wide a page is as a picture: A4 at 300 dots to an inch, and what story
-/// apps ask for.
+/// How wide a page is as a picture: A4 at 300 dots to an inch.
 const _paperWidth = 2480;
-const _slideWidth = 1080;
 
 /// Draws a page as large as it is shared, which is also what is shown when the
 /// user looks at it closely.
@@ -61,10 +60,11 @@ Future<ui.Image> drawEventPage(
   required WorldOutline? outline,
   EventPhotoReader read = readEventPhoto,
 }) async {
-  final width = page.size == eventSlideSize ? _slideWidth : _paperWidth;
-  final scale = width / page.size.width;
+  final scale = page.size.height == eventSlideSize.height
+      ? eventSlideScale
+      : _paperWidth / page.size.width;
   final size = Size(
-    width.toDouble(),
+    (page.size.width * scale).roundToDouble(),
     (page.size.height * scale).roundToDouble(),
   );
   final photos = <String, ui.Image>{};
@@ -115,46 +115,54 @@ Future<Uint8List> _jpegOf(ui.Image image) async {
 /// One file to hand over.
 typedef EventShareFile = ({String name, Uint8List bytes});
 
-typedef EventShareFileMaker = Future<List<EventShareFile>> Function(
+typedef EventShareFileMaker = Future<EventShareFile?> Function(
   List<EventSummaryPage> pages, {
   required EventShareFormat format,
   required String title,
-  required Future<ui.Image> Function(EventSummaryPage page) draw,
+  required EventPageDrawer draw,
+  void Function(double done)? onProgress,
+  bool Function()? isCancelled,
 });
 
-/// The files that [pages] become: one PDF, or a picture for each slide.
-Future<List<EventShareFile>> eventShareFiles(
+/// The file that [pages] become: a PDF, or a video of the slides. Null once
+/// [isCancelled] says that nobody wants it any more.
+Future<EventShareFile?> eventShareFile(
   List<EventSummaryPage> pages, {
   required EventShareFormat format,
   required String title,
-  required Future<ui.Image> Function(EventSummaryPage page) draw,
+  required EventPageDrawer draw,
+  void Function(double done)? onProgress,
+  bool Function()? isCancelled,
 }) async {
   final name = eventShareFileName(title);
+  if (format == EventShareFormat.story) {
+    final video = await eventStoryVideo(
+      pages,
+      draw: draw,
+      onProgress: onProgress,
+      isCancelled: isCancelled,
+    );
+    return video == null ? null : (name: '$name.mp4', bytes: video);
+  }
   final jpegs = <Uint8List>[];
   var size = Size.zero;
   // One at a time: a page is some 35 MB until it is a JPEG.
   for (final page in pages) {
+    if (isCancelled?.call() ?? false) return null;
     final image = await draw(page);
     size = Size(image.width.toDouble(), image.height.toDouble());
     jpegs.add(await _jpegOf(image));
+    onProgress?.call(jpegs.length / pages.length);
   }
-  return switch (format) {
-    EventShareFormat.pdf => [
-      (
-        name: '$name.pdf',
-        bytes: picturesToPdf(
-          jpegs,
-          width: size.width.toInt(),
-          height: size.height.toInt(),
-          title: title,
-        ),
-      ),
-    ],
-    EventShareFormat.story => [
-      for (final (index, jpeg) in jpegs.indexed)
-        (name: '$name ${index + 1}.jpg', bytes: jpeg),
-    ],
-  };
+  return (
+    name: '$name.pdf',
+    bytes: picturesToPdf(
+      jpegs,
+      width: size.width.toInt(),
+      height: size.height.toInt(),
+      title: title,
+    ),
+  );
 }
 
 /// [title] as every system takes it for the name of a file.
@@ -167,27 +175,25 @@ String eventShareFileName(String title) {
   return short.isEmpty ? 'Lotti' : short;
 }
 
-/// What came of handing files over: `name` is the file or the folder they were
-/// saved to, null where the system's share sheet took over.
+/// What came of handing a file over: `name` is the one it was saved under, null
+/// where the system's share sheet took over.
 typedef EventShareOutcome = ({bool isDone, String? name});
 
-/// Hands the files over: by the share sheet on a phone, [origin] being the
-/// button it comes from, and by a save dialog on a computer.
+/// Hands a file over: by the share sheet on a phone, [origin] being the button
+/// it comes from, and by a save dialog on a computer.
 typedef EventShareHandover = Future<EventShareOutcome> Function(
-  List<EventShareFile> files, {
+  EventShareFile file, {
   Rect? origin,
 });
 
-const EventShareOutcome _notDone = (isDone: false, name: null);
-
 EventShareHandover get handOverEventShare =>
-    isMobile ? shareEventFiles : saveEventFiles;
+    isMobile ? shareEventFile : saveEventFile;
 
-/// Share sheets take files by their paths, so they are written to a folder of
-/// their own. It is emptied before the next ones and not after, because the
-/// app they go to may still be reading.
-Future<EventShareOutcome> shareEventFiles(
-  List<EventShareFile> files, {
+/// Share sheets take a file by its path, so it is written to a folder of its
+/// own. That is emptied before the next one and not after, because the app it
+/// goes to may still be reading.
+Future<EventShareOutcome> shareEventFile(
+  EventShareFile file, {
   Rect? origin,
 }) async {
   final folder = Directory(
@@ -195,53 +201,27 @@ Future<EventShareOutcome> shareEventFiles(
   );
   if (folder.existsSync()) await folder.delete(recursive: true);
   await folder.create(recursive: true);
-  final paths = <String>[];
-  for (final (:name, :bytes) in files) {
-    final file = File(p.join(folder.path, name));
-    await file.writeAsBytes(bytes, flush: true);
-    paths.add(file.path);
-  }
+  final path = p.join(folder.path, file.name);
+  await File(path).writeAsBytes(file.bytes, flush: true);
   final isShared = await ShareService.instance.shareFiles(
-    paths,
+    [path],
     origin: origin,
   );
   return (isDone: isShared, name: null);
 }
 
-Future<EventShareOutcome> saveEventFiles(
-  List<EventShareFile> files, {
+Future<EventShareOutcome> saveEventFile(
+  EventShareFile file, {
   Rect? origin,
 }) async {
-  if (files case [final file]) {
-    final extension = p.extension(file.name).substring(1);
-    final location = await getSaveLocation(
-      suggestedName: file.name,
-      acceptedTypeGroups: [
-        XTypeGroup(label: extension.toUpperCase(), extensions: [extension]),
-      ],
-    );
-    if (location == null) return _notDone;
-    await File(location.path).writeAsBytes(file.bytes, flush: true);
-    return (isDone: true, name: p.basename(location.path));
-  }
-  final folder = await getDirectoryPath();
-  if (folder == null) return _notDone;
-  for (final (:name, :bytes) in files) {
-    await _freeFile(folder, name).writeAsBytes(bytes, flush: true);
-  }
-  return (isDone: true, name: p.basename(folder));
-}
-
-/// The user picked the folder and not the names, so nothing in it is replaced.
-File _freeFile(String folder, String name) {
-  var file = File(p.join(folder, name));
-  for (var i = 2; file.existsSync(); i++) {
-    file = File(
-      p.join(
-        folder,
-        '${p.basenameWithoutExtension(name)} ($i)${p.extension(name)}',
-      ),
-    );
-  }
-  return file;
+  final extension = p.extension(file.name).substring(1);
+  final location = await getSaveLocation(
+    suggestedName: file.name,
+    acceptedTypeGroups: [
+      XTypeGroup(label: extension.toUpperCase(), extensions: [extension]),
+    ],
+  );
+  if (location == null) return (isDone: false, name: null);
+  await File(location.path).writeAsBytes(file.bytes, flush: true);
+  return (isDone: true, name: p.basename(location.path));
 }

@@ -3,9 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_preview.dart';
+import 'package:lotti/features/events/ui/widgets/event_story_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -21,19 +21,25 @@ void main() {
     final semantics = tester.ensureSemantics();
     final bench = EventShareBench(tester);
     await bench.open();
-    await bench.tap(find.text('Story').last);
 
-    final second = find.bySemanticsLabel(RegExp(r'^Slide 2 of \d+$'));
-    await bench.tap(second);
-
-    final view = tester.widget<EventSharePageView>(
-      find.byType(EventSharePageView),
+    await bench.tap(find.bySemanticsLabel(RegExp(r'^Page 2 of \d+$')));
+    expect(
+      tester.widget<EventSharePageView>(find.byType(EventSharePageView)).first,
+      1,
     );
-    expect(view.first, 1);
-    expect(view.format, EventShareFormat.story);
     await tester.tap(find.byTooltip('Close').last);
     await bench.settle();
     expect(find.byType(EventSharePageView), findsNothing);
+
+    await bench.tap(find.text('Story').last);
+    await bench.tap(find.bySemanticsLabel(RegExp(r'^Slide 2 of \d+$')));
+    expect(
+      tester.widget<EventStoryView>(find.byType(EventStoryView)).first,
+      1,
+    );
+    await tester.tap(find.byTooltip('Close').last);
+    await bench.settle();
+    expect(find.byType(EventStoryView), findsNothing);
     semantics.dispose();
   });
 
@@ -55,7 +61,6 @@ void main() {
         makeTestableWidget2(
           EventSharePageView(
             pages: pages,
-            format: EventShareFormat.pdf,
             first: 0,
             draw:
                 draw ??

@@ -6,8 +6,8 @@ import 'package:lotti/features/design_system/theme/photo_chrome_tokens.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 
-/// Lays an [EventSummary] out as slides of 9 by 16: the cover, the map, the
-/// report, and then each stop.
+/// Lays an [EventSummary] out as the slides of a video of 9 by 16: the cover,
+/// the map, the report, and then each stop, a photo at a time.
 List<EventSummaryPage> eventSummarySlides(
   EventSummary summary, {
   required String credit,
@@ -21,6 +21,22 @@ class _Slides {
   final _words = EventSummaryWords(dsTokensDark);
 
   static final Rect _whole = Offset.zero & eventSlideSize;
+
+  /// A photo moves past by at most this many times the width of a slide. What is
+  /// still wider is cut.
+  static const _mostSpare = 2.0;
+
+  /// By so much of its width a photo moves in a second, unless there are so many
+  /// that nobody would watch to the end.
+  static const _speed = 0.28;
+  static const _photoSeconds = 50.0;
+  static const double _least = 2.6;
+  static const double _most = 5;
+
+  late final double _longest =
+      (_photoSeconds /
+              math.max(1, summary.stops.expand((it) => it.photos).length))
+          .clamp(_least, _most);
 
   /// More stops than this are not listed under the map.
   static const _mostNames = 10;
@@ -48,23 +64,53 @@ class _Slides {
     for (final stop in summary.stops) ..._stop(stop),
   ];
 
-  EventSummaryPage _slide(List<EventSummaryMark> marks) => EventSummaryPage(
-    size: eventSlideSize,
-    ground: TunnelSceneHues.space,
-    marks: [
-      ...marks,
-      if (summary.hasCredit)
-        WordsMark(
-          _words(
-            credit,
-            _tokens.typography.styles.others.caption.copyWith(
-              color: _tokens.colors.text.mediumEmphasis,
+  var _isLeftwards = true;
+
+  /// A slide that is up long enough for its [photo] to move past and for
+  /// [toRead] to be read.
+  EventSummaryPage _slide(
+    List<EventSummaryMark> marks, {
+    EventSummaryPhoto? photo,
+    String toRead = '',
+    double least = _least,
+  }) {
+    final Size(:width, :height) = eventSlideSize;
+    final spare = photo == null
+        ? 0.0
+        : _even((height * photo.aspect - width).clamp(0, width * _mostSpare));
+    if (spare > 0) _isLeftwards = !_isLeftwards;
+    final words = _word.allMatches(toRead).length;
+    return EventSummaryPage(
+      size: eventSlideSize,
+      ground: TunnelSceneHues.space,
+      spare: spare,
+      isLeftwards: spare > 0 && _isLeftwards,
+      seconds: [
+        least,
+        math.min(_longest, spare / width / _speed + 0.8),
+        math.min(12, words / 3.5 + 1),
+      ].reduce(math.max).toDouble(),
+      marks: [
+        ...marks,
+        if (summary.hasCredit)
+          WordsMark(
+            _words(
+              credit,
+              _tokens.typography.styles.others.caption.copyWith(
+                color: _tokens.colors.text.mediumEmphasis,
+              ),
             ),
+            Offset(_spacing.step6, _bottom + _spacing.step3),
           ),
-          Offset(_spacing.step6, _bottom + _spacing.step3),
-        ),
-    ],
-  );
+      ],
+    );
+  }
+
+  static final RegExp _word = RegExp(r'\S+');
+
+  /// The encoder moves by two pixels at a time, of which there are three to a
+  /// unit.
+  static double _even(double units) => (units * 1.5).floor() / 1.5;
 
   PhotoMark _full(EventSummaryPhoto photo) => PhotoMark(
     photo.id,
@@ -98,15 +144,19 @@ class _Slides {
     final title = _words(summary.title, style, width: _width, maxLines: 6);
     final when = _words(summary.when, _small, width: _width, maxLines: 4);
     final whenTop = _bottom - when.height;
-    return _slide([
-      if (summary.cover case final cover?) _full(cover),
-      ShadeMark(_whole, _overPhoto),
-      WordsMark(
-        title,
-        Offset(_spacing.step6, whenTop - _spacing.step3 - title.height),
-      ),
-      WordsMark(when, Offset(_spacing.step6, whenTop)),
-    ]);
+    return _slide(
+      [
+        if (summary.cover case final cover?) _full(cover),
+        ShadeMark(_whole, _overPhoto),
+        WordsMark(
+          title,
+          Offset(_spacing.step6, whenTop - _spacing.step3 - title.height),
+        ),
+        WordsMark(when, Offset(_spacing.step6, whenTop)),
+      ],
+      photo: summary.cover,
+      least: 3.4,
+    );
   }
 
   EventSummaryPage _map() {
@@ -150,7 +200,7 @@ class _Slides {
         ),
         _beside(stop.name ?? stop.time, top + index * row),
       ],
-    ]);
+    ], least: 4);
   }
 
   WordsMark _beside(String name, double top) {
@@ -194,7 +244,7 @@ class _Slides {
           (part) => _slide([
             ..._dimmed(behind),
             ..._stack([(part, style, 0)]),
-          ]),
+          ], toRead: part),
         );
   }
 
@@ -203,14 +253,6 @@ class _Slides {
       for (final photo in stop.photos)
         if (photo.id != summary.cover?.id) photo,
     ];
-    // Three to a slide, but never one that is left alone.
-    final sets = <List<EventSummaryPhoto>>[];
-    for (var i = 0; i < photos.length;) {
-      final left = photos.length - i;
-      final count = left == 4 ? 2 : math.min(3, left);
-      sets.add(photos.sublist(i, i + count));
-      i += count;
-    }
     final texts = stop.texts.isEmpty
         ? const <String>[]
         : _words.parts(
@@ -219,41 +261,29 @@ class _Slides {
             width: _width,
             height: _mostWords,
           );
-    for (var i = 0; i < math.max(sets.length, texts.length); i++) {
-      yield _slide([
-        if (i < sets.length) ...[
-          ..._photos(sets[i]),
-          ShadeMark(_whole, _overPhoto),
-        ] else
-          ..._dimmed(photos.lastOrNull ?? summary.cover),
-        ..._stack([
-          (stop.name ?? stop.time, _heading, 0),
-          if (stop.name != null) (stop.time, _small, 0),
-          if (i < texts.length) (texts[i], _body, _spacing.step3),
-        ]),
-      ]);
+    for (var i = 0; i < math.max(photos.length, texts.length); i++) {
+      final photo = i < photos.length ? photos[i] : null;
+      final time = photo == null || photo.time.isEmpty ? stop.time : photo.time;
+      final text = i < texts.length ? texts[i] : null;
+      yield _slide(
+        [
+          if (photo != null) ...[
+            _full(photo),
+            ShadeMark(_whole, _overPhoto),
+          ] else
+            ..._dimmed(photos.lastOrNull ?? summary.cover),
+          ..._stack([
+            (stop.name ?? time, _heading, 0),
+            if (stop.name != null) (time, _small, 0),
+            if (text != null) (text, _body, _spacing.step3),
+            if (photo?.caption case final caption?)
+              (caption, _small, _spacing.step3),
+          ]),
+        ],
+        photo: photo,
+        toRead: '${text ?? ''} ${photo?.caption ?? ''}',
+      );
     }
-  }
-
-  List<EventSummaryMark> _photos(List<EventSummaryPhoto> photos) {
-    if (photos case [final photo]) return [_full(photo)];
-    final gap = _spacing.step2;
-    final Size(:width, :height) = eventSlideSize;
-    final upper = photos.length == 2 ? (height - gap) / 2 : height * 0.59;
-    final lower = Rect.fromLTRB(0, upper + gap, width, height);
-    final half = (width - gap) / 2;
-    return [
-      PhotoMark(photos.first.id, Rect.fromLTWH(0, 0, width, upper)),
-      if (photos.length == 2)
-        PhotoMark(photos.last.id, lower)
-      else ...[
-        PhotoMark(photos[1].id, lower.topLeft & Size(half, lower.height)),
-        PhotoMark(
-          photos.last.id,
-          Offset(half + gap, lower.top) & Size(half, lower.height),
-        ),
-      ],
-    ];
   }
 
   static final Gradient _overPhoto = _shade(const [

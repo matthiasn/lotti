@@ -73,6 +73,10 @@ class EventShareSwitches extends ConsumerWidget {
   }
 }
 
+/// How large a photo is that can be ticked. Decoded for that once, it serves for
+/// its description too.
+const double _tile = 104;
+
 /// One stop: its name, its photos and its words, each to be ticked.
 class EventShareStopSection extends ConsumerWidget {
   const new({
@@ -172,6 +176,16 @@ class EventShareStopSection extends ConsumerWidget {
               },
             ),
           ),
+        for (final photo in photos)
+          if (photo.caption case final caption?
+              when choice.photos.contains(photo.id))
+            _Words(
+              text: caption,
+              photo: photo,
+              isPrivate: false,
+              isChosen: choice.captions.contains(photo.id),
+              onTap: () => controller.toggleCaption(photo.id),
+            ),
         for (final item in stop.items)
           if (item.text case final text?)
             _Words(
@@ -183,8 +197,6 @@ class EventShareStopSection extends ConsumerWidget {
       ],
     );
   }
-
-  static const double _tile = 104;
 }
 
 /// The number a stop has on the map and over its photos.
@@ -282,17 +294,19 @@ class _StopNameState extends State<_StopName> {
   }
 }
 
-/// What the user wrote or said. All of it is there to read, because all of it
-/// is shared.
+/// What the user wrote or said, or what is on a [photo]. All of it is there to
+/// read, because all of it is shared.
 class _Words extends StatelessWidget {
   const new({
     required this.text,
     required this.isPrivate,
     required this.isChosen,
     required this.onTap,
+    this.photo,
   });
 
   final String text;
+  final EventShareItem? photo;
   final bool isPrivate;
   final bool isChosen;
   final VoidCallback onTap;
@@ -305,7 +319,11 @@ class _Words extends StatelessWidget {
     return Semantics(
       container: true,
       checked: isChosen,
-      label: [if (isPrivate) context.messages.privateLabel, text].join(', '),
+      label: [
+        if (photo != null) context.messages.eventsTimelinePhoto,
+        if (isPrivate) context.messages.privateLabel,
+        text,
+      ].join(', '),
       onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
@@ -327,6 +345,21 @@ class _Words extends StatelessWidget {
                   ),
                 ),
               ),
+              if (photo?.photoPath case final path?)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(tokens.radii.xs),
+                  child: Image(
+                    image: cappedFileImage(
+                      path,
+                      size: _tile * 1.5,
+                      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                    ),
+                    width: tokens.spacing.step9,
+                    height: tokens.spacing.step9,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

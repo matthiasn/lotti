@@ -11,14 +11,60 @@ const Size eventSlideSize = Size(360, 640);
 /// A page or a slide of a shared event: its marks, painted in order.
 @immutable
 class EventSummaryPage {
-  const new({required this.size, required this.ground, required this.marks});
+  const new({
+    required this.size,
+    required this.ground,
+    required this.marks,
+    this.seconds = 0,
+    this.spare = 0,
+    this.isLeftwards = false,
+  });
 
   final Size size;
   final Color ground;
   final List<EventSummaryMark> marks;
 
+  /// How long a slide is shown.
+  final double seconds;
+
+  /// How much wider than a slide its photo is: it moves past by that much, for
+  /// all of it to be seen, and [isLeftwards] says from which side.
+  final double spare;
+  final bool isLeftwards;
+
   Iterable<PhotoMark> get photos => marks.whereType<PhotoMark>();
   Iterable<MapMark> get maps => marks.whereType<MapMark>();
+
+  /// What moves of a slide, at its whole width. Without [spare] that is all of
+  /// it, standing still.
+  EventSummaryPage get back => spare == 0
+      ? this
+      : EventSummaryPage(
+          size: Size(size.width + spare, size.height),
+          ground: ground,
+          marks: [
+            for (final mark in marks)
+              if (mark case PhotoMark(:final id, :final box))
+                PhotoMark(id, _wider(box))
+              else if (mark case ShadeMark(:final box, :final gradient))
+                ShadeMark(_wider(box), gradient),
+          ],
+        );
+
+  Rect _wider(Rect box) =>
+      Rect.fromLTRB(box.left, box.top, box.right + spare, box.bottom);
+
+  /// What stands still over it.
+  EventSummaryPage? get front => spare == 0
+      ? null
+      : EventSummaryPage(
+          size: size,
+          ground: ground.withValues(alpha: 0),
+          marks: [
+            for (final mark in marks)
+              if (mark is! PhotoMark && mark is! ShadeMark) mark,
+          ],
+        );
 }
 
 sealed class EventSummaryMark {
@@ -190,7 +236,8 @@ class EventSummaryWords {
 const _closest = 8e6;
 
 /// The map of the [placed] stops in a [box], with their numbers, and in the corner
-/// at [credit] who it is from. The lowest [low] of it stay clear.
+/// at [credit] who it is from. The lowest [low] of it stay clear. With [hasNames]
+/// the names of the stops are there instead of those of the streets.
 List<EventSummaryMark> eventSummaryMap(
   List<EventSummaryStop> placed, {
   required Rect box,
@@ -200,6 +247,7 @@ List<EventSummaryMark> eventSummaryMap(
   double low = 0,
   Alignment credit = Alignment.bottomRight,
   EdgeInsets creditInset = EdgeInsets.zero,
+  bool hasNames = false,
 }) {
   final DsTokens(:colors, :spacing, :typography) = words.tokens;
   final spots = placesOnMap([
@@ -249,6 +297,10 @@ List<EventSummaryMark> eventSummaryMap(
         colors.interactive.enabled,
       ),
   ];
+  final names = <WordsMark>[
+    if (hasNames)
+      ..._namesOnMap(placed, numbers, dots, trail, box, creditBox, words),
+  ];
   return [
     MapMark(
       box: box,
@@ -257,15 +309,95 @@ List<EventSummaryMark> eventSummaryMap(
       brightness: brightness,
       radius: radius,
       taken: [
+        if (names.isNotEmpty) box,
         creditBox,
         if (low > 0)
           Rect.fromLTRB(box.left, box.bottom - low, box.right, box.bottom),
         for (final dot in dots) dot.box.inflate(spacing.step1),
       ],
     ),
+    ...names,
     ...dots,
     WordsMark(by, creditBox.topLeft),
   ];
+}
+
+/// What the stops at the [dots] are called, each on the side of its dot where
+/// the way does not run through it.
+Iterable<WordsMark> _namesOnMap(
+  List<EventSummaryStop> placed,
+  Map<Offset, List<int>> numbers,
+  List<NumberMark> dots,
+  List<Offset> trail,
+  Rect box,
+  Rect creditBox,
+  EventSummaryWords words,
+) sync* {
+  final DsTokens(:colors, :spacing, :typography) = words.tokens;
+  final way = [
+    for (final (before, at) in trail.skip(1).indexed)
+      for (var i = 0; i <= 40; i++) onWayOf(trail[before], at, i / 40),
+  ];
+  final taken = [creditBox, for (final dot in dots) dot.box];
+  for (final dot in dots) {
+    final called = [
+      for (final EventSummaryStop(:number, :name) in placed)
+        if (numbers[dot.centre]!.contains(number)) ?name,
+    ].join(', ');
+    if (called.isEmpty) continue;
+    final name = words(
+      called,
+      typography.styles.body.bodySmall.copyWith(
+        color: colors.text.highEmphasis,
+        fontWeight: typography.weight.semiBold,
+        // Off the streets.
+        shadows: [
+          for (var i = 0; i < 4; i++)
+            Shadow(
+              color: colors.background.level01,
+              blurRadius: spacing.step2,
+            ),
+        ],
+      ),
+      width: box.width / 3,
+      maxLines: 1,
+    );
+    final far = (dot.box.size + Offset(name.width, name.height)) / 2;
+    WordsMark? best;
+    var least = 1 << 30;
+    for (final (x, y) in const [
+      (1, 0),
+      (-1, 0),
+      (0, 1),
+      (0, -1),
+      (1, 1),
+      (-1, 1),
+      (1, -1),
+      (-1, -1),
+    ]) {
+      final mark = WordsMark(
+        name,
+        dot.centre +
+            Offset(
+              x * (far.width + (y == 0 ? spacing.step2 : -spacing.step3)),
+              y * far.height,
+            ) -
+            name.size.center(Offset.zero),
+      );
+      if (box.expandToInclude(mark.box) != box ||
+          taken.any(mark.box.overlaps)) {
+        continue;
+      }
+      final crossed = way.where(mark.box.inflate(1).contains).length;
+      if (crossed < least) {
+        least = crossed;
+        best = mark;
+      }
+    }
+    if (best == null) continue;
+    taken.add(best.box);
+    yield best;
+  }
 }
 
 TextStyle eventSummaryNumberStyle(DsTokens tokens) =>

@@ -35,44 +35,69 @@ void main() {
     }
   });
 
-  test('up to three photos share a slide, and none is left alone', () {
-    List<int> perSlide(int count) => [
-      for (final slide in _slides(
-        _one(
-          EventSummaryStop(
-            time: '16:05',
-            photos: [
-              for (var i = 0; i < count; i++) (id: '$i', aspect: 1.0),
-            ],
-          ),
+  test('each photo has a slide, which moves past as far as it is wide', () {
+    List<EventSummaryPage> slides(double aspect, [int count = 1]) => _slides(
+      _one(
+        EventSummaryStop(
+          time: '16:05',
+          photos: [
+            for (var i = 0; i < count; i++)
+              EventSummaryPhoto('$i', aspect: aspect),
+          ],
         ),
-      ).skip(1))
-        slide.photos.length,
-    ];
+      ),
+    ).skip(1).toList();
 
-    expect(perSlide(1), [1]);
-    expect(perSlide(2), [2]);
-    expect(perSlide(4), [2, 2]);
-    expect(perSlide(7), [3, 2, 2]);
+    expect([for (final it in slides(1, 4)) it.photos.length], [1, 1, 1, 1]);
+    // As high as the slide, and all of its width is seen.
+    final wide = slides(1).single;
+    expect(wide.photos.single.box.height, eventSlideSize.height);
+    expect(
+      wide.photos.single.box.width + wide.spare,
+      closeTo(eventSlideSize.height, 1),
+    );
+    expect(slides(9 / 16).single.spare, 0);
+    // One to the left, the next to the right.
+    expect(
+      {for (final it in slides(1, 2)) it.isLeftwards},
+      {true, false},
+    );
   });
 
-  test('the photos of a slide cover it without lying over each other', () {
-    for (final count in [1, 2, 3]) {
-      final boxes = _slides(
-        _one(
-          EventSummaryStop(
-            photos: [for (var i = 0; i < count; i++) (id: '$i', aspect: 1.0)],
-          ),
+  test('a slide is up long enough to be read, and shorter among many', () {
+    double seconds(String text, [int photos = 1]) => _slides(
+      _one(
+        EventSummaryStop(
+          texts: [text],
+          photos: [
+            for (var i = 0; i < photos; i++)
+              EventSummaryPhoto('$i', aspect: 1.5),
+          ],
         ),
-      ).last.photos.map((it) => it.box).toList();
-      expect(
-        boxes.reduce((a, b) => a.expandToInclude(b)),
-        Offset.zero & eventSlideSize,
-      );
-      for (final (index, box) in boxes.indexed) {
-        expect(boxes.skip(index + 1).any(box.overlaps), isFalse);
-      }
-    }
+      ),
+    )[1].seconds;
+
+    expect(seconds('Loud. ' * 30), greaterThan(seconds('Loud.')));
+    expect(seconds('Loud.', 30), lessThan(seconds('Loud.')));
+  });
+
+  test('what is on a photo stands under what was said', () {
+    final slide = _slides(
+      _one(
+        const EventSummaryStop(
+          name: 'Quay',
+          time: '16:05',
+          texts: ['Late.'],
+          photos: [
+            EventSummaryPhoto('a', aspect: 1, caption: 'Crates on a quay.'),
+          ],
+        ),
+      ),
+    ).last;
+    expect(
+      wordsOn([slide]),
+      containsAllInOrder(['Quay', '16:05', 'Late.', 'Crates on a quay.']),
+    );
   });
 
   test('long words go on over more slides', () {

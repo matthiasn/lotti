@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/progress_bars/design_system_progress_bar.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_options.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_preview.dart';
@@ -27,7 +28,7 @@ void main() {
     final bench = EventShareBench(tester);
     await bench.open();
     expect(find.text('Share summary'), findsOneWidget);
-    expect(find.text('1 page · 3 photos'), findsOneWidget);
+    expect(find.textContaining('pages · 4 photos'), findsOneWidget);
     expect(bench.made, isEmpty);
     expect(bench.origins, isEmpty);
 
@@ -35,7 +36,12 @@ void main() {
 
     expect(bench.made.single.format, EventShareFormat.pdf);
     expect(bench.made.single.title, 'Waddle Launch Gala');
-    expect(bench.made.single.photos, ['quay-1', 'square-2', 'hall-1']);
+    expect(bench.made.single.photos.toSet(), {
+      'quay-1',
+      'quay-2',
+      'square-2',
+      'hall-1',
+    });
     expect(bench.origins.single!.width, greaterThan(100));
     // It has closed and says where the file is.
     expect(find.byType(EventShareSheet), findsNothing);
@@ -46,7 +52,7 @@ void main() {
     final bench = EventShareBench(tester);
     await bench.open();
     await bench.tap(find.text('Story').last);
-    expect(find.textContaining('slides · 3 photos'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^0:\d\d · 4 photos$')), findsOneWidget);
     await bench.tap(_button);
     expect(bench.made.single.format, EventShareFormat.story);
   });
@@ -84,6 +90,12 @@ void main() {
     await bench.open();
     await bench.tap(_button);
     expect(_canShare(tester), isFalse, reason: 'it is busy');
+    expect(
+      tester
+          .widget<DesignSystemProgressBar>(find.byType(DesignSystemProgressBar))
+          .value,
+      0.5,
+    );
 
     bench.hold!.completeError(const FileSystemException('disk full'));
     await bench.settle();
@@ -124,6 +136,7 @@ void main() {
 
     bench.hold!.complete();
     await bench.settle();
+    expect(bench.wasCancelled, isTrue);
     expect(bench.origins, isEmpty);
   });
 

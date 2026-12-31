@@ -146,21 +146,28 @@ void main() {
   group('at the start', () {
     final choice = EventShareChoice.opening(shareSource);
 
-    test('one open photo of each stop is ticked, and the notes', () {
-      expect(choice.photos, {'quay-1', 'square-2', 'hall-1'});
+    test('the cover, an open photo of each stop and the notes are ticked', () {
+      expect(choice.photos, {'quay-1', 'quay-2', 'square-2', 'hall-1'});
       expect(choice.texts, {'quay-note'});
     });
 
-    test('the cover stands in for its stop', () {
+    test('the cover is in, and the last photo of the last stop', () {
       final source = EventShareSource(
         title: '',
         when: '',
         coverId: 'quay-2',
-        stops: shareSource.stops,
+        stops: [
+          shareSource.stops.first,
+          EventShareStop([
+            shareItem('hall-1', photo: true),
+            shareItem('hall-2', photo: true),
+            shareItem('hall-3', photo: true, isPrivate: true),
+          ]),
+        ],
       );
       expect(
         EventShareChoice.opening(source).photos,
-        {'quay-2', 'square-2', 'hall-1'},
+        {'quay-2', 'quay-1', 'hall-2'},
       );
     });
 
@@ -204,6 +211,20 @@ void main() {
       ),
       {'quay-1': 1, 'hall-1': 2},
     );
+  });
+
+  test('with a map a stop that is not on it has no number', () {
+    const choice = EventShareChoice(
+      photos: {'square-2', 'hall-1'},
+      texts: {'quay-note'},
+    );
+    Map<String, int> numbers(EventShareChoice choice, {bool canMap = true}) =>
+        eventStopNumbers(shareSource.stops, choice, canMap: canMap);
+
+    expect(numbers(choice), {'square-1': 1, 'hall-1': 2});
+    const all = {'quay-1': 1, 'square-1': 2, 'hall-1': 3};
+    expect(numbers(choice.copyWith(hasMap: false)), all);
+    expect(numbers(choice, canMap: false), all);
   });
 
   group('the summary', () {
@@ -283,6 +304,32 @@ void main() {
       expect(
         hasMap(const EventShareChoice(photos: photos), canMap: false),
         isFalse,
+      );
+    });
+
+    test('says what is on a photo only where the user asked for it', () {
+      final source = EventShareSource(
+        title: '',
+        when: '',
+        stops: [
+          EventShareStop([
+            shareItem('a', photo: true, caption: 'A crate.'),
+            shareItem('b', photo: true, caption: 'A band.'),
+          ]),
+        ],
+      );
+      List<String?> captions(EventShareChoice choice) => [
+        for (final photo in shareSummary(
+          choice,
+          source: source,
+        ).stops.single.photos)
+          photo.caption,
+      ];
+
+      expect(EventShareChoice.opening(source).captions, isEmpty);
+      expect(
+        captions(const EventShareChoice(photos: {'a', 'b'}, captions: {'b'})),
+        [null, 'A band.'],
       );
     });
 

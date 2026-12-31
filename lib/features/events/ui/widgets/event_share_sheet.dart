@@ -4,12 +4,14 @@ import 'dart:ui' as ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
+import 'package:lotti/features/design_system/components/progress_bars/design_system_progress_bar.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/logic/event_share.dart';
 import 'package:lotti/features/events/logic/event_share_marks.dart';
 import 'package:lotti/features/events/service/event_share_exporter.dart';
+import 'package:lotti/features/events/service/event_story_video.dart';
 import 'package:lotti/features/events/state/event_share_controller.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_options.dart';
 import 'package:lotti/features/events/ui/widgets/event_share_preview.dart';
@@ -87,6 +89,9 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
   final GlobalKey _button = GlobalKey();
   EventSharePreview? _preview;
   bool _isBusy = false;
+
+  /// How much of the file is made.
+  double _done = 0;
   bool _hasFailed = false;
 
   NotifierProvider<EventShareChoiceController, EventShareChoice?> get _choice =>
@@ -161,6 +166,7 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
   Future<void> _share() async {
     setState(() {
       _isBusy = true;
+      _done = 0;
       _hasFailed = false;
     });
     final preview = _preview!;
@@ -168,17 +174,21 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
       // What was ticked last may still be on its way into the pages.
       await preview.settled;
       if (!mounted) return;
-      final files = await ref.read(eventShareFilesProvider)(
+      final file = await ref.read(eventShareFileProvider)(
         preview.pages!,
         format: preview.format,
         title: widget.source.title,
         draw: _draw,
+        onProgress: (done) {
+          if (mounted) setState(() => _done = done);
+        },
+        isCancelled: () => !mounted,
       );
       // Closed in the meantime: it was not meant to go out after all.
-      if (!mounted) return;
+      if (!mounted || file == null) return;
       final box = _button.currentContext?.findRenderObject() as RenderBox?;
       final outcome = await ref.read(eventShareHandoverProvider)(
-        files,
+        file,
         origin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
       );
       if (!mounted) return;
@@ -329,7 +339,11 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
   Widget _list(EventShareChoice choice, {Widget? head}) {
     final tokens = context.designTokens;
     final stops = widget.source.stops;
-    final numbers = eventStopNumbers(stops, choice);
+    final numbers = eventStopNumbers(
+      stops,
+      choice,
+      canMap: _preview!.canMap,
+    );
     final firstAfter = stops.indexWhere((stop) => stop.isAfterEvent);
     return IgnorePointer(
       ignoring: _isBusy,
@@ -417,12 +431,22 @@ class _EventShareSheetState extends ConsumerState<EventShareSheet> {
                   ),
                 ),
               ),
+            if (_isBusy)
+              DesignSystemProgressBar(
+                value: _done,
+                semanticsLabel: messages.eventShareTitle,
+              ),
             button,
           ],
         ),
       ),
     );
   }
+}
+
+String _minutes(Duration length) {
+  final seconds = length.inSeconds;
+  return '${seconds ~/ 60}:${'${seconds % 60}'.padLeft(2, '0')}';
 }
 
 /// How much it comes to.
@@ -436,7 +460,6 @@ class _Status extends StatelessWidget {
     final tokens = context.designTokens;
     final messages = context.messages;
     final pages = preview.pages?.length;
-    final tooMany = preview.photosTooMany;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         tokens.spacing.step5,
@@ -449,11 +472,10 @@ class _Status extends StatelessWidget {
           if (pages != null)
             switch (preview.format) {
               EventShareFormat.pdf => messages.eventSharePages(pages),
-              EventShareFormat.story => messages.eventShareSlides(pages),
+              EventShareFormat.story => _minutes(storyLength(preview.pages!)),
             },
           if (preview.photoCount > 0)
             messages.eventsMetricPhotos(preview.photoCount),
-          if (tooMany != null) messages.eventShareFewerPhotos(tooMany),
         ].join(' · '),
         textAlign: TextAlign.center,
         style: tokens.typography.styles.others.caption.copyWith(
