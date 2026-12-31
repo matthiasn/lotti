@@ -50,9 +50,8 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   *Go through today* is there today while a goal still needs you, until you
   have gone through it once; the Goals tab opens it again.
 - **Briefs the day when asked.** *Briefing* in the Agenda's first card
-  unfolds where the day stands, then each task with its status, the time spent
-  today and in all and its open checklist items, and the goals worth raising
-  at this hour. The first opening writes it, *Update* writes it again at any
+  unfolds where the day stands, then each task in one row that opens it, with
+  the time spent on it today, and the goals worth raising at this hour. The first opening writes it, *Update* writes it again at any
   hour, with the planner profile's model. It is kept with the day, on every
   device. No recording, transcript or note is sent
   ([ADR 0193](../../../docs/adr/0193-the-day-briefing-sends-only-typed-facts.md),

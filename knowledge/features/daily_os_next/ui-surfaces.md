@@ -38,7 +38,7 @@ sources:
     last_modified: 2026-12-30
   - id: day-briefing-task
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_briefing_task.dart
-    title: One task in the briefing, with what can be done about it there
+    title: One task in the briefing, a row that opens it
     last_modified: 2026-12-30
   - id: day-agenda-summary
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_agenda_summary.dart
@@ -343,28 +343,22 @@ Whether it is open is held per day in `dayBriefingControllerProvider`
   one line per task and per goal and an hour per goal, each held to a sentence
   by the tool's descriptions (`agents/service/day_briefing_writer.dart`). What
   stands beside a line is read live (`dayBriefingTaskProvider`).
-- **A few rows, the rest behind a tap.** Tasks and goals are `DayBriefingRow`s
-  (`ui/widgets/day_briefing_row.dart`) on the Agenda's own grid. Folded, a task
+- **One row each, and a task's tap opens the task.** Tasks and goals are
+  `DayBriefingRow`s (`ui/widgets/day_briefing_row.dart`) on the Agenda's own
+  grid. A task (`DayBriefingTaskItem`, `ui/widgets/day_briefing_task.dart`)
   shows its time (or priority, unplanned), name, a high priority, the time spent
   on the day, *Due today* or overdue, and the planner's line, cut after two
-  lines; the one under way carries the Agenda's *Now* mark. Unfolded,
-  `DayBriefingTaskItem` (`ui/widgets/day_briefing_task.dart`) adds its status,
-  the time in all, the budget second and in grey, the checklist items open or
-  ticked that day, which can be ticked there, and what it offers. A goal
-  unfolds to what records it and *Open goal*. Finished tasks and goals wait
-  behind one *N items done* row each. Do not add to the folded row: everything
+  lines; the one under way carries the Agenda's *Now* mark. Its status, budget
+  and checklist are on its page and are not shown a second time here. Back from
+  there returns to the day
+  ([where a task or event returns to](../../architecture/navigation.md#back-returns-to-where-a-task-or-event-was-opened)).
+  A goal's tap unfolds what records it and *Open goal*. Finished tasks and
+  goals wait behind one *N items done* row each. Do not add to a row: everything
   shown at once was a wall of text nobody read.
 - **The list is today's, not the briefing's.** `dayBriefingEntries`
   (`logic/day_briefing_entries.dart`) takes the plan's tasks and those due, so
   a task added since shows without a line. *What's left* leaves out what is
   done.
-- **What it offers.** *Plan at …* takes the next free time
-  (`nextFreeSlot`, `logic/day_free_slot.dart`): an unplanned task gets a block,
-  one whose time has passed is moved; a slot taken since is refused. *Tomorrow* makes the task due tomorrow
-  and frees its time still ahead; the time it was worked on stays. It takes
-  the row away, so the toast's *Undo* runs without the row. Neither is offered
-  on another day, nor *Plan at …* without a plan or for a task without a
-  category.
 - **A goal waits for its hour.** `goalShownFrom` (`logic/day_goal_hours.dart`)
   is the earliest "show from" of the goal's habits open today, which outweighs
   the hour the model gave. Where one of them has none, the model's hour counts,
