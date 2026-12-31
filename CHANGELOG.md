@@ -4,6 +4,64 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.163]
+
+### Added
+
+- **TinyASR speaks 78 languages.** It only wrote down English before. Under
+  *Settings → AI → TinyASR* you can now download the languages you speak,
+  from Afrikaans to Vietnamese, each around 40 MB, and pick one in your
+  inference profile. When you set Lotti up, it starts with the language of
+  your device.
+
+### Changed
+
+- **On a phone, the lists in Daily OS use the full width.** The time stands
+  above each title now and no longer beside it, so titles and summaries need
+  fewer lines, and long titles are no longer cut. With large text the
+  *Briefing* button and the total beside *Time spent today* make room too.
+- **The day page starts with what is on now.** Finished items fold into one
+  row after the open ones, how much is done and *All* / *What's left* stand
+  right above the lists they are about, and *Go through today* is under your
+  goals. On a phone each planned item's length stands beside its time.
+- **The *Briefing* only says what the lists do not.** It is two or three
+  sentences on the day now and no longer repeats every task and goal. Press
+  *Update* to have an older one written again.
+- **The week row follows your finger.** The next week slides in as you swipe,
+  with the day it will land on already marked. Weekdays show their short
+  names, and the chosen day is a rounded rectangle.
+- **On a phone *Agenda*, *Day*, *Activity* and *Map* fill the row,** and stay
+  words at a large text size.
+- **The events list is calmer and shows far more at once.** Every event is
+  now the same compact card, on phones and on desktop: title, date and
+  rating, and one quiet line with its status and category, with a small photo
+  when it has one. Upcoming events within a week also say how soon they are.
+  The year stays at the top while you scroll, and the search field and
+  filters come back as soon as you scroll up a little.
+- **Photo tiles, if you prefer them.** The button at the end of the first
+  heading switches between the compact list and large photo tiles, and Lotti
+  remembers it. Upcoming events now have the same tile as past ones, instead
+  of a banner.
+- **Cancelled events no longer stand among the others.** *3 cancelled* beside
+  *Filters* says how many are left out, and a tap lists them. You can also
+  pick *Cancelled* under *Status* in the filter, or search for one by name.
+  Missed, postponed and rescheduled events are still listed.
+- **The *Filters* button looks the same on every list.** Events, Projects and
+  the Logbook now show the larger one Tasks has, and it grows with enlarged
+  text.
+- **A task's details no longer pile sheets on top of each other.** Status,
+  priority, category, project, due date, estimate, labels, people and goals
+  now slide in as the next page of the task details, with a back button to
+  return. Creating a new label or category from there is a page of the same
+  sheet too.
+
+### Fixed
+
+- **The *Map* tab no longer runs into an error with large text on a phone,**
+  when what stands above the map fills the screen.
+- **A cancelled event looked like any other on a wide window.** The large
+  cards under *Upcoming* showed no status at all.
+
 ## [1.1.162]
 
 ### Added
