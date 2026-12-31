@@ -28,13 +28,12 @@ import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
 import 'package:lotti/features/ai/ui/inference_profile_thinking_level_field.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
-import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -234,19 +233,47 @@ void main() {
     return harness.container;
   }
 
-  DesignSystemChip chip(WidgetTester tester, DocumentSource source) =>
-      tester.widget<DesignSystemChip>(
-        find.byKey(DocumentProposalCardKeys.source(source)),
-      );
+  /// Whether the open settings read [source].
+  bool reads(WidgetTester tester, DocumentSource source) => tester
+      .widget<DesignSystemSelectionRow>(
+        find.byKey(DocumentWritingControlsKeys.source(source)),
+      )
+      .selected;
 
-  /// The skill and model fields, in that order.
-  List<SettingsPickerField> fields(WidgetTester tester) => tester
-      .widgetList<SettingsPickerField>(find.byType(SettingsPickerField))
-      .toList();
+  /// Opens how the document is written, from the card's one row about it.
+  Future<void> openHow(WidgetTester tester) async {
+    await tester.tap(find.byKey(DocumentWritingControlsKeys.row));
+    await tester.pumpAndSettle();
+  }
+
+  /// Back to the card, its settings closed.
+  Future<void> closeHow(WidgetTester tester) async {
+    final controls = find.byType(DocumentWritingControls);
+    if (controls.evaluate().isEmpty) return;
+    Navigator.of(tester.element(controls)).pop();
+    await tester.pumpAndSettle();
+  }
+
+  /// Presses Write it and returns the choices it confirms with.
+  Future<Map<String, Object?>> writeIt(WidgetTester tester) async {
+    await closeHow(tester);
+    await tester.ensureVisible(find.byKey(DocumentProposalCardKeys.write));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(DocumentProposalCardKeys.write));
+    await tester.pumpAndSettle();
+    return verify(
+          () => service.confirmItem(
+            any(),
+            0,
+            choices: captureAny(named: 'choices'),
+          ),
+        ).captured.single
+        as Map<String, Object?>;
+  }
 
   DesignSystemButton generate(WidgetTester tester) =>
       tester.widget<DesignSystemButton>(
-        find.byKey(DocumentProposalCardKeys.generate),
+        find.byKey(DocumentProposalCardKeys.write),
       );
 
   group('Discuss', () {
@@ -328,6 +355,55 @@ void main() {
   });
 
   testWidgets(
+    'on the task it starts in the chat: neither settings nor Write it '
+    'stand on the card, and what is open is said',
+    (tester) async {
+      final base = proposal();
+      final item = base.item.copyWith(
+        args: {
+          ...base.item.args,
+          'openQuestions': ['Who counts the chicks?'],
+        },
+      );
+      await pump(
+        tester,
+        PendingSuggestion(
+          changeSet: base.changeSet.copyWith(items: [item]),
+          itemIndex: 0,
+          item: item,
+          fingerprint: 'fp-doc',
+        ),
+        chat: true,
+      );
+
+      expect(find.text('Suggested'), findsOneWidget);
+      expect(find.text('One question is still open.'), findsOneWidget);
+      expect(find.byKey(DocumentProposalCardKeys.discuss), findsOneWidget);
+      expect(find.byKey(DocumentProposalCardKeys.dismiss), findsOneWidget);
+      expect(find.byKey(DocumentProposalCardKeys.write), findsNothing);
+      expect(find.byKey(DocumentWritingControlsKeys.row), findsNothing);
+    },
+  );
+
+  testWidgets('while it is written the card says by whom, and offers nothing', (
+    tester,
+  ) async {
+    final writing = Completer<ToolExecutionResult>();
+    when(
+      () => service.confirmItem(any(), any(), choices: any(named: 'choices')),
+    ).thenAnswer((_) => writing.future);
+    await pump(tester, proposal());
+
+    await tester.tap(find.byKey(DocumentProposalCardKeys.write));
+    await tester.pump();
+
+    expect(find.textContaining('Writer Pro'), findsOneWidget);
+    expect(find.byType(DesignSystemButton), findsNothing);
+    writing.complete(const ToolExecutionResult(success: true, output: 'ok'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets(
     "a proposal that stores no profile, as a chat's, is written on the "
     "task's profile the card shows, not the device's default",
     (tester) async {
@@ -336,20 +412,9 @@ void main() {
         proposal(profileId: null),
         taskProfileId: 'profile-1',
       );
-      expect(find.text('Writer Pro · default'), findsOneWidget);
+      expect(find.text('Writer Pro writes it'), findsOneWidget);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-
-      final choices =
-          verify(
-                () => service.confirmItem(
-                  any(),
-                  0,
-                  choices: captureAny(named: 'choices'),
-                ),
-              ).captured.single
-              as Map<String, Object?>;
+      final choices = await writeIt(tester);
       expect(choices['profileId'], 'profile-1');
       expect(choices['modelId'], 'm-writer');
     },
@@ -366,43 +431,35 @@ void main() {
         find.text('Sum up the roll-call and who is still missing.'),
         findsOneWidget,
       );
-      expect(find.text('Meeting summary'), findsOneWidget);
-      expect(find.text('Writer Pro · default'), findsOneWidget);
-      expect(find.text('Sent to Penguin Cloud to write'), findsOneWidget);
+      // One row says it all, and opens to be changed.
+      expect(find.text('Writer Pro writes it'), findsOneWidget);
+      expect(
+        find.text(
+          'Sent to Penguin Cloud · Meeting summary · reads this task and 3 '
+          'other sources',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(DocumentWritingControls), findsNothing);
+
+      await openHow(tester);
       // The task itself is always read: said, not offered as a choice.
-      expect(find.text('Always reads this task and its log.'), findsOneWidget);
-      expect(chip(tester, DocumentSource.linkedTasks).selected, isTrue);
-      expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
-      expect(chip(tester, DocumentSource.project).selected, isTrue);
+      expect(
+        find.text('This task and its log are always read.'),
+        findsOneWidget,
+      );
+      expect(reads(tester, DocumentSource.linkedTasks), isTrue);
+      expect(reads(tester, DocumentSource.categoryKnowledge), isTrue);
+      expect(reads(tester, DocumentSource.project), isTrue);
       expect(find.text('Its project'), findsOneWidget);
       // Only a spec reads pull requests.
       expect(
         find.byKey(
-          DocumentProposalCardKeys.source(DocumentSource.pullRequests),
+          DocumentWritingControlsKeys.source(DocumentSource.pullRequests),
         ),
         findsNothing,
       );
-      // No cost notice on the card: every call of the feature may cost.
-      expect(
-        find.text(
-          'Generate runs one writing call with this model, which may cost '
-          'money.',
-        ),
-        findsNothing,
-      );
-
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-
-      final choices =
-          verify(
-                () => service.confirmItem(
-                  any(),
-                  0,
-                  choices: captureAny(named: 'choices'),
-                ),
-              ).captured.single
-              as Map<String, Object?>;
+      final choices = await writeIt(tester);
       expect(choices, {
         'skillId': documentSkillMeetingSummaryId,
         'modelId': 'm-writer',
@@ -421,27 +478,16 @@ void main() {
     (tester) async {
       await pump(tester, proposal(skillId: null));
 
-      expect(find.text('Choose a skill'), findsOneWidget);
       expect(generate(tester).onPressed, isNull);
 
-      await tester.tap(find.text('Choose a skill'));
+      await openHow(tester);
+      await tester.tap(find.byKey(DocumentWritingControlsKeys.skillField));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Spec').last);
       await tester.pumpAndSettle();
 
-      expect(generate(tester).onPressed, isNotNull);
-      expect(chip(tester, DocumentSource.pullRequests).selected, isTrue);
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-      final choices =
-          verify(
-                () => service.confirmItem(
-                  any(),
-                  0,
-                  choices: captureAny(named: 'choices'),
-                ),
-              ).captured.single
-              as Map<String, Object?>;
+      expect(reads(tester, DocumentSource.pullRequests), isTrue);
+      final choices = await writeIt(tester);
       expect(choices['skillId'], skillPromptGenId);
     },
   );
@@ -525,8 +571,10 @@ void main() {
         proposal(skillId: skillPromptGenId),
         library: mergeDocumentSkills([custom]),
       );
-      expect(chip(tester, DocumentSource.pullRequests).selected, isTrue);
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await openHow(tester);
+      expect(reads(tester, DocumentSource.pullRequests), isTrue);
+      await closeHow(tester);
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pumpAndSettle();
       final choices = verify(
         () => service.confirmItem(
@@ -573,7 +621,7 @@ void main() {
       );
       await pump(tester, proposal());
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -610,12 +658,13 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('may cost money'), findsNothing);
-      expect(fields(tester), hasLength(2));
-      expect(fields(tester).every((f) => !f.enabled), isTrue);
-      expect(fields(tester).first.valueText, 'Meeting summary');
-      expect(fields(tester).last.valueText, 'Writer Pro');
+      expect(find.text('Writer Pro writes it'), findsOneWidget);
+      expect(find.textContaining('Meeting summary'), findsOneWidget);
+      // What it was written with is fixed.
+      await openHow(tester);
+      expect(find.byType(DocumentWritingControls), findsNothing);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pumpAndSettle();
 
       final choices = verify(
@@ -640,7 +689,7 @@ void main() {
       final notifications = MockUpdateNotifications();
       await pump(tester, proposal(), notifications: notifications);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
       writing.complete(const ToolExecutionResult(success: true, output: 'ok'));
@@ -656,22 +705,12 @@ void main() {
     (tester) async {
       await pump(tester, proposal());
 
-      await tester.tap(find.text('Writer Pro · default'));
+      await openHow(tester);
+      await tester.tap(find.byKey(DocumentWritingControlsKeys.modelField));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Poet Max').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-
-      final choices =
-          verify(
-                () => service.confirmItem(
-                  any(),
-                  0,
-                  choices: captureAny(named: 'choices'),
-                ),
-              ).captured.single
-              as Map<String, Object?>;
+      final choices = await writeIt(tester);
       expect(choices['modelId'], 'm-poet');
     },
   );
@@ -681,7 +720,7 @@ void main() {
     (tester) async {
       await pump(tester, proposal(modelId: 'm-poet'), draftSaved: true);
 
-      expect(fields(tester).last.valueText, 'Poet Max');
+      expect(find.text('Poet Max writes it'), findsOneWidget);
     },
   );
 
@@ -693,7 +732,7 @@ void main() {
     ).thenThrow(StateError('database closed'));
     await pump(tester, proposal());
 
-    await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+    await tester.tap(find.byKey(DocumentProposalCardKeys.write));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -727,39 +766,34 @@ void main() {
     'a source switched off is left out of the writing call',
     (tester) async {
       await pump(tester, proposal());
+      await openHow(tester);
 
       await tester.tap(
-        find.byKey(DocumentProposalCardKeys.source(DocumentSource.linkedTasks)),
+        find.byKey(
+          DocumentWritingControlsKeys.source(DocumentSource.linkedTasks),
+        ),
       );
       await tester.pumpAndSettle();
-      expect(chip(tester, DocumentSource.linkedTasks).selected, isFalse);
+      expect(reads(tester, DocumentSource.linkedTasks), isFalse);
       // Off and on again: back where it was.
       for (var i = 0; i < 2; i++) {
         await tester.tap(
           find.byKey(
-            DocumentProposalCardKeys.source(DocumentSource.categoryKnowledge),
+            DocumentWritingControlsKeys.source(
+              DocumentSource.categoryKnowledge,
+            ),
           ),
         );
         await tester.pumpAndSettle();
       }
-      expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
+      expect(reads(tester, DocumentSource.categoryKnowledge), isTrue);
       await tester.tap(
-        find.byKey(DocumentProposalCardKeys.source(DocumentSource.project)),
+        find.byKey(DocumentWritingControlsKeys.source(DocumentSource.project)),
       );
       await tester.pumpAndSettle();
-      expect(chip(tester, DocumentSource.project).selected, isFalse);
+      expect(reads(tester, DocumentSource.project), isFalse);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-      final choices =
-          verify(
-                () => service.confirmItem(
-                  any(),
-                  0,
-                  choices: captureAny(named: 'choices'),
-                ),
-              ).captured.single
-              as Map<String, Object?>;
+      final choices = await writeIt(tester);
       expect(
         choices['sources'],
         unorderedEquals(['categoryKnowledge', 'pullRequests']),
@@ -778,12 +812,12 @@ void main() {
       );
 
       expect(
-        find.text('Runs on this device with Igloo Ollama'),
+        find.text(
+          'Runs on this device · Meeting summary · reads this task and '
+          '1 other source',
+        ),
         findsOneWidget,
       );
-      expect(chip(tester, DocumentSource.linkedTasks).selected, isFalse);
-      expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
-      expect(chip(tester, DocumentSource.linkedTasks).onPressed, isNull);
     },
   );
 
@@ -828,14 +862,14 @@ void main() {
         };
       await pump(tester, proposal(), documents: documents);
 
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.tap(find.byKey(DocumentProposalCardKeys.write));
       await tester.pump();
       await tester.pump();
       expect(find.text('Document written'), findsOneWidget);
       // The toast's entrance, before its action takes a tap.
       await tester.pump(const Duration(milliseconds: 500));
 
-      await tester.tap(find.text('Copy markdown'));
+      await tester.tap(find.text('Copy as Markdown'));
       await tester.pump();
       await tester.pump();
       expect(copied, ['# Roll-call\n\nEvery penguin answered.']);
@@ -849,8 +883,8 @@ void main() {
     (tester) async {
       await pump(tester, proposal(modelId: 'm-remote'), draftSaved: true);
 
-      expect(find.text('Sent to Floe Ollama to write'), findsOneWidget);
-      expect(find.textContaining('Runs on this device'), findsNothing);
+      expect(find.textContaining('Sent to Floe Ollama'), findsOneWidget);
+      expect(find.textContaining('Nothing leaves'), findsNothing);
     },
   );
 
@@ -887,22 +921,8 @@ void main() {
         ),
     ];
 
-    Future<Object?> confirmedImageIds(WidgetTester tester) async {
-      await tester.ensureVisible(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-      final choices =
-          verify(
-                () => service.confirmItem(
-                  any(),
-                  0,
-                  choices: captureAny(named: 'choices'),
-                ),
-              ).captured.single
-              as Map<String, Object?>;
-      return choices['imageIds'];
-    }
+    Future<Object?> confirmedImageIds(WidgetTester tester) async =>
+        (await writeIt(tester))['imageIds'];
 
     testWidgets(
       "a model that takes images offers the task's images, none picked; the "
@@ -911,7 +931,8 @@ void main() {
         await pump(tester, proposal(), images: images(6));
         expect(find.byType(ReferenceImageTile), findsNothing);
 
-        await tester.tap(find.text('Writer Pro · default'));
+        await openHow(tester);
+        await tester.tap(find.byKey(DocumentWritingControlsKeys.modelField));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Lens Pro').last);
         await tester.pumpAndSettle();
@@ -947,6 +968,7 @@ void main() {
       'a model that cannot see images hides them, and none are confirmed',
       (tester) async {
         await pump(tester, proposal(), images: images(2));
+        await openHow(tester);
 
         expect(find.byType(ReferenceImageTile), findsNothing);
         expect(find.textContaining('Images to show the model'), findsNothing);
@@ -1041,30 +1063,8 @@ void main() {
       );
     }
 
-    Future<Map<String, Object?>> confirmedChoices(WidgetTester tester) async {
-      await tester.ensureVisible(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
-      await tester.pumpAndSettle();
-      return verify(
-            () => service.confirmItem(
-              any(),
-              0,
-              choices: captureAny(named: 'choices'),
-            ),
-          ).captured.single
-          as Map<String, Object?>;
-    }
-
-    // Two providers: the picker asks for the provider first.
-    Future<void> chooseModel(
-      WidgetTester tester,
-      String providerName,
-      String name,
-    ) async {
-      await tester.tap(find.text('Flash Five · default'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(providerName).last);
+    Future<void> chooseModel(WidgetTester tester, String name) async {
+      await tester.tap(find.byKey(DocumentWritingControlsKeys.modelField));
       await tester.pumpAndSettle();
       await tester.tap(find.text(name).last);
       await tester.pumpAndSettle();
@@ -1075,10 +1075,11 @@ void main() {
       'although the model is named',
       (tester) async {
         await pump(tester, thinkingProposal());
+        await openHow(tester);
 
         expect(find.text('Thinking level'), findsOneWidget);
         expect(find.text('High · default'), findsOneWidget);
-        final choices = await confirmedChoices(tester);
+        final choices = await writeIt(tester);
         expect(choices['modelId'], 'm-flash');
         expect(choices['thinkingMode'], 'high');
       },
@@ -1089,6 +1090,7 @@ void main() {
       "model's helper line, and the level says what it costs",
       (tester) async {
         await pump(tester, thinkingProposal());
+        await openHow(tester);
 
         final tokens = tester
             .element(find.byType(ProfileThinkingLevelField))
@@ -1117,6 +1119,7 @@ void main() {
       'a level picked from the model takes over, and is what is confirmed',
       (tester) async {
         await pump(tester, thinkingProposal());
+        await openHow(tester);
 
         await tester.tap(find.text('High · default'));
         await tester.pumpAndSettle();
@@ -1124,7 +1127,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Low'), findsOneWidget);
-        expect((await confirmedChoices(tester))['thinkingMode'], 'low');
+        expect((await writeIt(tester))['thinkingMode'], 'low');
       },
     );
 
@@ -1132,11 +1135,12 @@ void main() {
       'choosing the default model again keeps the profile level it had',
       (tester) async {
         await pump(tester, thinkingProposal());
+        await openHow(tester);
 
-        await chooseModel(tester, 'Penguin Mistral', 'Flash Five');
+        await chooseModel(tester, 'Flash Five');
 
         expect(find.text('High · default'), findsOneWidget);
-        final choices = await confirmedChoices(tester);
+        final choices = await writeIt(tester);
         expect(choices['modelId'], 'm-flash');
         expect(choices['thinkingMode'], 'high');
       },
@@ -1147,14 +1151,15 @@ void main() {
       'document only',
       (tester) async {
         await pump(tester, thinkingProposal());
-        await chooseModel(tester, 'Penguin Mistral', 'Medium Three');
+        await openHow(tester);
+        await chooseModel(tester, 'Medium Three');
 
         expect(find.text('Think before answering · default'), findsOneWidget);
         // The model row's saved level: off.
         await tester.tap(find.text('Think before answering · default'));
         await tester.pumpAndSettle();
 
-        expect((await confirmedChoices(tester))['thinkingMode'], 'high');
+        expect((await writeIt(tester))['thinkingMode'], 'high');
       },
     );
 
@@ -1162,10 +1167,11 @@ void main() {
       'a model the row saved a level for shows it where the profile has none',
       (tester) async {
         await pump(tester, thinkingProposal());
-        await chooseModel(tester, 'Penguin Mistral', 'Large Four');
+        await openHow(tester);
+        await chooseModel(tester, 'Large Four');
         expect(find.text('Medium · default'), findsOneWidget);
         // The row's level, recorded so a saved draft keeps showing it.
-        expect((await confirmedChoices(tester))['thinkingMode'], 'medium');
+        expect((await writeIt(tester))['thinkingMode'], 'medium');
       },
     );
 
@@ -1173,16 +1179,17 @@ void main() {
       'choosing another model drops the level picked for the first',
       (tester) async {
         await pump(tester, thinkingProposal());
+        await openHow(tester);
         await tester.tap(find.text('High · default'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Low').last);
         await tester.pumpAndSettle();
 
-        await chooseModel(tester, 'Penguin Mistral', 'Large Four');
+        await chooseModel(tester, 'Large Four');
 
         // The saved level of the model row, not the profile's or the pick.
         expect(find.text('Medium · default'), findsOneWidget);
-        final choices = await confirmedChoices(tester);
+        final choices = await writeIt(tester);
         expect(choices['modelId'], 'm-large');
         expect(choices['thinkingMode'], 'medium');
       },
@@ -1192,6 +1199,7 @@ void main() {
       'choosing another skill drops the level picked for the model',
       (tester) async {
         await pump(tester, thinkingProposal());
+        await openHow(tester);
         await tester.tap(find.text('High · default'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Low').last);
@@ -1205,7 +1213,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('High · default'), findsOneWidget);
-        expect((await confirmedChoices(tester))['thinkingMode'], 'high');
+        expect((await writeIt(tester))['thinkingMode'], 'high');
       },
     );
 
@@ -1213,16 +1221,17 @@ void main() {
       'a model whose thinking Lotti does not set has no level to show or send',
       (tester) async {
         await pump(tester, thinkingProposal());
-        await chooseModel(tester, 'Penguin Cloud', 'Writer Pro');
+        await openHow(tester);
+        await chooseModel(tester, 'Writer Pro');
 
         expect(find.text('Thinking level'), findsNothing);
         expect(find.text('Think before answering · default'), findsNothing);
-        expect((await confirmedChoices(tester))['thinkingMode'], isNull);
+        expect((await writeIt(tester))['thinkingMode'], isNull);
       },
     );
 
     testWidgets(
-      'a saved draft shows the level it was written with, fixed, and sends '
+      'a saved draft names the model it was written with, and sends '
       'no choices',
       (tester) async {
         await pump(
@@ -1231,15 +1240,12 @@ void main() {
           draftSaved: true,
         );
 
-        expect(find.text('Medium'), findsOneWidget);
-        await tester.tap(find.text('Medium'));
-        await tester.pumpAndSettle();
-        expect(find.text('High · default'), findsNothing);
+        expect(find.text('Large Four writes it'), findsOneWidget);
 
         await tester.ensureVisible(
-          find.byKey(DocumentProposalCardKeys.generate),
+          find.byKey(DocumentProposalCardKeys.write),
         );
-        await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+        await tester.tap(find.byKey(DocumentProposalCardKeys.write));
         await tester.pumpAndSettle();
         verify(() => service.confirmItem(any(), 0)).called(1);
       },

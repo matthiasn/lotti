@@ -236,6 +236,7 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
     final canonicalArgs = <String, dynamic>{
       'newTitle': newTitle,
       'request': request,
+      'openQuestions': ?proposedOpenQuestions(args),
       if (skillId.isNotEmpty) 'skillId': skillId,
       'profileId': ?profile?.profileId,
     };

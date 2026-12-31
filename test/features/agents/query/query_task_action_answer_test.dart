@@ -257,6 +257,17 @@ void main() {
     expect(calls.single.input, isNot(contains('discussedDocument')));
   });
 
+  test('in a chat for a new document the first words are already the '
+      'request, and nothing is discussed yet', () async {
+    await answer(
+      [_said(1, 'A letter to the sponsors.')],
+      discusses: QueryChatHistory.newDocument,
+    );
+    expect(calls, hasLength(1));
+    expect(calls.single.system, contains('opened to have a new document'));
+    expect(calls.single.input, isNot(contains('discussedDocument')));
+  });
+
   test("the task's notes are read, less the lines of this very chat", () async {
     await answer(
       [

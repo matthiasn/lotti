@@ -6,6 +6,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/query/query_chat_projection.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_journal_crawler.dart';
 import 'package:lotti/features/agents/query/query_text_inference.dart';
@@ -15,6 +16,7 @@ import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/short_title.dart';
 
 enum QueryTurnStatus { idle, running, failed, unavailable, hidden, cancelled }
 
@@ -271,36 +273,88 @@ class QueryChatController extends Notifier<QueryChatSession> {
   void select(String? id) =>
       state = QueryChatSession(selectedId: id, chats: state.chats);
 
+  /// The chat of this scope last spoken in that [matches], among those the
+  /// pane would show: one it hides cannot be gone back to.
+  Future<QueryChatHistory?> _open(
+    bool Function(QueryChatHistory chat) matches,
+  ) async {
+    final chats = (await ref.read(queryChatStoreProvider).load(key.agentId))
+        .chats
+        .where(
+          (chat) => !chat.archived && chat.scope == key.scope && matches(chat),
+        );
+    if (!ref.mounted) return null;
+    return (await ref.read(querySourceAccessProvider).readable(chats))
+        .firstOrNull;
+  }
+
   /// Opens the chat about the proposal [item], or starts it with [message].
   Future<void> discuss(
     ChangeItem item, {
     required String title,
     required String message,
   }) async {
-    final about = (await ref.read(queryChatStoreProvider).load(key.agentId))
-        .chats
-        .where(
-          (chat) =>
-              !chat.archived &&
-              chat.scope == key.scope &&
-              chat.discusses != null &&
-              ChangeItem.fingerprint(chat.discusses!) ==
-                  ChangeItem.fingerprint(item),
-        );
-    if (!ref.mounted) return;
-    // One the pane would hide cannot be gone back to.
-    final open = (await ref.read(querySourceAccessProvider).readable(about))
-        .firstOrNull;
+    final fingerprint = ChangeItem.fingerprint(item);
+    final open = await _open(
+      (chat) =>
+          chat.discusses != null &&
+          ChangeItem.fingerprint(chat.discusses!) == fingerprint,
+    );
     if (!ref.mounted) return;
     if (open != null) return select(open.id);
     final id = await create(title, discusses: item);
     if (ref.mounted) await send(id, text: message);
   }
 
+  /// Opens the chat of document [documentId] — the one it was written from, or
+  /// one opened on it since — or starts one called after its [title]. Returns
+  /// the chat's id; null when the user has left meanwhile.
+  Future<String?> aboutDocument(
+    String documentId, {
+    required String title,
+  }) async {
+    final open = await _open(
+      (chat) =>
+          chat.documentId == documentId ||
+          chat.createdDocumentIds.contains(documentId),
+    );
+    if (!ref.mounted) return null;
+    if (open == null) return create(title, documentId: documentId);
+    select(open.id);
+    return open.id;
+  }
+
+  /// Opens a chat to have a new document written, called [title] until the user
+  /// has said what they need. One that was opened and never used is opened
+  /// again.
+  Future<void> startDocument({required String title}) async {
+    final open = await _open(
+      (chat) => chat.startsDocument && chat.questions.isEmpty,
+    );
+    if (!ref.mounted) return;
+    if (open != null) return select(open.id);
+    await create(title, discusses: QueryChatHistory.newDocument);
+  }
+
+  /// Opens the last chat about the whole task again, or starts one called
+  /// [title].
+  Future<void> aboutTask({required String title}) async {
+    final open = await _open(
+      (chat) =>
+          chat.documentId == null &&
+          !chat.startsDocument &&
+          chat.createdDocumentIds.isEmpty,
+    );
+    if (!ref.mounted) return;
+    if (open != null) return select(open.id);
+    await create(title);
+  }
+
   Future<String> create(
     String title, {
     bool private = false,
     ChangeItem? discusses,
+    String? documentId,
   }) async {
     final authoredPrivate =
         private || ref.read(configFlagProvider('private')).value == true;
@@ -312,6 +366,7 @@ class QueryChatController extends Notifier<QueryChatSession> {
           title,
           private: authoredPrivate,
           discusses: discusses,
+          documentId: documentId,
         );
     if (ref.mounted) select(id);
     return id;
@@ -437,6 +492,16 @@ class QueryChatController extends Notifier<QueryChatSession> {
       var chat = projection.chats.where((c) => c.id == id).firstOrNull;
       if (chat == null || chat.archived) throw const QueryScopeUnavailable();
       if (retryQuestionId == null) {
+        // Named after what is asked for, not after the button that opened it.
+        if (chat.startsDocument && chat.questions.isEmpty) {
+          stage = 'nameChat';
+          await store.rename(
+            key.agentId,
+            id,
+            shortTitle(message),
+            private: private,
+          );
+        }
         stage = 'saveQuestion';
         question = await store.ask(
           key.agentId,

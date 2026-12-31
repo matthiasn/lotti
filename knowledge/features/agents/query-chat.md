@@ -5,7 +5,7 @@ description: Task, project and category conversations with isolated source check
 resource: ../../../lib/features/agents/query
 tags: [agents, chat, retrieval, evidence, privacy, sync]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-29T18:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T18:00:00Z }
 stale_after: 2027-03-29
 sources:
   - id: document-proposal-card
@@ -141,11 +141,10 @@ The **Ask** action opens a discussion without running inference. Task and
 project summary cards carry it as *Ask about this task* / *project*, the first
 row of the card's menu (`AgentCardMenu.askScope`); a project with no agent yet
 keeps the chat disc (`QueryAskButton(disc: true)`) beside its assign-agent row,
-since project chat answers from the project's own data. Neither detail page has an Ask button of its own, nor does a task
-document's page, and the task action bar
-remains reserved for time tracking and capture. **Discuss** on a proposed
-document's card is the other way in (see
-[Talking a document through](#talking-a-document-through)). Projects use the same companion
+since project chat answers from the project's own data. Neither detail page has an Ask button of its own, and the task action bar
+remains reserved for time tracking and capture. Documents are the other way in:
+*New document*, *Discuss* on a proposed one, and the page of a written
+one (see [Talking a document through](#talking-a-document-through)). Projects use the same companion
 as tasks, preserving their detail content while chat is open.
 
 **Category scope has no entry point.** The category page used to carry an *Ask
@@ -556,7 +555,7 @@ history shows earlier document writes without their text.
 **A proposed document is decided on its card.** `QueryActionReview` renders
 a pending `propose_document` as the task's review card
 (`DocumentProposalCard.decidedBy`), never as a row with buttons and never
-counted toward the set-level ones. Its Generate calls
+counted toward the set-level ones. Its *Write it* calls
 `QueryChatActionService.resolveItem` for that item with the skill, model and
 sources chosen on the card — and the profile whose default model the card
 showed, the task's (`subjectProfileIdProvider`), since a chat proposal
@@ -565,20 +564,20 @@ stores none — its effect key derived from the chat's set id
 change set is read again after either. While one runs, its card stays
 though the item is claimed at once, and the review's other decisions wait.
 
-**An interrupted Generate comes back.** A chat set records no dispatch to
-resume at start: its approval is the user's alone. So before Generate the
+**An interrupted writing call comes back.** A chat set records no dispatch to
+resume at start: its approval is the user's alone. So before that call the
 review records the attempt on this device (the drafts' outcome-unknown mark)
 and clears it once the call settles with no draft saved. An app that dies in
 the call leaves the item claimed with that mark, or with its saved draft, and
 no document (`proposedDocumentInterruptedProvider`); the review then shows
-the card again. Its Generate finishes the write itself through
+the card again. Its *Write it* finishes the write itself through
 `applyProposedDocument` — storing a saved draft with no new call, or, with
 none, after the card's warning that a call may already have run — and keeps
 its record through a failure, until it is written; its Dismiss records the
 dismissal on the device, so the row reads rejected rather than applied
 (`ProposedDocumentRecovery`). At most one writing call runs per proposal in
 the app (`proposedDocumentsWritingProvider`), so an answer left and opened
-again during a Generate shows no card to start a second. Nothing starts a
+again during one shows no card to start a second. Nothing starts a
 call by itself.
 
 **A document version is written, not reviewed.** Once the answer is saved,
@@ -589,9 +588,9 @@ fresh-context validation as an approval, with those two keys set aside. No
 verdict on the set is recorded, so the answer's other changes still wait for
 Accept or Dismiss. The turn stays running while it writes, and
 `QueryActionReview` holds its buttons meanwhile (`applying`). A written
-version reads as an applied row with the agent's line on what it changes; an
-answer holding nothing but document versions is headed "Documents" instead
-of "Proposed changes". A version that could not be written stays pending and
+version reads as the agent's sentence on what is different, with *See the change*
+and, on the newest, *Undo* (`DocumentChatSlots.written`); an
+answer holding nothing but document versions has no heading. A version that could not be written stays pending and
 is applied from its row like any other change, and a failure is logged by
 type only and never fails the saved answer.
 Checklist targets use the journal metadata ID; nullable or stale legacy IDs
@@ -633,13 +632,31 @@ runs and in an archived chat.
 
 **A reply goes straight to the planner.** `continuesRequest`
 (`QueryTaskActionAnswerBuilder`) is true for the message after a clarification
-and for the first of a chat about a proposal, so "the second one" is not sent through the TL;DR selection, which could not tell what it is
+for the first of a chat about a proposal, and for every message in a chat about a document, so "the second one" is not sent through the TL;DR selection, which could not tell what it is
 about. The planner receives the whole run of questions back to the request that
 started it (`recentQueryTurns`), however long it got, with the replies each one
 offered. A message that turns out to be about something else comes back as
 `subjectChanged` and is answered as any other.
 
-**Discuss opens a chat about one proposal.** The task card's
+**A document has one chat** (ADR 0250). `startDocument` opens a chat whose
+`created` event discusses `QueryChatHistory.newDocument`, an empty proposal; it
+is named after the first message, and one never used is opened again. The planner
+is then told that the message says what is needed. A document's id follows from
+the answer that proposed it (`ChangeEffect.entityId`), so
+`QueryChatHistory.createdDocumentIds` works out which documents a chat created
+and nothing stores the link. `aboutDocument` opens that chat, or one opened on the
+document since (`QueryChatCreated.documentId`), or starts one. In it the planner
+is given `aboutDocumentId` and that document's text before the others', a request
+means that document, and a message about neither comes back as `subjectChanged`.
+A line over the field names the document; letting it go opens the last chat
+about the whole task (`aboutTask`).
+
+**Who answers is the user's choice.** `queryChatProfileProvider` is the agent's
+profile with its chat route replaced by the model picked under the field
+(`queryChatModelChoiceProvider`), kept in the settings of this device per scope. A
+picked model that is gone leaves the profile's.
+
+**Discuss opens a chat about one proposal.** The task's
 `DocumentProposalCard` offers it while the chat is on and no draft is saved.
 `QueryChatController.discuss` opens the chat whose `created` event names that
 proposal (`QueryChatCreated.discusses`, matched by fingerprint) if it can still
@@ -658,14 +675,15 @@ other change made in the chat leaves the original alone.
 ```mermaid
 stateDiagram-v2
   %% draw: {"focal":["Asking"]}
-  [*] --> Planning: a request, or Discuss on a card
+  [*] --> Planning: a request, New document, or a proposed one talked through
   Planning --> Asking: something open would change the document
   Asking --> Planning: a reply, tapped, typed or spoken
   Asking --> Planning: Write it now
   Planning --> Proposed: propose_document
   Asking --> Answered: the message is about something else
   Proposed --> Planning: the user wants it changed
-  Proposed --> Written: Generate, the card's original withdrawn
+  Proposed --> Written: Write it, the card's original withdrawn
+  Written --> Planning: a change, asked for here or on the document's page
   Written --> [*]
   Answered --> [*]
 ```
@@ -730,7 +748,7 @@ rejects its pending rest, and closes it to further per-item decisions.
 `confirmAll` — except a status change and a proposed document, which
 `confirmAll` leaves pending for their own row or card; a set of one item is
 that item's own decision and goes through `confirmItem`, unless it is a
-proposed document, which only its card's Generate writes. Once only status changes are pending, `QueryActionReview`
+proposed document, which only its card's *Write it* writes. Once only status changes are pending, `QueryActionReview`
 drops the set-level buttons but keeps its "could not be applied" line for a
 row whose own confirm failed. `resolveItem` confirms or rejects one through
 `confirmItem`/`rejectItem`, leaving the rest pending. Either way the service

@@ -43,7 +43,7 @@ class TaskDocumentVersionLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
     final messages = context.messages;
-    final model = watchTaskDocumentModel(ref, version);
+    final model = watchTaskDocumentModel(ref, version)?.name;
     final ink = tokens.colors.text.mediumEmphasis;
     return Row(
       mainAxisSize: MainAxisSize.min,

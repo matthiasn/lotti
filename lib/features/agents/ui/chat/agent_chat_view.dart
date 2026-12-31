@@ -659,6 +659,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
                 review: _review,
                 offersAutoSend: widget.offersAutoSend,
                 leading: widget.composerLeading,
+                above: widget.composerAbove,
                 mentionOptions: widget.mentionOptions,
                 hintText:
                     widget.composerHint ??

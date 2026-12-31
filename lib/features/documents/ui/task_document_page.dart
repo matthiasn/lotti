@@ -2,28 +2,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/agents/query/query_chat_controller.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
+import 'package:lotti/features/documents/logic/document_lines.dart';
+import 'package:lotti/features/documents/repository/task_document_repository.dart';
+import 'package:lotti/features/documents/state/document_editing.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_copy.dart';
-import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
-import 'package:lotti/features/documents/ui/task_document_labels.dart';
+import 'package:lotti/features/documents/ui/widgets/document_ask_bar.dart';
+import 'package:lotti/features/documents/ui/widgets/document_edit_view.dart';
+import 'package:lotti/features/documents/ui/widgets/document_lines_view.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
 import 'package:lotti/features/documents/ui/widgets/document_toolbar.dart';
-import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_byline.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
+import 'package:lotti/features/tts/engine/speech_text.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/markdown/markdown_title.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,25 +43,32 @@ abstract final class TaskDocumentPageKeys {
   static const history = Key('task-document-page-history');
   static const delete = Key('task-document-page-delete');
   static const closeReview = Key('task-document-page-close-review');
-  static const notice = Key('task-document-page-notice');
-  static const oneLiner = Key('task-document-page-one-liner');
-  static const noticeSummary = Key('task-document-page-notice-summary');
-  static const noticeCounts = Key('task-document-page-notice-counts');
-  static const review = Key('task-document-page-review');
+  static const chat = Key('task-document-page-chat');
+  static const menu = Key('task-document-page-menu');
+  static const copyText = Key('task-document-page-copy-text');
+  static const copyMarkdown = Key('task-document-page-copy-markdown');
+  static const readAloud = Key('task-document-page-read-aloud');
+  static const byline = Key('task-document-page-byline');
+  static const change = Key('task-document-page-change');
+  static const undoChange = Key('task-document-page-undo-change');
+  static const dismissChange = Key('task-document-page-dismiss-change');
 }
 
-/// One document of a task, for reading (ADR 0167): one bar with the way
-/// back and the document's actions — Delete, Copy, History and Edit — then a
-/// header set as a task's is (title, one-liner, the version on show as a
-/// [TaskDocumentVersionLine]), and its text on a section card, set as a text
-/// entry in the task's timeline is. It offers no Ask of its own: it sits
-/// inside the task's chat companion ([QueryCompanion]), so a chat opened on
-/// the task page stays beside the document.
+/// One document of a task, to be read, talked about and changed where it stands:
+/// a bar with the way back and what can be done with it ([DocumentActions]),
+/// the title, who it is from ([TaskDocumentByline], which opens its versions),
+/// and the text, line by line ([DocumentLinesView]).
 ///
-/// The agent writes its versions without asking, so while the version on
-/// show is one of its own over an earlier one the page says so, with the way to see what it
-/// changed ([DocumentReviewView], a mode of this page) and from there back
-/// to the version before it.
+/// Under it one field asks for a change ([DocumentAskBar]), of the whole text or
+/// of the line that was tapped. Whatever changes the text while the page is
+/// open — a model, the user, another device — is marked in it, with what it did
+/// and Undo above that field, until the user leaves or asks for the next change
+/// ([documentChangeShownProvider]). Edit puts the cursor into the page itself
+/// ([DocumentEditView]).
+///
+/// What is asked here goes to the document's chat, which docks beside the page
+/// or slides over it ([QueryCompanion]). While it stands beside, it is the one
+/// place to ask.
 ///
 /// The text stays on screen while a newer version loads and is replaced in
 /// place ([taskDocumentCurrentVersionProvider]); only the very first load
@@ -98,16 +112,108 @@ class TaskDocumentPage extends ConsumerStatefulWidget {
 }
 
 class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
+  /// What the user is asking for, kept while the field steps aside for the chat.
+  final _words = TextEditingController();
+
+  /// On the first line a change touched, to bring it into view.
+  final GlobalKey _changed = GlobalKey();
+
+  /// The line the user pointed at.
+  DocumentLine? _picked;
+
+  /// The change the page has scrolled to.
+  String? _scrolledTo;
+  late final DocumentChangeShownController _shownChange;
+  late final DocumentEditingController _editing;
+
+  TaskDocumentKey get _key => (
+    taskId: widget.taskId,
+    documentId: widget.documentId,
+  );
+
   @override
   void initState() {
     super.initState();
+    // Read as it opens: on the way out it is too late to.
+    _shownChange = ref.read(documentChangeShownProvider.notifier);
+    _editing = ref.read(documentEditingProvider.notifier);
     _openInitialReview();
+  }
+
+  @override
+  void dispose() {
+    _words.dispose();
+    _leaveChange(widget.documentId);
+    super.dispose();
+  }
+
+  /// The marks are of what just happened: gone once the user has moved on.
+  void _leaveChange(String documentId) {
+    final shown = _shownChange;
+    Future.microtask(() {
+      if (shown.isOf(documentId)) shown.clear();
+    });
+  }
+
+  /// Marks what [version] changed, unless it went back to an earlier one.
+  void _follow(
+    TaskDocumentVersionEntry? before,
+    TaskDocumentVersionEntry? version,
+  ) {
+    if (before == null || version == null || before.id == version.id) return;
+    setState(() => _picked = null);
+    if (version.data.restoredFromVersionId != null ||
+        version.data.baseVersionId == null) {
+      _shownChange.clear();
+    } else {
+      _shownChange.show((
+        taskId: widget.taskId,
+        documentId: widget.documentId,
+        versionId: version.id,
+      ));
+    }
+  }
+
+  Future<void> _undo(TaskDocumentVersionEntry version) async {
+    final messages = context.messages;
+    final result = await ref
+        .read(taskDocumentRepositoryProvider)
+        .restore(
+          versionId: version.data.baseVersionId!,
+          baseVersionId: version.id,
+        );
+    if (!mounted || result.status == TaskDocumentWriteStatus.written) return;
+    context.showToast(
+      tone: DesignSystemToastTone.error,
+      title: result.status == TaskDocumentWriteStatus.stale
+          ? messages.documentChangeUndoFailed
+          : messages.saveFailedRetry,
+    );
+  }
+
+  /// Opens the document's chat, saying [message] there if there is one.
+  Future<void> _openChat(
+    QueryChatKey chatKey,
+    String title, {
+    String? message,
+  }) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final chat = container.read(queryChatControllerProvider(chatKey).notifier);
+    final id = await chat.aboutDocument(widget.documentId, title: title);
+    if (id == null || !mounted) return;
+    container.read(queryPaneOpenProvider(chatKey.scope).notifier).open = true;
+    if (message != null) await chat.send(id, text: message);
   }
 
   @override
   void didUpdateWidget(TaskDocumentPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialReview != oldWidget.initialReview) _openInitialReview();
+    if (widget.documentId != oldWidget.documentId) {
+      _leaveChange(oldWidget.documentId);
+      _words.clear();
+      _picked = null;
+    }
   }
 
   void _openInitialReview() {
@@ -132,12 +238,16 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     final onClose = widget.onClose;
     final tokens = context.designTokens;
     final messages = context.messages;
-    final key = (taskId: taskId, documentId: documentId);
+    final key = _key;
     final document = ref.watch(taskDocumentProvider(key));
     // Null alone is also "not read yet": only a document known to be gone
     // says so, or ends a review.
     final gone = ref.watch(taskDocumentGoneProvider(key));
     final version = ref.watch(taskDocumentCurrentVersionProvider(key)).value;
+    ref.listen(
+      taskDocumentCurrentVersionProvider(key),
+      (before, now) => _follow(before?.value, now.value),
+    );
     final review = ref.read(documentReviewOpenProvider(taskId).notifier);
     final open = ref.watch(documentReviewOpenProvider(taskId));
     final reviewing = open?.documentId == documentId ? open : null;
@@ -184,6 +294,86 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
 
     final showingReview = reviewing != null && document != null;
     final chat = QueryScope(kind: QueryScopeKind.task, id: taskId);
+    final editing = ref.watch(documentEditingProvider);
+    if (document != null && !showingReview && editing?.document == key) {
+      return Scaffold(
+        body: SafeArea(
+          child: DocumentEditView(
+            key: ValueKey(key),
+            document: document,
+            editing: editing!,
+            onLeft: close,
+          ),
+        ),
+      );
+    }
+
+    final agentId = ref.watch(queryChatEnabledProvider)
+        ? ref.watch(queryChatTargetProvider(chat)).value?.agent?.id
+        : null;
+    final chatKey = agentId == null ? null : (agentId: agentId, scope: chat);
+    // Beside the page the chat is where one asks; over it, nobody sees this.
+    final isChatBeside =
+        ref.watch(queryPaneOpenProvider(chat)) && isDesktopLayout(context);
+    final shown = ref.watch(documentChangeShownProvider);
+    final versions = ref.watch(taskDocumentVersionsProvider(key)).value;
+    final change =
+        version != null &&
+            shown?.documentId == documentId &&
+            shown?.versionId == version.id
+        ? version
+        : null;
+    final base = change == null
+        ? null
+        : versions
+              ?.where((it) => it.id == change.data.baseVersionId)
+              .firstOrNull;
+    final lines = version == null || document == null
+        ? const <DocumentLine>[]
+        : documentLines(
+            withoutRepeatedTitle(version.data.markdown, document.data.title),
+            base: base == null
+                ? null
+                : withoutRepeatedTitle(
+                    base.data.markdown,
+                    base.data.title ?? document.data.title,
+                  ),
+          );
+    if (base != null && _scrolledTo != change!.id) {
+      _scrolledTo = change.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final at = _changed.currentContext;
+        if (at == null || !at.mounted) return;
+        Scrollable.ensureVisible(
+          at,
+          alignment: 0.3,
+          duration: MediaQuery.disableAnimationsOf(at)
+              ? Duration.zero
+              : MotionDurations.medium2,
+        );
+      });
+    }
+    final sourceId = 'task-document:$documentId';
+    final voice = SummaryReadAloudButton.taskVoice(
+      ref,
+      context,
+      agentId: agentId,
+      taskId: taskId,
+    );
+    final canSpeak = SummaryReadAloudButton.canSpeak(ref, voice);
+    listenForPlaybackFailure(ref, context, sourceId);
+    final isSpeaking = ref.watch(
+      ttsPlaybackControllerProvider.select(
+        (state) => state.sourceId == sourceId && state.isBusy,
+      ),
+    );
+    final picked = lines.contains(_picked) ? _picked : null;
+
+    void edit({DocumentLine? line}) {
+      _shownChange.clear();
+      setState(() => _picked = null);
+      _editing.open(key, line: line?.source);
+    }
 
     // While reviewing, back — the arrow, the system back, the iOS swipe —
     // closes the review onto the text instead of leaving the document. The
@@ -229,24 +419,62 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                         )
                       : document == null
                       ? null
-                      : ({required compact}) => DocumentActions(
-                          compact: compact,
-                          onEdit: () async => showTaskDocumentEditor(
-                            context,
-                            taskId: taskId,
-                            document: document,
-                          ),
-                          onCopy: version == null
-                              ? null
-                              : () async => copyTaskDocumentMarkdown(
-                                  context,
-                                  version.data.markdown,
-                                ),
-                          onHistory: version == null
-                              ? null
-                              : () async =>
-                                    showTaskDocumentHistory(context, key),
-                          onDelete: delete,
+                      : ({required compact}) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // While it reads, the way to stop it.
+                            if (isSpeaking && version != null)
+                              SummaryReadAloudButton(
+                                sourceId: sourceId,
+                                text: version.data.markdown,
+                                cloudRoute: voice,
+                              ),
+                            DocumentActions(
+                              compact: compact,
+                              onChat: chatKey == null || isChatBeside
+                                  ? null
+                                  : () => _openChat(
+                                      chatKey,
+                                      document.data.title,
+                                    ),
+                              // The picked line has its own.
+                              onEdit: picked != null ? null : edit,
+                              onCopy: version == null
+                                  ? null
+                                  : () async => copyTaskDocumentMarkdown(
+                                      context,
+                                      version.data.markdown,
+                                    ),
+                              onCopyText: version == null
+                                  ? null
+                                  : () async => copyTaskDocumentMarkdown(
+                                      context,
+                                      withoutMarkdown(
+                                        withoutOpenQuestionMarks(
+                                          version.data.markdown,
+                                        ),
+                                      ),
+                                    ),
+                              onReadAloud: version == null || !canSpeak
+                                  ? null
+                                  : () => speakMarkdown(
+                                      context,
+                                      ref.read(
+                                        ttsPlaybackControllerProvider.notifier,
+                                      ),
+                                      sourceId: sourceId,
+                                      text: withoutOpenQuestionMarks(
+                                        version.data.markdown,
+                                      ),
+                                      cloudRoute: voice,
+                                    ),
+                              onHistory: version == null
+                                  ? null
+                                  : () async =>
+                                        showTaskDocumentHistory(context, key),
+                              onDelete: delete,
+                            ),
+                          ],
                         ),
                 ),
                 Expanded(
@@ -282,37 +510,154 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                                   ),
                                 ))
                         : _DocumentBody(
+                            documentKey: key,
                             document: document,
-                            version: version,
-                            oneLiner: watchTaskDocumentOneLiner(
-                              ref,
-                              key: key,
-                              document: document,
-                              version: version,
-                            ),
-                            // Only for an agent's version over an earlier
-                            // one: a first version changes nothing, and the
-                            // user knows what their own edit changed. Of
-                            // the version on screen, not the document's
-                            // head: while a newer one loads, this one's
-                            // text stays, and so does what is said of it.
-                            review:
-                                version == null ||
-                                    version.data.baseVersionId == null ||
-                                    version.data.author !=
-                                        TaskDocumentAuthor.agent
+                            hasText: version != null,
+                            lines: lines,
+                            picked: picked,
+                            changedKey: _changed,
+                            onPick: chatKey == null || isChatBeside
                                 ? null
-                                : (
-                                    taskId: taskId,
-                                    documentId: documentId,
-                                    versionId: version.id,
+                                : (line) => setState(
+                                    () =>
+                                        _picked = line == picked ? null : line,
                                   ),
-                            onReview: review.open,
+                            onDecide: chatKey == null
+                                ? null
+                                : (line) => _openChat(
+                                    chatKey,
+                                    document.data.title,
+                                    message:
+                                        '“${line.words}”\n'
+                                        '${messages.documentDecideMessage}',
+                                  ),
                           ),
                   ),
                 ),
+                if (document != null && !showingReview)
+                  _bottom(
+                    document,
+                    // The chat beside it says the same of its own changes.
+                    change:
+                        base == null ||
+                            isChatBeside &&
+                                change!.data.author == TaskDocumentAuthor.agent
+                        ? null
+                        : change,
+                    changedLines: lines.where((line) => line.isChanged).length,
+                    chatKey: isChatBeside || version == null ? null : chatKey,
+                    picked: picked,
+                    onEditLine: (line) => edit(line: line),
+                  ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// What changed last, with the way back, over the field that asks for the next
+  /// change.
+  Widget _bottom(
+    TaskDocumentEntry document, {
+    required TaskDocumentVersionEntry? change,
+    required int changedLines,
+    required QueryChatKey? chatKey,
+    required DocumentLine? picked,
+    required ValueChanged<DocumentLine> onEditLine,
+  }) {
+    if (change == null && chatKey == null) return const SizedBox.shrink();
+    final tokens = context.designTokens;
+    final messages = context.messages;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        tokens.spacing.step4,
+        tokens.spacing.step2,
+        tokens.spacing.step4,
+        tokens.spacing.step4,
+      ),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (change != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    margin: EdgeInsets.only(bottom: tokens.spacing.step3),
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      tokens.spacing.step4,
+                      tokens.spacing.step2,
+                      tokens.spacing.step2,
+                      tokens.spacing.step2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tokens.colors.surface.enabled,
+                      borderRadius: BorderRadius.circular(tokens.radii.m),
+                    ),
+                    child: Row(
+                      key: TaskDocumentPageKeys.change,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            change.data.author == TaskDocumentAuthor.agent
+                                ? taskDocumentChangeSummary(change) ??
+                                      messages
+                                          .documentHistoryParagraphsRewritten(
+                                            changedLines,
+                                          )
+                                : change.data.title != null
+                                ? messages.documentVersionYouRenamed
+                                : messages.documentVersionYouChanged(
+                                    changedLines,
+                                  ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: tokens.typography.styles.body.bodySmall
+                                .copyWith(
+                                  color: tokens.colors.text.highEmphasis,
+                                ),
+                          ),
+                        ),
+                        SizedBox(width: tokens.spacing.step2),
+                        DesignSystemButton(
+                          key: TaskDocumentPageKeys.undoChange,
+                          label: messages.designSystemUndoLabel,
+                          variant: DesignSystemButtonVariant.quiet,
+                          onPressed: () => _undo(change),
+                        ),
+                        // It is saved already: this takes the marks away.
+                        DesignSystemIconAction(
+                          key: TaskDocumentPageKeys.dismissChange,
+                          icon: LottiIcons.close,
+                          tooltip: messages.documentChangeHide,
+                          onPressed: _shownChange.clear,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (chatKey != null)
+                DocumentAskBar(
+                  key: ValueKey(document.id),
+                  chatKey: chatKey,
+                  document: _key,
+                  title: document.data.title,
+                  words: _words,
+                  picked: picked,
+                  onLetGo: () => setState(() => _picked = null),
+                  onEditLine: onEditLine,
+                  onAsked: () {
+                    _shownChange.clear();
+                    setState(() => _picked = null);
+                  },
+                ),
+            ],
           ),
         ),
       ),
@@ -322,274 +667,96 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
 
 class _DocumentBody extends StatelessWidget {
   const new({
+    required this.documentKey,
     required this.document,
-    required this.version,
-    required this.oneLiner,
-    required this.review,
-    required this.onReview,
+    required this.hasText,
+    required this.lines,
+    required this.picked,
+    required this.changedKey,
+    required this.onPick,
+    required this.onDecide,
   });
 
+  final TaskDocumentKey documentKey;
   final TaskDocumentEntry document;
 
-  /// What the text on show is, in a line; null when nothing said so.
-  final String? oneLiner;
-
-  /// The version on show; null before the first one, or while it loads.
-  final TaskDocumentVersionEntry? version;
-
-  /// The version on show as a review; null unless the agent wrote it over
-  /// an earlier one.
-  final DocumentReviewKey? review;
-
-  /// Opens what the version on show changed.
-  final ValueChanged<DocumentReviewKey> onReview;
+  /// Whether the version on show has been read.
+  final bool hasText;
+  final List<DocumentLine> lines;
+  final DocumentLine? picked;
+  final Key changedKey;
+  final ValueChanged<DocumentLine>? onPick;
+  final ValueChanged<DocumentLine>? onDecide;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final messages = context.messages;
-    final version = this.version;
-    final review = this.review;
-    final hasText = document.data.current != null;
-
+    final current = document.data.current;
+    // A line's own padding sets its highlight off; the words stay on the edge
+    // the title stands on.
+    final lineInset = tokens.spacing.step3;
     return ListView(
       padding: EdgeInsets.fromLTRB(
-        tokens.spacing.step5,
+        tokens.spacing.step5 - lineInset,
         tokens.spacing.step2,
-        tokens.spacing.step5,
+        tokens.spacing.step5 - lineInset,
         tokens.spacing.step7,
       ),
       children: [
         Center(
           child: ConstrainedBox(
-            // One measure for the header and the cards under it.
-            constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
+            constraints: BoxConstraints(
+              maxWidth: kProseMeasureWidth + 2 * lineInset,
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  document.data.title,
-                  style: detailPageTitleStyle(tokens),
-                ),
-                // What the writing skill said the text is, in the agent's
-                // violet, as every AI-written one-liner reads.
-                if (oneLiner case final oneLiner?) ...[
-                  SizedBox(height: tokens.spacing.step2),
-                  Text(
-                    oneLiner,
-                    key: TaskDocumentPageKeys.oneLiner,
-                    style: tokens.typography.styles.body.bodySmall.copyWith(
-                      color: tokens.colors.aiCard.accent,
-                    ),
-                  ),
-                ],
-                if (version != null) ...[
-                  SizedBox(height: tokens.spacing.step3),
-                  TaskDocumentVersionLine(version: version),
-                ],
-                // The agent wrote this version without asking, so the way to
-                // see what it changed comes before the text.
-                if (review != null) ...[
-                  SizedBox(height: tokens.spacing.step5),
-                  SizedBox(
-                    width: double.infinity,
-                    child: _AgentVersionNotice(
-                      version: version!,
-                      review: review,
-                      onReview: () => onReview(review),
-                    ),
-                  ),
-                ],
-                SizedBox(height: tokens.spacing.step5),
-                if (!hasText || version != null)
-                  SizedBox(
-                    width: double.infinity,
-                    child: DesignSystemSectionCard(
-                      child: version == null
-                          ? Text(
-                              messages.taskDocumentsNoText,
-                              style: tokens.typography.styles.body.bodySmall
-                                  .copyWith(
-                                    color: tokens.colors.text.mediumEmphasis,
-                                  ),
-                            )
-                          : AgentMarkdownView(
-                              withoutRepeatedTitle(
-                                version.data.markdown,
-                                document.data.title,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: lineInset),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        document.data.title,
+                        style: detailPageTitleStyle(tokens),
+                      ),
+                      if (current != null) ...[
+                        SizedBox(height: tokens.spacing.step2),
+                        TaskDocumentByline(
+                          key: TaskDocumentPageKeys.byline,
+                          documentKey: documentKey,
+                          current: current,
+                          onTap: () =>
+                              showTaskDocumentHistory(context, documentKey),
+                        ),
+                      ],
+                      if (current == null) ...[
+                        SizedBox(height: tokens.spacing.step5),
+                        Text(
+                          context.messages.taskDocumentsNoText,
+                          style: tokens.typography.styles.body.bodySmall
+                              .copyWith(
+                                color: tokens.colors.text.mediumEmphasis,
                               ),
-                            ),
-                    ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                SizedBox(height: tokens.spacing.step3),
+                if (hasText)
+                  DocumentLinesView(
+                    lines: lines,
+                    picked: picked,
+                    changedKey: changedKey,
+                    onPick: onPick,
+                    onDecide: onDecide,
                   ),
               ],
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The version on show is the agent's: one card in the agent cards' fill and
-/// violet outline that says what the version did, in
-/// the agent's own words where it left a summary ("Corrected the head
-/// count…") and as the plain fact where it did not, with how much changed
-/// under it as a sentence ("1 added, 0 removed, 2 rewritten"), once the two
-/// versions are read — the summary never waits for that: it is the
-/// version's own. The whole card opens the review, and "Review changes"
-/// names that, its chevron saying it leads somewhere; quiet beside Edit,
-/// which stays the page's one filled button — nothing here waits for a
-/// decision.
-///
-/// Measured: where the card holds [kPageHeaderFoldWidth] the button stands
-/// beside the words; narrower, the card is two rows — the summary, then
-/// the counts with the button on their trailing edge.
-class _AgentVersionNotice extends ConsumerWidget {
-  const new({
-    required this.version,
-    required this.review,
-    required this.onReview,
-  });
-
-  /// The agent's version on show, which carries its own summary.
-  final TaskDocumentVersionEntry version;
-  final DocumentReviewKey review;
-  final VoidCallback onReview;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.designTokens;
-    final messages = context.messages;
-    final ai = tokens.colors.aiCard;
-    final radius = BorderRadius.circular(tokens.radii.l);
-    // Only the counts wait for the two versions to be read and aligned —
-    // and stay while anything reloads; the summary is the version's own.
-    final stats = ref.watch(documentReviewProvider(review))?.snapshot.stats;
-    final spark = Icon(
-      LottiIcons.aiSpark,
-      size: IconSizes.m,
-      color: ai.accent,
-    );
-    final sparkGap = SizedBox(width: tokens.spacing.step3);
-    // The review's header says the same sentence in the same style, so
-    // opening the review does not restyle what was just tapped.
-    Widget summary({required int maxLines}) => Text(
-      taskDocumentChangeSummary(version) ?? messages.documentReviewAgentWrote,
-      key: TaskDocumentPageKeys.noticeSummary,
-      maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
-      style: tokens.typography.styles.body.bodySmall.copyWith(
-        color: tokens.colors.text.highEmphasis,
-      ),
-    );
-    final counts = stats == null
-        ? null
-        : Text(
-            messages.documentReviewCounts(
-              stats.added,
-              stats.removed,
-              stats.rewritten,
-            ),
-            key: TaskDocumentPageKeys.noticeCounts,
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: tokens.colors.text.mediumEmphasis,
-            ),
-          );
-    final button = DesignSystemButton(
-      key: TaskDocumentPageKeys.review,
-      label: messages.documentReviewOpen,
-      trailingIcon: LottiIcons.chevronRight,
-      variant: DesignSystemButtonVariant.tertiary,
-      onPressed: onReview,
-    );
-    return Material(
-      color: dsCardSurface(context),
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: ai.border),
-      ),
-      child: InkWell(
-        key: TaskDocumentPageKeys.notice,
-        borderRadius: radius,
-        onTap: onReview,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: tokens.spacing.cardPadding,
-            vertical: tokens.spacing.step3,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth >= kPageHeaderFoldWidth) {
-                return Row(
-                  children: [
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          spark,
-                          sparkGap,
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                summary(maxLines: 2),
-                                if (counts != null) ...[
-                                  SizedBox(height: tokens.spacing.step1),
-                                  counts,
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: tokens.spacing.step4),
-                    button,
-                  ],
-                );
-              }
-              // Narrow: the summary, with room for more of it, then the
-              // counts and the button. They share a row — unless the text
-              // is large, where a shared row squeezes the counts to a word
-              // a line, and the button takes a row of its own instead.
-              final largeText =
-                  MediaQuery.textScalerOf(context).scale(1) > TextScales.large;
-              final inset = EdgeInsetsDirectional.only(
-                start: IconSizes.m + tokens.spacing.step3,
-              );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      spark,
-                      sparkGap,
-                      Expanded(child: summary(maxLines: 4)),
-                    ],
-                  ),
-                  if (largeText) ...[
-                    if (counts != null) Padding(padding: inset, child: counts),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: button,
-                    ),
-                  ] else
-                    Padding(
-                      padding: inset,
-                      child: Row(
-                        children: [
-                          Expanded(child: counts ?? const SizedBox.shrink()),
-                          button,
-                        ],
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
     );
   }
 }

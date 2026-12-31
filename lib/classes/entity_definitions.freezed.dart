@@ -2315,7 +2315,7 @@ class CategoryDefinition implements EntityDefinition {
 
 /// Free text the user writes about the category — what it is, where the
 /// code lives, conventions, known pitfalls — carried verbatim into every
-/// task-agent wake and coding prompt for a task in it. Null or blank
+/// task-agent wake and spec for a task in it. Null or blank
 /// means the prompts carry nothing.
  final  String? knowledgeBrief;
 /// The GitHub repository (`owner/repo`) the category's tasks work in:

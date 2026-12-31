@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
-import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/repository/opened_document.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/widgets/markdown_editing_controller.dart';
+import 'package:lotti/features/documents/ui/widgets/markdown_text_field.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -21,8 +22,8 @@ abstract final class TaskDocumentEditorKeys {
 }
 
 /// Opens the editor for [document] of task [taskId], or for the report of an
-/// event, which names the sheet with [title]. A task's new document is added
-/// through `showNewDocumentSheet`.
+/// event, which names the sheet with [title]. A task's documents are typed on
+/// their own page (`DocumentEditView`).
 ///
 /// Without a [document] the form opens empty under [newTitle], and [create] makes
 /// the document once there is a text to save.
@@ -50,14 +51,9 @@ Future<void> showTaskDocumentEditor(
 /// A document's title and its markdown text, saved as the user's own
 /// version (ADR 0167).
 ///
-/// The text opens on the document's current version, and saving writes a
-/// new version over exactly that one: when the document moved on meanwhile
-/// — another device, or a version the agent wrote — the save is refused
-/// and the form stays open with the user's text, saying so. Saving again is
-/// then the user's choice to keep their text: it is written over the newer
-/// version, which stays in the history, so nothing is lost on either side.
-/// Nothing is written when nothing changed. A new title is a version too, so
-/// the history has it.
+/// The report of an event and the chapter of a month are written here; a task's
+/// document is typed on its own page. How a save goes is [OpenedDocument]'s: one
+/// that is refused keeps the form open with the user's text, and says so.
 class TaskDocumentEditor extends ConsumerStatefulWidget {
   const new({
     required this.taskId,
@@ -87,11 +83,11 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
   late final TextEditingController _title = TextEditingController(
     text: widget.document?.data.title ?? widget.newTitle,
   );
-  final TextEditingController _text = TextEditingController();
+  final _text = MarkdownEditingController();
+  final _undo = UndoHistoryController();
 
-  /// The version the text was loaded from, which a save is written over.
-  String? _baseVersionId;
-  String _loadedText = '';
+  /// What a save is written over; null until there is a document.
+  OpenedDocument? _opened;
   bool _loaded = false;
   bool _saving = false;
   String? _error;
@@ -106,24 +102,20 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
 
   void _onChanged() => setState(() {});
 
-  /// What `create` made, so that saving again does not make another.
-  TaskDocumentEntry? _created;
-
   Future<void> _load() async {
     final document = widget.document;
     if (document == null) {
       _loaded = true;
       return;
     }
-    final repository = ref.read(taskDocumentRepositoryProvider);
-    // Read again rather than trusting the row the list handed over: the
-    // version the form opens on is the one a save must be written over.
-    final stored = await repository.document(document.id) ?? document;
-    final version = await repository.currentVersion(stored);
-    _baseVersionId = version?.id;
-    _loadedText = version?.data.markdown ?? '';
-    _text.text = _loadedText;
-    if (mounted) setState(() => _loaded = true);
+    final opened = await OpenedDocument.open(
+      ref.read(taskDocumentRepositoryProvider),
+      document,
+    );
+    if (!mounted) return;
+    _opened = opened;
+    _text.text = opened.markdown;
+    setState(() => _loaded = true);
   }
 
   @override
@@ -132,6 +124,7 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
       ..removeListener(_onChanged)
       ..dispose();
     _text.dispose();
+    _undo.dispose();
     super.dispose();
   }
 
@@ -148,36 +141,19 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
     final logger = ref.read(domainLoggerProvider);
     String? error;
     try {
-      final document = widget.document ?? (_created ??= await widget.create!());
-      final newTitle = title == document?.data.title ? null : title;
-      if (document == null) {
-        error = messages.saveFailedRetry;
-      } else if (newTitle != null || text != _loadedText) {
-        final status = text == _loadedText
-            ? await repository.rename(document.id, title)
-            : (await repository.writeVersion(
-                documentId: document.id,
-                markdown: text,
-                author: TaskDocumentAuthor.user,
-                baseVersionId: _baseVersionId,
-                title: newTitle,
-              )).status;
-        switch (status) {
-          case TaskDocumentWriteStatus.written:
-            break;
-          case TaskDocumentWriteStatus.stale:
-            // The text stays in the form, and the next save is written over
-            // the version that landed meanwhile — which stays in the history —
-            // rather than refused for good.
-            _baseVersionId = (await repository.document(
-              document.id,
-            ))?.data.current?.id;
-            error = messages.taskDocumentsStale;
-          case TaskDocumentWriteStatus.missing:
-          case TaskDocumentWriteStatus.failed:
-            error = messages.saveFailedRetry;
+      if (_opened == null) {
+        final created = await widget.create!();
+        if (created != null) {
+          _opened = OpenedDocument.created(repository, created);
         }
       }
+      error = switch (await _opened?.save(title: title, markdown: text)) {
+        TaskDocumentWriteStatus.written => null,
+        TaskDocumentWriteStatus.stale => messages.taskDocumentsStale,
+        TaskDocumentWriteStatus.missing ||
+        TaskDocumentWriteStatus.failed ||
+        null => messages.saveFailedRetry,
+      };
     } catch (exception, stackTrace) {
       // The text stays in the form, to be saved again.
       logger.error(
@@ -225,15 +201,26 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
           textCapitalization: TextCapitalization.sentences,
         ),
         SizedBox(height: tokens.spacing.step4),
-        DesignSystemTextarea(
-          fieldKey: TaskDocumentEditorKeys.textField,
+        PageTextField(
+          key: TaskDocumentEditorKeys.textField,
           controller: _text,
-          label: messages.taskDocumentsTextLabel,
+          undoController: _undo,
+          semanticsLabel: messages.taskDocumentsTextLabel,
           hintText: messages.taskDocumentsTextHint,
-          errorText: _error,
           enabled: _loaded,
-          minLines: 10,
+          style: tokens.typography.styles.body.bodySmall.copyWith(
+            color: tokens.colors.text.highEmphasis,
+          ),
         ),
+        SizedBox(height: tokens.spacing.step4),
+        MarkdownFormatRow(controller: _text, undoController: _undo),
+        if (_error case final error?)
+          Text(
+            error,
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: tokens.colors.alert.error.defaultColor,
+            ),
+          ),
         SizedBox(height: tokens.spacing.step5),
         Align(
           alignment: Alignment.centerRight,

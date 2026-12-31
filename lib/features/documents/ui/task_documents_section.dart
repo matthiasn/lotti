@@ -1,7 +1,9 @@
-import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_edge_action_card.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_grouped_list_corners.dart';
@@ -10,77 +12,136 @@ import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/logic/document_excerpt.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
-import 'package:lotti/features/documents/ui/new_document_sheet.dart';
+import 'package:lotti/features/documents/ui/new_document.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/task_document_navigation.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_byline.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
-import 'package:lotti/utils/device_datetime.dart';
-import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keys the tests find the section's controls by.
 abstract final class TaskDocumentsSectionKeys {
   static const add = Key('task-documents-add');
+  static const empty = Key('task-documents-empty');
   static Key row(String documentId) => Key('task-document-row-$documentId');
-  static Key icon(String documentId) => Key('task-document-icon-$documentId');
   static Key summary(String documentId) =>
       Key('task-document-summary-$documentId');
-  static Key created(String documentId) =>
-      Key('task-document-created-$documentId');
 }
 
 /// The task's documents, in their own card below its linked tasks and pull
-/// requests (ADR 0167).
+/// requests (ADR 0167): what its agent suggests to write first, then the
+/// documents, oldest first.
 ///
-/// `TaskForm` shows it only while the task holds a document: the "Add" sheet
-/// is the way to the first one, so the section never stands empty.
-///
-/// Documents stand oldest first, by when they were created, which each one
-/// says. The card has no title: "New document" on its top border names it
-/// ([DsEdgeActionCard]).
-class TaskDocumentsSection extends ConsumerWidget {
+/// It is there before the first document, since it is where one is started:
+/// "New document" stands on the card's top border ([DsEdgeActionCard]).
+class TaskDocumentsSection extends ConsumerStatefulWidget {
   const new({required this.taskId, super.key});
 
   final String taskId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TaskDocumentsSection> createState() =>
+      _TaskDocumentsSectionState();
+}
+
+class _TaskDocumentsSectionState extends ConsumerState<TaskDocumentsSection> {
+  /// The suggestions shown last, by effect key: one being written is no longer
+  /// open, and keeps its card until it is done.
+  Map<String, PendingSuggestion> _suggestions = const {};
+
+  List<MapEntry<String, PendingSuggestion>> _watchSuggestions() {
+    final open = ref.watch(unifiedSuggestionListProvider(widget.taskId)).value;
+    final writing = ref.watch(proposedDocumentsWritingProvider);
+    return (_suggestions = {
+      for (final MapEntry(:key, :value) in _suggestions.entries)
+        if (writing.contains(key)) key: value,
+      for (final suggestion in open?.documents ?? const <PendingSuggestion>[])
+        suggestion.item.effectKeyIn(
+          suggestion.changeSet.id,
+          suggestion.itemIndex,
+        ): suggestion,
+    }).entries.toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    final messages = context.messages;
+    final taskId = widget.taskId;
     final documents = ref.watch(taskDocumentsProvider(taskId));
+    final suggestions = _watchSuggestions();
     final corner = Radius.circular(tokens.radii.l);
-    final topCorner = DsEdgeActionCard.isPillInside(context)
-        ? Radius.zero
-        : corner;
+    final inset = EdgeInsets.symmetric(
+      horizontal: DesignSystemListItem.contentInset(
+        tokens,
+        DesignSystemListItemSize.medium,
+      ),
+    );
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
       child: DsEdgeActionCard(
         actionKey: TaskDocumentsSectionKeys.add,
-        label: context.messages.taskDocumentsNew,
-        onTap: () => showNewDocumentSheet(context, taskId: taskId),
-        // A row's own padding is as tall as the pill's lower half.
+        label: messages.taskDocumentsNew,
+        onTap: () => startNewDocument(context, taskId: taskId),
+        // The title stands beside the pill's lower half.
         childClearsPill: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
+            Padding(
+              padding: inset.copyWith(
+                top: tokens.spacing.step4,
+                bottom: tokens.spacing.step2,
+              ),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  messages.taskDocumentsTitle,
+                  style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+                    color: tokens.colors.text.highEmphasis,
+                  ),
+                ),
+              ),
+            ),
+            if (documents.isEmpty && suggestions.isEmpty)
+              Padding(
+                padding: inset.copyWith(bottom: tokens.spacing.step5),
+                child: Text(
+                  messages.taskDocumentsEmpty,
+                  key: TaskDocumentsSectionKeys.empty,
+                  style: tokens.typography.styles.body.bodySmall.copyWith(
+                    color: tokens.colors.text.mediumEmphasis,
+                  ),
+                ),
+              ),
+            for (final (index, MapEntry(:key, value: suggestion))
+                in suggestions.indexed) ...[
+              if (index > 0) const DesignSystemDivider(),
+              Padding(
+                key: ValueKey(key),
+                padding: inset.copyWith(
+                  top: index == 0 ? tokens.spacing.step3 : tokens.spacing.step5,
+                  bottom: tokens.spacing.step5,
+                ),
+                child: DocumentProposalCard(suggestion: suggestion),
+              ),
+            ],
             // Edge to edge with a hairline between rows, as the linked-tasks
             // and pull-request cards lay theirs out: a row's hover fill runs
-            // the card's full width. The first and last row also reach its top
-            // and bottom, and round their focus border to its corners.
-            for (var i = 0; i < documents.length; i++) ...[
-              if (i > 0) const DesignSystemDivider(),
+            // the card's full width, and the last one rounds its focus border
+            // to the card's corners.
+            for (final (index, document) in documents.indexed) ...[
+              if (index > 0 || suggestions.isNotEmpty)
+                const DesignSystemDivider(),
               DesignSystemGroupedListCorners(
-                key: ValueKey(documents[i].id),
+                key: ValueKey(document.id),
                 borderRadius: BorderRadius.vertical(
-                  top: i == 0 ? topCorner : Radius.zero,
-                  bottom: i == documents.length - 1 ? corner : Radius.zero,
+                  bottom: index == documents.length - 1 ? corner : Radius.zero,
                 ),
-                child: TaskDocumentRow(
-                  taskId: taskId,
-                  document: documents[i],
-                ),
+                child: TaskDocumentRow(taskId: taskId, document: document),
               ),
             ],
           ],
@@ -90,18 +151,12 @@ class TaskDocumentsSection extends ConsumerWidget {
   }
 }
 
-/// One document of a task: its title, what its text is, when it was created,
-/// and then, quieter, what happened to it since.
+/// One document of a task: its title, what its text is, and who it is from.
 ///
-/// The summary is always there: a one-liner or summary somebody wrote, in the
+/// The line on what it is is a one-liner or summary somebody wrote, in the
 /// agent's violet, else how the text begins ([documentExcerpt], read on the
-/// device), else that there is no text. The creation date is always there
-/// too; an edited document adds its version and how long ago that was
-/// written, as "Edited", so neither is taken for the other.
-///
-/// A version the agent wrote wears the agent's spark for an icon and names
-/// the model: the agent writes without asking (ADR 0167), and this row is
-/// where the task shows that it did.
+/// device), else that there is no text. Under it [TaskDocumentByline] names the
+/// model that wrote it, and whoever changed it since.
 ///
 /// While its document is open beside the task, the row is marked as the open
 /// one. Tapping the row opens the document page, and everything that can be done
@@ -126,7 +181,6 @@ class TaskDocumentRow extends ConsumerWidget {
     // loads.
     final loaded = ref.watch(taskDocumentCurrentVersionProvider(key));
     final shown = current == null ? null : loaded.value;
-    final byAgent = shown?.data.author == TaskDocumentAuthor.agent;
     final written =
         watchTaskDocumentOneLiner(
           ref,
@@ -149,25 +203,6 @@ class TaskDocumentRow extends ConsumerWidget {
           null when loaded.isLoading => '',
           null => messages.taskDocumentsTextUnavailable,
         };
-    final since = [
-      if (current != null && current.number > 1) ...[
-        messages.taskDocumentsVersion(current.number),
-        messages.taskDocumentsEdited(
-          relativeAgeOrDateLabel(
-            messages,
-            at: current.createdAt,
-            now: clock.now(),
-          ),
-        ),
-      ],
-      if (byAgent)
-        taskDocumentAuthorship(
-          messages,
-          shown!,
-          model: watchTaskDocumentModel(ref, shown),
-        ),
-    ].join(' · ');
-
     final meta = tokens.typography.styles.others.caption.copyWith(
       color: tokens.colors.text.mediumEmphasis,
     );
@@ -216,33 +251,11 @@ class TaskDocumentRow extends ConsumerWidget {
                   ? meta
                   : meta.copyWith(color: tokens.colors.aiCard.accent),
             ),
-            SizedBox(height: tokens.spacing.step2),
-            // On one line where there is room, else under each other. None of
-            // it is ever cut.
-            Wrap(
-              spacing: tokens.spacing.step4,
-              children: [
-                Text(
-                  messages.taskDocumentsCreated(
-                    deviceTimestampLabel(context, document.meta.createdAt),
-                  ),
-                  key: TaskDocumentsSectionKeys.created(document.id),
-                  style: meta,
-                ),
-                if (since.isNotEmpty) Text(since, style: meta),
-              ],
-            ),
+            if (current != null) ...[
+              SizedBox(height: tokens.spacing.step2),
+              TaskDocumentByline(documentKey: key, current: current),
+            ],
           ],
-        ),
-        // The spark marks a version the agent wrote; a page, one written by
-        // hand.
-        leading: Icon(
-          key: TaskDocumentsSectionKeys.icon(document.id),
-          byAgent ? LottiIcons.aiSpark : LottiIcons.description,
-          size: IconSizes.m,
-          color: byAgent
-              ? tokens.colors.aiCard.accent
-              : tokens.colors.text.mediumEmphasis,
         ),
       ),
     );

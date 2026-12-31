@@ -135,11 +135,6 @@ class TaskForm extends ConsumerWidget {
         .watch(taskPullRequestsProvider(taskId))
         .isNotEmpty;
 
-    // The same for documents. Nothing while task documents are switched off.
-    final showDocuments =
-        ref.watch(taskDocumentsEnabledProvider) &&
-        ref.watch(taskDocumentsProvider(taskId)).isNotEmpty;
-
     // only show editor for legacy entries where there is text already
     final plainText = entryState?.entry?.entryText?.plainText.trim() ?? '';
     final hasBody =
@@ -150,6 +145,12 @@ class TaskForm extends ConsumerWidget {
     // screen of nothing, and the block carries the agent offer itself — so
     // the AI card's standalone CTA stands down while it is showing.
     final isFirstRun = watchTaskIsFirstRun(ref, task);
+
+    // Where a document is started, so there before the first one — but not on a
+    // task that is still being set up. Nothing while they are switched off.
+    final showDocuments =
+        ref.watch(taskDocumentsEnabledProvider) &&
+        (!isFirstRun || ref.watch(taskDocumentsProvider(taskId)).isNotEmpty);
 
     final guide = watchTaskPageGuide(ref, taskId);
 

@@ -158,6 +158,8 @@ sealed class QueryChatEventData with _$QueryChatEventData {
     // The document proposal on the task's card this chat was opened to talk
     // through. Once a document is written here, that one is withdrawn.
     ChangeItem? discusses,
+    // The document this chat is about: a request in it changes that one.
+    @JsonKey(includeIfNull: false) String? documentId,
   }) = QueryChatCreated;
 
   const factory renamed({

@@ -199,6 +199,17 @@ class ResolvedProfile {
     thinkingModel: model,
   );
 
+  /// Returns this profile with only its chat route replaced.
+  ResolvedProfile withChatRoute({
+    required AiConfigModel model,
+    required AiConfigInferenceProvider provider,
+  }) => _copyWith(
+    chatModelId: model.providerModelId,
+    chatProvider: provider,
+    chatModel: model,
+    chatModelUnavailable: false,
+  );
+
   /// Returns this profile as selected by the agent [agentId], named
   /// [agentName].
   ResolvedProfile forAgent({
@@ -210,6 +221,10 @@ class ResolvedProfile {
     String? thinkingModelId,
     AiConfigInferenceProvider? thinkingProvider,
     AiConfigModel? thinkingModel,
+    String? chatModelId,
+    AiConfigInferenceProvider? chatProvider,
+    AiConfigModel? chatModel,
+    bool? chatModelUnavailable,
     String? agentId,
     String? agentName,
   }) {
@@ -217,10 +232,10 @@ class ResolvedProfile {
       thinkingModelId: thinkingModelId ?? this.thinkingModelId,
       thinkingProvider: thinkingProvider ?? this.thinkingProvider,
       thinkingModel: thinkingModel ?? this.thinkingModel,
-      chatModelId: chatModelId,
-      chatProvider: chatProvider,
-      chatModel: chatModel,
-      chatModelUnavailable: chatModelUnavailable,
+      chatModelId: chatModelId ?? this.chatModelId,
+      chatProvider: chatProvider ?? this.chatProvider,
+      chatModel: chatModel ?? this.chatModel,
+      chatModelUnavailable: chatModelUnavailable ?? this.chatModelUnavailable,
       thinkingHighEndModelId: thinkingHighEndModelId,
       thinkingHighEndProvider: thinkingHighEndProvider,
       thinkingHighEndModel: thinkingHighEndModel,

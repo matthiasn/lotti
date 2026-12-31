@@ -12,12 +12,13 @@ void main() {
         '## Pack\n\n- [ ] fish\n- [x] `pebbles`\n\n---\n\n'
         '```dart\nroll()\n```',
       ),
-      'The new ice shelf. Pack fish pebbles roll()',
+      'The new ice shelf. fish pebbles roll()',
     );
   });
 
-  test('keeps a first heading that is not the title', () {
-    expect(excerpt('# Friday\n\nWe move.'), 'Friday We move.');
+  test('leaves headings out, unless there is nothing else', () {
+    expect(excerpt('# Friday\n\nWe move.'), 'We move.');
+    expect(excerpt('# Launch brief\n\n## Friday\n'), 'Friday');
   });
 
   test('is the heading where the text is nothing but the title', () {

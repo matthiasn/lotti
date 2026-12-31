@@ -1,29 +1,15 @@
 # Documents
 
-Lets a task hold markdown documents, such as a client one-pager, a meeting
-summary or a spec. A writing skill writes a new one from what the
-task already holds: at once when the user asks for it from the task, and
-after the user checks its proposal card when the task's agent, its chat or
-the companion suggests it. The agent revises a document at once, with no
-confirmation; every earlier version is kept, and going back is one action.
-The user can also edit by hand, restore an older version, and copy the
-markdown out. An event holds one too: its
-[report](../events/README.md), with a page of its own.
+Lets a task hold Markdown documents, such as a client one-pager, a meeting
+summary or a spec. A document is started in the task's chat: the user says what
+they need, the agent asks back where the answer matters, and proposes the text.
+The user picks which model writes it. The same chat is there for every change
+after that, whether it is asked for there or on the document's page. A change is
+made at once and marked in the text; every earlier version is kept, and going back
+is one tap. The user can also edit the text on its page, and copy it out. An event
+holds a document too: its [report](../events/README.md), with a page of its own.
 
-The feature is being built in steps (ADR 0167). Today a user can write a
-document by hand, read it, edit it, look back through its versions, restore
-one, delete it and copy it out, and the task's agent writes and revises
-documents when a voice note, a note or the task's chat asks it to. A new
-document is written by the writing skill that fits — a spec, a
-meeting summary, a status report — on the model and from the sources the
-user confirms: on the agent's or the chat's proposal card (ADR 0187,
-ADR 0189, ADR 0190), or on the New document sheet the user opens from the
-task, which writes it at once — or lets the user write it by hand. Coding and image prompts are such
-documents; the entry AI menu no longer makes them (ADR 0190). The user edits
-the skills in Settings → AI → Writing skills. A version
-can be laid beside the one before it, and the document page opens the task's
-chat beside the document. Still to come: a notification that the agent wrote
-a version.
+Still to come: a notification that a model wrote a version in the background.
 
 ## What it does
 
@@ -34,37 +20,27 @@ set is kept (ADR 0190). Off, the section, the Add sheet row, the
 companion's spec and the agent's document tools are all hidden;
 documents already written stay stored and keep syncing.
 
-- **Shows a Documents section on the task** while the task holds a
-  document, oldest first: each one's title, what
-  it holds — a line somebody wrote of it, else how its text begins, read on
-  the device — when it was created, and apart from that which version it
-  shows, when that was edited and that the agent wrote it, when it did. The
-  rows have no controls. The Add sheet's
-  "Write a document" row and the "New document" pill on the section's top
-  border are the one way in: the New document sheet takes
-  a title and a writing skill — general writing unless another is picked —
-  with what it should cover, model, sources and, for a model that sees
-  images, the task's images, whose Generate has the agent write it at once;
-  "Write it yourself", the picker's last choice, takes the text and Save.
-  The skill and model pickers slide in as the sheet's next pages.
-  Tapping a document opens its page.
-- **Shows a document on its own page**: one bar with Delete, Copy, History
-  and Edit, then a header set as a task's is — its title, what it is in a
-  line, which version is on show and who wrote it — and its text on a card,
-  at the size of the task timeline's text. History lists the versions, each with what it changed, who wrote it
-  and when, and opens one in the same sheet,
-  with Restore pinned under it; a restore over a version the document
-  showed can be undone from its toast. While the version on show is the
-  agent's, the page shows the agent's own summary of it when it left one,
-  and says the agent wrote it when it did not, with how much it changed. On desktop the page
-  opens beside its task, so the task can be worked on while reading; the
-  task list and the day column make room where they must, and a pane too
-  narrow for both shows the document over the task, which comes back as it
-  was on close. On a phone it is pushed.
+- **Shows a Documents section on the task**, on every task that is set up: the
+  documents the agent proposes, then the task's own, oldest first, each with its
+  title, what it holds in a line, which model wrote it and when it last changed.
+  "New document", on the section's top border and as "Write a document" in the Add
+  sheet, opens the task's chat on a new document. Without an agent on the task, or
+  with the chat off, it opens an empty one to write in.
+- **Shows a document on its own page**: title, who it is from, and the text. A tap
+  on a line picks it; the field at the bottom asks for a change to that line or to
+  the whole text. What a change did is marked where it happened, with *Undo*. A
+  point the text leaves open stands out and can be decided from there. The menu
+  has Copy text, Copy as Markdown, Versions, Read aloud and Delete. On desktop
+  the page opens beside its task; the task list and the day column make room where
+  they must, and a pane too narrow for both shows the document over the task. On a
+  phone it is pushed.
+- **Edits on the page itself**: the text stays where it is read, headings, lists and
+  bold as they look. What is stored is the Markdown, untouched where the user did
+  not type.
+- **Lists its versions**, each with what it changed, who wrote it and what was asked
+  for, and goes back to any of them.
 - **Lays a version beside the one before it**, block by block, with what was
-  added, removed and rewritten marked, and offers going back to the earlier
-  one. It opens from the page for the agent's version, and from the history
-  for any version written over another.
+  added, removed and rewritten marked. It opens from the versions, on a window with the room.
 - **Keeps each document on its task.** A document is a `TaskDocumentEntry`
   linked from the task, in the task's category and with its private flag,
   so it syncs, filters and hides with the task.
@@ -94,11 +70,14 @@ It owns the document repository
 restoring, renaming and deleting — and the summarizer
 (`service/task_document_summarizer.dart`) the repository hands each
 hand-written version to. It owns the section
-(`ui/task_documents_section.dart`), the editor for an existing document
-(`ui/task_document_editor.dart`), the Add sheet row (`ui/new_document_item.dart`),
-the New document sheet (`ui/new_document_sheet.dart`, on the writing
-controls the proposal card shares), and the document page with
-its history (`ui/task_document_page.dart`, `ui/task_document_history.dart`).
+(`ui/task_documents_section.dart`), what starts a document
+(`ui/new_document.dart`, `ui/new_document_item.dart`), the document page
+(`ui/task_document_page.dart`) with its lines, its field and its editing view
+(`ui/widgets/document_lines_view.dart`, `document_ask_bar.dart`,
+`document_edit_view.dart`), its versions (`ui/task_document_history.dart`), and the
+editor sheet reports and month chapters use (`ui/task_document_editor.dart`).
+The chat itself is the agents feature's; what documents show in it is
+`ui/task_document_chat_slots.dart`.
 The tasks feature shows the page in its detail pane, beside the task where
 `documentBesideTaskMinWidth` allows, and the app shell routes
 `/tasks/:taskId/documents/:documentId` to it. The tasks feature places
@@ -131,8 +110,8 @@ column step aside for it. The app shell routes
 
 `documents` ranks directly below `tasks` in
 `tool/architecture/layer_guard.dart`: tasks shows its section, and it
-implements the interface the agents feature defines for reading documents
-and writing a version.
+implements the interfaces the agents feature defines for reading documents,
+writing a version and showing one in the chat.
 
 See [Task documents](../../../knowledge/features/documents.md) for how it
 works at runtime.

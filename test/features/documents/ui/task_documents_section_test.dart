@@ -2,24 +2,25 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/chips/ds_edge_pill.dart';
-import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
-import 'package:lotti/features/documents/ui/new_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/features/documents/ui/widgets/task_document_byline.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,6 +29,7 @@ import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import 'document_flow_bench.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -73,18 +75,20 @@ void main() {
       (_) async => current,
     );
     when(() => repository.currentVersion(empty)).thenAnswer((_) async => null);
+    when(() => repository.versions('doc-brief')).thenAnswer(
+      (_) async => [current],
+    );
     when(() => repository.document('doc-brief')).thenAnswer(
       (_) async => withVersion,
     );
   });
 
-  /// [document] created at [at], in the reader's own time.
-  TaskDocumentEntry createdAt(TaskDocumentEntry document, DateTime at) =>
-      document.copyWith(meta: document.meta.copyWith(createdAt: at));
-
   String summaryOf(WidgetTester tester, String documentId) => tester
       .widget<Text>(find.byKey(TaskDocumentsSectionKeys.summary(documentId)))
       .data!;
+
+  DsTokens tokensOf(WidgetTester tester) =>
+      tester.element(find.byType(TaskDocumentsSection)).designTokens;
 
   Color? summaryInk(WidgetTester tester, String documentId) => tester
       .widget<Text>(find.byKey(TaskDocumentsSectionKeys.summary(documentId)))
@@ -109,7 +113,17 @@ void main() {
           taskDocumentModelProvider((
             versionId: version3.id,
             modelId: 'glm-5',
-          )).overrideWith((ref) async => 'GLM 5'),
+          )).overrideWith(
+            (ref) async => (name: 'GLM 5', runsOnThisDevice: null),
+          ),
+          unifiedSuggestionListProvider(taskId).overrideWith(
+            (ref) async => const UnifiedSuggestionList.empty(),
+          ),
+          taskDocumentProvider.overrideWith(
+            (ref, key) => (documents ?? [first ?? withVersion, empty])
+                .where((document) => document.id == key.documentId)
+                .firstOrNull,
+          ),
           taskDocumentsProvider(taskId).overrideWith(
             (ref) => documents ?? [first ?? withVersion, empty],
           ),
@@ -124,14 +138,22 @@ void main() {
   }
 
   testWidgets(
-    'rows run edge to edge, the hairline flush between them, and the title '
-    'stands clear of the pill on the border',
+    'rows run edge to edge under the title, the hairline flush between them, '
+    'and the title stands clear of the pill on the border',
     (tester) async {
       await withClock(Clock.fixed(taskDocFixtureEpoch), () => pump(tester));
 
       final card = tester.getRect(find.byType(DesignSystemSectionCard));
-      final title = tester.getRect(find.text('Launch brief'));
-      expect(title.top - card.top, greaterThanOrEqualTo(DsPill.height / 2));
+      final titleText = find.text('Documents');
+      final title = tester.getRect(titleText);
+      final pill = tester.getRect(find.byKey(TaskDocumentsSectionKeys.add));
+      expect(
+        title.left +
+            tester
+                .renderObject<RenderBox>(titleText)
+                .getMaxIntrinsicWidth(double.infinity),
+        lessThan(pill.left),
+      );
 
       final first = tester.getRect(
         find.byKey(TaskDocumentsSectionKeys.row(withVersion.id)),
@@ -146,7 +168,7 @@ void main() {
       }
       expect(divider.top, first.bottom);
       expect(second.top, divider.bottom);
-      expect(first.top, card.top);
+      expect(first.top, greaterThan(title.bottom));
       expect(second.bottom, card.bottom);
     },
   );
@@ -163,12 +185,9 @@ void main() {
                 .decoration!
             as BoxDecoration;
 
-    DsTokens tokensOf(WidgetTester tester) =>
-        tester.element(find.byType(TaskDocumentsSection)).designTokens;
-
     testWidgets(
-      'fills the card of a single document up to its top border, and nothing '
-      'moves however often the pointer comes and goes',
+      'is filled in place: nothing moves however often the pointer comes and '
+      'goes',
       (tester) async {
         await pump(tester, documents: [withVersion]);
         final row = find.byKey(TaskDocumentsSectionKeys.row(withVersion.id));
@@ -179,7 +198,6 @@ void main() {
           tester.getRect(find.byKey(TaskDocumentsSectionKeys.add)),
         ];
         final atRest = rects();
-        expect(atRest[1], atRest[0], reason: 'the row is the whole card');
 
         final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await mouse.addPointer(location: Offset.zero);
@@ -226,134 +244,68 @@ void main() {
       expect(row(withVersion.id).activated, isFalse);
     });
 
-    testWidgets("rounds its focus border to the card's corners it reaches", (
-      tester,
-    ) async {
+    testWidgets("rounds its focus border to the card's corners the last one "
+        'reaches', (tester) async {
       await pump(tester);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-
       final corner = Radius.circular(tokensOf(tester).radii.l);
-      final first = decorationOf(tester, withVersion.id);
+
       expect(
-        first.border!.top.color,
-        tokensOf(tester).colors.interactive.enabled,
+        decorationOf(tester, withVersion.id).borderRadius,
+        BorderRadius.zero,
       );
-      expect(first.borderRadius, BorderRadius.vertical(top: corner));
       expect(
         decorationOf(tester, empty.id).borderRadius,
         BorderRadius.vertical(bottom: corner),
       );
     });
-
-    testWidgets('keeps square top corners under a pill inside the card', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        documents: [withVersion],
-        mediaQueryData: const MediaQueryData(textScaler: TextScaler.linear(2)),
-      );
-
-      expect(
-        decorationOf(tester, withVersion.id).borderRadius,
-        BorderRadius.vertical(
-          bottom: Radius.circular(tokensOf(tester).radii.l),
-        ),
-      );
-    });
   });
 
-  IconData? iconOf(WidgetTester tester, String documentId) => tester
-      .widget<Icon>(find.byKey(TaskDocumentsSectionKeys.icon(documentId)))
-      .icon;
-
-  testWidgets(
-    'a document that was never edited shows when it was created and how its '
-    'text begins, and claims no edit',
-    (tester) async {
-      final fresh = createdAt(
-        withVersion.copyWith(
-          data: withVersion.data.copyWith(
-            current: taskDocumentRef(1, id: 'version-3'),
+  /// Who a row says the document is from, and when.
+  String? bylineOf(WidgetTester tester, String documentId) => tester
+      .widgetList<Text>(
+        find.descendant(
+          of: find.descendant(
+            of: find.byKey(TaskDocumentsSectionKeys.row(documentId)),
+            matching: find.byType(TaskDocumentByline),
           ),
+          matching: find.byType(Text),
         ),
-        DateTime(2026, 3, 12, 9, 5),
-      );
-      when(
-        () => repository.currentVersion(fresh),
-      ).thenAnswer((_) async => version3);
-      await pump(tester, documents: [fresh]);
-      await tester.pump();
-
-      expect(find.text('Launch brief'), findsOneWidget);
-      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsOneWidget);
-      // Its own first heading only repeats the title.
-      expect(summaryOf(tester, 'doc-brief'), 'All 37 penguins present.');
-      expect(find.textContaining('Edited'), findsNothing);
-      expect(find.textContaining('v1'), findsNothing);
-      // Written by hand: a page, in the row's own grey.
-      expect(iconOf(tester, 'doc-brief'), LottiIcons.description);
-      expect(
-        summaryInk(tester, 'doc-brief'),
-        tester
-            .element(find.byType(TaskDocumentsSection))
-            .designTokens
-            .colors
-            .text
-            .mediumEmphasis,
-      );
-    },
-  );
+      )
+      .firstOrNull
+      ?.data
+      // The age is kept on one line.
+      ?.replaceAll('\u00a0', ' ');
 
   testWidgets(
-    'an edited document names the edit as such beside its creation date, '
-    'and one without a text says so',
+    'a document says how its text begins, who wrote it and when, and one '
+    'without a text says only that',
     (tester) async {
       await withClock(
-        // Twelve minutes after the fixture version was written.
         Clock.fixed(taskDocFixtureEpoch.add(const Duration(minutes: 12))),
-        () => pump(
-          tester,
-          documents: [
-            createdAt(withVersion, DateTime(2026, 3, 12, 9, 5)),
-            createdAt(empty, DateTime(2026, 3, 13, 9, 5)),
-          ],
-        ),
+        () async {
+          await pump(tester);
+          await tester.pump();
+          await tester.pump();
+        },
       );
 
-      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsOneWidget);
-      expect(find.text('v3 · Edited 12 min ago'), findsOneWidget);
+      expect(find.text('Launch brief'), findsOneWidget);
+      // Its own first heading only repeats the title.
+      expect(summaryOf(tester, 'doc-brief'), 'All 37 penguins present.');
+      expect(
+        summaryInk(tester, 'doc-brief'),
+        tokensOf(tester).colors.text.mediumEmphasis,
+      );
+      expect(bylineOf(tester, 'doc-brief'), 'Written by you · 12 min ago');
 
       expect(summaryOf(tester, 'doc-empty'), 'No text yet');
-      expect(find.text('Created 3/13/2026, 9:05\u202fAM'), findsOneWidget);
+      expect(bylineOf(tester, 'doc-empty'), isNull);
     },
   );
 
-  testWidgets(
-    'two documents created in the same minute stand in the order they were '
-    'created, whichever was edited last',
-    (tester) async {
-      // Listed first and edited since; the other was created 20 s later.
-      final older = createdAt(withVersion, DateTime(2026, 3, 12, 9, 5, 10));
-      final newer = createdAt(empty, DateTime(2026, 3, 12, 9, 5, 30));
-      await pump(tester, documents: [older, newer]);
-
-      expect(find.text('Created 3/12/2026, 9:05\u202fAM'), findsNWidgets(2));
-      expect(
-        tester
-            .getTopLeft(find.byKey(TaskDocumentsSectionKeys.row(older.id)))
-            .dy,
-        lessThan(
-          tester
-              .getTopLeft(find.byKey(TaskDocumentsSectionKeys.row(newer.id)))
-              .dy,
-        ),
-      );
-    },
-  );
-
-  testWidgets('the row names the model that wrote the version', (tester) async {
+  testWidgets('the row names the model that wrote the document', (
+    tester,
+  ) async {
     current = version3.copyWith(
       data: version3.data.copyWith(
         author: TaskDocumentAuthor.agent,
@@ -364,40 +316,14 @@ void main() {
       Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
       () async {
         await pump(tester);
-        // The version is read after the first frame, its model after that.
+        // The versions are read after the first frame, their model after that.
         await tester.pump();
         await tester.pump();
       },
     );
 
-    expect(find.text('v3 · Edited 2 h ago · Written by GLM 5'), findsOneWidget);
+    expect(bylineOf(tester, 'doc-brief'), 'Written by GLM 5 · 2 h ago');
   });
-
-  testWidgets(
-    'a version the agent wrote says so on its row, since nobody was asked '
-    'before it landed',
-    (tester) async {
-      current = version3.copyWith(
-        data: version3.data.copyWith(author: TaskDocumentAuthor.agent),
-      );
-      await withClock(
-        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
-        () async {
-          await pump(tester);
-          // The version's author is read after the first frame.
-          await tester.pump();
-        },
-      );
-
-      expect(
-        find.text('v3 · Edited 2 h ago · Written by the agent'),
-        findsOneWidget,
-      );
-      // The agent's spark marks the row; the empty one stays a page.
-      expect(iconOf(tester, 'doc-brief'), LottiIcons.aiSpark);
-      expect(iconOf(tester, 'doc-empty'), LottiIcons.description);
-    },
-  );
 
   group('the summary', () {
     Future<void> pumpDescribed(
@@ -419,8 +345,7 @@ void main() {
     }
 
     testWidgets(
-      "is a skill's one-liner, in the agent's violet, beside when the "
-      'document was created',
+      "is a skill's one-liner, in the agent's violet",
       (tester) async {
         await pumpDescribed(
           tester,
@@ -441,16 +366,11 @@ void main() {
               .aiCard
               .accent,
         );
-        expect(
-          find.byKey(TaskDocumentsSectionKeys.created('doc-brief')),
-          findsOneWidget,
-        );
       },
     );
 
     testWidgets(
-      'is what was said afterwards of a version written by hand, under the '
-      'page a hand-written version keeps',
+      'is what was said afterwards of a version written by hand',
       (tester) async {
         await pumpDescribed(
           tester,
@@ -461,7 +381,6 @@ void main() {
         );
 
         expect(summaryOf(tester, 'doc-brief'), 'Who answered the roll-call.');
-        expect(iconOf(tester, 'doc-brief'), LottiIcons.description);
       },
     );
 
@@ -511,7 +430,7 @@ void main() {
 
     testWidgets(
       'says the text is not on this device where the version has not synced '
-      'yet, and the creation date still shows',
+      'yet',
       (tester) async {
         final read = Completer<TaskDocumentVersionEntry?>();
         when(
@@ -529,10 +448,6 @@ void main() {
           summaryOf(tester, 'doc-brief'),
           'The text isn’t available on this device yet',
         );
-        expect(
-          find.byKey(TaskDocumentsSectionKeys.created('doc-brief')),
-          findsOneWidget,
-        );
       },
     );
   });
@@ -543,7 +458,9 @@ void main() {
       'inside the section',
       (tester) async {
         final semantics = tester.ensureSemantics();
-        await pump(tester);
+        final bench = DocumentFlowBench(showsSection: true);
+        await tester.pumpWidget(bench.build());
+        await tester.pump();
 
         final section = tester.getRect(find.byType(TaskDocumentsSection));
         final card = tester.getRect(find.byType(DesignSystemSectionCard));
@@ -557,8 +474,8 @@ void main() {
         // The half above the border answers too.
         await tester.tapAt(pill.topCenter + const Offset(0, 1));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 500));
-        expect(find.byType(NewDocumentSheet), findsOneWidget);
+        await tester.pump();
+        expect(bench.calls, ['start New document']);
         semantics.dispose();
       },
     );
@@ -584,7 +501,7 @@ void main() {
   ]) {
     testWidgets(
       'long titles and summaries stay inside a $width wide card at ${scale}x '
-      '(${locale.languageCode}), clear of the pill, the creation date whole',
+      '(${locale.languageCode}), clear of the pill, who wrote it whole',
       (tester) async {
         await tester.binding.setSurfaceSize(Size(width, 1600));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -624,13 +541,12 @@ void main() {
         expect(add.right, lessThanOrEqualTo(card.right));
         expect(pill.overlaps(title), isFalse);
 
-        final created = find.byKey(TaskDocumentsSectionKeys.created(long.id));
-        expect(tester.widget<Text>(created).maxLines, isNull);
-        final date = tester.getRect(created);
+        await tester.pump();
+        final byline = tester.getRect(find.byType(TaskDocumentByline).first);
         final summary = tester.getRect(
           find.byKey(TaskDocumentsSectionKeys.summary(long.id)),
         );
-        for (final words in [date, summary]) {
+        for (final words in [byline, summary]) {
           expect(words.left, greaterThanOrEqualTo(card.left));
           expect(words.right, lessThanOrEqualTo(card.right));
           expect(words.bottom, lessThanOrEqualTo(card.bottom));
@@ -686,18 +602,66 @@ void main() {
     expect(page.documentId, 'doc-brief');
   });
 
-  testWidgets('the plus is the one way in: it opens the new-document sheet '
-      'for the task', (tester) async {
-    await pump(tester);
+  testWidgets('New document starts a conversation about one in the task chat', (
+    tester,
+  ) async {
+    final bench = DocumentFlowBench(showsSection: true);
+    await tester.pumpWidget(bench.build());
+    await tester.pump();
+    expect(
+      bench
+          .container(tester)
+          .read(
+            queryPaneOpenProvider(DocumentFlowBench.scope),
+          ),
+      isFalse,
+    );
 
     await tester.tap(find.byKey(TaskDocumentsSectionKeys.add));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
 
-    expect(find.text('New document'), findsWidgets);
+    expect(bench.calls, ['start New document']);
     expect(
-      tester.widget<NewDocumentSheet>(find.byType(NewDocumentSheet)).taskId,
-      taskId,
+      bench
+          .container(tester)
+          .read(
+            queryPaneOpenProvider(DocumentFlowBench.scope),
+          ),
+      isTrue,
     );
+  });
+
+  testWidgets('a task without documents says what they are for, and offers '
+      'the first', (tester) async {
+    final bench = DocumentFlowBench(showsSection: true, hasDocuments: false);
+    await tester.pumpWidget(bench.build());
+    await tester.pump();
+
+    expect(find.byKey(TaskDocumentsSectionKeys.empty), findsOneWidget);
+    expect(find.byKey(TaskDocumentsSectionKeys.add), findsOneWidget);
+  });
+
+  testWidgets('a suggested document stands above the documents, to be talked '
+      'through', (tester) async {
+    final bench = DocumentFlowBench(showsSection: true, suggests: true);
+    await tester.pumpWidget(bench.build());
+    await tester.pump();
+    await tester.pump();
+
+    final card = find.byType(DocumentProposalCard);
+    expect(card, findsOneWidget);
+    expect(
+      tester.getBottomLeft(card).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.byKey(TaskDocumentsSectionKeys.row('letter')))
+            .dy,
+      ),
+    );
+
+    await tester.tap(find.byKey(DocumentProposalCardKeys.discuss));
+    await tester.pump();
+    expect(bench.calls, ['discuss Letter to the keeper']);
   });
 }

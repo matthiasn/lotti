@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,23 +7,22 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
-import 'package:lotti/features/agents/ui/query/query_ask_button.dart';
 import 'package:lotti/features/agents/ui/query/query_companion.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
-import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
-import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
-import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
+import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
+import 'package:lotti/features/documents/state/document_editing.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
-import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
+import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:lotti/features/documents/ui/widgets/document_ask_bar.dart';
+import 'package:lotti/features/documents/ui/widgets/document_edit_view.dart';
+import 'package:lotti/features/documents/ui/widgets/document_lines_view.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
-import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/features/journal/ui/widgets/editor/editor_styles.dart';
 import 'package:lotti/widgets/app_bar/title_app_bar.dart' show BackWidget;
@@ -38,6 +35,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_utils/screenshot_harness.dart';
 import '../../../widget_test_utils.dart';
+import 'document_flow_bench.dart';
 
 void main() {
   setUpAll(() async {
@@ -63,10 +61,6 @@ void main() {
     markdown: '# Launch brief\n\nAll 37 penguins present.',
     author: TaskDocumentAuthor.agent,
     baseVersionId: 'version-1',
-  );
-  // The same text as the user's own, for a page with nothing to announce.
-  final byHand = version.copyWith(
-    data: version.data.copyWith(author: TaskDocumentAuthor.user),
   );
   final document = taskDocumentEntry(
     clock: {'a': 1},
@@ -109,7 +103,6 @@ void main() {
     bool pushed = false,
     double? width,
     double? paneWidth,
-    MarkdownBlockDiffStats? reviewStats,
     Locale? locale,
     double? textScale,
     bool beside = false,
@@ -169,22 +162,16 @@ void main() {
               taskDocumentVersionsProvider(key).overrideWith(
                 (ref) async => [version],
               ),
-              queryChatEnabledProvider.overrideWithValue(chat),
-              // The agent's version as a review that changed this much,
-              // whatever its two texts would add up to.
-              if (reviewStats != null)
-                documentReviewSnapshotProvider((
-                  taskId: key.taskId,
-                  documentId: key.documentId,
-                  versionId: version.id,
-                )).overrideWith(
-                  (ref) async => DocumentReviewSnapshot(
-                    version: version,
-                    baseVersion: first,
-                    pairs: const [],
-                    stats: reviewStats,
-                  ),
+              taskDocumentAuthorsProvider(key).overrideWith(
+                (ref) async => (
+                  isWrittenByUser: false,
+                  writer: (name: 'GLM 5', runsOnThisDevice: false),
+                  isChangedByModel: false,
+                  changer: null,
+                  isEditedByUser: false,
                 ),
+              ),
+              queryChatEnabledProvider.overrideWithValue(chat),
             ],
           ),
         );
@@ -193,30 +180,34 @@ void main() {
     );
   }
 
-  bool enabled(WidgetTester tester, Key key) =>
-      tester.widget<DesignSystemButton>(find.byKey(key)).onPressed != null;
+  /// Opens the rest of what can be done with the document.
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.byKey(TaskDocumentPageKeys.menu));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapInMenu(WidgetTester tester, Key action) async {
+    await openMenu(tester);
+    await tester.tap(find.byKey(action));
+    await tester.pumpAndSettle();
+  }
 
   testWidgets(
-    'shows the title, where the version came from and its rendered text',
+    'shows the title, who the document is from and its rendered text',
     (tester) async {
       await pump(tester);
 
       expect(find.text('Launch brief for Mission Control'), findsOneWidget);
       expect(
-        tester
-            .widget<Text>(find.byKey(TaskDocumentVersionLineKeys.author))
-            .data,
-        'Written by the agent · 2 h ago',
-      );
-      expect(
-        tester
-            .widget<DsPill>(find.byKey(TaskDocumentVersionLineKeys.tag))
-            .label,
-        'v2',
+        find.descendant(
+          of: find.byKey(TaskDocumentPageKeys.byline),
+          matching: find.text(
+            'Written by GLM 5 · 2\u00a0h\u00a0ago',
+          ),
+        ),
+        findsOneWidget,
       );
       expect(find.text('All 37 penguins present.'), findsOneWidget);
-      expect(enabled(tester, TaskDocumentPageKeys.copy), isTrue);
-      expect(enabled(tester, TaskDocumentPageKeys.history), isTrue);
     },
   );
 
@@ -227,10 +218,12 @@ void main() {
       await pump(tester, shown: empty);
 
       expect(find.text('No text yet'), findsOneWidget);
-      expect(find.byType(TaskDocumentVersionLine), findsNothing);
-      expect(enabled(tester, TaskDocumentPageKeys.copy), isFalse);
-      expect(enabled(tester, TaskDocumentPageKeys.history), isFalse);
-      expect(enabled(tester, TaskDocumentPageKeys.edit), isTrue);
+      expect(find.byKey(TaskDocumentPageKeys.byline), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
+      await openMenu(tester);
+      expect(find.byKey(TaskDocumentPageKeys.copyMarkdown), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.history), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.delete), findsOneWidget);
     },
   );
 
@@ -250,23 +243,8 @@ void main() {
     expect(find.byType(BackWidget), findsOneWidget);
   });
 
-  testWidgets('Edit opens the editor on this document', (tester) async {
-    await pump(tester);
-
-    await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    final editor = tester.widget<TaskDocumentEditor>(
-      find.byType(TaskDocumentEditor),
-    );
-    expect(editor.document, document);
-    expect(editor.taskId, key.taskId);
-  });
-
-  testWidgets('Copy puts the version on show on the clipboard', (
-    tester,
-  ) async {
+  testWidgets('Copy as Markdown puts the text on the clipboard as it is '
+      'stored, Copy text without its signs', (tester) async {
     final copied = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -283,25 +261,43 @@ void main() {
         null,
       ),
     );
-    await pump(tester);
+    final asking = version.copyWith(
+      data: version.data.copyWith(
+        markdown: '## Count\n\n> [!question] Who counts the **chicks**?',
+      ),
+    );
+    await pump(tester, current: asking);
 
-    await tester.tap(find.byKey(TaskDocumentPageKeys.copy));
-    await tester.pump();
+    await tapInMenu(tester, TaskDocumentPageKeys.copyMarkdown);
+    await tapInMenu(tester, TaskDocumentPageKeys.copyText);
 
-    expect(copied, ['# Launch brief\n\nAll 37 penguins present.']);
+    expect(copied.first, asking.data.markdown);
+    expect(copied.last, contains('Who counts the chicks?'));
+    expect(copied.last, isNot(contains('[!question]')));
+    expect(copied.last, isNot(contains('#')));
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('History lists the versions', (tester) async {
-    await pump(tester);
+  for (final (name, open) in <(String, Future<void> Function(WidgetTester))>[
+    (
+      'who the document is from',
+      (tester) => tester.tap(find.byKey(TaskDocumentPageKeys.byline)),
+    ),
+    (
+      'Versions in the menu',
+      (tester) => tapInMenu(tester, TaskDocumentPageKeys.history),
+    ),
+  ]) {
+    testWidgets('$name opens the versions', (tester) async {
+      await pump(tester);
 
-    await tester.tap(find.byKey(TaskDocumentPageKeys.history));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+      await open(tester);
+      await tester.pumpAndSettle();
 
-    expect(find.byType(TaskDocumentHistory), findsOneWidget);
-    expect(find.byKey(TaskDocumentHistoryKeys.current), findsOneWidget);
-  });
+      expect(find.byType(TaskDocumentHistory), findsOneWidget);
+      expect(find.byKey(TaskDocumentHistoryKeys.current), findsOneWidget);
+    });
+  }
 
   testWidgets(
     'Delete asks first; confirmed, it deletes the document and leaves the '
@@ -310,9 +306,7 @@ void main() {
       var closed = 0;
       await pump(tester, onClose: () => closed++);
 
-      await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tapInMenu(tester, TaskDocumentPageKeys.delete);
       expect(find.byKey(confirmationModalKey), findsOneWidget);
       expect(find.text('Delete this document?'), findsOneWidget);
 
@@ -332,9 +326,7 @@ void main() {
     var closed = 0;
     await pump(tester, onClose: () => closed++);
 
-    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tapInMenu(tester, TaskDocumentPageKeys.delete);
     await tester.tap(find.text('Delete').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -352,9 +344,7 @@ void main() {
     await tester.tap(find.text('Open the document'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tapInMenu(tester, TaskDocumentPageKeys.delete);
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
 
@@ -367,9 +357,7 @@ void main() {
     var closed = 0;
     await pump(tester, onClose: () => closed++);
 
-    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tapInMenu(tester, TaskDocumentPageKeys.delete);
     await tester.tap(find.text('Cancel'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -417,20 +405,6 @@ void main() {
     expect(entry.showBackButton, isFalse);
   });
 
-  for (final chat in [false, true]) {
-    testWidgets('offers no Ask of its own, with the task chat '
-        '${chat ? 'on' : 'off'}: Edit, Copy and History are its actions', (
-      tester,
-    ) async {
-      await pump(tester, chat: chat);
-      expect(find.byType(QueryAskButton), findsNothing);
-      expect(find.text('Ask about this task'), findsNothing);
-      expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
-      expect(find.byKey(TaskDocumentPageKeys.copy), findsOneWidget);
-      expect(find.byKey(TaskDocumentPageKeys.history), findsOneWidget);
-    });
-  }
-
   testWidgets("the page sits inside its task's chat companion, so a chat "
       'opened on the task page stays beside the document', (tester) async {
     await pump(tester, chat: true);
@@ -475,50 +449,47 @@ void main() {
       return found!;
     }
 
-    testWidgets('its body in the timeline style, its headings a step above it, '
-        "on a task's card", (tester) async {
-      await pump(tester, current: described);
-      await tester.pump();
+    testWidgets(
+      'its body in the timeline style, its headings a step above it',
+      (
+        tester,
+      ) async {
+        await pump(tester, current: described);
+        await tester.pump();
 
-      final context = tester.element(find.byType(TaskDocumentPage));
-      final timeline = customEditorStyles(
-        themeData: Theme.of(context),
-        tokens: context.designTokens,
-      );
-      final entry = timeline.paragraph!.style;
-      for (final words in ['All 37 penguins present.', 'Check the ice floe']) {
-        final style = styleOf(tester, words);
-        expect(style.fontSize, entry.fontSize, reason: words);
-        expect(style.height, entry.height, reason: words);
-        expect(style.color, entry.color, reason: words);
-      }
+        final context = tester.element(find.byType(TaskDocumentPage));
+        final timeline = customEditorStyles(
+          themeData: Theme.of(context),
+          tokens: context.designTokens,
+        );
+        final entry = timeline.paragraph!.style;
+        for (final words in [
+          'All 37 penguins present.',
+          'Check the ice floe',
+        ]) {
+          final style = styleOf(tester, words);
+          expect(style.fontSize, entry.fontSize, reason: words);
+          expect(style.height, entry.height, reason: words);
+          expect(
+            style.color,
+            context.designTokens.colors.text.highEmphasis,
+            reason: words,
+          );
+        }
 
-      final h1 = styleOf(tester, 'Roll-call').fontSize!;
-      final h2 = styleOf(tester, 'Next steps').fontSize!;
-      final h3 = styleOf(tester, 'Heaters');
-      expect(h1, greaterThan(h2));
-      expect(h2, greaterThan(entry.fontSize!));
-      expect(h3.fontSize, entry.fontSize);
-      expect(h3.fontWeight!.value, greaterThan(entry.fontWeight!.value));
-
-      expect(
-        find.descendant(
-          of: find.byType(DesignSystemSectionCard),
-          matching: find.text('All 37 penguins present.', findRichText: true),
-        ),
-        findsOneWidget,
-      );
-    });
+        final h1 = styleOf(tester, 'Roll-call').fontSize!;
+        final h2 = styleOf(tester, 'Next steps').fontSize!;
+        final h3 = styleOf(tester, 'Heaters');
+        expect(h1, greaterThan(h2));
+        expect(h2, greaterThan(entry.fontSize!));
+        expect(h3.fontSize, entry.fontSize);
+        expect(h3.fontWeight!.value, greaterThan(entry.fontWeight!.value));
+      },
+    );
   });
 
   group('the bar', () {
-    // In the order they stand.
-    const actions = [
-      TaskDocumentPageKeys.delete,
-      TaskDocumentPageKeys.copy,
-      TaskDocumentPageKeys.history,
-      TaskDocumentPageKeys.edit,
-    ];
+    const actions = [TaskDocumentPageKeys.edit, TaskDocumentPageKeys.menu];
 
     testWidgets('holds the way back and the actions in one row, above the '
         'title', (tester) async {
@@ -535,345 +506,111 @@ void main() {
       }
     });
 
-    testWidgets('orders the actions Delete, Copy, History, then Edit last: '
-        'the final one farthest from the common one', (tester) async {
-      await pump(tester);
-
-      final lefts = [
-        for (final action in actions) tester.getTopLeft(find.byKey(action)).dx,
-      ];
-      expect(lefts, orderedEquals([...lefts]..sort()));
-      expect(lefts.toSet(), hasLength(actions.length));
-    });
-
     testWidgets('on a wide pane the actions end on the trailing edge of the '
         'reading measure, over the text, not in the far corner', (
       tester,
     ) async {
       await pump(tester, width: 1400);
 
-      final measure = tester.getRect(find.byKey(TaskDocumentPageKeys.notice));
-      final edit = tester.getRect(find.byKey(TaskDocumentPageKeys.edit));
-      expect(edit.right, moreOrLessEquals(measure.right, epsilon: 1));
       expect(
-        tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
-        greaterThan(measure.left),
+        tester.getRect(find.byKey(TaskDocumentPageKeys.menu)).right,
+        moreOrLessEquals((1400 + kProseMeasureWidth) / 2, epsilon: 1),
       );
       // The way back stays on the pane's own leading edge.
       expect(
         tester.getRect(find.byType(BackWidget)).right,
-        lessThan(measure.left),
+        lessThan((1400 - kProseMeasureWidth) / 2),
       );
     });
 
-    testWidgets("Edit is the bar's one accent: Copy and History are quiet "
-        'at the wide width, as their icons are at the narrow one', (
+    testWidgets('copying has an icon of its own where there is room, and is in '
+        'the menu where the pane is narrow, whatever the window', (
       tester,
     ) async {
-      await pump(tester, width: 1400);
+      await pump(tester, width: 1400, paneWidth: kPageHeaderFoldWidth);
+      expect(find.byKey(TaskDocumentPageKeys.copy), findsOneWidget);
 
-      for (final action in [
-        TaskDocumentPageKeys.delete,
-        TaskDocumentPageKeys.copy,
-        TaskDocumentPageKeys.history,
-      ]) {
-        expect(
-          tester.widget<DesignSystemButton>(find.byKey(action)).variant,
-          DesignSystemButtonVariant.quiet,
-        );
-      }
-      expect(
-        tester
-            .widget<DesignSystemButton>(find.byKey(TaskDocumentPageKeys.edit))
-            .variant,
-        DesignSystemButtonVariant.primary,
-      );
+      await pump(tester, width: 1400, paneWidth: kPageHeaderFoldWidth - 1);
+      expect(find.byKey(TaskDocumentPageKeys.copy), findsNothing);
+      await openMenu(tester);
+      expect(find.byKey(TaskDocumentPageKeys.copyMarkdown), findsOneWidget);
     });
 
-    testWidgets('on a wide pane Copy and History are labelled buttons', (
+    testWidgets('Delete is the last in the menu, in the colour of a loss', (
       tester,
     ) async {
-      await pump(tester, width: 1400);
+      await pump(tester);
+      await openMenu(tester);
 
-      for (final (action, label) in [
-        (TaskDocumentPageKeys.copy, 'Copy'),
-        (TaskDocumentPageKeys.history, 'History'),
-      ]) {
-        final button = tester.widget<DesignSystemButton>(find.byKey(action));
-        expect(button.label, label);
-      }
+      final items = tester
+          .widget<DesignSystemContextMenuButton>(
+            find.byKey(TaskDocumentPageKeys.menu),
+          )
+          .items;
+      expect(items.last.label, 'Delete');
+      expect(items.last.isDestructive, isTrue);
+      expect(items.where((item) => item.isDestructive), hasLength(1));
     });
 
-    group('on a pane narrower than the header fold', () {
-      // Just under kPageHeaderFoldWidth.
-      const narrow = kPageHeaderFoldWidth - 1;
-
-      testWidgets('Copy and History are icons that keep their names as '
-          'tooltips', (tester) async {
-        await pump(tester, width: narrow);
-
-        for (final (action, tooltip) in [
-          (TaskDocumentPageKeys.copy, 'Copy markdown'),
-          (TaskDocumentPageKeys.history, 'History'),
-        ]) {
-          expect(
-            tester.widget<DesignSystemIconAction>(find.byKey(action)).tooltip,
-            tooltip,
-          );
-        }
-        expect(find.text('Copy'), findsNothing);
-      });
-
-      testWidgets('Edit keeps its label, and everything still fits one row '
-          'beside the way back', (tester) async {
-        await pump(tester, width: 360);
-
-        expect(find.text('Edit'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        final back = tester.getRect(find.byType(BackWidget));
-        expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
-          greaterThanOrEqualTo(back.right),
+    for (final (name, width, scale, locale) in const [
+      ('a phone', 360.0, 1.0, 'en'),
+      ('a 300 px pane with German labels', 300.0, 1.0, 'de'),
+      ('a 300 px pane with enlarged text and German labels', 300.0, 1.5, 'de'),
+      ('a 280 px pane at twice the text size', 280.0, 2.0, 'en'),
+      ('a 200 px pane at three times the text size', 200.0, 3.0, 'en'),
+    ]) {
+      testWidgets('$name: the actions stay clear of the way back and inside '
+          'the pane', (tester) async {
+        await pump(
+          tester,
+          width: 1400,
+          paneWidth: width,
+          textScale: scale,
+          locale: Locale(locale),
         );
-        expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.edit)).right,
-          lessThanOrEqualTo(360),
-        );
-      });
-
-      testWidgets('the History icon opens the history', (tester) async {
-        await pump(tester, width: narrow);
-
-        await tester.tap(find.byKey(TaskDocumentPageKeys.history));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 500));
-
-        expect(find.byType(TaskDocumentHistory), findsOneWidget);
-      });
-
-      testWidgets('a document with no text yet has nothing to copy or look '
-          'back on', (tester) async {
-        await pump(tester, shown: empty, width: narrow);
-
-        for (final action in [
-          TaskDocumentPageKeys.copy,
-          TaskDocumentPageKeys.history,
-        ]) {
-          expect(
-            tester.widget<DesignSystemIconAction>(find.byKey(action)).onPressed,
-            isNull,
-          );
-        }
-      });
-
-      testWidgets('exactly at the fold the labels are back', (tester) async {
-        await pump(tester, width: kPageHeaderFoldWidth);
-
-        expect(
-          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
-          isA<DesignSystemButton>(),
-        );
-      });
-    });
-
-    group('in a pane narrower than its window', () {
-      testWidgets('the fold follows the pane, not the window: a narrow pane '
-          'in a wide window shows the icons', (tester) async {
-        await pump(tester, width: 1400, paneWidth: kPageHeaderFoldWidth - 1);
-
-        for (final action in [
-          TaskDocumentPageKeys.copy,
-          TaskDocumentPageKeys.history,
-        ]) {
-          expect(
-            tester.widget(find.byKey(action)),
-            isA<DesignSystemIconAction>(),
-          );
-        }
-      });
-
-      testWidgets('the actions stay clear of the way back and inside the '
-          'pane', (tester) async {
-        await pump(tester, width: 1400, paneWidth: 360);
 
         expect(tester.takeException(), isNull);
         final pane = tester.getRect(find.byType(TaskDocumentPage));
-        expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
-          greaterThanOrEqualTo(tester.getRect(find.byType(BackWidget)).right),
-        );
-        expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.edit)).right,
-          lessThanOrEqualTo(pane.right),
-        );
+        final back = tester.getRect(find.byType(BackWidget));
+        final edit = tester.getRect(find.byKey(TaskDocumentPageKeys.edit));
+        final menu = tester.getRect(find.byKey(TaskDocumentPageKeys.menu));
+        expect(edit.left, greaterThanOrEqualTo(back.right));
+        expect(menu.right, lessThanOrEqualTo(pane.right));
+        expect(edit.center.dy, moreOrLessEquals(back.center.dy, epsilon: 2));
       });
-
-      testWidgets('a pane at the fold in a wide window keeps the labels', (
-        tester,
-      ) async {
-        await pump(tester, width: 1400, paneWidth: kPageHeaderFoldWidth);
-
-        expect(
-          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
-          isA<DesignSystemButton>(),
-        );
-      });
-    });
-
-    group('the lane beside the way back', () {
-      /// The actions, leading edge to trailing edge.
-      Rect lane(WidgetTester tester) => tester
-          .getRect(find.byKey(TaskDocumentPageKeys.delete))
-          .expandToInclude(
-            tester.getRect(find.byKey(TaskDocumentPageKeys.edit)),
-          );
-
-      for (final (name, width, scale, locale) in const [
-        ('at the fold with enlarged text and Swedish labels', 520.0, 1.5, 'sv'),
-        ('a 300 px pane with German labels', 300.0, 1.0, 'de'),
-        (
-          'a 300 px pane with enlarged text and German labels',
-          300.0,
-          1.5,
-          'de',
-        ),
-        ('a 280 px pane at twice the text size', 280.0, 2.0, 'en'),
-      ]) {
-        testWidgets('$name: the actions stay clear of the way back and '
-            'inside the pane', (tester) async {
-          await pump(
-            tester,
-            width: 1400,
-            paneWidth: width,
-            textScale: scale,
-            locale: Locale(locale),
-          );
-
-          expect(tester.takeException(), isNull);
-          final pane = tester.getRect(find.byType(TaskDocumentPage));
-          final back = tester.getRect(find.byType(BackWidget));
-          expect(lane(tester).left, greaterThanOrEqualTo(back.right));
-          expect(lane(tester).right, lessThanOrEqualTo(pane.right));
-          // In one row with the way back.
-          expect(
-            lane(tester).center.dy,
-            moreOrLessEquals(back.center.dy, epsilon: 2),
-          );
-        });
-      }
-
-      testWidgets('larger text needs the room sooner: a pane that holds the '
-          'labels at the usual size folds to icons at 1.5×', (tester) async {
-        await pump(tester, width: 1400, paneWidth: 600);
-        expect(
-          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
-          isA<DesignSystemButton>(),
-        );
-
-        await pump(tester, width: 1400, paneWidth: 600, textScale: 1.5);
-        expect(
-          tester.widget(find.byKey(TaskDocumentPageKeys.copy)),
-          isA<DesignSystemIconAction>(),
-        );
-      });
-
-      /// How wide Edit is drawn, over how wide it was laid out: 1 when it
-      /// is shown at its own size.
-      double drawnScale(WidgetTester tester) {
-        final edit = find.byKey(TaskDocumentPageKeys.edit);
-        return tester.getRect(edit).width /
-            tester.renderObject<RenderBox>(edit).size.width;
-      }
-
-      testWidgets('where the actions fit they are shown at full size, not '
-          'scaled', (tester) async {
-        await pump(tester, width: 1400);
-
-        expect(drawnScale(tester), 1.0);
-      });
-
-      testWidgets('where even the icon row is too wide, it is scaled to the '
-          'lane rather than cut off', (tester) async {
-        await pump(tester, width: 1400, paneWidth: 200, textScale: 3);
-
-        expect(tester.takeException(), isNull);
-        expect(drawnScale(tester), lessThan(1.0));
-      });
-    });
-
-    testWidgets('on a wide pane Delete is labelled like its neighbours, and '
-        'quiet: the confirmation carries the warning', (tester) async {
-      await pump(tester, width: 1400);
-
-      final delete = tester.widget<DesignSystemButton>(
-        find.byKey(TaskDocumentPageKeys.delete),
-      );
-      expect(delete.label, 'Delete');
-      expect(delete.variant, DesignSystemButtonVariant.quiet);
-      expect(delete.leadingIcon, LottiIcons.delete);
-    });
-
-    testWidgets('on a narrow pane Delete is a neutral icon under its name, '
-        'set further from Copy than Copy is from History', (tester) async {
-      await pump(tester, width: 360);
-
-      final delete = tester.widget<DesignSystemIconAction>(
-        find.byKey(TaskDocumentPageKeys.delete),
-      );
-      expect(delete.tone, isNull);
-      expect(delete.tooltip, 'Delete');
-      final deleteRect = tester.getRect(
-        find.byKey(TaskDocumentPageKeys.delete),
-      );
-      final copy = tester.getRect(find.byKey(TaskDocumentPageKeys.copy));
-      final history = tester.getRect(find.byKey(TaskDocumentPageKeys.history));
-      expect(
-        copy.left - deleteRect.right,
-        greaterThan(history.left - copy.right),
-      );
-    });
-
-    testWidgets('Edit stands a step apart from the quiet actions before it', (
-      tester,
-    ) async {
-      await pump(tester, width: 1400);
-
-      final tokens = tester.element(find.byType(TaskDocumentPage)).designTokens;
-      expect(
-        tester.getRect(find.byKey(TaskDocumentPageKeys.edit)).left -
-            tester.getRect(find.byKey(TaskDocumentPageKeys.history)).right,
-        tokens.spacing.step3,
-      );
-    });
+    }
 
     group('beside the task', () {
       final close = find.byKey(TaskDocumentPageKeys.close);
 
-      testWidgets('has a × after Edit in place of the way back, which closes '
-          'the document', (tester) async {
-        var closed = 0;
-        await pump(
-          tester,
-          width: 1400,
-          paneWidth: 632,
-          beside: true,
-          onClose: () => closed++,
-        );
+      testWidgets(
+        'has a × after the actions in place of the way back, which closes '
+        'the document',
+        (tester) async {
+          var closed = 0;
+          await pump(
+            tester,
+            width: 1400,
+            paneWidth: 632,
+            beside: true,
+            onClose: () => closed++,
+          );
 
-        expect(find.byType(BackWidget), findsNothing);
-        expect(
-          tester.widget<DesignSystemIconAction>(close).tooltip,
-          'Close document',
-        );
-        expect(
-          tester.getRect(close).left,
-          greaterThanOrEqualTo(
-            tester.getRect(find.byKey(TaskDocumentPageKeys.edit)).right,
-          ),
-        );
-        await tester.tap(close);
-        expect(closed, 1);
-      });
+          expect(find.byType(BackWidget), findsNothing);
+          expect(
+            tester.widget<DesignSystemIconAction>(close).tooltip,
+            'Close document',
+          );
+          expect(
+            tester.getRect(close).left,
+            greaterThanOrEqualTo(
+              tester.getRect(find.byKey(TaskDocumentPageKeys.menu)).right,
+            ),
+          );
+          await tester.tap(close);
+          expect(closed, 1);
+        },
+      );
 
       testWidgets('at its narrowest, with enlarged text and German labels, '
           'keeps the × and every action inside the pane', (tester) async {
@@ -890,7 +627,7 @@ void main() {
         final pane = tester.getRect(find.byType(TaskDocumentPage));
         expect(tester.getRect(close).right, lessThanOrEqualTo(pane.right));
         expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
+          tester.getRect(find.byKey(TaskDocumentPageKeys.edit)).left,
           greaterThanOrEqualTo(pane.left),
         );
       });
@@ -948,486 +685,12 @@ void main() {
     }
   });
 
-  group("reviewing the agent's version", () {
+  group('reviewing a version', () {
     const reviewKey = (
       taskId: 'task-1',
       documentId: 'doc-brief',
       versionId: 'version-2',
     );
-
-    testWidgets('a version the user wrote is not announced', (tester) async {
-      await pump(tester, current: byHand);
-
-      expect(find.byKey(TaskDocumentPageKeys.review), findsNothing);
-      expect(find.byKey(TaskDocumentPageKeys.notice), findsNothing);
-      expect(find.text('The agent wrote this version'), findsNothing);
-    });
-
-    testWidgets('a first version is not a change: it is read, with nothing to '
-        'review, whoever wrote it', (tester) async {
-      await pump(
-        tester,
-        current: version.copyWith(
-          data: version.data.copyWith(number: 1, baseVersionId: null),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('All 37 penguins present.'), findsOneWidget);
-      expect(find.byKey(TaskDocumentPageKeys.notice), findsNothing);
-      expect(find.byKey(TaskDocumentPageKeys.review), findsNothing);
-    });
-
-    testWidgets('a document with no text has nothing to announce', (
-      tester,
-    ) async {
-      await pump(tester, shown: empty);
-
-      expect(find.byKey(TaskDocumentPageKeys.review), findsNothing);
-    });
-
-    testWidgets("the notice lays the agent's version beside the one before "
-        'it, and closing the review returns to reading', (tester) async {
-      await pump(tester);
-
-      expect(find.text('The agent wrote this version'), findsOneWidget);
-      await tester.tap(find.byKey(TaskDocumentPageKeys.review));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final review = tester.widget<DocumentReviewView>(
-        find.byType(DocumentReviewView),
-      );
-      expect(review.reviewKey, reviewKey);
-      expect(review.title, 'Launch brief for Mission Control');
-      expect(find.byKey(TaskDocumentPageKeys.edit), findsNothing);
-
-      await tester.tap(find.byKey(TaskDocumentPageKeys.closeReview));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(find.byType(DocumentReviewView), findsNothing);
-      expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
-    });
-
-    Text summary(WidgetTester tester) =>
-        tester.widget<Text>(find.byKey(TaskDocumentPageKeys.noticeSummary));
-
-    // The agent's version with its own line on what it changed.
-    final summarised = version.copyWith(
-      data: version.data.copyWith(
-        changeSummary: '  Corrected the head count.  ',
-      ),
-    );
-
-    testWidgets("the notice says what the version did in the agent's own "
-        'words, trimmed, where it left a summary', (tester) async {
-      await pump(tester, current: summarised);
-      await tester.pump();
-
-      expect(summary(tester).data, 'Corrected the head count.');
-      expect(find.text('The agent wrote this version'), findsNothing);
-    });
-
-    testWidgets("the summary is the version's own: it shows at once, "
-        'without waiting for the two versions to be read', (tester) async {
-      final pending = Completer<TaskDocumentVersionEntry?>();
-      when(
-        () => repository.version('version-2'),
-      ).thenAnswer((_) => pending.future);
-      await pump(tester, current: summarised);
-
-      expect(summary(tester).data, 'Corrected the head count.');
-      expect(find.byKey(TaskDocumentPageKeys.noticeCounts), findsNothing);
-      pending.complete(summarised);
-      await tester.pump();
-    });
-
-    testWidgets('the summary stays when the earlier version cannot be read '
-        'at all', (tester) async {
-      when(
-        () => repository.version('version-2'),
-      ).thenAnswer((_) async => throw Exception('unreadable'));
-      await pump(tester, current: summarised);
-      await tester.pump();
-
-      expect(summary(tester).data, 'Corrected the head count.');
-      expect(find.byKey(TaskDocumentPageKeys.noticeCounts), findsNothing);
-    });
-
-    testWidgets('a summary of blanks only counts as none', (tester) async {
-      await pump(
-        tester,
-        current: version.copyWith(
-          data: version.data.copyWith(changeSummary: '   '),
-        ),
-      );
-
-      expect(summary(tester).data, 'The agent wrote this version');
-    });
-
-    testWidgets("while a newer version loads, the agent's version stays on "
-        'screen with its notice: the head moving on does not take it away', (
-      tester,
-    ) async {
-      // The document already names v3; its text has not arrived, so the
-      // page still shows v2.
-      await pump(
-        tester,
-        shown: taskDocumentEntry(
-          clock: {'a': 2},
-          id: 'doc-brief',
-          title: 'Launch brief for Mission Control',
-          current: taskDocumentRef(3),
-        ),
-        current: summarised,
-      );
-      await tester.pump();
-
-      expect(find.text('All 37 penguins present.'), findsOneWidget);
-      expect(find.byKey(TaskDocumentPageKeys.notice), findsOneWidget);
-      expect(summary(tester).data, 'Corrected the head count.');
-      expect(find.byKey(TaskDocumentPageKeys.review), findsOneWidget);
-    });
-
-    testWidgets("the version's one-liner says what the document is, between "
-        "its title and its version, in the agent's violet", (tester) async {
-      await pump(
-        tester,
-        current: version.copyWith(
-          data: version.data.copyWith(oneLiner: 'Who answered the roll-call.'),
-        ),
-      );
-      await tester.pump();
-
-      final oneLiner = tester.widget<Text>(
-        find.byKey(TaskDocumentPageKeys.oneLiner),
-      );
-      expect(oneLiner.data, 'Who answered the roll-call.');
-      expect(
-        oneLiner.style?.color,
-        tester
-            .element(find.byType(TaskDocumentPage))
-            .designTokens
-            .colors
-            .aiCard
-            .accent,
-      );
-      double top(Finder finder) => tester.getTopLeft(finder).dy;
-      final line = top(find.byKey(TaskDocumentPageKeys.oneLiner));
-      expect(line, greaterThan(top(find.text(document.data.title))));
-      expect(line, lessThan(top(find.byType(TaskDocumentVersionLine))));
-    });
-
-    testWidgets('a one-liner that only repeats the title shows none', (
-      tester,
-    ) async {
-      await pump(
-        tester,
-        current: version.copyWith(
-          data: version.data.copyWith(
-            oneLiner: 'Launch brief for Mission Control',
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.byKey(TaskDocumentPageKeys.oneLiner), findsNothing);
-    });
-
-    testWidgets('a version without a one-liner shows none', (tester) async {
-      await pump(tester);
-      await tester.pump();
-
-      expect(find.byKey(TaskDocumentPageKeys.notice), findsOneWidget);
-      expect(find.byKey(TaskDocumentPageKeys.oneLiner), findsNothing);
-    });
-
-    testWidgets('a version the agent left no summary for says the plain '
-        'fact', (tester) async {
-      await pump(tester);
-      await tester.pump();
-
-      expect(summary(tester).data, 'The agent wrote this version');
-    });
-
-    testWidgets('a long summary is held to two lines beside the button, and '
-        'given four where the notice is narrow', (tester) async {
-      await pump(tester, width: 1400);
-      expect(summary(tester).maxLines, 2);
-      expect(summary(tester).overflow, TextOverflow.ellipsis);
-
-      await pump(tester, width: 1400, paneWidth: 360);
-      expect(summary(tester).maxLines, 4);
-    });
-
-    testWidgets("the summary is set as the review's header sets it, so "
-        'opening the review does not restyle it', (tester) async {
-      await pump(tester);
-
-      final tokens = tester.element(find.byType(TaskDocumentPage)).designTokens;
-      expect(
-        summary(tester).style?.fontSize,
-        tokens.typography.styles.body.bodySmall.fontSize,
-      );
-    });
-
-    testWidgets('the notice says how much the agent changed, as a sentence '
-        'under the summary — no pills on the violet card', (tester) async {
-      await pump(tester);
-      await tester.pump();
-
-      // "All 36…" became "All 37…": one block rewritten.
-      expect(
-        tester.widget<Text>(find.byKey(TaskDocumentPageKeys.noticeCounts)).data,
-        '0 added, 0 removed, 1 rewritten',
-      );
-      expect(
-        tester.getTopLeft(find.byKey(TaskDocumentPageKeys.noticeCounts)).dy,
-        greaterThan(
-          tester.getTopLeft(find.byKey(TaskDocumentPageKeys.noticeSummary)).dy,
-        ),
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(TaskDocumentPageKeys.notice),
-          matching: find.byType(DsPill),
-        ),
-        findsNothing,
-      );
-    });
-
-    testWidgets('the counts are quieter than the summary they follow', (
-      tester,
-    ) async {
-      await pump(tester);
-      await tester.pump();
-
-      final colors = tester
-          .element(find.byType(TaskDocumentPage))
-          .designTokens
-          .colors;
-      expect(summary(tester).style?.color, colors.text.highEmphasis);
-      expect(
-        tester
-            .widget<Text>(find.byKey(TaskDocumentPageKeys.noticeCounts))
-            .style
-            ?.color,
-        colors.text.mediumEmphasis,
-      );
-    });
-
-    testWidgets('until the two versions are read the notice stands with the '
-        'plain fact and no counts, its button already live', (tester) async {
-      final pending = Completer<TaskDocumentVersionEntry?>();
-      when(
-        () => repository.version('version-2'),
-      ).thenAnswer((_) => pending.future);
-      await pump(tester);
-
-      expect(summary(tester).data, 'The agent wrote this version');
-      expect(find.byKey(TaskDocumentPageKeys.noticeCounts), findsNothing);
-      expect(enabled(tester, TaskDocumentPageKeys.review), isTrue);
-
-      pending.complete(version);
-      await tester.pump();
-      await tester.pump();
-      expect(find.byKey(TaskDocumentPageKeys.noticeCounts), findsOneWidget);
-    });
-
-    testWidgets('the whole notice opens the review, not just its button', (
-      tester,
-    ) async {
-      await pump(tester);
-      await tester.pump();
-
-      await tester.tap(find.byKey(TaskDocumentPageKeys.noticeSummary));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      expect(
-        tester
-            .widget<DocumentReviewView>(find.byType(DocumentReviewView))
-            .reviewKey,
-        reviewKey,
-      );
-    });
-
-    testWidgets('Review changes is a quiet text button that closes with a '
-        'chevron, as it does in History', (tester) async {
-      await pump(tester);
-
-      final button = tester.widget<DesignSystemButton>(
-        find.byKey(TaskDocumentPageKeys.review),
-      );
-      expect(button.variant, DesignSystemButtonVariant.tertiary);
-      // A chevron: it leads somewhere. The compare mark means "rewritten".
-      expect(button.trailingIcon, LottiIcons.chevronRight);
-      expect(button.leadingIcon, isNull);
-      expect(button.label, 'Review changes');
-    });
-
-    testWidgets('where the notice is wide enough, the button stands beside '
-        'the words', (tester) async {
-      await pump(tester, width: 1400);
-      await tester.pump();
-
-      final words = tester.getRect(
-        find.byKey(TaskDocumentPageKeys.noticeSummary),
-      );
-      final button = tester.getRect(find.byKey(TaskDocumentPageKeys.review));
-      expect(button.left, greaterThan(words.right));
-      expect(button.top, lessThan(words.bottom));
-    });
-
-    for (final width in [360.0, 300.0]) {
-      testWidgets('in a ${width.toInt()} px pane the notice is two rows: '
-          'the summary, then the counts with the button on their trailing '
-          'edge, and nothing overflows', (tester) async {
-        await pump(
-          tester,
-          width: 1400,
-          paneWidth: width,
-          reviewStats: const MarkdownBlockDiffStats(
-            added: 128,
-            removed: 64,
-            rewritten: 256,
-          ),
-        );
-        await tester.pump();
-
-        expect(tester.takeException(), isNull);
-        final notice = tester.getRect(find.byKey(TaskDocumentPageKeys.notice));
-        final words = tester.getRect(
-          find.byKey(TaskDocumentPageKeys.noticeSummary),
-        );
-        final counts = tester.getRect(
-          find.byKey(TaskDocumentPageKeys.noticeCounts),
-        );
-        final button = tester.getRect(find.byKey(TaskDocumentPageKeys.review));
-        expect(button.top, greaterThanOrEqualTo(words.bottom));
-        expect(counts.top, greaterThanOrEqualTo(words.bottom));
-        // One row: the counts lead it, the button ends it.
-        expect(counts.right, lessThanOrEqualTo(button.left));
-        expect(
-          button.center.dy,
-          moreOrLessEquals(counts.center.dy, epsilon: 1),
-        );
-        expect(button.right, lessThanOrEqualTo(notice.right));
-        // The counts start under the summary, past the spark.
-        expect(counts.left, moreOrLessEquals(words.left, epsilon: 1));
-      });
-    }
-
-    testWidgets('a narrow notice with no counts yet keeps the button on '
-        'the trailing edge of its second row', (tester) async {
-      final pending = Completer<TaskDocumentVersionEntry?>();
-      when(
-        () => repository.version('version-2'),
-      ).thenAnswer((_) => pending.future);
-      await pump(tester, width: 1400, paneWidth: 360);
-
-      expect(tester.takeException(), isNull);
-      final notice = tester.getRect(find.byKey(TaskDocumentPageKeys.notice));
-      final button = tester.getRect(find.byKey(TaskDocumentPageKeys.review));
-      expect(button.center.dx, greaterThan(notice.center.dx));
-      expect(
-        button.top,
-        greaterThanOrEqualTo(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.noticeSummary)).bottom,
-        ),
-      );
-      pending.complete(version);
-      await tester.pump();
-    });
-
-    group('at a large text size', () {
-      Future<void> pumpLarge(WidgetTester tester, {double paneWidth = 402}) {
-        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        return pump(tester, width: 1400, paneWidth: paneWidth);
-      }
-
-      testWidgets('a narrow notice gives the counts a row of their own, the '
-          'button under them on the trailing edge, instead of squeezing '
-          'them to a word a line', (tester) async {
-        await pumpLarge(tester);
-        await tester.pump();
-
-        expect(tester.takeException(), isNull);
-        final notice = tester.getRect(find.byKey(TaskDocumentPageKeys.notice));
-        final counts = tester.getRect(
-          find.byKey(TaskDocumentPageKeys.noticeCounts),
-        );
-        final button = tester.getRect(find.byKey(TaskDocumentPageKeys.review));
-        expect(button.top, greaterThanOrEqualTo(counts.bottom));
-        expect(button.center.dx, greaterThan(notice.center.dx));
-        // The whole sentence on one line.
-        final oneLine = tester
-            .element(find.byType(TaskDocumentPage))
-            .designTokens
-            .typography
-            .styles
-            .body
-            .bodySmall;
-        expect(
-          counts.height,
-          lessThan(2 * oneLine.fontSize! * oneLine.height! * 1.5),
-        );
-      });
-
-      testWidgets('the bar still fits one row beside the way back', (
-        tester,
-      ) async {
-        await pumpLarge(tester);
-
-        expect(tester.takeException(), isNull);
-        final back = tester.getRect(find.byType(BackWidget));
-        expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.delete)).left,
-          greaterThanOrEqualTo(back.right),
-        );
-        expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.edit)).center.dy,
-          moreOrLessEquals(back.center.dy, epsilon: 1),
-        );
-      });
-
-      testWidgets('a wide notice keeps the button beside the words', (
-        tester,
-      ) async {
-        await pumpLarge(tester, paneWidth: 1400);
-        await tester.pump();
-
-        expect(tester.takeException(), isNull);
-        expect(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.review)).left,
-          greaterThan(
-            tester.getRect(find.byKey(TaskDocumentPageKeys.noticeCounts)).right,
-          ),
-        );
-        expect(summary(tester).maxLines, 2);
-      });
-    });
-
-    testWidgets('the notice is the last thing above the text: no rule is '
-        'drawn between them', (tester) async {
-      await pump(tester);
-
-      expect(
-        find.descendant(
-          of: find.byType(TaskDocumentPage),
-          matching: find.byType(DesignSystemDivider),
-        ),
-        findsNothing,
-      );
-      expect(
-        tester.getRect(find.text('All 37 penguins present.')).top,
-        greaterThan(
-          tester.getRect(find.byKey(TaskDocumentPageKeys.notice)).bottom,
-        ),
-      );
-    });
 
     testWidgets('while reviewing, the bar holds the way back and one '
         "labelled way out, and none of the document's actions", (
@@ -1446,10 +709,8 @@ void main() {
       expect(close.variant, DesignSystemButtonVariant.tertiary);
       expect(find.text('Close review'), findsOneWidget);
       for (final action in [
-        TaskDocumentPageKeys.copy,
-        TaskDocumentPageKeys.history,
         TaskDocumentPageKeys.edit,
-        TaskDocumentPageKeys.delete,
+        TaskDocumentPageKeys.menu,
       ]) {
         expect(find.byKey(action), findsNothing);
       }
@@ -1498,21 +759,6 @@ void main() {
       expect(find.byType(DocumentReviewView), findsNothing);
       expect(find.byKey(TaskDocumentPageKeys.closeReview), findsNothing);
       expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
-    });
-
-    testWidgets('nothing waits for a decision: Edit stays the one filled '
-        'button on the page', (tester) async {
-      await pump(tester);
-
-      expect(
-        tester
-            .widgetList<DesignSystemButton>(find.byType(DesignSystemButton))
-            .where(
-              (button) => button.variant == DesignSystemButtonVariant.primary,
-            )
-            .map((button) => button.label),
-        ['Edit'],
-      );
     });
 
     testWidgets('a review left open on a document deleted meanwhile is '
@@ -1671,6 +917,217 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(DocumentReviewView), findsNothing);
       expect(find.byType(TaskDocumentPage), findsOneWidget);
+    });
+  });
+
+  group('talked about and changed in place', () {
+    late DocumentFlowBench bench;
+
+    Future<void> show(
+      WidgetTester tester,
+      DocumentFlowBench shown, {
+      Size size = const Size(402, 874),
+    }) async {
+      bench = shown;
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(bench.build(size: size));
+      await tester.pumpAndSettle();
+    }
+
+    Finder marked() => find.byWidgetPredicate(
+      (widget) =>
+          widget is DocumentLinesView &&
+          widget.lines.any((line) => line.isChanged),
+    );
+
+    testWidgets('a version that arrives while the page is open is marked in '
+        'the text, with what it did and Undo, which takes it back', (
+      tester,
+    ) async {
+      await show(tester, DocumentFlowBench());
+      expect(marked(), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.change), findsNothing);
+
+      bench.write(
+        'letter',
+        bench.versions['letter']!.last.data.markdown.replaceFirst(
+          'Warm regards',
+          'Kind regards',
+        ),
+        author: TaskDocumentAuthor.agent,
+        changeSummary: 'It closes more formally.',
+      );
+      await tester.pumpAndSettle();
+
+      expect(marked(), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(TaskDocumentPageKeys.change),
+          matching: find.text('It closes more formally.'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(TaskDocumentPageKeys.undoChange));
+      await tester.pumpAndSettle();
+
+      final versions = bench.versions['letter']!;
+      expect(versions, hasLength(3));
+      expect(versions.last.data.markdown, versions.first.data.markdown);
+      // Going back is not a change to look at.
+      expect(marked(), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.change), findsNothing);
+    });
+
+    testWidgets('closing it takes the marks away and writes nothing', (
+      tester,
+    ) async {
+      await show(tester, DocumentFlowBench(isChanged: true));
+      bench.showChange(tester);
+      await tester.pumpAndSettle();
+      expect(marked(), findsOneWidget);
+
+      await tester.tap(find.byKey(TaskDocumentPageKeys.dismissChange));
+      await tester.pumpAndSettle();
+
+      expect(marked(), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.change), findsNothing);
+      expect(bench.versions['letter'], hasLength(2));
+    });
+
+    testWidgets('leaving the page lets go of the marks: it opens unmarked '
+        'again', (tester) async {
+      await show(
+        tester,
+        DocumentFlowBench(showsSection: true, isChanged: true),
+      );
+      final container = bench.container(tester);
+      await tester.tap(find.byKey(TaskDocumentsSectionKeys.row('letter')));
+      await tester.pumpAndSettle();
+      bench.showChange(tester);
+      await tester.pumpAndSettle();
+      expect(marked(), findsOneWidget);
+
+      await tester.tap(find.byType(BackWidget));
+      await tester.pumpAndSettle();
+
+      expect(container.read(documentChangeShownProvider), isNull);
+      await tester.tap(find.byKey(TaskDocumentsSectionKeys.row('letter')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DocumentLinesView), findsOneWidget);
+      expect(marked(), findsNothing);
+    });
+
+    testWidgets("Decide opens the document's chat on the open question", (
+      tester,
+    ) async {
+      await show(tester, DocumentFlowBench());
+
+      await tester.tap(find.text('Decide'));
+      await tester.pumpAndSettle();
+
+      expect(bench.calls.first, 'about letter');
+      expect(bench.calls.last, startsWith('send '));
+      expect(bench.calls.last, contains('Who lets the electrician in'));
+      expect(
+        bench
+            .container(tester)
+            .read(
+              queryPaneOpenProvider(DocumentFlowBench.scope),
+            ),
+        isTrue,
+      );
+    });
+
+    testWidgets("the chat icon opens the document's own chat, saying nothing", (
+      tester,
+    ) async {
+      await show(tester, DocumentFlowBench());
+
+      await tester.tap(find.byKey(TaskDocumentPageKeys.chat));
+      await tester.pumpAndSettle();
+
+      expect(bench.calls, ['about letter']);
+    });
+
+    testWidgets('while the chat stands beside the page it is the one place to '
+        'ask', (tester) async {
+      await show(
+        tester,
+        DocumentFlowBench(isChatOpen: true, chat: DocumentFlowBench.changed),
+        size: const Size(1440, 900),
+      );
+
+      expect(find.byType(DocumentAskBar), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.chat), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
+    });
+
+    testWidgets('without an agent on the task nothing can be asked, and the '
+        'document is still read and edited', (tester) async {
+      await show(tester, DocumentFlowBench(hasAgent: false));
+
+      expect(find.byType(DocumentAskBar), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.chat), findsNothing);
+      expect(find.byKey(TaskDocumentPageKeys.edit), findsOneWidget);
+    });
+
+    testWidgets('Edit turns the page itself into the editor, and Done returns '
+        'to reading with the new text', (tester) async {
+      await show(tester, DocumentFlowBench());
+      final title = tester.getTopLeft(find.text('Letter to the keeper'));
+
+      await tester.tap(find.byKey(TaskDocumentPageKeys.edit));
+      await tester.pumpAndSettle();
+      expect(find.byType(DocumentEditView), findsOneWidget);
+      // The words stay where they were read.
+      expect(
+        (tester.getTopLeft(find.text('Letter to the keeper')) - title).distance,
+        lessThan(3),
+      );
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(DocumentEditViewKeys.text),
+          matching: find.byType(EditableText),
+        ),
+        'All is warm again.',
+      );
+      await tester.tap(find.byKey(DocumentEditViewKeys.done));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DocumentEditView), findsNothing);
+      final written = bench.versions['letter']!.last;
+      expect(written.data.markdown, 'All is warm again.');
+      expect(written.data.author, TaskDocumentAuthor.user);
+    });
+
+    testWidgets('a tapped line can be edited right there: the cursor starts '
+        'at its end', (tester) async {
+      await show(tester, DocumentFlowBench());
+      await tester.tap(find.byKey(DocumentLinesKeys.line(1)));
+      await tester.pumpAndSettle();
+      // The line has its own Edit; the bar's steps aside.
+      expect(find.byKey(TaskDocumentPageKeys.edit), findsNothing);
+
+      await tester.tap(find.byKey(DocumentAskBarKeys.editLine));
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(DocumentEditViewKeys.text),
+          matching: find.byType(EditableText),
+        ),
+      );
+      final text = field.controller.text;
+      expect(
+        text.substring(0, field.controller.selection.baseOffset),
+        endsWith('the water is at 2\u00a0°C.'),
+      );
+      expect(field.focusNode.hasFocus, isTrue);
     });
   });
 }

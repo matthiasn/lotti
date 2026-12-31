@@ -314,8 +314,8 @@ void main() {
   );
 
   testWidgets(
-    'an answer of document versions is headed Documents, not as proposed '
-    'changes, and its buttons wait while the chat is writing them',
+    'an answer of document versions has no heading, nor the words of the '
+    'model, and its buttons wait while the chat is writing them',
     (tester) async {
       events.addAll([
         event(
@@ -352,7 +352,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Documents'), findsOneWidget);
+      expect(find.textContaining('I wrote it'), findsNothing);
       expect(find.textContaining('Proposed changes'), findsNothing);
       expect(
         find.textContaining('Create document "Feeder brief"'),

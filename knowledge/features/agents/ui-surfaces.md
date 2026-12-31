@@ -251,45 +251,24 @@ Contents:
   pending, so no bulk path — this card, the goal page's change-set card, or the
   query chat's *Accept all* — can apply one. Only `confirmItem` does.
 
-  **A proposed document is reviewed on a card of its own**
-  ([`DocumentProposalCard`](../../../lib/features/agents/ui/ai_summary_card/document_proposal_card.dart),
-  ADR 0187), between the rail and the status band. `propose_document` is an
-  individual-confirm tool too, but it is no status change: the card shows the
-  title and request, a writing-skill dropdown seeded with the agent's guess,
-  the writing model (`ModelSlotField`; its hint names the default — the
-  skill's own model, else the high-end model of the profile the proposal
-  recorded — and it asks for one when neither resolves), the provider and
-  whether the task stays on this device. The task and its log are always
-  included. Checkboxes for linked tasks, category knowledge, the task's
-  project and, for specs, pull requests start on (ADR 0188). The card and runner use
-  `documentSkillUsesPullRequests` for customized specs too.
-  Generate waits for both recovery reads. If either fails, Try again
-  repeats only the local reads. A new generation also requires a skill
-  and model. The card confirms the skill, the displayed model ID (even
-  for the default), its thinking level where Lotti sets one for the model,
-  the profile ID and any source selection. A chat
-  proposal without a profile uses the task's profile. A failure leaves
-  the card with a toast. The success toast offers Copy for the written
-  text. When an earlier attempt stopped before
-  its text was saved (`proposedDocumentOutcomeUnknownProvider`), an inline
-  warning says generating again may cost again. When the text is written
-  and saved but not yet stored (`proposedDocumentDraftSavedProvider`), the
-  skill, model and sources are locked to what it was written with, a line
-  says Generate stores it with no new call, and
-  Generate confirms without choices. Everything the card uses after the
-  call is read before it, so leaving the task mid-call is safe. There is no swipe.
-  While the task chat is on and no draft is saved, *Discuss* opens it
-  about this document
-  ([Talking a document through](query-chat.md#talking-a-document-through)). The
-  written document appears in the task's Documents card.
-
-  The skill, model and source fields are
-  [`DocumentWritingControls`](../../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart),
-  which the documents' New document sheet uses too. The same card
-  renders in a task chat answer (`DocumentProposalCard.decidedBy`): there its
-  Generate and Dismiss decide the chat's item through
-  `QueryChatActionService.resolveItem` instead of `confirmItem` (ADR 0190,
-  [Scoped query conversations](query-chat.md)).
+  **A proposed document is not on this card.** `propose_document` is an
+  individual-confirm tool too, but its card
+  ([`DocumentProposalCard`](../../../lib/features/agents/ui/ai_summary_card/document_proposal_card.dart))
+  stands in the task's [Documents section](../documents.md#where-it-shows), and this
+  card lists the rest (`UnifiedSuggestionList.withoutDocuments`). *Write it* waits
+  for both recovery reads; if either fails, Try again repeats only the local
+  reads. A new text also requires a kind and a model. The card confirms the skill,
+  the displayed model ID (even for the default), its thinking level where Lotti sets
+  one for the model, the profile ID and any source selection. A failure leaves
+  the card with a toast; the success toast offers Copy. When an earlier attempt stopped before its text was saved
+  (`proposedDocumentOutcomeUnknownProvider`), an inline warning says writing it
+  again may cost again. When the text is written and saved but not yet stored
+  (`proposedDocumentDraftSavedProvider`), what it was written with is locked, and
+  *Write it* stores it with no new call. Everything the card uses after the call is
+  read before it, so leaving the task mid-call is safe. There is no swipe. The same
+  card renders in a task chat answer (`DocumentProposalCard.decidedBy`): there its
+  buttons decide the chat's item through `QueryChatActionService.resolveItem`
+  instead of `confirmItem` (ADR 0190, [Scoped query conversations](query-chat.md)).
 
   A `link_task` row reads the target task's title in the reader's language:
   the agent's proposal names its target by id alone (its args are kept

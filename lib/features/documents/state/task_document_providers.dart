@@ -5,6 +5,7 @@ import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
@@ -16,6 +17,7 @@ import 'package:lotti/features/documents/repository/task_document_repository.dar
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
 import 'package:lotti/features/documents/service/task_document_skill_generator.dart';
 import 'package:lotti/features/documents/service/task_document_summarizer.dart';
+import 'package:lotti/features/documents/state/document_trail.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -49,13 +51,24 @@ final Provider<TaskDocumentRepository> taskDocumentRepositoryProvider =
       name: 'taskDocumentRepositoryProvider',
     );
 
-/// The name of the model that wrote a version without the user's hand: as the
-/// version carries it ([TaskDocumentVersionData.modelId]), else as the usage
-/// record of its writing call does. A model no longer in the AI settings goes
-/// by its provider's id.
-final FutureProviderFamily<String?, ({String versionId, String? modelId})>
+/// A model that wrote a version: what it is called, and whether it runs on
+/// this device — null when it is no longer in the AI settings, which are what
+/// says so.
+typedef TaskDocumentModel = ({String name, bool? runsOnThisDevice});
+
+/// The model that wrote a version without the user's hand: as the version
+/// carries it ([TaskDocumentVersionData.modelId]), else as the usage record of
+/// its writing call does. A model no longer in the AI settings goes by its
+/// provider's id. Null where neither is on record.
+final FutureProviderFamily<
+  TaskDocumentModel?,
+  ({String versionId, String? modelId})
+>
 taskDocumentModelProvider = FutureProvider.autoDispose
-    .family<String?, ({String versionId, String? modelId})>((ref, key) async {
+    .family<TaskDocumentModel?, ({String versionId, String? modelId})>((
+      ref,
+      key,
+    ) async {
       final id =
           key.modelId ??
           await ref.watch(
@@ -70,12 +83,24 @@ taskDocumentModelProvider = FutureProvider.autoDispose
       final models = await ref.watch(
         aiConfigByTypeControllerProvider(AiConfigType.model).future,
       );
-      return models
-              .whereType<AiConfigModel>()
-              .where((model) => model.providerModelId == id)
-              .firstOrNull
-              ?.name ??
-          id;
+      final model = models
+          .whereType<AiConfigModel>()
+          .where((model) => model.providerModelId == id)
+          .firstOrNull;
+      if (model == null) return (name: id, runsOnThisDevice: null);
+      final providers = await ref.watch(
+        aiConfigByTypeControllerProvider(AiConfigType.inferenceProvider).future,
+      );
+      final provider = providers
+          .whereType<AiConfigInferenceProvider>()
+          .where((provider) => provider.id == model.inferenceProviderId)
+          .firstOrNull;
+      return (
+        name: model.name,
+        runsOnThisDevice: provider == null
+            ? null
+            : ProviderConfig.runsOnThisDevice(provider),
+      );
     }, name: 'taskDocumentModelProvider');
 
 /// Describes a hand-written version with the model of the profile that
@@ -196,3 +221,58 @@ taskDocumentVersionsProvider = FutureProvider.autoDispose
       );
       return ref.read(taskDocumentRepositoryProvider).versions(key.documentId);
     }, name: 'taskDocumentVersionsProvider');
+
+/// Who the text of a document is from: its first writer, and whoever changed
+/// it after. A null `writer` or `changer` with its flag set is a model that is
+/// not on record.
+typedef TaskDocumentAuthors = ({
+  /// The user wrote the first text themselves.
+  bool isWrittenByUser,
+  TaskDocumentModel? writer,
+
+  /// Another model than the writer changed it since; the last one that did.
+  bool isChangedByModel,
+  TaskDocumentModel? changer,
+
+  /// The user edited what a model wrote.
+  bool isEditedByUser,
+});
+
+/// The [TaskDocumentAuthors] of the text a document shows, along the versions
+/// it came from ([documentLineage]); null before its first version.
+final FutureProviderFamily<TaskDocumentAuthors?, TaskDocumentKey>
+taskDocumentAuthorsProvider = FutureProvider.autoDispose
+    .family<TaskDocumentAuthors?, TaskDocumentKey>((ref, key) async {
+      final current = ref.watch(
+        taskDocumentProvider(
+          key,
+        ).select((document) => document?.data.current?.id),
+      );
+      final lineage = documentLineage(
+        await ref.watch(taskDocumentVersionsProvider(key).future),
+        current,
+      );
+      if (lineage.isEmpty) return null;
+      Future<TaskDocumentModel?> modelOf(TaskDocumentVersionEntry version) =>
+          ref.watch(
+            taskDocumentModelProvider((
+              versionId: version.id,
+              modelId: version.data.modelId,
+            )).future,
+          );
+      bool byModel(TaskDocumentVersionEntry version) =>
+          version.data.author == TaskDocumentAuthor.agent;
+      final first = lineage.first;
+      final writer = byModel(first) ? await modelOf(first) : null;
+      final changed = lineage.skip(1).where(byModel).lastOrNull;
+      final changer = changed == null ? null : await modelOf(changed);
+      return (
+        isWrittenByUser: !byModel(first),
+        writer: writer,
+        isChangedByModel:
+            changed != null && (!byModel(first) || changer != writer),
+        changer: changer,
+        isEditedByUser:
+            byModel(first) && lineage.any((version) => !byModel(version)),
+      );
+    }, name: 'taskDocumentAuthorsProvider');

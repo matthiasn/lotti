@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/features/agents/query/query_chat_projection.dart';
 
@@ -59,6 +60,78 @@ void main() {
       expect(chat.lastActivity, answer.createdAt);
       expect(chat.unread, isFalse);
     }
+  });
+
+  group('the documents a chat is about', () {
+    AgentQueryChatEventEntity proposing(int n, List<ChangeItem> items) => event(
+      n,
+      QueryChatEventData.answer(
+        questionId: '1',
+        text: 'I would write this.',
+        coverage: const QueryCoverage(),
+        proposedActions: items,
+      ),
+    );
+    ChangeItem item(String tool, [Map<String, dynamic> args = const {}]) =>
+        ChangeItem(toolName: tool, args: args, humanSummary: tool);
+
+    QueryChatHistory chat(
+      List<AgentQueryChatEventEntity> events, {
+      String? documentId,
+      ChangeItem? discusses,
+    }) => QueryChatProjection([
+      event(
+        0,
+        QueryChatEventData.created(
+          scope: scope,
+          title: 'Letter',
+          documentId: documentId,
+          discusses: discusses,
+        ),
+      ),
+      question,
+      ...events,
+    ]).chats.single;
+
+    test('are those its answers would create, the same on every device, and '
+        'not the ones they change', () {
+      final events = [
+        proposing(2, [
+          item('set_task_title', {'title': 'Floe'}),
+          item('propose_document', {'newTitle': 'Letter', 'request': 'x'}),
+          item('write_document_version', {'documentId': 'note'}),
+          item('write_document_version', {'newTitle': 'List'}),
+        ]),
+      ];
+      final ids = chat(events).createdDocumentIds;
+      expect(ids, hasLength(2));
+      expect(ids.toSet(), hasLength(2));
+      expect(chat(events).createdDocumentIds, ids);
+      // The last one there is; one nobody confirmed was never written.
+      expect(chat(events).aboutDocumentId(ids), ids.last);
+      expect(chat(events).aboutDocumentId([ids.first]), ids.first);
+      expect(chat(events).aboutDocumentId(const []), isNull);
+      expect(
+        chat(events, documentId: 'note').aboutDocumentId(const []),
+        'note',
+      );
+    });
+
+    test('a chat opened for a new one says so; one opened on a proposal does '
+        'not', () {
+      expect(
+        chat(const [], discusses: QueryChatHistory.newDocument).startsDocument,
+        isTrue,
+      );
+      expect(
+        chat(
+          const [],
+          discusses: item('propose_document', {'newTitle': 'Letter'}),
+        ).startsDocument,
+        isFalse,
+      );
+      expect(chat(const []).startsDocument, isFalse);
+    });
   });
 
   test('delete wins over a late answer and only forget retracts learning', () {

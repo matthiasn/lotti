@@ -63,6 +63,7 @@ class AgentChatView extends ConsumerStatefulWidget {
     this.conversationId,
     this.groupAttachmentsWithReply = false,
     this.composerLeading,
+    this.composerAbove,
     this.mentionOptions = const [],
     this.replyTextStyle,
     this.onLinkTap,
@@ -195,6 +196,10 @@ class AgentChatView extends ConsumerStatefulWidget {
   /// None for every other chat.
   final Widget? composerLeading;
 
+  /// The host's line over the field: what the chat is about, where that is one
+  /// thing.
+  final Widget? composerAbove;
+
   /// What `@` offers in the composer; none, no `@`.
   final List<DesignSystemChatInputMention> mentionOptions;
 
@@ -253,6 +258,7 @@ class _ChatComposer extends ConsumerWidget {
     required this.onStartRecording,
     this.onStop,
     this.leading,
+    this.above,
     this.mentionOptions = const [],
     this.voiceFirst = false,
     this.contentMaxWidth,
@@ -274,6 +280,7 @@ class _ChatComposer extends ConsumerWidget {
   final DictationReview review;
   final String hintText;
   final Widget? leading;
+  final Widget? above;
   final List<DesignSystemChatInputMention> mentionOptions;
   final bool isSending;
   final bool allowDraftWhileSending;
@@ -321,6 +328,7 @@ class _ChatComposer extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        ?above,
         DictationReviewRows(review: review),
         field,
         if (offersAutoSend) const VoiceAutoSendToggle(),
@@ -463,7 +471,9 @@ class _MessageBubble extends StatelessWidget {
                       // A body the host draws holds its own controls (cards,
                       // replies to tap): a screen reader must reach them.
                       hostBody
-                    else
+                    // An answer that is only its attachment heads it with
+                    // nothing.
+                    else if (message.text.isNotEmpty)
                       ExcludeSemantics(
                         excluding: onLinkTap == null,
                         child: _CollapsibleAgentMarkdown(
@@ -478,7 +488,8 @@ class _MessageBubble extends StatelessWidget {
                         ),
                       ),
                     if (attachment != null) ...[
-                      SizedBox(height: tokens.spacing.step3),
+                      if (hostBody != null || message.text.isNotEmpty)
+                        SizedBox(height: tokens.spacing.step3),
                       Material(
                         type: MaterialType.transparency,
                         child: attachment,

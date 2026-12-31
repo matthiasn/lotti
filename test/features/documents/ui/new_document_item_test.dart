@@ -2,73 +2,51 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/ai/repository/ai_config_repository.dart';
-import 'package:lotti/features/ai/state/document_skill_library.dart';
-import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/new_document_item.dart';
-import 'package:lotti/features/documents/ui/new_document_sheet.dart';
+import 'package:lotti/features/documents/ui/task_documents_section.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
-import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import 'document_flow_bench.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
   const taskId = 'task-1';
 
   testWidgets(
-    'closes the Add sheet and opens the new-document sheet on the task',
+    'closes the Add sheet and starts a new document in the task chat',
     (tester) async {
-      final repository = MockAiConfigRepository();
-      when(
-        () => repository.watchConfigsByType(any()),
-      ).thenAnswer((_) => Stream.value(const []));
-      await tester.pumpWidget(
-        makeTestableWidgetWithScaffold(
-          Builder(
-            builder: (context) => TextButton(
-              onPressed: () => unawaited(
-                ModalUtils.showSinglePageModal<void>(
-                  context: context,
-                  title: 'Add',
-                  builder: (_) => const NewDocumentItem(taskId),
-                ),
-              ),
-              child: const Text('open'),
-            ),
-          ),
-          // What the new-document sheet reads when it opens.
-          overrides: [
-            documentSkillsProvider.overrideWith(
-              (ref) => Stream.value(const []),
-            ),
-            subjectProfileIdProvider.overrideWith((ref, id) async => null),
-            aiConfigRepositoryProvider.overrideWithValue(repository),
-          ],
+      final bench = DocumentFlowBench(showsSection: true);
+      await tester.pumpWidget(bench.build());
+      await tester.pump();
+      unawaited(
+        ModalUtils.showSinglePageModal<void>(
+          context: tester.element(find.byType(TaskDocumentsSection)),
+          title: 'Add',
+          builder: (_) => const NewDocumentItem(taskId),
         ),
       );
-      await tester.tap(find.text('open'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-
+      await tester.pumpAndSettle();
       expect(find.text('Write a document'), findsOneWidget);
       expect(
-        find.text('Adds a markdown document you can revise and copy out.'),
+        find.text('Say what you need in the chat, or write it yourself.'),
         findsOneWidget,
       );
 
       await tester.tap(find.text('Write a document'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
       expect(find.byType(NewDocumentItem), findsNothing);
+      expect(bench.calls, ['start New document']);
       expect(
-        tester.widget<NewDocumentSheet>(find.byType(NewDocumentSheet)).taskId,
-        taskId,
+        bench
+            .container(tester)
+            .read(queryPaneOpenProvider(DocumentFlowBench.scope)),
+        isTrue,
       );
     },
   );

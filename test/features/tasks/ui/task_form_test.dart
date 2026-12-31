@@ -295,6 +295,7 @@ void main() {
 
         expect(find.byType(TaskFirstRunActions), findsOneWidget);
         expect(find.byType(AssignAgentCta), findsNothing);
+        expect(find.byType(TaskDocumentsSection), findsNothing);
       },
     );
 
@@ -520,8 +521,8 @@ void main() {
 
           // The AI card leads the page right below the identity header so a
           // reader lands on "what is this task about" before the work
-          // sections. The guide, pull-request and documents bands are there
-          // on a task that has none, so that they can report their arrival.
+          // sections. The guide and pull-request bands are there on a task
+          // that has none, so that they can report their arrival.
           expect(keys.toSet(), hasLength(keys.length));
           expect(
             keys.map((key) => (key! as ValueKey<String>).value).toList(),
@@ -535,7 +536,7 @@ void main() {
               'documents-size-reporter-${task.meta.id}',
             ],
           );
-          for (final band in ['guide', 'pull-requests', 'documents']) {
+          for (final band in ['guide', 'pull-requests']) {
             expect(
               tester
                   .getSize(
@@ -608,7 +609,7 @@ void main() {
     testWidgets(
       'a task with documents gets the Documents band last, below pull '
       'requests, reported off-screen and marked for the focus scroll; a task '
-      'without one gets no band',
+      'without one gets it too, to start the first',
       (tester) async {
         final focusKey = GlobalKey(debugLabel: 'documents');
         await tester.pumpWidget(
@@ -650,7 +651,8 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpWidget(buildSubject(task: testTask));
         await tester.pumpAndSettle();
-        expect(find.byType(TaskDocumentsSection), findsNothing);
+        expect(find.byKey(TaskDocumentsSectionKeys.add), findsOneWidget);
+        expect(find.byKey(TaskDocumentsSectionKeys.empty), findsOneWidget);
       },
     );
 

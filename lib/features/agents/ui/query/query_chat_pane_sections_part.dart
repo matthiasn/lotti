@@ -61,6 +61,62 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
     ),
   );
 
+  /// The document [chat] is about, named over the field; null for one about the
+  /// whole task.
+  Widget? _aboutDocument(
+    QueryChatController controller,
+    QueryChatHistory? chat,
+  ) {
+    final documentId = chat?.documentId ?? chat?.createdDocumentIds.lastOrNull;
+    if (widget.scope.kind != QueryScopeKind.task || documentId == null) {
+      return null;
+    }
+    return ref
+        .watch(documentChatSlotsProvider)
+        ?.about(
+          taskId: widget.scope.id,
+          documentId: documentId,
+          onLetGo: () => _runAction(
+            () => controller.aboutTask(title: context.messages.queryNewChat),
+          ),
+        );
+  }
+
+  /// A chat opened to have a document written: one question, and the way
+  /// around it.
+  Widget _emptyDocument(BuildContext context) {
+    final messages = context.messages;
+    final tokens = context.designTokens;
+    return Center(
+      child: SingleChildScrollView(
+        primary: false,
+        padding: EdgeInsets.all(tokens.spacing.step5),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              messages.documentNewNeedLabel,
+              textAlign: TextAlign.center,
+              style: tokens.typography.styles.heading.heading3,
+            ),
+            SizedBox(height: tokens.spacing.step3),
+            Text(
+              messages.documentNewNeedHint,
+              textAlign: TextAlign.center,
+              style: tokens.typography.styles.body.bodySmall.copyWith(
+                color: tokens.colors.text.mediumEmphasis,
+              ),
+            ),
+            SizedBox(height: tokens.spacing.step5),
+            ?ref
+                .watch(documentChatSlotsProvider)
+                ?.writeByHand(taskId: widget.scope.id),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _empty(
     BuildContext context,
     QueryChatController controller,
@@ -323,7 +379,7 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
               alignment: AlignmentDirectional.centerStart,
               child: DesignSystemButton(
                 label: writeNow,
-                variant: DesignSystemButtonVariant.quiet,
+                variant: DesignSystemButtonVariant.tertiary,
                 onPressed: () => say(writeNow),
               ),
             ),

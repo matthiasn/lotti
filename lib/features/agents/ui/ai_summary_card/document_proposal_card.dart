@@ -8,11 +8,13 @@ import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
+import 'package:lotti/features/agents/tools/task_document_tool_definitions.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_writing_controls.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
+import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -24,24 +26,21 @@ import 'package:material_ui/material_ui.dart';
 
 /// Keys of the [DocumentProposalCard]'s controls, for tests.
 abstract final class DocumentProposalCardKeys {
-  static const generate = Key('documentProposalGenerate');
+  static const write = Key('documentProposalWrite');
   static const dismiss = Key('documentProposalDismiss');
   static const discuss = Key('documentProposalDiscuss');
-  static Key source(DocumentSource source) =>
-      DocumentWritingControlsKeys.source(source);
 }
 
 /// A document the task agent proposes, for the user to review before a
-/// writing skill writes it (ADR 0187): its title and request, the skill and
-/// model it will be written with, what besides the task it is written
-/// from, and — for a model that takes images — which of the task's images
-/// it is shown; all changeable here. The model's line says whether the task leaves
-/// the device. Only **Generate** starts the writing call, which can cost
-/// money; there is no swipe, and Confirm all never reaches it. Once the
-/// document is written, its toast offers to copy it.
+/// writing skill writes it (ADR 0187): its title and request.
 ///
-/// While the task chat is on, **Discuss** opens it about this document, so
-/// what is unclear is settled before anything is written (ADR 0237).
+/// On the task, while its chat is on, it says whether anything is still open
+/// and offers **Discuss**: every document starts in the chat. There, and
+/// wherever there is no chat, one row says how it will be written — the model,
+/// where the task goes, the kind and what is read — and opens to be changed
+/// ([DocumentWritingRow]). Only **Write it** starts the writing call, which can
+/// cost money; there is no swipe, and Confirm all never reaches it. While it
+/// runs the card says who is writing.
 ///
 /// The same card reviews a proposal in a task chat's answer
 /// ([DocumentProposalCard.decidedBy]), decided through the chat's own
@@ -60,6 +59,16 @@ class DocumentProposalCard extends ConsumerStatefulWidget {
         // Read before the call: the user may leave the task meanwhile.
         final service = ref.read(changeSetConfirmationServiceProvider);
         final notifications = ref.read(updateNotificationsProvider);
+        // The task's section keeps the card up while this is set, though the
+        // proposal is claimed at once.
+        final writing = ref.read(proposedDocumentsWritingProvider.notifier);
+        final key = suggestion.item.effectKeyIn(
+          suggestion.changeSet.id,
+          suggestion.itemIndex,
+        );
+        if (!writing.begin(key)) {
+          return const ToolExecutionResult(success: false, output: 'busy');
+        }
         try {
           return await service.confirmItem(
             suggestion.changeSet,
@@ -67,6 +76,7 @@ class DocumentProposalCard extends ConsumerStatefulWidget {
             choices: choices,
           );
         } finally {
+          writing.end(key);
           notifications.notify({suggestion.changeSet.agentId});
         }
       }),
@@ -140,23 +150,11 @@ class DocumentProposalCard extends ConsumerStatefulWidget {
 }
 
 class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
-  /// The skill the user chose here; null keeps the agent's guess.
-  String? _skillId;
+  /// What the user changed here; a null skill keeps the agent's guess.
+  final _choice = DocumentWritingChoice();
 
-  /// The model the user chose here, for this document only; null writes
-  /// with the default displayed when Generate is pressed.
-  String? _modelId;
-
-  /// The thinking level the user chose here, for the model on show; null
-  /// writes with the default level.
-  GeminiThinkingMode? _thinkingMode;
-
-  /// The sources the user left on; null keeps every one.
-  Set<DocumentSource>? _sources;
-
-  /// The task images the user chose to show a model that takes images.
-  Set<String> _imageIds = const {};
-
+  /// The writing call is running.
+  bool _writing = false;
   bool _busy = false;
 
   ChangeItem get _item => widget.item;
@@ -167,6 +165,20 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
   }
 
   String get _effectKey => widget.effectKey;
+
+  @override
+  void initState() {
+    super.initState();
+    _choice
+      ..skillId = _arg('skillId')
+      ..addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _choice.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -181,190 +193,195 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
       proposedDocumentOutcomeUnknownProvider(_effectKey),
     );
     final draftSaved = saved.value ?? false;
-    final skillId = draftSaved ? _arg('skillId') : _skillId ?? _arg('skillId');
     // A chat's proposal names no profile: the task's own is the default.
     final profileId =
         _arg('profileId') ??
         ref.watch(subjectProfileIdProvider(widget.taskId)).value;
-    final modelId = draftSaved ? _arg('modelId') : _modelId;
-    final savedThinkingMode = GeminiThinkingMode.values
-        .asNameMap()[_arg('thinkingMode')];
+    final choice = draftSaved ? _writtenWith() : _choice;
     final writing = watchDocumentWriting(
       ref,
-      skillId: skillId,
-      modelId: modelId,
+      skillId: choice.skillId,
+      modelId: choice.modelId,
       profileId: profileId,
     );
-    // A saved draft was read from what its call was allowed.
-    final sources = draftSaved
-        ? switch (_item.args['sources']) {
-            final List<dynamic> names => DocumentSource.fromNames(names),
-            _ => DocumentSource.values.toSet(),
-          }
-        : _sources ?? DocumentSource.values.toSet();
-    final imageIds = draftSaved
-        ? switch (_item.args['imageIds']) {
-            final List<dynamic> ids => ids.whereType<String>().toSet(),
-            _ => const <String>{},
-          }
-        : _imageIds;
     // Keep the card visible during a refresh, but never start a paid
     // retry on stale, missing or failed recovery reads.
     final reading = saved.isLoading || outcome.isLoading;
     final readFailed = saved.hasError || outcome.hasError;
-    final resolvedModelId = modelId ?? writing.model?.id;
     final canGenerate =
         !reading &&
         !readFailed &&
-        (draftSaved || (writing.skill != null && resolvedModelId != null));
+        (draftSaved || (writing.skill != null && writing.model != null));
     final outcomeUnknown = outcome.value ?? false;
     final request = _arg('request');
 
-    return Container(
-      margin: EdgeInsets.only(bottom: tokens.spacing.step4),
-      padding: EdgeInsets.all(tokens.spacing.step4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(tokens.radii.m),
-        border: Border.all(color: ai.borderSoft),
+    final openQuestions = proposedOpenQuestions(_item.args)?.length ?? 0;
+    final canDiscuss =
+        widget.onDiscuss != null &&
+        !draftSaved &&
+        ref.watch(queryChatEnabledProvider);
+    // Every document starts in the chat, and is written from there.
+    final startsInChat = canDiscuss;
+    final body = tokens.typography.styles.body.bodySmall;
+
+    final title = Text(
+      _arg('newTitle') ?? '',
+      style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+        color: tokens.colors.text.highEmphasis,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            _arg('newTitle') ?? '',
-            style: tokens.typography.styles.subtitle.subtitle2.copyWith(
-              color: ai.titleText,
-            ),
-          ),
-          if (request != null) ...[
-            SizedBox(height: tokens.spacing.step2),
-            Text(
-              request,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.typography.styles.body.bodySmall.copyWith(
-                color: ai.bodyText,
+    );
+    if (_writing) {
+      return Semantics(
+        liveRegion: true,
+        child: Row(
+          spacing: tokens.spacing.step4,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  title,
+                  Text(
+                    messages.documentWritingRunning(
+                      writing.model?.name ?? messages.taskDocumentsModelUnknown,
+                    ),
+                    style: tokens.typography.styles.others.caption.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-          SizedBox(height: tokens.spacing.step5),
-          DocumentSkillField(
-            skillId: skillId,
-            enabled: !_busy && !draftSaved,
-            onChanged: (id) => setState(() {
-              _skillId = id;
-              // Another skill may write with another model.
-              _thinkingMode = null;
-            }),
-          ),
-          SizedBox(height: tokens.spacing.step4),
-          DocumentWritingControls(
-            taskId: widget.taskId,
-            skillId: skillId,
-            modelId: modelId,
-            profileId: profileId,
-            thinkingMode: draftSaved ? savedThinkingMode : _thinkingMode,
-            sources: sources,
-            imageIds: imageIds,
-            enabled: !_busy,
-            locked: draftSaved,
-            onModelChanged: (id) => setState(() {
-              _modelId = id;
-              // Each model takes its own levels.
-              _thinkingMode = null;
-            }),
-            onThinkingModeChanged: (mode) =>
-                setState(() => _thinkingMode = mode),
-            onSourcesChanged: (next) => setState(() => _sources = next),
-            onImagesChanged: (next) => setState(() => _imageIds = next),
-          ),
-          if (draftSaved) ...[
-            SizedBox(height: tokens.spacing.step3),
-            DesignSystemInlineCallout(
-              icon: LottiIcons.info,
-              tone: ai.accent,
-              text: messages.documentProposalDraftSaved,
+            const DesignSystemSpinner(
+              style: DesignSystemSpinnerStyle.plain,
+              size: IconSizes.m,
             ),
           ],
-          if (outcomeUnknown && !draftSaved) ...[
-            SizedBox(height: tokens.spacing.step3),
-            DesignSystemInlineCallout(
-              icon: LottiIcons.warning,
-              text: messages.documentProposalOutcomeUnknown,
-            ),
-          ],
-          SizedBox(height: tokens.spacing.step5),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: tokens.spacing.step3,
-            runSpacing: tokens.spacing.step2,
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The chat has just said so itself.
+        if (widget.onDiscuss != null) ...[
+          Row(
+            spacing: tokens.spacing.step2,
             children: [
-              DesignSystemButton(
-                key: DocumentProposalCardKeys.dismiss,
-                label: messages.documentProposalDismiss,
-                variant: DesignSystemButtonVariant.quiet,
-                onPressed: _busy ? null : _dismiss,
+              Icon(LottiIcons.aiSpark, size: IconSizes.s, color: ai.accent),
+              Text(
+                messages.documentProposalSuggested,
+                style: tokens.typography.styles.others.caption.copyWith(
+                  color: ai.accent,
+                ),
               ),
-              if (widget.onDiscuss != null &&
-                  !draftSaved &&
-                  ref.watch(queryChatEnabledProvider))
-                DesignSystemButton(
-                  key: DocumentProposalCardKeys.discuss,
-                  label: messages.documentProposalDiscuss,
-                  leadingIcon: LottiIcons.chat,
-                  variant: DesignSystemButtonVariant.quiet,
-                  onPressed: _busy ? null : _discuss,
-                ),
-              if (readFailed && !reading)
-                DesignSystemButton(
-                  label: messages.aiSummaryRetry,
-                  variant: DesignSystemButtonVariant.quiet,
-                  onPressed: _busy ? null : _refreshRecovery,
-                ),
+            ],
+          ),
+          SizedBox(height: tokens.spacing.step1),
+        ],
+        title,
+        if (request != null) ...[
+          SizedBox(height: tokens.spacing.step2),
+          Text(
+            request,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: body.copyWith(color: tokens.colors.text.highEmphasis),
+          ),
+        ],
+        if (startsInChat && openQuestions > 0) ...[
+          SizedBox(height: tokens.spacing.step3),
+          Text(
+            messages.documentProposalOpenQuestions(openQuestions),
+            style: body.copyWith(color: tokens.colors.text.mediumEmphasis),
+          ),
+        ],
+        if (!startsInChat) ...[
+          SizedBox(height: tokens.spacing.step4),
+          DocumentWritingRow(
+            taskId: widget.taskId,
+            choice: choice,
+            profileId: profileId,
+            enabled: !_busy && !draftSaved,
+          ),
+        ],
+        if (draftSaved) ...[
+          SizedBox(height: tokens.spacing.step3),
+          DesignSystemInlineCallout(
+            icon: LottiIcons.info,
+            tone: ai.accent,
+            text: messages.documentProposalDraftSaved,
+          ),
+        ],
+        if (outcomeUnknown && !draftSaved) ...[
+          SizedBox(height: tokens.spacing.step3),
+          DesignSystemInlineCallout(
+            icon: LottiIcons.warning,
+            text: messages.documentProposalOutcomeUnknown,
+          ),
+        ],
+        SizedBox(height: tokens.spacing.step4),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: tokens.spacing.step3,
+          runSpacing: tokens.spacing.step2,
+          children: [
+            DesignSystemButton(
+              key: DocumentProposalCardKeys.dismiss,
+              label: messages.documentProposalDismiss,
+              variant: DesignSystemButtonVariant.quiet,
+              onPressed: _busy ? null : _dismiss,
+            ),
+            if (startsInChat)
               DesignSystemButton(
-                key: DocumentProposalCardKeys.generate,
-                label: messages.documentProposalGenerate,
-                isLoading: _busy,
+                key: DocumentProposalCardKeys.discuss,
+                label: messages.documentProposalDiscuss,
+                onPressed: _busy ? null : _discuss,
+              ),
+            if (readFailed && !reading)
+              DesignSystemButton(
+                label: messages.aiSummaryRetry,
+                variant: DesignSystemButtonVariant.quiet,
+                onPressed: _busy ? null : _refreshRecovery,
+              ),
+            if (!startsInChat)
+              DesignSystemButton(
+                key: DocumentProposalCardKeys.write,
+                label: messages.documentProposalWrite,
                 onPressed: canGenerate && !_busy
                     ? () => _generate(
                         choices: draftSaved
                             ? null
-                            : {
-                                'skillId': skillId,
-                                'modelId': resolvedModelId,
-                                'thinkingMode': documentWritingThinkingToSend(
-                                  writing,
-                                  _thinkingMode,
-                                )?.name,
-                                'profileId': profileId,
-                                'sources': _sources
-                                    ?.map((source) => source.name)
-                                    .toList(),
-                                // Only a model that takes images is sent any.
-                                'imageIds':
-                                    documentWritingTakesImages(writing) &&
-                                        _imageIds.isNotEmpty
-                                    ? _imageIds.toList()
-                                    : null,
-                              },
+                            : _choice.toArgs(writing, profileId: profileId),
                       )
                     : null,
               ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 
-  /// Retry only the local reads. A writing call still needs Generate.
+  /// What a saved draft was written with, which is fixed.
+  DocumentWritingChoice _writtenWith() => DocumentWritingChoice(
+    skillId: _arg('skillId'),
+    modelId: _arg('modelId'),
+    thinkingMode: GeminiThinkingMode.values.asNameMap()[_arg('thinkingMode')],
+    sources: switch (_item.args['sources']) {
+      final List<dynamic> names => DocumentSource.fromNames(names),
+      _ => null,
+    },
+  );
+
+  /// Retry only the local reads. A writing call still needs Write it.
   void _refreshRecovery() {
     ref
       ..invalidate(proposedDocumentOutcomeUnknownProvider(_effectKey))
       ..invalidate(proposedDocumentDraftSavedProvider(_effectKey));
   }
 
-  /// The user's Generate: confirms the proposal with what they chose, which
+  /// The user's Write it: confirms the proposal with what they chose, which
   /// runs the writing call — or, with a draft saved already, stores it with
   /// what it was written with. A failure leaves the proposal here to try
   /// again. Everything used after the call is read before it: the user may
@@ -374,7 +391,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
     final messenger = ScaffoldMessenger.of(context);
     final logger = ref.read(domainLoggerProvider);
     final documents = ref.read(taskDocumentSourceProvider);
-    setState(() => _busy = true);
+    setState(() => _busy = _writing = true);
     var written = false;
     String? documentId;
     try {
@@ -406,7 +423,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         documentId: documentId,
       );
     }
-    if (mounted) setState(() => _busy = false);
+    if (mounted) setState(() => _busy = _writing = false);
   }
 
   /// The chat shows its own progress and failures; only one that could not

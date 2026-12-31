@@ -126,11 +126,23 @@ void main() {
     final logger = MockDomainLogger();
     final error = StateError('disk full');
     var tries = 0;
+    // A document that was only just made has no version yet.
+    final made = taskDocumentEntry(
+      clock: {'a': 1},
+      id: 'doc-brief',
+      title: '',
+    );
+    when(
+      () => repository.document('doc-brief'),
+    ).thenAnswer((_) async => made);
+    when(
+      () => repository.currentVersion(made),
+    ).thenAnswer((_) async => null);
     await open(
       tester,
       editing: null,
       logger: logger,
-      create: () async => tries++ == 0 ? throw error : document,
+      create: () async => tries++ == 0 ? throw error : made,
     );
     await tester.enterText(field(TaskDocumentEditorKeys.titleField), 'Brief');
     await tester.enterText(field(TaskDocumentEditorKeys.textField), 'My text');

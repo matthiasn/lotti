@@ -85,14 +85,33 @@ void main() {
   group('taskDocumentModelProvider', () {
     /// The name shown for a version carrying [stored], its writing call's
     /// record naming [recorded].
-    Future<String?> nameOf({String? stored, String? recorded}) async {
+    Future<TaskDocumentModel?> modelOf({
+      String? stored,
+      String? recorded,
+      bool? isLocal,
+    }) async {
       final configs = MockAiConfigRepository();
       when(() => configs.watchConfigsByType(AiConfigType.model)).thenAnswer(
         (_) => Stream.value([
           AiTestDataFactory.createTestModel(
             name: 'Mistral Large 4',
             providerModelId: 'mistral-large-4',
+            inferenceProviderId: 'p-1',
           ),
+        ]),
+      );
+      when(
+        () => configs.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer(
+        (_) => Stream.value([
+          if (isLocal != null)
+            AiTestDataFactory.createTestProvider(
+              id: 'p-1',
+              type: InferenceProviderType.ollama,
+              baseUrl: isLocal
+                  ? 'http://localhost:11434'
+                  : 'http://floe.lan:11434',
+            ),
         ]),
       );
       final container = ProviderContainer(
@@ -114,14 +133,33 @@ void main() {
 
     test('is the model on the version, else on its writing call, by the name '
         'it has in the settings', () async {
-      expect(await nameOf(stored: 'mistral-large-4'), 'Mistral Large 4');
-      expect(await nameOf(recorded: 'mistral-large-4'), 'Mistral Large 4');
       expect(
-        await nameOf(stored: 'glm-5', recorded: 'mistral-large-4'),
-        'glm-5',
+        (await modelOf(stored: 'mistral-large-4'))?.name,
+        'Mistral Large 4',
+      );
+      expect(
+        (await modelOf(recorded: 'mistral-large-4'))?.name,
+        'Mistral Large 4',
+      );
+      expect(
+        await modelOf(stored: 'glm-5', recorded: 'mistral-large-4'),
+        (name: 'glm-5', runsOnThisDevice: null),
         reason: 'not in the settings any more: the id says which it was',
       );
-      expect(await nameOf(), isNull);
+      expect(await modelOf(), isNull);
+    });
+
+    test('says whether it ran on this device, while its provider is still '
+        'known', () async {
+      for (final isLocal in [true, false, null]) {
+        expect(
+          (await modelOf(
+            stored: 'mistral-large-4',
+            isLocal: isLocal,
+          ))?.runsOnThisDevice,
+          isLocal,
+        );
+      }
     });
   });
 

@@ -9,13 +9,12 @@ import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
-import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
-import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
+import 'package:lotti/features/documents/ui/widgets/document_lines_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -92,6 +91,7 @@ void main() {
     WidgetTester tester, {
     bool documentGone = false,
     TaskDocumentEntry? shown,
+    bool isWide = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -101,12 +101,17 @@ void main() {
             child: const Text('open'),
           ),
         ),
+        mediaQueryData: isWide
+            ? const MediaQueryData(size: Size(1400, 900))
+            : null,
         overrides: [
           taskDocumentRepositoryProvider.overrideWithValue(repository),
           taskDocumentModelProvider((
             versionId: 'version-2',
             modelId: 'glm-5',
-          )).overrideWith((ref) async => 'GLM 5'),
+          )).overrideWith(
+            (ref) async => (name: 'GLM 5', runsOnThisDevice: null),
+          ),
           taskDocumentProvider(
             key,
           ).overrideWith((ref) => documentGone ? null : (shown ?? document)),
@@ -125,10 +130,12 @@ void main() {
     await settle(tester);
   }
 
-  /// The open version's line: its tag, then who wrote it and when.
+  /// Who wrote the open version, and when.
   String openVersionLine(WidgetTester tester) =>
-      '${tester.widget<DsPill>(find.byKey(TaskDocumentVersionLineKeys.tag)).label} · '
-      '${tester.widget<Text>(find.byKey(TaskDocumentVersionLineKeys.author)).data}';
+      tester.widget<Text>(find.byKey(TaskDocumentHistoryKeys.author)).data!;
+
+  /// The second version's text, what it changed marked in it.
+  final secondDraft = find.textContaining('second', findRichText: true);
 
   DesignSystemButton button(WidgetTester tester, Key key) =>
       tester.widget<DesignSystemButton>(find.byKey(key));
@@ -138,10 +145,8 @@ void main() {
       await openHistory(tester);
 
       // Which version, and what it did, lead each row.
-      final newer = tester
-          .getTopLeft(find.text('v2 · 1 paragraph rewritten'))
-          .dy;
-      final older = tester.getTopLeft(find.text('v1 · First version')).dy;
+      final newer = tester.getTopLeft(find.text('1 paragraph rewritten')).dy;
+      final older = tester.getTopLeft(find.text('First version')).dy;
       expect(newer, lessThan(older));
     });
 
@@ -153,7 +158,9 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(TaskDocumentHistoryKeys.row('version-2')),
-          matching: find.text('Written by the agent · $writtenAt'),
+          matching: find.text(
+            'Written by a model that was not recorded · $writtenAt',
+          ),
         ),
         findsOneWidget,
       );
@@ -180,7 +187,7 @@ void main() {
       expect(find.text('Written by you · $writtenAt'), findsOneWidget);
       await tester.tap(find.byKey(TaskDocumentHistoryKeys.row('version-2')));
       await settle(tester);
-      expect(openVersionLine(tester), 'v2 · Written by GLM 5 · $writtenAt');
+      expect(openVersionLine(tester), 'Written by GLM 5 · $writtenAt');
     });
 
     testAtTwoHours('marks the version the document shows, and only it', (
@@ -215,7 +222,7 @@ void main() {
     ) async {
       await openHistory(tester);
 
-      expect(find.byKey(TaskDocumentVersionLineKeys.tag), findsNothing);
+      expect(find.byKey(TaskDocumentHistoryKeys.author), findsNothing);
       expect(find.byKey(TaskDocumentHistoryKeys.back), findsNothing);
     });
 
@@ -233,8 +240,8 @@ void main() {
       );
       expect(find.byIcon(LottiIcons.aiSpark), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('v1 · First version')).dx,
-        tester.getTopLeft(find.textContaining('v2 · ')).dx,
+        tester.getTopLeft(find.text('First version')).dx,
+        tester.getTopLeft(find.text('1 paragraph rewritten')).dx,
       );
     });
 
@@ -273,7 +280,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('History'), findsOneWidget);
+      expect(find.text('Versions'), findsOneWidget);
       // Set at the size the page sets the text.
       expect(
         tester.getSize(find.text('The first draft.')).height,
@@ -286,13 +293,24 @@ void main() {
       );
     });
 
-    testAtTwoHours('names the version: its number, who wrote it and when', (
+    testAtTwoHours('says what the version did, who wrote it and when, and '
+        'marks the change in its text', (
       tester,
     ) async {
       await openHistory(tester);
       await openVersion(tester, 'version-2');
 
-      expect(openVersionLine(tester), 'v2 · Written by the agent · $writtenAt');
+      expect(find.text('1 paragraph rewritten'), findsOneWidget);
+      expect(
+        openVersionLine(tester),
+        'Written by a model that was not recorded · $writtenAt',
+      );
+      final line = tester
+          .widget<DocumentLinesView>(find.byType(DocumentLinesView))
+          .lines
+          .single;
+      expect(line.isChanged, isTrue);
+      expect(line.source, 'The second draft.');
     });
 
     testAtTwoHours('back returns to the list, and another version can be '
@@ -312,8 +330,8 @@ void main() {
       expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
 
       await openVersion(tester, 'version-2');
-      expect(find.text('The second draft.'), findsOneWidget);
-      expect(openVersionLine(tester), startsWith('v2 · '));
+      expect(secondDraft, findsOneWidget);
+      expect(openVersionLine(tester), startsWith('Written by a model'));
     });
 
     testAtTwoHours("the way back is in the sheet's own bar, opposite its "
@@ -337,7 +355,7 @@ void main() {
         findsNothing,
       );
       final back = tester.getRect(find.byKey(TaskDocumentHistoryKeys.back));
-      final title = tester.getRect(find.text('History'));
+      final title = tester.getRect(find.text('Versions'));
       expect(back.right, lessThan(title.left));
       expect(back.center.dy, moreOrLessEquals(title.center.dy, epsilon: 8));
     });
@@ -349,7 +367,7 @@ void main() {
       await openVersion(tester, 'version-1');
 
       expect(
-        tester.getRect(find.byKey(TaskDocumentVersionLineKeys.tag)).left,
+        tester.getRect(find.byKey(TaskDocumentHistoryKeys.author)).left,
         moreOrLessEquals(
           tester.getRect(find.text('The first draft.')).left,
           epsilon: 1,
@@ -438,7 +456,7 @@ void main() {
       await settle(tester);
 
       expect(find.text('The first draft.'), findsOneWidget);
-      expect(openVersionLine(tester), startsWith('v1 · '));
+      expect(openVersionLine(tester), startsWith('Written by you'));
     });
   });
 
@@ -500,9 +518,12 @@ void main() {
       await openVersion(tester, 'version-3');
 
       expect(position(tester).pixels, 0);
-      expect(find.text('Draft 3 opens here.').hitTestable(), findsOneWidget);
       expect(
-        find.byKey(TaskDocumentVersionLineKeys.tag).hitTestable(),
+        find.textContaining('opens here', findRichText: true).hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(TaskDocumentHistoryKeys.author).hitTestable(),
         findsOneWidget,
       );
     });
@@ -597,14 +618,14 @@ void main() {
       await settle(tester);
 
       expect(tester.takeException(), isNull);
-      expect(find.text('The second draft.'), findsOneWidget);
+      expect(secondDraft, findsOneWidget);
       expect(find.text('The first draft.'), findsNothing);
     });
   });
 
   group('the pinned actions', () {
     testAtTwoHours('an older version written over another has Restore, the '
-        'filled button under the undo mark, and a quiet Review changes', (
+        'filled button under the undo mark, and a quiet Show side by side', (
       tester,
     ) async {
       final v3 = taskDocumentVersionEntry(
@@ -617,6 +638,7 @@ void main() {
       listed = [v3, v2, v1];
       await openHistory(
         tester,
+        isWide: true,
         shown: taskDocumentEntry(
           clock: {'a': 1},
           id: 'doc-brief',
@@ -626,8 +648,7 @@ void main() {
       await openVersion(tester, 'version-2');
 
       final restore = button(tester, TaskDocumentHistoryKeys.restore);
-      // The review's own name for it, with the version it lands on.
-      expect(restore.label, 'Restore v2');
+      expect(restore.label, 'Go back to this version');
       expect(restore.variant, DesignSystemButtonVariant.primary);
       expect(restore.leadingIcon, LottiIcons.undo);
       final review = button(tester, TaskDocumentHistoryKeys.review);
@@ -681,11 +702,20 @@ void main() {
 
     testAtTwoHours('the current version, written over another, has Review '
         'changes alone', (tester) async {
-      await openHistory(tester);
+      await openHistory(tester, isWide: true);
       await openVersion(tester, 'version-2');
 
       expect(find.byKey(TaskDocumentHistoryKeys.review), findsOneWidget);
       expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
+    });
+
+    testAtTwoHours('a window without the room for two columns offers no side '
+        'by side: the text has the changes marked', (tester) async {
+      await openHistory(tester);
+      await openVersion(tester, 'version-2');
+
+      expect(find.byKey(TaskDocumentHistoryKeys.review), findsNothing);
+      expect(find.byType(DocumentLinesView), findsOneWidget);
     });
 
     testAtTwoHours('a first version that is also the current one has '
@@ -745,7 +775,7 @@ void main() {
     });
   });
 
-  group('Review changes', () {
+  group('Show side by side', () {
     testAtTwoHours('a first version has nothing to compare with', (
       tester,
     ) async {
@@ -757,10 +787,10 @@ void main() {
 
     testAtTwoHours('a version written over another opens its review on the '
         'page', (tester) async {
-      await openHistory(tester);
+      await openHistory(tester, isWide: true);
       await openVersion(tester, 'version-2');
       final container = ProviderScope.containerOf(
-        tester.element(find.text('The second draft.')),
+        tester.element(find.byType(TaskDocumentHistory)),
       );
 
       await tester.tap(find.byKey(TaskDocumentHistoryKeys.review));
@@ -775,14 +805,14 @@ void main() {
 
     testAtTwoHours('closes the History sheet in one step, onto what opened '
         'it', (tester) async {
-      await openHistory(tester);
+      await openHistory(tester, isWide: true);
       await openVersion(tester, 'version-2');
 
       await tester.tap(find.byKey(TaskDocumentHistoryKeys.review));
       await settle(tester);
 
       expect(find.byType(TaskDocumentHistory), findsNothing);
-      expect(find.text('The second draft.'), findsNothing);
+      expect(secondDraft, findsNothing);
       // The launcher under the sheet is still there: one pop, not two.
       expect(find.text('open'), findsOneWidget);
     });
@@ -800,7 +830,7 @@ void main() {
       await openHistory(tester);
       await openVersion(tester, 'version-2');
 
-      expect(find.text('The second draft.'), findsOneWidget);
+      expect(secondDraft, findsOneWidget);
       expect(find.byKey(TaskDocumentHistoryKeys.restore), findsNothing);
     });
 
@@ -936,7 +966,7 @@ void main() {
 
       expect(find.text('Version restored'), findsWidgets);
       expect(find.byType(TaskDocumentHistory), findsOneWidget);
-      expect(find.text('The second draft.'), findsOneWidget);
+      expect(secondDraft, findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
     });
 

@@ -9,6 +9,11 @@ const rewriteWordMarkOpen = '\u{E020}';
 /// Closes a run [rewriteWordMarkOpen] opened.
 const rewriteWordMarkClose = '\u{E021}';
 
+/// Opens and closes a run of words that are gone, where the old and the new text
+/// stand in one line ([mergeRewrittenWords]).
+const droppedWordMarkOpen = '\u{E022}';
+const droppedWordMarkClose = '\u{E023}';
+
 /// The most word pairs a block's comparison weighs — about 500 words on
 /// each side. A longer block keeps its rewrite surface without word marks,
 /// rather than spend a quadratic diff on every build.
@@ -82,22 +87,102 @@ final _opaque = RegExp(r'`+[^`]*`+|!?\[[^\]]*\]\([^)]*\)');
   );
 }
 
+/// [base] rewritten as [proposed], in one text: the new block with the words it
+/// brought in [rewriteWordMarkOpen] … [rewriteWordMarkClose], and the words it
+/// lost, as plain text, in [droppedWordMarkOpen] … [droppedWordMarkClose] where
+/// they stood. Null [base] marks all of a new block, null [proposed] all of one
+/// that is gone.
+///
+/// Null where words cannot be marked: a fenced code block, or a block over
+/// [rewriteWordMarkMaxCells].
+String? mergeRewrittenWords(String? base, String? proposed) {
+  final kept = proposed ?? base!;
+  if (_isFence(kept) || base != null && _isFence(base)) return null;
+  final a = _token.allMatches(base ?? '').toList();
+  final b = _token.allMatches(proposed ?? '').toList();
+  if (proposed == null) {
+    return _mark(
+      kept,
+      a,
+      {for (var i = 0; i < a.length; i++) i},
+      open: droppedWordMarkOpen,
+      close: droppedWordMarkClose,
+    );
+  }
+  if (a.length * b.length > rewriteWordMarkMaxCells) return null;
+
+  final brought = <int>{};
+  final dropped = <int, List<String>>{};
+  var i = 0;
+  var j = 0;
+  for (final edit in diffTokens(
+    [for (final m in a) m.group(0)!],
+    [for (final m in b) m.group(0)!],
+  )) {
+    switch (edit.op) {
+      case TextDiffOp.equal:
+        i++;
+        j++;
+      case TextDiffOp.deleted:
+        final word = _isLineMarker(base!, a[i])
+            ? ''
+            : a[i]
+                  .group(0)!
+                  .replaceAll(_linkTarget, '')
+                  .replaceAll(_syntax, '');
+        // Never before a line's marker, which has to open it.
+        final at = j < b.length && _isLineMarker(proposed, b[j]) ? j + 1 : j;
+        if (word.isNotEmpty) (dropped[at] ??= []).add(word);
+        i++;
+      case TextDiffOp.inserted:
+        brought.add(j++);
+    }
+  }
+  return _mark(
+    proposed,
+    b,
+    brought,
+    before: {
+      for (final MapEntry(:key, :value) in dropped.entries)
+        key: '$droppedWordMarkOpen${value.join(' ')}$droppedWordMarkClose',
+    },
+  );
+}
+
+final _linkTarget = RegExp(r'\]\([^)]*\)?');
+
+/// Whether [token] is the marker that opens its line of [source].
+bool _isLineMarker(String source, RegExpMatch token) {
+  final lineStart = token.start == 0
+      ? 0
+      : source.lastIndexOf('\n', token.start - 1) + 1;
+  return source.substring(lineStart, token.start).trim().isEmpty &&
+      _lineMarker.hasMatch(token.group(0)!);
+}
+
 bool _isFence(String block) {
   final start = block.trimLeft();
   return start.startsWith('```') || start.startsWith('~~~');
 }
 
-String _mark(String source, List<RegExpMatch> tokens, Set<int> changed) {
-  if (changed.isEmpty) return source;
+String _mark(
+  String source,
+  List<RegExpMatch> tokens,
+  Set<int> changed, {
+  String open = rewriteWordMarkOpen,
+  String close = rewriteWordMarkClose,
+  Map<int, String> before = const {},
+}) {
+  if (changed.isEmpty && before.isEmpty) return source;
   final opaque = [
     for (final m in _opaque.allMatches(source)) (m.start, m.end),
   ];
   final out = StringBuffer();
   var cursor = 0;
-  var open = false;
-  void close() {
-    if (open) out.write(rewriteWordMarkClose);
-    open = false;
+  var isOpen = false;
+  void end() {
+    if (isOpen) out.write(close);
+    isOpen = false;
   }
 
   for (var k = 0; k < tokens.length; k++) {
@@ -106,25 +191,33 @@ String _mark(String source, List<RegExpMatch> tokens, Set<int> changed) {
     final parts = changed.contains(k) ? _markable(source, token, opaque) : null;
     // A run continues across spaces only, from a word with nothing after it
     // to one with nothing before it.
-    if (parts == null || parts.$1.isNotEmpty || gap.contains('\n')) close();
+    final inserted = before[k];
+    if (parts == null ||
+        parts.$1.isNotEmpty ||
+        gap.contains('\n') ||
+        inserted != null) {
+      end();
+    }
     out.write(gap);
+    if (inserted != null) out.write('$inserted ');
     if (parts == null) {
       out.write(token.group(0));
     } else {
-      final (before, word, after) = parts;
-      out.write(before);
-      if (!open) out.write(rewriteWordMarkOpen);
-      open = true;
+      final (lead, word, after) = parts;
+      out.write(lead);
+      if (!isOpen) out.write(open);
+      isOpen = true;
       out.write(word);
       if (after.isNotEmpty) {
-        close();
+        end();
         out.write(after);
       }
     }
     cursor = token.end;
   }
-  close();
+  end();
   out.write(source.substring(cursor));
+  if (before[tokens.length] case final inserted?) out.write(' $inserted');
   return out.toString();
 }
 
@@ -139,13 +232,7 @@ String _mark(String source, List<RegExpMatch> tokens, Set<int> changed) {
     if (token.start < end && token.end > start) return null;
   }
   final text = token.group(0)!;
-  final lineStart = token.start == 0
-      ? 0
-      : source.lastIndexOf('\n', token.start - 1) + 1;
-  if (source.substring(lineStart, token.start).trim().isEmpty &&
-      _lineMarker.hasMatch(text)) {
-    return null;
-  }
+  if (_isLineMarker(source, token)) return null;
   final match = _emphasis.firstMatch(text)!;
   final word = match.group(2)!;
   if (word.isEmpty || _syntax.hasMatch(word)) return null;

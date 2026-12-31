@@ -771,6 +771,12 @@ void main() {
     ).called(1);
   });
 
+  Future<void> tapInMenu(WidgetTester tester, Key key) async {
+    await tester.tap(find.byKey(TaskDocumentPageKeys.menu));
+    await settle(tester);
+    await tester.tap(find.byKey(key));
+  }
+
   testWidgets('its text is copied, and its history opens', (tester) async {
     final copied = <String>[];
     final messenger = tester.binding.defaultBinaryMessenger
@@ -784,11 +790,11 @@ void main() {
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
     await pump(tester, versions: [eventReportVersion()]);
-    await tester.tap(find.byKey(TaskDocumentPageKeys.copy));
+    await tapInMenu(tester, TaskDocumentPageKeys.copyMarkdown);
     await settle(tester);
     expect(copied, [eventReportText(eventReportPassages)]);
 
-    await tester.tap(find.byKey(TaskDocumentPageKeys.history));
+    await tapInMenu(tester, TaskDocumentPageKeys.history);
     await settle(tester);
     expect(find.byType(TaskDocumentHistory), findsOneWidget);
     await tester.pump(const Duration(seconds: 10));
@@ -828,7 +834,7 @@ void main() {
 
   testWidgets('deleting asks first, naming what stays', (tester) async {
     await pump(tester, versions: [eventReportVersion()]);
-    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
+    await tapInMenu(tester, TaskDocumentPageKeys.delete);
     await settle(tester);
     expect(find.text('Delete this report?'), findsOneWidget);
     verifyNever(() => repository.delete(any()));
@@ -843,7 +849,7 @@ void main() {
   ) async {
     when(() => repository.delete(any())).thenAnswer((_) async => false);
     await pump(tester, versions: [eventReportVersion()]);
-    await tester.tap(find.byKey(TaskDocumentPageKeys.delete));
+    await tapInMenu(tester, TaskDocumentPageKeys.delete);
     await settle(tester);
     await tester.tap(find.text('Delete').last);
     await settle(tester);

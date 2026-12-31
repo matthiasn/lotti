@@ -7562,6 +7562,84 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get documentAskClearLine => 'Renunțați la acest rând';
+
+  @override
+  String get documentAskFailed =>
+      'Nu a reușit. Cuvintele dvs. sunt încă în câmp.';
+
+  @override
+  String get documentAskHint => 'Atingeți un rând sau cereți o modificare';
+
+  @override
+  String get documentAskLineHint => 'Ce trebuie schimbat aici?';
+
+  @override
+  String get documentChangeHide => 'Ascundeți marcajele';
+
+  @override
+  String documentChangeRunning(String model) {
+    return '$model lucrează la asta';
+  }
+
+  @override
+  String get documentChangeSee => 'Vedeți modificarea';
+
+  @override
+  String get documentChangeTakenBack => 'Anulată';
+
+  @override
+  String get documentChangeUndoFailed =>
+      'Documentul s-a modificat între timp. Reveniți din Versiuni.';
+
+  @override
+  String documentChatAbout(String title) {
+    return 'Despre $title';
+  }
+
+  @override
+  String get documentChatAboutTask => 'Discutați despre întreaga sarcină';
+
+  @override
+  String get documentChatOpen => 'Chat despre acest document';
+
+  @override
+  String get documentChatOpenDocument => 'Deschideți-l';
+
+  @override
+  String documentChatWritten(String title) {
+    return '„$title” este scris.';
+  }
+
+  @override
+  String get documentDecide => 'Decideți';
+
+  @override
+  String get documentDecideMessage => 'Să decidem acest lucru.';
+
+  @override
+  String get documentEditBold => 'Aldin';
+
+  @override
+  String get documentEditDiscard => 'Renunțați';
+
+  @override
+  String get documentEditDiscardMessage =>
+      'Ce ați scris de la deschidere se pierde. Documentul rămâne cum era.';
+
+  @override
+  String get documentEditDiscardTitle => 'Renunțați la modificări?';
+
+  @override
+  String get documentEditDone => 'Gata';
+
+  @override
+  String get documentEditHeading => 'Titlu';
+
+  @override
+  String get documentEditList => 'Listă';
+
+  @override
   String documentHistoryAddedSources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7641,19 +7719,20 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentHistoryUnchanged => 'Fără modificări';
 
   @override
+  String get documentNewNeedHint =>
+      'Spuneți într-o propoziție: o scrisoare, o specificație, notele unei întâlniri.';
+
+  @override
+  String get documentNewNeedLabel => 'De ce aveți nevoie?';
+
+  @override
+  String get documentOpenQuestion => 'Întrebare deschisă';
+
+  @override
   String get documentProposalChooseModel => 'Alegeți un model';
 
   @override
-  String get documentProposalChooseSkill => 'Alegeți o abilitate';
-
-  @override
-  String get documentProposalCostNote =>
-      'Butonul «Generați» pornește un apel de scriere cu acest model, care poate costa bani.';
-
-  @override
-  String documentProposalDefaultModel(String model) {
-    return '$model · implicit';
-  }
+  String get documentProposalChooseSkill => 'Alegeți un tip';
 
   @override
   String documentProposalDefaultValue(String value) {
@@ -7673,14 +7752,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentProposalDraftSaved =>
-      'Textul este deja scris. Butonul «Generați» îl salvează la sarcină, fără un nou apel de scriere.';
+      'Textul este deja scris. Trebuie doar salvat la sarcină, fără un nou apel de scriere.';
 
   @override
   String get documentProposalFailed =>
-      'Documentul nu a putut fi scris. Verificați abilitatea și modelul, apoi încercați din nou.';
-
-  @override
-  String get documentProposalGenerate => 'Generați';
+      'Documentul nu a putut fi scris. Verificați cum este scris, apoi încercați din nou.';
 
   @override
   String documentProposalImageLabel(int number) {
@@ -7693,21 +7769,23 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String documentProposalOpenQuestions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de întrebări sunt încă deschise.',
+      few: '$count întrebări sunt încă deschise.',
+      one: 'O întrebare este încă deschisă.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
-      'Ultima încercare s-a oprit înainte ca textul să fie salvat. O nouă generare poate costa din nou bani.';
+      'Ultima încercare s-a oprit înainte ca textul să fie salvat. O nouă scriere poate costa din nou bani.';
 
   @override
-  String documentProposalRunsInCloud(String provider) {
-    return 'Se trimite la $provider pentru scriere';
-  }
-
-  @override
-  String documentProposalRunsLocally(String provider) {
-    return 'Rulează pe acest dispozitiv cu $provider';
-  }
-
-  @override
-  String get documentProposalSkillLabel => 'Abilitate de scriere';
+  String get documentProposalSkillLabel => 'Tip de document';
 
   @override
   String get documentProposalSourceCategoryKnowledge =>
@@ -7725,14 +7803,20 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentProposalSourcesAlways =>
-      'Citește întotdeauna această sarcină și jurnalul ei.';
+      'Această sarcină și jurnalul ei sunt citite întotdeauna.';
 
   @override
-  String get documentProposalSourcesLabel => 'Surse';
+  String get documentProposalSourcesLabel => 'Ce se citește';
+
+  @override
+  String get documentProposalSuggested => 'Sugerat';
 
   @override
   String get documentProposalThinkingHint =>
       'Nivelurile mai înalte gândesc mai mult: răspunsuri mai bune, dar mai lente și mai costisitoare.';
+
+  @override
+  String get documentProposalWrite => 'Scrieți-l';
 
   @override
   String get documentProposalWritten => 'Documentul a fost scris';
@@ -7742,9 +7826,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentReviewAfter => 'După';
-
-  @override
-  String get documentReviewAgentWrote => 'Agentul a scris această versiune';
 
   @override
   String get documentReviewAskForChanges => 'Cereți modificări';
@@ -7766,7 +7847,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get documentReviewOpen => 'Revizuiți modificările';
+  String get documentReviewOpen => 'Afișați alăturat';
 
   @override
   String get documentReviewRemoved => 'Eliminat în această versiune';
@@ -7902,8 +7983,53 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentSkillWriteYourself => 'Îl scrieți dvs.';
 
   @override
-  String get documentSkillWriteYourselfHint =>
-      'Fără apel de scriere: textul îl scrieți dvs.';
+  String get documentVersionGoBack => 'Reveniți la această versiune';
+
+  @override
+  String documentVersionYouAsked(String text) {
+    return 'Ați cerut: „$text”';
+  }
+
+  @override
+  String documentVersionYouChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ați modificat $count de paragrafe.',
+      few: 'Ați modificat $count paragrafe.',
+      one: 'Ați modificat 1 paragraf.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentVersionYouRenamed => 'Ați modificat titlul.';
+
+  @override
+  String get documentWritingHow => 'Cum este scris';
+
+  @override
+  String documentWritingReads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'citește această sarcină și încă $count de surse',
+      few: 'citește această sarcină și încă $count surse',
+      one: 'citește această sarcină și încă 1 sursă',
+      zero: 'citește această sarcină',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String documentWritingRunning(String model) {
+    return '$model scrie';
+  }
+
+  @override
+  String documentWritingWriter(String model) {
+    return 'Scrie $model';
+  }
 
   @override
   String get doneButton => 'Gata';
@@ -14253,6 +14379,34 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get modelAddPageTitle => 'Adăugați un model';
+
+  @override
+  String get modelChoiceAnswerer => 'Cine răspunde?';
+
+  @override
+  String modelChoiceAnswers(String model) {
+    return 'Răspunde $model';
+  }
+
+  @override
+  String get modelChoiceInTheCloud => 'În cloud';
+
+  @override
+  String get modelChoiceOnThisDevice => 'Pe acest dispozitiv';
+
+  @override
+  String get modelChoiceRunsHere => 'rulează pe acest dispozitiv';
+
+  @override
+  String modelChoiceSentTo(String provider) {
+    return 'se trimite la $provider';
+  }
+
+  @override
+  String get modelChoiceUsual => 'modelul dvs. obișnuit';
+
+  @override
+  String get modelChoiceWriter => 'Cine îl scrie?';
 
   @override
   String get modelEditBackTooltip => 'Înapoi';
@@ -21380,7 +21534,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskDocumentsAddActionHint =>
-      'Adaugă un document Markdown pe care îl puteți revizui și copia.';
+      'Spuneți în chat de ce aveți nevoie sau scrieți-l dvs.';
 
   @override
   String get taskDocumentsClose => 'Închideți documentul';
@@ -21389,15 +21543,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsCopied => 'Markdown copiat';
 
   @override
-  String get taskDocumentsCopy => 'Copiați Markdown';
+  String get taskDocumentsCopy => 'Copiați ca Markdown';
 
   @override
-  String get taskDocumentsCopyAction => 'Copiați';
-
-  @override
-  String taskDocumentsCreated(String date) {
-    return 'Creat la $date';
-  }
+  String get taskDocumentsCopyText => 'Copiați textul';
 
   @override
   String get taskDocumentsCurrent => 'Actuală';
@@ -21416,28 +21565,26 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsEditAction => 'Editați';
 
   @override
-  String taskDocumentsEdited(String when) {
-    return 'Editat $when';
-  }
+  String get taskDocumentsEmpty =>
+      'Note, specificații, scrisori: scrieți-le dvs. sau cereți să fie scrise.';
 
   @override
   String get taskDocumentsGone => 'Acest document a fost șters.';
 
   @override
-  String get taskDocumentsHistory => 'Istoric';
+  String get taskDocumentsHistory => 'Versiuni';
+
+  @override
+  String get taskDocumentsModelUnknown => 'un model care nu a fost înregistrat';
+
+  @override
+  String get taskDocumentsMore => 'Mai multe';
 
   @override
   String get taskDocumentsNew => 'Document nou';
 
   @override
   String get taskDocumentsNoText => 'Încă nu există text';
-
-  @override
-  String get taskDocumentsRequestHint =>
-      'Scopul, cui i se adresează și ce trebuie să conțină neapărat';
-
-  @override
-  String get taskDocumentsRequestLabel => 'Ce ar trebui să cuprindă?';
 
   @override
   String get taskDocumentsRestored => 'Versiune restaurată';
@@ -21454,7 +21601,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acest document s-a modificat în timp ce îl editați. Salvați din nou pentru a vă păstra textul; cealaltă versiune rămâne în istoric.';
 
   @override
-  String get taskDocumentsTextHint => 'Scrieți în Markdown';
+  String get taskDocumentsTextHint => 'Începeți să scrieți';
 
   @override
   String get taskDocumentsTextLabel => 'Text';
@@ -21470,6 +21617,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsTitleLabel => 'Titlu';
 
   @override
+  String get taskDocumentsUntitled => 'Fără titlu';
+
+  @override
   String taskDocumentsVersion(int number) {
     return 'v$number';
   }
@@ -21483,7 +21633,33 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String taskDocumentsWrittenByModelChangedByModel(
+    String model,
+    String changer,
+  ) {
+    return 'Scris de $model, modificat de $changer';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelChangedByModelAndYou(
+    String model,
+    String changer,
+  ) {
+    return 'Scris de $model, modificat de $changer și de dvs.';
+  }
+
+  @override
+  String taskDocumentsWrittenByModelEditedByYou(String model) {
+    return 'Scris de $model, editat de dvs.';
+  }
+
+  @override
   String get taskDocumentsWrittenByYou => 'Scris de dvs.';
+
+  @override
+  String taskDocumentsWrittenByYouChangedByModel(String model) {
+    return 'Scris de dvs., modificat de $model';
+  }
 
   @override
   String get taskDueDateLabel => 'Data scadenței';

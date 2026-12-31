@@ -1,6 +1,9 @@
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
+import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
+import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
 
 /// A chat's durable projection. Drafts, scroll positions and running requests
 /// belong to device-local controllers, not this synced history.
@@ -15,6 +18,7 @@ class QueryChatHistory {
     required this.events,
     required this.unread,
     this.discusses,
+    this.documentId,
   });
 
   final String id;
@@ -28,6 +32,45 @@ class QueryChatHistory {
 
   /// The document proposal this chat was opened to talk through.
   final ChangeItem? discusses;
+
+  /// The document this chat was opened on; see [aboutDocumentId].
+  final String? documentId;
+
+  /// Opened to have a new document written, with nothing proposed yet.
+  static const newDocument = ChangeItem(
+    toolName: TaskAgentToolNames.proposeDocument,
+    args: {},
+    humanSummary: '',
+  );
+
+  /// Whether this chat was opened with [newDocument].
+  bool get startsDocument =>
+      discusses?.toolName == TaskAgentToolNames.proposeDocument &&
+      discusses!.args.isEmpty;
+
+  /// The documents the answers here would have created, oldest first, written
+  /// or not: a document's id follows from the answer that proposed it
+  /// ([ChangeEffect.entityId]), on every device, so a document finds the chat
+  /// it came from and nothing has to say so.
+  List<String> get createdDocumentIds => [
+    for (final event in events)
+      if (event.data case QueryChatAnswer(
+        :final questionId,
+        :final proposedActions,
+      ))
+        for (final (index, item) in proposedActions.indexed)
+          if (item.toolName == TaskAgentToolNames.proposeDocument ||
+              item.toolName == TaskAgentToolNames.writeDocumentVersion &&
+                  item.args['documentId'] == null)
+            ChangeEffect(
+              key: item.effectKeyIn('query-chat:$questionId:actions', index),
+            ).entityId(taskDocumentEffectRole),
+  ];
+
+  /// The document this chat is about: the one it was opened on, else the last
+  /// of [existing] written from it. Null for one about the whole task.
+  String? aboutDocumentId(Iterable<String> existing) =>
+      documentId ?? createdDocumentIds.where(existing.contains).lastOrNull;
 
   List<AgentQueryChatEventEntity> get questions => events
       .where((event) => event.data is QueryChatQuestion)
@@ -135,6 +178,7 @@ class QueryChatProjection {
           events: List.unmodifiable(rows),
           unread: lastAnswer != null && rows.indexOf(lastAnswer) > readIndex,
           discusses: created.discusses,
+          documentId: created.documentId,
         ),
       );
     }

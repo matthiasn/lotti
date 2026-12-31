@@ -260,6 +260,7 @@ class MonthBiographer {
           over: chapter,
           // Written over another version it is another one, too.
           input: '$replyId:chapter:${chapter?.version.id}',
+          modelId: profile.thinkingModelId,
         );
         switch (status) {
           case TaskDocumentWriteStatus.written:
@@ -437,6 +438,7 @@ class MonthBiographer {
     required ({TaskDocumentEntry document, TaskDocumentVersionEntry version})?
     over,
     required String input,
+    required String modelId,
   }) async {
     if (over != null && over.version.data.markdown == text) {
       return (
@@ -460,6 +462,7 @@ class MonthBiographer {
       baseVersionId: over?.version.id,
       overClosing: over?.document.data.closing,
       uuidV5Input: input,
+      modelId: modelId,
     );
     return (status: result.status, documentId: document.id);
   }

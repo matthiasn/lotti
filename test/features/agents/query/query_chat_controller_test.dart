@@ -287,6 +287,99 @@ void main() {
     });
   });
 
+  group('a new document', () {
+    test('opens a chat for it, one unused chat however often it is asked '
+        'for, called after what the user says first', () async {
+      plannedActions = const [];
+      await controller.startDocument(title: 'New document');
+      final id = container.read(provider).selectedId!;
+      controller.select(null);
+      await controller.startDocument(title: 'New document');
+
+      var chat = (await bench.store.load('agent')).chats.single;
+      expect(container.read(provider).selectedId, id);
+      expect(chat.title, 'New document');
+      expect(chat.startsDocument, isTrue);
+
+      await controller.send(id, text: 'A letter to the keeper');
+      await controller.send(id, text: 'Friendly, please');
+
+      chat = (await bench.store.load('agent')).chats.single;
+      expect(chat.title, 'A letter to the keeper');
+      // The next one is another conversation.
+      await controller.startDocument(title: 'New document');
+      expect((await bench.store.load('agent')).chats, hasLength(2));
+    });
+  });
+
+  group('the chat about a document', () {
+    const written = ChangeItem(
+      toolName: 'write_document_version',
+      args: {'newTitle': 'Letter', 'markdown': 'Dear keeper'},
+      humanSummary: 'Write “Letter”',
+    );
+
+    test('is started once, under its title, and opened again', () async {
+      final id = await controller.aboutDocument('letter', title: 'Letter');
+      controller.select(null);
+      expect(await controller.aboutDocument('letter', title: 'Renamed'), id);
+      expect(container.read(provider).selectedId, id);
+
+      final chat = (await bench.store.load('agent')).chats.single;
+      expect(chat.title, 'Letter');
+      expect(chat.documentId, 'letter');
+      expect(chat.questions, isEmpty);
+      expect(
+        await controller.aboutDocument('note', title: 'Note'),
+        isNot(id),
+      );
+    });
+
+    test('is the chat it was written from', () async {
+      await controller.startDocument(title: 'New document');
+      final id = container.read(provider).selectedId!;
+      final question = await bench.store.ask('agent', id, 'A letter');
+      await bench.store.publish(
+        'agent',
+        id,
+        QueryBuiltAnswer(
+          answer: QueryChatAnswer(
+            questionId: question.id,
+            text: 'Written.',
+            coverage: const QueryCoverage(),
+            proposedActions: const [written],
+            dependencies: (question.data as QueryChatQuestion).dependencies,
+          ),
+        ),
+      );
+      final chat = (await bench.store.load('agent')).chats.single;
+      final documentId = chat.createdDocumentIds.single;
+      controller.select(null);
+
+      expect(await controller.aboutDocument(documentId, title: 'Letter'), id);
+      expect((await bench.store.load('agent')).chats, hasLength(1));
+    });
+
+    test('is left for the last one about the whole task', () async {
+      final task = await controller.create('The floe');
+      await controller.aboutDocument('letter', title: 'Letter');
+      await controller.startDocument(title: 'New document');
+
+      await controller.aboutTask(title: 'New chat');
+      expect(container.read(provider).selectedId, task);
+
+      await controller.archive(task, archived: true);
+      await controller.aboutTask(title: 'New chat');
+      final started = container.read(provider).selectedId;
+      final chat = (await bench.store.load(
+        'agent',
+      )).chats.singleWhere((chat) => chat.id == started);
+      expect(chat.title, 'New chat');
+      expect(chat.documentId, isNull);
+      expect(chat.discusses, isNull);
+    });
+  });
+
   group('telling the agent', () {
     /// Runs [body] with timers under control and real database work done.
     void timed(void Function(FakeAsync async, String chat) body) =>
