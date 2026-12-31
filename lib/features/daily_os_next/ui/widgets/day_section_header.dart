@@ -21,6 +21,21 @@ class DaySectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final summary = this.summary;
+    final name = Text(
+      label,
+      style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+        color: tokens.colors.text.highEmphasis,
+      ),
+    );
+    final sum = summary == null
+        ? null
+        : Text(
+            summary,
+            style: tokens.typography.styles.others.caption.copyWith(
+              color: tokens.colors.text.lowEmphasis,
+              fontFeatures: dayFigures,
+            ),
+          );
     // The label on the card's edge, never between it and the rows' times
     // (right-aligned, so they start at no fixed line); the summary, short of
     // the chevron slot every row keeps, ends on the rows' figures' edge.
@@ -29,29 +44,24 @@ class DaySectionHeader extends StatelessWidget {
         right: DayRowScaffold.inset(context) + DayRowTrailing.slotWidth(tokens),
         bottom: tokens.spacing.step2,
       ),
-      child: Row(
-        // The label and its summary share a baseline, whatever their sizes.
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: tokens.typography.styles.subtitle.subtitle1.copyWith(
-                color: tokens.colors.text.highEmphasis,
-              ),
+      child: DayRowScaffold.isCramped(context)
+          // Read large, the summary goes under a label that needs its line.
+          ? Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: tokens.spacing.step3,
+              children: [name, ?sum],
+            )
+          : Row(
+              // The label and its summary share a baseline, whatever their
+              // sizes.
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(child: name),
+                ?sum,
+              ],
             ),
-          ),
-          if (summary != null)
-            Text(
-              summary,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: tokens.colors.text.lowEmphasis,
-                fontFeatures: dayFigures,
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

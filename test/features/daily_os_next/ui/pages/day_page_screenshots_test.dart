@@ -49,6 +49,7 @@ import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/logic/day_log.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
@@ -61,6 +62,7 @@ import 'package:lotti/features/daily_os_next/state/day_briefing_task_provider.da
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_log_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_dock_action.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
@@ -68,12 +70,17 @@ import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_events_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_goals_section.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_log_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_briefing.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_opener.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/sidebar_calendar.dart';
@@ -109,6 +116,7 @@ import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../helpers/manual_demo_world.dart';
 import '../../../../helpers/service_overrides.dart';
@@ -117,6 +125,7 @@ import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../habits/test_utils.dart';
 import '../../../tts/test_utils.dart';
+import '../../day_log_fixtures.dart';
 import '../../screenshot_harness.dart';
 import '../../test_doubles/mock_day_agent.dart';
 
@@ -1268,6 +1277,7 @@ Future<void> _pumpDayPage(
   double textScale = 1.0,
   bool showPlannerReview = true,
   List<DayActivityEntry> activityEntries = const [],
+  List<DayLogEntry> log = const [],
   List<TimeBlock>? actualBlocks,
   bool companion = false,
   DateTime? briefingWrittenAt,
@@ -1463,6 +1473,7 @@ Future<void> _pumpDayPage(
           dayActivityProvider.overrideWith(
             (ref, date) async => activityEntries,
           ),
+          dayLogProvider.overrideWith((ref, date) => log),
           dailyOsActualTimeBlocksProvider.overrideWith(
             (ref, date) async => actuals,
           ),
@@ -2572,6 +2583,109 @@ void main() {
     expect(find.byType(AgendaView), findsOneWidget);
     await captureScreenshot(tester, 'day_mini_07_agenda_dark_ts20');
   });
+
+  // Every list of the page, at the usual size and at that one.
+  for (final (brightness, size, textScale) in [
+    for (final brightness in Brightness.values) ...[
+      (brightness, 'usual', 1.0),
+      (brightness, 'large', 2.0),
+    ],
+  ]) {
+    testWidgets('pro lists — ${brightness.name}, ${textScale}x text', (
+      tester,
+    ) async {
+      await _pumpDayPage(
+        tester,
+        device: proDevice,
+        brightness: brightness,
+        textScale: textScale,
+        activityEntries: _activityEntries(),
+        log: [
+          DayLogEntry(
+            logTime('inspect', _at(9, 5), minutes: 93),
+            task: JournalEntity.task(
+              meta: logMeta('inspect-task', _at(9)),
+              data: TestTaskFactory.create(
+                title: 'Inspect orbital penguin habitat before the launch',
+              ).data,
+            ) as Task,
+          ),
+          DayLogEntry(
+            logNote('note', _at(11), 'The airlock squeaks. It may be a fish.'),
+          ),
+        ],
+      );
+      await _switchToAgendaView(tester);
+      for (final (name, list) in [
+        ('summary', find.byType(DayAgendaSummary)),
+        ('plan', find.byType(DayAgendaRow)),
+        ('events', find.byType(DayEventsSection)),
+        ('goals', find.byType(DayGoalsSection)),
+        ('spent', find.byType(DayTaskTotalsCard)),
+      ]) {
+        await tester.scrollUntilVisible(
+          list.first,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(AgendaView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await Scrollable.ensureVisible(tester.element(list.first));
+        await settleFrames(tester);
+        await captureScreenshot(
+          tester,
+          'day_pro_${size}_${name}_${brightness.name}',
+        );
+      }
+      await _switchToActivityView(tester);
+      final words = find.text(
+        _activityEntries().first.processingJob!.resultTranscript!,
+      );
+      await tester.scrollUntilVisible(
+        words,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(DayActivityView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await Scrollable.ensureVisible(tester.element(words), alignment: 0.3);
+      await settleFrames(tester);
+      expect(words, findsOneWidget);
+      await captureScreenshot(
+        tester,
+        'day_pro_${size}_activity_${brightness.name}',
+      );
+
+      await _tapPlanViewSegment(
+        tester,
+        label: _messages(tester).dailyOsNextPlanViewMap,
+        icon: LottiIcons.map,
+      );
+      final inspected = find.text(
+        'Inspect orbital penguin habitat before the launch',
+      );
+      await tester.scrollUntilVisible(
+        inspected,
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(DayLogView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await Scrollable.ensureVisible(tester.element(inspected), alignment: 0.3);
+      await settleFrames(tester);
+      expect(inspected, findsOneWidget);
+      await captureScreenshot(tester, 'day_pro_${size}_log_${brightness.name}');
+    });
+  }
 
   testWidgets('mini planner chat opening — dark, 2.0x text', (tester) async {
     await _pumpDayPage(

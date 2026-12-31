@@ -6,14 +6,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
 
-Future<void> _pump(WidgetTester tester, {String? summary}) => tester.pumpWidget(
+Future<void> _pump(
+  WidgetTester tester, {
+  String? summary,
+  String label = 'Needs you',
+  double textScale = 1,
+}) => tester.pumpWidget(
   makeTestableWidgetNoScroll(
     Align(
       alignment: Alignment.topLeft,
       child: SizedBox(
         width: 400,
-        child: DaySectionHeader(label: 'Needs you', summary: summary),
+        child: DaySectionHeader(label: label, summary: summary),
       ),
+    ),
+    mediaQueryData: MediaQueryData(
+      size: const Size(400, 800),
+      textScaler: TextScaler.linear(textScale),
     ),
   ),
 );
@@ -73,6 +82,17 @@ void main() {
 
       expect(row.crossAxisAlignment, CrossAxisAlignment.baseline);
       expect(row.textBaseline, TextBaseline.alphabetic);
+    });
+
+    testWidgets('read large, a long label keeps its line and the summary goes '
+        'under it', (tester) async {
+      const label = 'Time spent today';
+      await _pump(tester, label: label, summary: '6h 10m so far', textScale: 2);
+
+      final name = tester.getRect(find.text(label));
+      final summary = tester.getRect(find.text('6h 10m so far'));
+      expect(summary.top, greaterThanOrEqualTo(name.bottom));
+      expect(summary.left, name.left);
     });
 
     testWidgets('keeps a step2 between itself and the card below', (

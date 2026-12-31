@@ -154,7 +154,7 @@ void main() {
       ),
     );
     expect(text.data, contains('3'));
-    expect(text.maxLines, 1, reason: 'the nudge is one quiet line, never two');
+    expect(text.maxLines, 1, reason: 'at a usual size, one quiet line');
     expect(text.overflow, TextOverflow.ellipsis);
   });
 

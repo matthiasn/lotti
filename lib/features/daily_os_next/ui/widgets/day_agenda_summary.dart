@@ -91,6 +91,8 @@ class DayAgendaSummary extends ConsumerWidget {
             ],
           );
     final wide = isDesktopLayout(context);
+    // Read large, the words need the width the button would take.
+    final cramped = DayRowScaffold.isCramped(context);
     final briefing = DayBriefingButton(draft: draft);
     final controls = Wrap(
       alignment: wide ? WrapAlignment.end : WrapAlignment.start,
@@ -113,7 +115,7 @@ class DayAgendaSummary extends ConsumerWidget {
             entries: goals.entries,
             dueTasks: dayOpenDueCountProvider(draft.dayDate),
           ),
-        if (wide) briefing,
+        if (wide || cramped) briefing,
       ],
     );
     final open = ref.watch(
@@ -151,7 +153,7 @@ class DayAgendaSummary extends ConsumerWidget {
                         spacing: tokens.spacing.step4,
                         children: [
                           Expanded(child: line ?? const SizedBox.shrink()),
-                          briefing,
+                          if (!cramped) briefing,
                         ],
                       ),
                       controls,

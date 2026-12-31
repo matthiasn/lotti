@@ -95,16 +95,12 @@ class _DayGoalRow extends StatelessWidget {
               ? null
               : Text(
                   below,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: tokens.typography.styles.others.caption.copyWith(
                     color: tokens.colors.text.lowEmphasis,
                   ),
                 ),
           child: Text(
             goal.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: tokens.typography.styles.body.bodySmall.copyWith(
               fontWeight: tokens.typography.weight.semiBold,
               color: tokens.colors.text.highEmphasis,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +20,6 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_map_camera.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-
 import 'package:lotti/features/journal/ui/widgets/video_thumbnail.dart';
 import 'package:lotti/features/speech/state/audio_waveform_provider.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
@@ -195,6 +195,49 @@ void main() {
       expect(went, ['/journal/cook', '/journal/ramp']);
     },
   );
+
+  testWidgets('a header taller than the screen leaves the map below it, with '
+      'nothing in view', (tester) async {
+    await pump(tester, () => busy, header: const SizedBox(height: 900));
+    expect(tester.takeException(), isNull);
+
+    await tester.drag(listScroller, const Offset(0, -100));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widget<DayMap>(find.byType(DayMap, skipOffstage: false))
+          .focus
+          .value!
+          .inView,
+      isEmpty,
+    );
+  });
+
+  testWidgets('names a task in full, however long its name is', (tester) async {
+    const long =
+        'Plan the menu for the whole colony, with a second sitting for '
+        'everyone who comes back late from the ice shelf, and a third';
+    await pump(
+      tester,
+      () => [
+        DayLogEntry(
+          logTime('cook', logAt(8), minutes: 95),
+          task: menu.copyWith(data: menu.data.copyWith(title: long)),
+        ),
+      ],
+    );
+    final name = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(long), matching: find.byType(RichText)),
+    );
+    expect(name.didExceedMaxLines, isFalse);
+    expect(
+      name.size.height,
+      greaterThan(
+        name.getFullHeightForCaret(const TextPosition(offset: 0)) * 2,
+      ),
+    );
+  });
 
   testWidgets('has the songs of a sitting in one row, which unfolds them, '
       'each leading to its page', (tester) async {

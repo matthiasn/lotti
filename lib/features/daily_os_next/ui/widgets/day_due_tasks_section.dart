@@ -134,16 +134,12 @@ class _DueTaskRow extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: caption.copyWith(
                     color: tokens.colors.text.lowEmphasis,
                   ),
                 ),
           child: Text(
             live.title ?? task.data.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
             style: tokens.typography.styles.body.bodySmall.copyWith(
               fontWeight: tokens.typography.weight.semiBold,
               color: tokens.colors.text.highEmphasis,
