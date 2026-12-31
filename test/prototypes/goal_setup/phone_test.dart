@@ -23,16 +23,17 @@ void main() {
     phone.start(plan);
     expect(phone.habits.length, before + 1);
     final [morning, evening] = phone.goal!.habits;
-    // Eleven recorded and three quoted, two of them the same days.
-    expect(phone.total(morning.id), 12);
+    // Fifty-seven recorded and three quoted, two of them the same days.
+    expect(phone.total(morning.id), 58);
     expect(phone.total(evening.id), 0);
     expect(phone.goal!.asked.first.habitId, 'walk');
     expect(phone.goal!.asked.first.perWeek, 5);
     expect(phone.goal!.asked.last.perWeek, 3);
   });
 
+  // Three days have press-ups on them already, none with the whole 30.
   test('any amount ticks the habit; the whole one only when asked for', () {
-    for (final (whole, first, second) in [(false, 1, 1), (true, 0, 1)]) {
+    for (final (whole, first, second) in [(false, 4, 4), (true, 0, 1)]) {
       final (phone, plan) = planned(3);
       plan.habits.single
         ..numberId = 'press-ups'

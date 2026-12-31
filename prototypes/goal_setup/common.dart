@@ -53,7 +53,7 @@ class ProtoPage extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  /// Set to offer "What was sent" in the header.
+  /// Set to offer "Coach sees" in the header.
   final Session? session;
   final Widget? bottom;
   final ScrollController? controller;
@@ -65,6 +65,8 @@ class ProtoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
+    // With large text a fixed bar would hide what it is about.
+    final fixedBar = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     final gutter = EdgeInsets.symmetric(horizontal: tokens.spacing.step5);
     return Scaffold(
       backgroundColor: tokens.colors.background.level01,
@@ -81,7 +83,7 @@ class ProtoPage extends StatelessWidget {
                       Expanded(child: Text(title, style: context.quiet)),
                       if (session case final session?)
                         DesignSystemButton(
-                          label: 'What was sent',
+                          label: 'Coach sees',
                           leadingIcon: LottiIcons.lock,
                           variant: DesignSystemButtonVariant.quiet,
                           onPressed: () => showSent(context, session),
@@ -103,10 +105,13 @@ class ProtoPage extends StatelessWidget {
                       top: tokens.spacing.step5,
                       bottom: tokens.spacing.step7,
                     ),
-                    children: children,
+                    children: [
+                      ...children,
+                      if (!fixedBar) ...[const Gap(), ?bottom],
+                    ],
                   ),
                 ),
-                if (bottom case final bottom?)
+                if (bottom case final bottom? when fixedBar)
                   Padding(
                     padding: EdgeInsets.all(tokens.spacing.step4),
                     child: bottom,
@@ -219,24 +224,6 @@ class Choice extends StatelessWidget {
       },
     );
   }
-  if (plan.asksWhichNumber(habit, session.phone)) {
-    final number = plan.numbers(habit, session.phone).first;
-    final name = number.displayName;
-    final question = 'You already record “$name”. Keep the number there?';
-    final yes = 'Yes, in “$name”';
-    final no = 'No, start “${habit.title}”';
-    return (
-      question: question,
-      answers: {
-        yes: pick(question, yes, () {
-          habit
-            ..numberId = number.id
-            ..numberSettled = true;
-        }),
-        no: pick(question, no, () => habit.numberSettled = true),
-      },
-    );
-  }
   return null;
 }
 
@@ -247,7 +234,11 @@ String habitLine(PlanHabit habit) => [
   else
     oftenWords(habit),
   ?habit.moment,
-  if (habit.amount case final amount?) 'aim for $amount ${habit.unit}',
+  if (habit.amount case final amount?)
+    if (habit.wholeAmount)
+      'done at $amount ${habit.unit}'
+    else
+      'aim for $amount ${habit.unit}, every bit counts',
 ].join(' · ');
 
 /// One habit of the plan, with its open choice in the row itself.
@@ -286,14 +277,6 @@ class HabitRow extends StatelessWidget {
         'Goes on from “$kept”, with its ${phone.total(habit.habitId!)} times so far',
       if (habit.days.isNotEmpty) '${dayWords(habit.days)} already count',
       if (habit.amount != null && number != null) 'Number kept in “$number”',
-      if (habit.amount != null && habit.numberSettled && number == null)
-        'Starts a new number, “${habit.title}”',
-      if (habit.amount != null && habit.wholeAmount)
-        'Done once you reach ${habit.amount}'
-      else if (habit.amount != null)
-        'Any number counts as done',
-      if (habit.small case final small?)
-        'Idea for a hard day: ${_lower(small)}',
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,7 +327,30 @@ String betterMoment(PlanHabit habit) =>
     'Then let us find a better moment for “${habit.title}”.'
     ' When suits you?';
 
-String _lower(String text) => text[0].toLowerCase() + text.substring(1);
+/// What helps a habit of doing without more than a time of day does.
+({String question, Map<String, VoidCallback> answers}) cravingChoice(
+  Session session, {
+  void Function(String question, String answer)? then,
+}) {
+  const question = 'What will you do when the craving comes?';
+  const unsure = 'I don’t know yet';
+  return (
+    question: question,
+    answers: {
+      for (final own in ['I eat an apple', 'I drink some tea', unsure])
+        own: () {
+          session.edit(
+            (plan) => own == unsure
+                ? plan.askedWhen = true
+                : (plan
+                    ..promiseWhen = 'When the craving comes'
+                    ..promiseThen = own),
+          );
+          then?.call(question, own);
+        },
+    },
+  );
+}
 
 /// The whole plan with everything in it open to change.
 class PlanCard extends StatelessWidget {
@@ -394,6 +400,15 @@ class PlanCard extends StatelessWidget {
             const _Line(),
             Text('${plan.promiseWhen}:', style: context.quiet),
             Text(then, style: context.strong),
+          ] else if (session.picked &&
+              !plan.askedWhen &&
+              plan.openChoices(session.phone) == 0 &&
+              plan.habits.any((habit) => habit.avoids)) ...[
+            const _Line(),
+            Choice(
+              question: cravingChoice(session).question,
+              answers: cravingChoice(session).answers,
+            ),
           ],
           const _Line(),
           Wrap(
@@ -448,7 +463,16 @@ class StartBlock extends StatelessWidget {
     final numbers = plan.habits
         .where((habit) => habit.amount != null && habit.numberId == null)
         .length;
-    final days = plan.habits.fold(0, (sum, habit) => sum + habit.days.length);
+    final phone = session.phone;
+    // Only days that are not marked yet.
+    final days = plan.habits.fold(
+      0,
+      (sum, habit) =>
+          sum +
+          habit.days
+              .where((day) => !phone.doneOn(habit.habitId ?? '', day))
+              .length,
+    );
     String count(int n, String one) => '$n $one${n == 1 ? '' : 's'}';
     final makes = [
       if (made > 0) 'makes ${count(made, 'habit')}',
@@ -463,14 +487,14 @@ class StartBlock extends StatelessWidget {
           plan.habits.isEmpty
               ? 'Add a habit to start.'
               : open > 0
-              ? 'One question is still open above.'
+              ? 'Nothing is made before you start.'
               : 'This ${makes.join(', ')}. You can undo it.',
           style: context.quiet,
         ),
         const Gap(3),
         DesignSystemButton(
           key: const ValueKey('start'),
-          label: 'Start this goal',
+          label: open > 0 ? 'One question left above' : 'Start this goal',
           size: DesignSystemButtonSize.large,
           fullWidth: true,
           onPressed: open > 0 || plan.habits.isEmpty ? null : onStart,
@@ -537,7 +561,7 @@ class _VoiceBarState extends State<VoiceBar> {
   Widget build(BuildContext context) => DesignSystemChatInput(
     controller: _words,
     hintText: widget.hint,
-    helperText: 'Simulated microphone',
+    helperText: 'Goes to your AI coach',
     showKeyboardHint: false,
     phase: _take == null
         ? DesignSystemChatInputPhase.compose
@@ -547,7 +571,7 @@ class _VoiceBarState extends State<VoiceBar> {
     busyText: widget.session.thinking ? 'One moment' : null,
     errorText: widget.session.failedWords == null
         ? null
-        : 'I could not reach your coach. Your words are kept.',
+        : 'I could not reach your coach. Your words are kept on this phone.',
     onRetry: widget.session.failedWords == null
         ? null
         : () => _say(widget.session.failedWords!),
@@ -573,41 +597,45 @@ class ShowNumbersButton extends StatelessWidget {
     ];
     if (session.phone.measurables.isEmpty) return const SizedBox.shrink();
     return DesignSystemButton(
-      label: names.isEmpty ? 'Show my numbers' : 'Shown: ${names.join(', ')}',
+      label: names.isEmpty ? 'Share my numbers' : 'Shared: ${names.join(', ')}',
       leadingIcon: LottiIcons.measure,
       variant: DesignSystemButtonVariant.tertiary,
-      onPressed: () => ModalUtils.showSinglePageModal<void>(
-        context: context,
-        padding: EdgeInsets.zero,
-        builder: (_) => HabitSignalPicker(
-          measurables: session.phone.measurables,
-          workoutTypes: const [],
-          offersHealth: false,
-          title: 'Show the coach a number',
-          help: 'Only the ones you pick are sent, by name and unit. What you recorded stays on this phone.',
-          selected: {
-            for (final id in session.shown) (HabitSignalKind.measurable, id),
-          },
-          onToggle: (_, id, {required selected}) =>
-              session.show(id, shown: selected),
-        ),
-      ),
+      onPressed: () => shareNumbers(context, session),
     );
   }
 }
 
-/// What the real app would have sent, word for word.
+Future<void> shareNumbers(BuildContext context, Session session) =>
+    ModalUtils.showSinglePageModal<void>(
+      context: context,
+      padding: EdgeInsets.zero,
+      builder: (_) => HabitSignalPicker(
+        measurables: session.phone.measurables,
+        workoutTypes: const [],
+        offersHealth: false,
+        title: 'Share my numbers',
+        help: 'Only the ones you pick are sent, by name and unit. What you recorded stays on this phone.',
+        selected: {
+          for (final id in session.shown) (HabitSignalKind.measurable, id),
+        },
+        onToggle: (_, id, {required selected}) =>
+            session.show(id, shown: selected),
+      ),
+    );
+
+/// What the real app would have sent, word for word, and the one place to
+/// share more.
 Future<void> showSent(BuildContext context, Session session) =>
     ModalUtils.showSinglePageModal<void>(
       context: context,
-      title: 'What was sent',
-      builder: (context) => Column(
+      title: 'What your coach sees',
+      builder: (sheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             session.sent.isEmpty
-                ? 'Nothing. Everything so far happened on this phone.'
-                : 'Your coach would have been sent this and nothing else:',
+                ? 'Nothing yet. Everything so far happened on this phone.'
+                : 'This, and nothing else:',
             style: context.plain,
           ),
           for (final request in session.sent) ...[
@@ -618,6 +646,18 @@ Future<void> showSent(BuildContext context, Session session) =>
                 'Numbers you picked: ${request.measurables.join(', ')}',
                 style: context.quiet,
               ),
+          ],
+          if (session.phone.measurables.isNotEmpty) ...[
+            const Gap(4),
+            DesignSystemButton(
+              label: 'Share my numbers',
+              leadingIcon: LottiIcons.measure,
+              variant: DesignSystemButtonVariant.secondary,
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                unawaited(shareNumbers(context, session));
+              },
+            ),
           ],
           const Gap(6),
           Text('Never sent', style: context.strong),

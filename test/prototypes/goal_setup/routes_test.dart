@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/widgets/day_indicators/day_mark_cell.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../prototypes/goal_setup/main.dart';
@@ -135,22 +136,30 @@ void main() {
     await tap(tester, 'After coffee');
     await shot(tester, 'plan');
     expect(
-      find.text('Goes on from “Walk”, with its 11 times so far'),
+      find.text(
+        'This makes 1 habit, goes on with 1 habit you have, '
+        'marks 1 day done. You can undo it.',
+      ),
+      findsOne,
+    );
+    expect(
+      find.text('Goes on from “Walk”, with its 57 times so far'),
       findsOne,
     );
     expect(find.text('Mon, Tue and Wed already count'), findsOne);
     await speak(tester);
     expect(find.text('Noted. Evening walk: 2 times a week.'), findsOne);
     expect(find.text('2 times a week'), findsOne);
-    await tap(tester, 'What was sent');
+    await tap(tester, 'Coach sees');
     expect(find.textContaining('I already did the morning walk'), findsWidgets);
     await shot(tester, 'sent');
     await tester.tap(find.byTooltip('Close').last);
     await settle(tester);
     await tap(tester, 'Start this goal');
     expect(find.text('Started. Your plan is in place.'), findsOne);
-    expect(find.text('12'), findsOne);
-    expect(find.text('4 of 5 in 7 days'), findsOne);
+    // Three days named, two of them recorded before: one is new.
+    expect(find.text('58'), findsOne);
+    expect(find.text('Aim: 5 times a week, after coffee'), findsOne);
     await shot(tester, 'goal');
     // Taking the start back leaves the plan as it was.
     await tap(tester, 'Undo');
@@ -167,7 +176,10 @@ void main() {
     await shot(tester, 'better_moment');
     await tap(tester, 'After breakfast');
     await tap(tester, 'Start this goal');
-    expect(find.text('The first one: after breakfast.'), findsOne);
+    expect(find.text('The first one can be now.'), findsOne);
+    expect(find.text('Just one tooth'), findsOne);
+    // Only today: the days before the goal are not shown as empty.
+    expect(find.byType(DayMarkCell), findsOne);
     await shot(tester, 'goal');
   });
 
@@ -192,13 +204,12 @@ void main() {
     await shot(tester, 'shelf');
     await tap(tester, 'Get stronger');
     await shot(tester, 'fit');
-    await tap(tester, 'Yes, in “Press-ups”');
     await tester.tap(find.byTooltip('Aim higher'));
     await settle(tester);
     await tap(tester, 'After getting up');
     await tap(tester, 'Check it');
     expect(find.text('Number kept in “Press-ups”'), findsOne);
-    expect(find.textContaining('aim for 15 reps'), findsOne);
+    expect(find.textContaining('aim for 15 reps, every bit counts'), findsOne);
     await shot(tester, 'check');
     await tester.tap(find.byTooltip('Change Push-ups'));
     await settle(tester);
@@ -206,9 +217,9 @@ void main() {
     await tap(tester, 'More');
     await shot(tester, 'habit_sheet_more');
     await tap(tester, 'Save');
-    await tap(tester, 'What was sent');
+    await tap(tester, 'Coach sees');
     expect(
-      find.text('Nothing. Everything so far happened on this phone.'),
+      find.text('Nothing yet. Everything so far happened on this phone.'),
       findsOne,
     );
     await shot(tester, 'nothing_sent');
@@ -216,10 +227,11 @@ void main() {
     await settle(tester);
     await tap(tester, 'Start this goal');
     expect(find.text('0 reps today · 30 in all · aim 15'), findsOne);
-    await tap(tester, '3 reps');
-    expect(find.text('3 reps today · 33 in all · aim 15'), findsOne);
+    await tap(tester, '5 reps');
+    expect(find.text('5 reps today · 35 in all · aim 15'), findsOne);
     expect(find.text('Done today'), findsOne);
-    expect(find.text('First one done.'), findsOne);
+    // The three days with press-ups on them count as well.
+    expect(find.text('4'), findsOne);
     await shot(tester, 'goal');
   });
 
@@ -244,18 +256,26 @@ void main() {
     await open(tester, 'Say it once', example: 'Push-ups');
     await shot(tester, 'say');
     await speak(tester);
-    expect(find.text('Every day · aim for 30 reps'), findsOne);
-    expect(canStart(tester), isFalse);
-    expect(find.text('One question is still open above.'), findsOne);
+    expect(
+      find.text('Every day · aim for 30 reps, every bit counts'),
+      findsOne,
+    );
+    // Where the number is kept is said, not asked.
+    expect(find.text('Number kept in “Press-ups”'), findsOne);
     await shot(tester, 'check');
-    await tap(tester, 'Yes, in “Press-ups”');
     expect(canStart(tester), isTrue);
     await speak(tester);
-    expect(find.text('5 times a week · aim for 30 reps'), findsOne);
+    expect(
+      find.text('5 times a week · aim for 30 reps, every bit counts'),
+      findsOne,
+    );
     await top(tester);
     await shot(tester, 'corrected');
     await tap(tester, 'Undo last change');
-    expect(find.text('Every day · aim for 30 reps'), findsOne);
+    expect(
+      find.text('Every day · aim for 30 reps, every bit counts'),
+      findsOne,
+    );
     await tap(tester, 'Start this goal');
     await shot(tester, 'goal');
   });
@@ -264,14 +284,14 @@ void main() {
     tester,
   ) async {
     await open(tester, 'Say it once', example: 'Push-ups');
-    await tap(tester, 'Show my numbers');
+    await tap(tester, 'Share my numbers');
     await shot(tester, 'picker');
     await tap(tester, 'Press-ups');
     await tap(tester, 'Done');
-    expect(find.text('Shown: Press-ups'), findsOne);
+    expect(find.text('Shared: Press-ups'), findsOne);
     await speak(tester);
     expect(canStart(tester), isTrue);
-    await tap(tester, 'What was sent');
+    await tap(tester, 'Coach sees');
     expect(find.text('Numbers you picked: Press-ups (reps)'), findsOne);
     expect(find.textContaining('Low mood'), findsNothing);
   });
@@ -301,8 +321,8 @@ void main() {
     expect(find.textContaining('a better moment for “Floss”'), findsOne);
     expect(canStart(tester), isTrue);
     await shot(tester, 'better_moment');
-    await tap(tester, 'After lunch');
-    expect(find.text('5 times a week · After lunch'), findsOne);
+    await tap(tester, 'After breakfast');
+    expect(find.text('5 times a week · After breakfast'), findsOne);
     expect(find.textContaining('a better moment'), findsNothing);
   });
 
@@ -314,15 +334,14 @@ void main() {
     await shot(tester, 'start');
     await tap(tester, 'Get stronger');
     expect(find.text('Make it yours'), findsOne);
-    expect(canStart(tester), isFalse);
+    expect(canStart(tester), isTrue);
     await top(tester);
     await shot(tester, 'plan');
-    await tap(tester, 'Yes, in “Press-ups”');
     await tap(tester, 'After getting up');
     expect(canStart(tester), isTrue);
-    await tap(tester, 'What was sent');
+    await tap(tester, 'Coach sees');
     expect(
-      find.text('Nothing. Everything so far happened on this phone.'),
+      find.text('Nothing yet. Everything so far happened on this phone.'),
       findsOne,
     );
     await tester.tap(find.byTooltip('Close').last);
@@ -330,13 +349,16 @@ void main() {
     // The microphone goes on from the picked plan.
     await speak(tester);
     expect(
-      find.text('3 times a week · After getting up · aim for 10 reps'),
+      find.text(
+        '3 times a week · After getting up · aim for 10 reps, every bit counts',
+      ),
       findsOne,
     );
     await top(tester);
     await shot(tester, 'spoken_change');
     await tap(tester, 'Start this goal');
     expect(find.text('0 reps today · 30 in all · aim 10'), findsOne);
+    expect(find.textContaining('Make it three times'), findsNothing);
     await shot(tester, 'goal');
   });
 
@@ -344,16 +366,20 @@ void main() {
     tester,
   ) async {
     await open(tester, 'Say it or pick it');
+    expect(find.text('Walk more'), findsNothing, reason: 'Walk is there');
+    await tap(tester, 'More ideas');
     await tap(tester, 'Walk more');
+    expect(find.text('Evening walk'), findsNothing, reason: 'one to begin');
     expect(find.textContaining('already have “Walk”'), findsOne);
-    // One habit is asked about at a time.
-    expect(find.text('When does it fit into your day?'), findsNothing);
+    expect(canStart(tester), isFalse);
+    expect(find.text('One question left above'), findsOne);
     await tap(tester, 'Yes, use “Walk”');
+    expect(canStart(tester), isTrue);
     expect(find.text('When does it fit into your day?'), findsOne);
     await tap(tester, 'After coffee');
     await top(tester);
     route = 'both_walk';
-    await shot(tester, 'evening_next');
+    await shot(tester, 'plan');
     await tester.tap(find.byTooltip('Back'));
     await settle(tester);
     expect(find.text('What do you want this year?'), findsOne);
@@ -366,14 +392,22 @@ void main() {
     tester,
   ) async {
     await open(tester, 'Say it or pick it', example: 'Push-ups');
-    await tap(tester, 'Show my numbers');
+    await tap(tester, 'Coach sees');
+    route = 'both_say';
+    await shot(tester, 'coach_sees');
+    await tap(tester, 'Share my numbers');
+    await shot(tester, 'picker');
     await tap(tester, 'Press-ups');
     await tap(tester, 'Done');
     await speak(tester);
     expect(find.text('Is this what you mean?'), findsOne);
-    expect(find.text('Every day · aim for 30 reps'), findsOne);
+    await shot(tester, 'plan');
+    expect(
+      find.text('Every day · aim for 30 reps, every bit counts'),
+      findsOne,
+    );
     expect(canStart(tester), isTrue);
-    await tap(tester, 'What was sent');
+    await tap(tester, 'Coach sees');
     expect(find.text('Numbers you picked: Press-ups (reps)'), findsOne);
     await tester.tap(find.byTooltip('Close').last);
     await settle(tester);
@@ -388,7 +422,7 @@ void main() {
     await speak(tester);
     await tap(tester, 'Yes, use “Walk”');
     await tap(tester, 'Start this goal');
-    for (final next in ['49', '99', '149']) {
+    for (final next in ['99', '149', '249']) {
       await tap(tester, 'Just before a milestone');
       expect(find.text(next), findsOne);
       await tap(tester, 'Mark done');
@@ -396,24 +430,26 @@ void main() {
     }
     await tap(tester, 'Next day');
     await top(tester);
-    expect(find.text('150'), findsOne);
+    expect(find.text('250'), findsOne);
     route = 'later';
     step = 0;
     await tap(tester, 'A month away');
     await top(tester);
-    expect(find.text('150'), findsOne, reason: 'a total never starts again');
+    expect(find.text('250'), findsOne, reason: 'a total never starts again');
     expect(find.textContaining('0 of'), findsNothing);
     expect(
       find.text('All of them still count. What suits you now?'),
-      findsWidgets,
+      findsOne,
     );
+    expect(find.text('To the corner and back'), findsOne);
+    expect(find.byType(DayMarkCell), findsNothing);
     await shot(tester, 'after_a_month');
     for (final word in ['streak', 'behind', 'risk', 'missed', 'attention']) {
       expect(find.textContaining(word), findsNothing);
     }
     await tap(tester, 'Make it 3 a week');
-    expect(find.text('151'), findsOne);
-    expect(find.text('1 of 3 in 7 days'), findsOne);
+    expect(find.text('251'), findsOne);
+    expect(find.text('Aim: 3 times a week'), findsWidgets);
   });
 
   testWidgets('a closed setup can be gone on with', (tester) async {
@@ -442,6 +478,36 @@ void main() {
     expect(canStart(tester), isTrue);
   });
 
+  testWidgets('both: days without sweets, by day, and how the craving does', (
+    tester,
+  ) async {
+    await open(tester, 'Say it or pick it', newPhone: true);
+    await tap(tester, 'Less sugar');
+    await tap(tester, 'I eat an apple');
+    await tap(tester, 'Start this goal');
+    expect(find.text('Yesterday'), findsNothing, reason: 'before the goal');
+    await tap(tester, 'Today');
+    expect(find.text('1'), findsOne);
+    // Saturday: no day of this plan, but Friday can still be corrected.
+    await tap(tester, 'Next day');
+    expect(find.text('Today'), findsNothing);
+    await tap(tester, 'Yesterday');
+    expect(find.text('The first day can be today.'), findsOne);
+    await tap(tester, 'Yesterday');
+    expect(find.text('1'), findsOne);
+    expect(find.textContaining('Cravings'), findsNothing);
+    await tap(tester, 'Two weeks later');
+    await top(tester);
+    route = 'both_sugar';
+    await shot(tester, 'two_weeks');
+    expect(find.byType(DayMarkCell), findsNWidgets(5));
+    await tap(tester, 'Less');
+    expect(
+      find.text('Cravings, compared with last week? Less.'),
+      findsOne,
+    );
+  });
+
   testWidgets('both: nothing is cut off at double text size', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -465,7 +531,6 @@ void main() {
     await top(tester);
     nothingCut();
     await shot(tester, 'plan');
-    await tap(tester, 'Yes, in “Press-ups”');
     await tap(tester, 'After getting up');
     await tap(tester, 'Start this goal');
     nothingCut();

@@ -17,6 +17,7 @@ class RecipeHabit {
     this.searchWords = const [],
     this.amount,
     this.unit = '',
+    this.outcome,
   });
 
   final String title;
@@ -31,6 +32,9 @@ class RecipeHabit {
   final num? amount;
   final String unit;
 
+  /// What gets better, asked once a week where a count of days cannot tell.
+  final String? outcome;
+
   PlanHabit toHabit() => PlanHabit(
     title: title,
     perWeek: perWeek,
@@ -40,6 +44,7 @@ class RecipeHabit {
     searchWords: searchWords,
     amount: amount,
     unit: unit,
+    outcome: outcome,
     suggestedCount: true,
   );
 }
@@ -77,6 +82,7 @@ const recipes = [
         perWeek: 5,
         weekdays: _weekdays,
         small: 'Swap one sweet thing for fruit',
+        outcome: 'Cravings, compared with last week?',
         searchWords: ['No sweets', 'No sugar'],
       ),
     ],
@@ -89,7 +95,7 @@ const recipes = [
       RecipeHabit(
         title: 'Morning walk',
         hears: r'\bmorning walks?\b|\bwalks? in the morning\b',
-        perWeek: 5,
+        perWeek: 3,
         moments: ['After coffee', 'After breakfast', 'On the way to work'],
         small: 'To the corner and back',
         searchWords: ['Walk'],
@@ -97,7 +103,7 @@ const recipes = [
       RecipeHabit(
         title: 'Evening walk',
         hears: r'\bevening walks?\b|\bwalks? in the evening\b',
-        perWeek: 3,
+        perWeek: 2,
         moments: ['After work', 'After dinner'],
         small: 'Once around the block',
         searchWords: ['Walk'],
@@ -113,8 +119,9 @@ const recipes = [
         title: 'Floss',
         hears: r'\bfloss\w*\b',
         perWeek: 5,
-        moments: ['After breakfast', 'After lunch', 'Before bed'],
+        moments: ['After brushing', 'After breakfast', 'Before bed'],
         small: 'One tooth',
+        outcome: 'Bleeding when you floss, compared with last week?',
         searchWords: ['Flossing', 'Dental floss'],
       ),
     ],
@@ -138,29 +145,29 @@ const recipes = [
   ),
   Recipe(
     goal: 'Go to the gym',
-    line: 'Three visits a week',
+    line: 'Two visits a week',
     icon: LottiIcons.running,
     habits: [
       RecipeHabit(
         title: 'Go to the gym',
         hears: r'\bgym\b',
-        perWeek: 3,
+        perWeek: 2,
         moments: ['Before work', 'After work'],
-        small: 'Ten minutes, then home',
+        small: 'Shoes on, ten minutes',
         searchWords: ['Gym'],
       ),
     ],
   ),
   Recipe(
     goal: 'Drink more water',
-    line: '1500 ml a day',
+    line: 'A glass with every meal',
     icon: LottiIcons.measure,
     habits: [
       RecipeHabit(
         title: 'Drink water',
         hears: r'\bwater\b',
         perWeek: 7,
-        amount: 1500,
+        amount: 750,
         unit: 'ml',
         moments: ['With every meal', 'After getting up'],
         small: 'One glass',

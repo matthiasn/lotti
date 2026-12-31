@@ -2,6 +2,7 @@
 /// already has, set it with controls, then check it. No words, no model.
 library;
 
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
@@ -9,6 +10,7 @@ import 'package:lotti/features/design_system/components/selection/design_system_
 import 'package:lotti/features/design_system/components/steppers/design_system_stepper.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_habit_matching.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'coach.dart';
@@ -43,7 +45,7 @@ class PickRoute extends StatelessWidget {
       title: 'New goal',
       session: session,
       children: [
-        const Heading('What would you like to do more often?'),
+        const Heading('What do you want this year?'),
         const Gap(3),
         Text(
           'Pick one and make it yours. All of this stays on this phone.',
@@ -58,11 +60,38 @@ class PickRoute extends StatelessWidget {
 
 /// Ways to begin without a word: what the user already does, then the
 /// ready-made habits.
-class Shelf extends StatelessWidget {
-  const new({required this.phone, required this.onPick, super.key});
+class Shelf extends StatefulWidget {
+  const new({
+    required this.phone,
+    required this.onPick,
+    this.short = false,
+    super.key,
+  });
 
   final Phone phone;
   final ValueChanged<Plan> onPick;
+
+  /// Whether to begin with a few, each one small habit.
+  final bool short;
+
+  @override
+  State<Shelf> createState() => _ShelfState();
+}
+
+class _ShelfState extends State<Shelf> {
+  late bool _short = widget.short;
+
+  Phone get phone => widget.phone;
+  ValueChanged<Plan> get onPick => widget.onPick;
+
+  /// Whether [recipe] begins with a habit the user does already: "Walk" and
+  /// "Walk more" side by side leave them guessing which one is theirs.
+  bool _doesAlready(Recipe recipe, List<HabitDefinition> going) =>
+      matchGoalHabits(
+        title: recipe.habits.first.title,
+        searchWords: recipe.habits.first.searchWords,
+        habits: going,
+      ).isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -88,13 +117,17 @@ class Shelf extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (going.isNotEmpty) ...[
-          Text('You already do this', style: context.strong),
-          const Gap(3),
+          if (!widget.short) ...[
+            Text('You already do this', style: context.strong),
+            const Gap(3),
+          ],
           for (final habit in going)
             card(
               LottiIcons.checkboxChecked,
               habit.name,
-              '${phone.doneLately(habit.id)} of the last 28 days',
+              widget.short
+                  ? 'You do this already. Keep it up'
+                  : '${phone.doneLately(habit.id)} of the last 28 days',
               () => onPick(
                 Plan(
                   title: 'Keep up: ${habit.name.toLowerCase()}',
@@ -109,28 +142,57 @@ class Shelf extends StatelessWidget {
                 ),
               ),
             ),
-          const Gap(),
+          if (!widget.short) const Gap(),
         ],
-        Text('Ready-made', style: context.strong),
-        const Gap(3),
-        for (final recipe in recipes)
+        if (!widget.short) ...[
+          Text('Ready-made', style: context.strong),
+          const Gap(3),
+        ],
+        for (final recipe
+            in _short
+                ? recipes.where((own) => !_doesAlready(own, going)).take(4)
+                : recipes)
           card(
             recipe.icon,
             recipe.goal,
-            recipe.line,
+            widget.short && recipe.habits.length > 1
+                ? 'A morning walk, three times a week'
+                : recipe.line,
             () => onPick(
               Plan(
                 title: recipe.goal,
-                habits: [for (final habit in recipe.habits) habit.toHabit()],
+                habits: [
+                  // One to begin with; the plan offers the others.
+                  for (final habit in recipe.habits.take(
+                    widget.short ? 1 : recipe.habits.length,
+                  ))
+                    habit.toHabit(),
+                ],
               ),
             ),
           ),
-        card(LottiIcons.edit, 'Something else', 'In your own words', () async {
-          final title = await askWords(context, 'What will you do?', '');
-          if (title != null && context.mounted) {
-            onPick(Plan(title: title, habits: [ownHabit(title)]));
-          }
-        }),
+        if (_short)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: DesignSystemButton(
+              label: 'More ideas',
+              leadingIcon: LottiIcons.expand,
+              variant: DesignSystemButtonVariant.tertiary,
+              onPressed: () => setState(() => _short = false),
+            ),
+          )
+        else
+          card(
+            LottiIcons.edit,
+            'Something else',
+            'In your own words',
+            () async {
+              final title = await askWords(context, 'What will you do?', '');
+              if (title != null && context.mounted) {
+                onPick(Plan(title: title, habits: [ownHabit(title)]));
+              }
+            },
+          ),
       ],
     );
   }

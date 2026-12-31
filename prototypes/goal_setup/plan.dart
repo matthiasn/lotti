@@ -31,6 +31,7 @@ class PlanHabit {
     this.numberId,
     this.numberSettled = false,
     this.suggestedCount = false,
+    this.outcome,
   });
 
   String title;
@@ -71,6 +72,12 @@ class PlanHabit {
   /// Whether [perWeek] is the prototype's idea and not the user's words.
   bool suggestedCount;
 
+  /// What gets better, asked once a week where a count of days cannot tell.
+  String? outcome;
+
+  /// Whether a good day is one without, as "No sweets".
+  bool get avoids => title.toLowerCase().startsWith('no ');
+
   /// What [toProposal] cannot carry today.
   List<String> get notInProposal => [
     if (weekdays.isNotEmpty) 'which weekdays',
@@ -98,6 +105,7 @@ class PlanHabit {
     numberId: numberId,
     numberSettled: numberSettled,
     suggestedCount: suggestedCount,
+    outcome: outcome,
   );
 
   /// This habit as the app would be asked to make it.
@@ -201,23 +209,20 @@ class Plan {
           measurable,
   ];
 
-  /// Whether only the user can say where [habit]'s number is kept.
-  bool asksWhichNumber(PlanHabit habit, Phone phone) =>
-      !habit.numberSettled && numbers(habit, phone).isNotEmpty;
-
   /// How many choices are left before the plan can start.
   int openChoices(Phone phone) => habits.fold(
     0,
-    (open, habit) =>
-        open +
-        (asksWhichHabit(habit, phone) ? 1 : 0) +
-        (asksWhichNumber(habit, phone) ? 1 : 0),
+    (open, habit) => open + (asksWhichHabit(habit, phone) ? 1 : 0),
   );
 
   /// Takes a habit of the very same name for the one the user has, as the
-  /// app does (ADR 0215).
+  /// app does (ADR 0215), and keeps a number where the user keeps it already.
+  /// The plan says so, and the habit's sheet changes it.
   void linkSameNames(Phone phone) {
     for (final habit in habits) {
+      if (!habit.numberSettled) {
+        habit.numberId = numbers(habit, phone).firstOrNull?.id;
+      }
       if (habit.habitId != null || habit.asNew) continue;
       final same = matches(habit, phone).where((match) => match.sameName);
       if (same.isNotEmpty) habit.habitId = same.first.habit.id;

@@ -1,3 +1,4 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../prototypes/goal_setup/coach.dart';
@@ -60,7 +61,7 @@ void main() {
   test('uses the obstacle: no evening moment is offered any more', () {
     final plan = hear(examples[2].says);
     expect(plan.title, 'Healthy gums');
-    expect(plan.habits.single.moments, ['After breakfast', 'After lunch']);
+    expect(plan.habits.single.moments, ['After brushing', 'After breakfast']);
     expect(plan.obstacle, contains('too tired'));
   });
 
@@ -74,6 +75,30 @@ void main() {
         'Press-ups',
       ],
     );
+  });
+
+  test('a later word takes the place of the first, until taken back', () {
+    fakeAsync((async) {
+      final session = Session(example: 3);
+      void say(String words) {
+        session.say(words);
+        async.elapse(const Duration(seconds: 1));
+      }
+
+      bool stands(String words) => session.statements.any(
+        (said) => said.heard.any(
+          (part) => said.text.substring(part.start, part.end) == words,
+        ),
+      );
+
+      examples[3].says.forEach(say);
+      expect(stands('every day'), isFalse);
+      expect(stands('five times a week'), isTrue);
+      session.undo();
+      expect(stands('every day'), isTrue);
+      expect(session.statements, hasLength(1));
+      session.dispose();
+    });
   });
 
   test('asks which habit when days fit two, and marks none', () {

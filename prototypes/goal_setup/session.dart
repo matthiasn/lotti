@@ -80,6 +80,7 @@ class Session extends ChangeNotifier {
   Timer? _timer;
 
   Plan? _before;
+  List<Statement> _saidBefore = [];
   bool get canUndo => _before != null;
 
   /// The line the simulated microphone hears next.
@@ -96,6 +97,9 @@ class Session extends ChangeNotifier {
   /// Changes the plan, so that one [undo] takes it back.
   void edit(void Function(Plan plan) change) {
     _before = plan.copy();
+    _saidBefore = [
+      for (final said in statements) (text: said.text, heard: [...said.heard]),
+    ];
     change(plan);
     plan.linkSameNames(phone);
     notifyListeners();
@@ -117,7 +121,12 @@ class Session extends ChangeNotifier {
   }
 
   void undo() {
-    plan = _before ?? plan;
+    if (_before case final before?) {
+      plan = before;
+      statements
+        ..clear()
+        ..addAll(_saidBefore);
+    }
     _before = null;
     notifyListeners();
   }
@@ -153,18 +162,12 @@ class Session extends ChangeNotifier {
       late Reply reply;
       edit((plan) {
         reply = listen(words, plan, phone.today);
-        // A number the user chose to show the coach is the one it uses.
-        for (final habit in plan.habits) {
-          final numbers = plan.numbers(habit, phone);
-          if (habit.numberSettled || numbers.isEmpty) continue;
-          if (shown.contains(numbers.first.id)) {
-            habit
-              ..numberId = numbers.first.id
-              ..numberSettled = true;
-          }
-        }
       });
       lastReply = reply;
+      final now = {for (final part in reply.heard) ?part.sets};
+      for (final said in statements) {
+        said.heard.removeWhere((part) => now.contains(part.sets));
+      }
       statements.add((text: words.trim(), heard: reply.heard));
       notifyListeners();
     });
@@ -174,7 +177,11 @@ class Session extends ChangeNotifier {
 
   void start() {
     _phoneBefore = phone.copy();
-    phone.start(plan);
+    phone.start(
+      plan,
+      // What was said to a ready-made plan is a change, not the reason.
+      words: picked ? null : statements.firstOrNull?.text,
+    );
     notifyListeners();
   }
 

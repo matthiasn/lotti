@@ -37,8 +37,10 @@ class _TalkRouteState extends State<TalkRoute> {
   int _heard = 0;
 
   void _follow() {
-    if (session.statements.length > _heard) {
-      _heard = session.statements.length;
+    final grew = session.statements.length > _heard;
+    // Taking a change back also takes back the words that made it.
+    _heard = session.statements.length;
+    if (grew) {
       final reply = session.lastReply!;
       if (reply.wantsStart && session.plan.openChoices(session.phone) == 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _start());
@@ -121,26 +123,8 @@ class _TalkRouteState extends State<TalkRoute> {
         .where((habit) => habit.moment == null && habit.moments.isNotEmpty)
         .firstOrNull;
     if (habit != null) return _when(plan, habit);
-    if (plan.habits.any((habit) => habit.moments.isEmpty)) {
-      const question = 'What will you do when the craving comes?';
-      return (
-        question: question,
-        answers: {
-          for (final then in ['I eat an apple', 'I drink some tea'])
-            then: () {
-              session.edit(
-                (plan) => plan
-                  ..promiseWhen = 'When the craving comes'
-                  ..promiseThen = then,
-              );
-              _settled(question, then);
-            },
-          'I don’t know yet': () {
-            session.edit((plan) => plan.askedWhen = true);
-            _settled(question, 'I don’t know yet');
-          },
-        },
-      );
+    if (plan.habits.any((habit) => habit.avoids)) {
+      return cravingChoice(session, then: _settled);
     }
     return null;
   }

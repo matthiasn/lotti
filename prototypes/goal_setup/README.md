@@ -1,4 +1,4 @@
-# Goal setup, three ways
+# Goal setup, four ways
 
 A playable prototype for choosing how a goal and its habits are set up. It is
 not part of the app: nothing under `lib/` imports this folder, no release
@@ -22,10 +22,13 @@ image, including the shipped setup played by
 3. **Pick and fit**: choose a card, set it, "Check it", "Start this goal".
 4. **Say it once**: microphone and tick once. Answer in the page, or say a
    change with the microphone.
-5. On the goal page, "Prototype: look ahead" lets time pass. "What was made"
+5. **Say it or pick it**: either, on the same page. Pick a card, then say
+   "make it three times a week". The arrow goes back to the cards.
+6. On the goal page, "Prototype: look ahead" lets time pass. "What was made"
    shows the app's own proposal and what it has no place for yet.
 
-"What was sent" in every header shows what the real app would have sent.
+"Coach sees" in every setup header shows what the real app would have sent,
+and is the place to share a measurable.
 
 ## Where things are
 
@@ -35,8 +38,8 @@ image, including the shipped setup played by
 | `phone.dart` | The invented phone, and what starting a plan makes |
 | `coach.dart` | Rules that stand in for the language model |
 | `recipes.dart` | The ready-made habits |
-| `route_talk.dart`, `route_pick.dart`, `route_say.dart` | The three routes |
-| `goal_page.dart` | Progress that counts what was done |
+| `route_talk.dart`, `route_pick.dart`, `route_say.dart` | The routes; the fourth is `SayRoute.withShelf` |
+| `goal_page.dart` | Progress that counts what was done, and asks weekly what got better |
 | `common.dart` | Plan card, open choices, habit sheet, microphone |
 
 Existing habits are found with production's `matchGoalHabits`, and the widgets

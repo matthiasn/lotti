@@ -36,21 +36,12 @@ class SayRoute extends StatelessWidget {
         session: session,
         leave: session.picked ? LottiIcons.back : LottiIcons.close,
         onLeave: session.picked ? session.putBack : null,
-        bottom: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Beside the microphone: it is about what goes with the words.
-            if (shelf && !planned) ShowNumbersButton(session),
-            VoiceBar(
-              session: session,
-              hint: planned
-                  ? 'Say what to change'
-                  : shelf
-                  ? 'Or say it yourself'
-                  : 'What do you want?',
-            ),
-          ],
-        ),
+        bottom: shelf && !planned
+            ? null
+            : VoiceBar(
+                session: session,
+                hint: planned ? 'Say what to change' : 'What do you want?',
+              ),
         children: planned
             ? [
                 Heading(
@@ -100,7 +91,12 @@ class SayRoute extends StatelessWidget {
                   ],
                 ),
                 const Gap(),
-                Shelf(phone: session.phone, onPick: session.pick),
+                // The user's own words come before the app's ideas.
+                VoiceBar(session: session, hint: 'Tell me in your words'),
+                const Gap(),
+                Text('Or start from one of these', style: context.strong),
+                const Gap(3),
+                Shelf(phone: session.phone, onPick: session.pick, short: true),
               ]
             : [
                 const SizedBox(
@@ -108,11 +104,11 @@ class SayRoute extends StatelessWidget {
                   child: CompanionView(framing: CompanionFraming.bust),
                 ),
                 const Gap(),
-                const Heading('Say what you want, and how often'),
+                const Heading('What do you want this year?'),
                 const Gap(3),
                 Text(
-                  'One go is enough. I turn it into a plan, and you check it '
-                  'before anything is made.',
+                  'Say it the way you would tell a friend. I turn it into a '
+                  'plan, and you check it before anything is made.',
                   style: context.plain,
                 ),
                 const Gap(),
@@ -157,10 +153,10 @@ class _Quote extends StatelessWidget {
         TextSpan(
           text: text.substring(at, end),
           style: used[at]
+              // Not underlined: that would read as links.
               ? TextStyle(
-                  color: colors.interactive.enabled,
-                  decoration: TextDecoration.underline,
-                  decorationColor: colors.interactive.enabled,
+                  color: colors.text.highEmphasis,
+                  fontWeight: FontWeight.w600,
                 )
               : null,
         ),

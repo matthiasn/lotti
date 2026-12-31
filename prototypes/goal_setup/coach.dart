@@ -11,7 +11,9 @@ import 'plan.dart';
 import 'recipes.dart';
 
 /// A stretch of the user's words that ended up in the plan.
-typedef Heard = ({int start, int end});
+/// `sets` names what it decided, so that a later word on the same thing
+/// takes its place.
+typedef Heard = ({int start, int end, String? sets});
 
 /// What the coach made of one thing said.
 class Reply {
@@ -124,7 +126,7 @@ Reply listen(String text, Plan plan, DateTime today) {
     plan.habits.add(habit);
     if (plan.title.isEmpty) plan.title = habit.title;
     reply.changes.add(habit.title);
-    reply.heard.add((start: 0, end: text.length));
+    reply.heard.add((start: 0, end: text.length, sets: null));
   }
   return reply;
 }
@@ -136,8 +138,11 @@ void _listenTo(
   DateTime today,
   Reply reply,
 ) {
-  void heard(Match match) =>
-      reply.heard.add((start: at + match.start, end: at + match.end));
+  void heard(Match match, [String? sets]) => reply.heard.add((
+    start: at + match.start,
+    end: at + match.end,
+    sets: sets,
+  ));
 
   final often = _often.allMatches(said).toList();
 
@@ -230,7 +235,7 @@ void _listenTo(
     final moment = _moment.firstMatch(said);
     if (moment == null) return;
     habit.moment = _capital(moment[0]!.toLowerCase());
-    heard(moment);
+    heard(moment, '${habit.small} moment');
     reply.changes.add('${habit.title}: ${habit.moment!.toLowerCase()}');
   }
 
@@ -240,7 +245,7 @@ void _listenTo(
     if (habit == null) return;
     if (often.isNotEmpty) {
       _setOften(habit, often.first);
-      heard(often.first);
+      heard(often.first, '${habit.small} often');
       reply.changes.add('${habit.title}: ${oftenWords(habit)}');
     }
     final amount = _amount.firstMatch(said);
@@ -272,7 +277,7 @@ void _listenTo(
     if (count != null) {
       final before = oftenWords(habit);
       _setOften(habit, count);
-      heard(count);
+      heard(count, '${habit.small} often');
       if (known && before != oftenWords(habit)) {
         reply.changes.add('${habit.title}: ${oftenWords(habit)}');
       }

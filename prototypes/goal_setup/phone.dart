@@ -10,7 +10,7 @@ import 'plan.dart';
 
 /// Totals worth stopping for. They count every time it was done and never
 /// start again.
-const milestones = [1, 5, 10, 25, 50, 100, 150, 250, 365, 500];
+const milestones = [1, 3, 10, 25, 50, 100, 150, 250, 365, 500];
 
 /// A habit of a started goal, as the goal page follows it.
 class StartedHabit {
@@ -23,16 +23,25 @@ class StartedHabit {
 
 /// What starting a plan made, and what it kept.
 class StartedGoal {
-  const new({
+  new({
     required this.title,
     required this.habits,
     required this.asked,
+    required this.startedOn,
     this.promise,
+    this.words,
   });
 
   final String title;
   final List<StartedHabit> habits;
   final String? promise;
+  final DateTime startedOn;
+
+  /// What the user said the goal is, when they said it.
+  final String? words;
+
+  /// The latest answer to the weekly question about what gets better.
+  ({DateTime day, String answer})? outcome;
 
   /// The proposals handed over, in production's own shape.
   final List<GoalHabitProposal> asked;
@@ -54,6 +63,8 @@ class Phone {
     ];
     done['walk'] = {
       for (final ago in [2, 4, 5, 8, 10, 12, 15, 17, 19, 22, 25]) dayAgo(ago),
+      // Before the 28 days a match looks at.
+      for (var ago = 30; ago < 350; ago += 7) dayAgo(ago),
     };
     numbers['press-ups'] = {dayAgo(9): 8, dayAgo(6): 10, dayAgo(3): 12};
   }
@@ -143,7 +154,7 @@ class Phone {
 
   /// Makes what [plan] says and nothing else: habits it links are kept with
   /// their history, and only days the user named are marked.
-  void start(Plan plan) {
+  void start(Plan plan, {String? words}) {
     final started = <StartedHabit>[];
     final asked = <GoalHabitProposal>[];
     for (final (index, habit) in plan.habits.indexed) {
@@ -156,12 +167,19 @@ class Phone {
         numberId = 'number-$index-${habit.title}';
         measurables.add(_measurable(numberId, habit.title, habit.unit));
       }
+      // Days with a number on them are days it was done.
+      for (final MapEntry(key: day, :value)
+          in (numbers[numberId] ?? const <DateTime, num>{}).entries) {
+        if (!habit.wholeAmount || value >= habit.amount!) done[id]!.add(day);
+      }
       started.add(StartedHabit(id: id, plan: habit, numberId: numberId));
     }
     goal = StartedGoal(
       title: plan.title,
       habits: started,
       asked: asked,
+      startedOn: today,
+      words: words,
       promise: plan.promiseThen == null
           ? null
           : '${plan.promiseWhen}: ${plan.promiseThen}',

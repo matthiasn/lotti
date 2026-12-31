@@ -78,9 +78,10 @@ class _GoalPageState extends State<GoalPage> {
       final spacing = context.designTokens.spacing;
       return ProtoPage(
         title: 'Goal',
-        session: session,
         children: [
           Heading(goal.title),
+          if (goal.words case final words?)
+            Text('“$words”', style: context.quiet),
           if (_justStarted) ...[
             const Gap(4),
             DesignSystemInlineCallout(
@@ -101,6 +102,10 @@ class _GoalPageState extends State<GoalPage> {
               session: session,
               habit: habit,
             ),
+          ],
+          if (_outcomeOf(goal) case final question?) ...[
+            const Gap(),
+            _Outcome(session: session, goal: goal, question: question),
           ],
           if (goal.promise case final promise?) ...[
             const Gap(),
@@ -141,6 +146,45 @@ class _GoalPageState extends State<GoalPage> {
   );
 }
 
+/// The weekly question about what gets better, once the goal is a week old.
+/// Days without sweets are counted; whether the craving eases is not.
+String? _outcomeOf(StartedGoal goal) =>
+    [for (final habit in goal.habits) ?habit.plan.outcome].firstOrNull;
+
+class _Outcome extends StatelessWidget {
+  const new({
+    required this.session,
+    required this.goal,
+    required this.question,
+  });
+
+  final Session session;
+  final StartedGoal goal;
+  final String question;
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = session.phone;
+    final last = goal.outcome;
+    if ((last?.day ?? goal.startedOn).isAfter(phone.dayAgo(7))) {
+      return last == null
+          ? const SizedBox.shrink()
+          : Text('$question ${last.answer}.', style: context.quiet);
+    }
+    return DesignSystemSectionCard(
+      child: Choice(
+        question: question,
+        answers: {
+          for (final answer in ['Less', 'The same', 'More'])
+            answer: () => session.changePhone(
+              (phone) => goal.outcome = (day: phone.today, answer: answer),
+            ),
+        },
+      ),
+    );
+  }
+}
+
 class HabitProgress extends StatelessWidget {
   const new({required this.session, required this.habit, super.key});
 
@@ -158,6 +202,18 @@ class HabitProgress extends StatelessWidget {
     final aim = plan.perWeek;
     final milestone = doneToday && milestones.contains(total) ? total : null;
     final full = phone.fullWeeks(habit.id, aim);
+    final since = phone.daysSince(habit.id) ?? 0;
+    // Days before the goal began are not empty days, nor are weekends in a
+    // plan for Monday to Friday.
+    final days = [
+      for (var ago = 6; ago >= 0; ago--)
+        if (phone.dayAgo(ago) case final day
+            when (!day.isBefore(phone.goal!.startedOn) ||
+                    phone.doneOn(habit.id, day) ||
+                    habit.plan.habitId != null) &&
+                (plan.weekdays.isEmpty || plan.weekdays.contains(day.weekday)))
+          day,
+    ];
     return CompletionCelebration(
       completed: milestone != null,
       child: DesignSystemSectionCard(
@@ -179,7 +235,11 @@ class HabitProgress extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      total == 1 ? 'time so far' : 'times so far',
+                      plan.avoids
+                          ? 'days so far'
+                          : total == 1
+                          ? 'time so far'
+                          : 'times so far',
                       style: context.plain,
                     ),
                   ),
@@ -197,31 +257,32 @@ class HabitProgress extends StatelessWidget {
               runSpacing: tokens.spacing.step2,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                for (var ago = 6; ago >= 0; ago--)
-                  DayMarkCell(
-                    mark: DayMark(
-                      state: phone.doneOn(habit.id, phone.dayAgo(ago))
-                          ? DayMarkState.full
-                          : DayMarkState.none,
-                      day: DateTime.utc(
-                        phone.dayAgo(ago).year,
-                        phone.dayAgo(ago).month,
-                        phone.dayAgo(ago).day,
+                // After a while away the empty days say nothing useful.
+                if (since < 7)
+                  for (final day in days)
+                    DayMarkCell(
+                      mark: DayMark(
+                        state: phone.doneOn(habit.id, day)
+                            ? DayMarkState.full
+                            : DayMarkState.none,
+                        day: DateTime.utc(day.year, day.month, day.day),
+                        isToday: day == phone.today,
                       ),
-                      isToday: ago == 0,
                     ),
-                  ),
-                if (week > 0)
-                  Text('$week of $aim in 7 days', style: context.quiet)
-                else
-                  Text('Aim: ${_lowerOften(plan)}', style: context.quiet),
+                Text(
+                  [
+                    'Aim: ${_lowerOften(plan)}',
+                    ?plan.moment?.toLowerCase(),
+                  ].join(', '),
+                  style: context.quiet,
+                ),
               ],
             ),
             if (full > 1) ...[
               const Gap(3),
               Text(
                 '$full weeks as often as you wanted',
-                style: context.quiet,
+                style: context.plain,
               ),
             ],
             if (habit.numberId case final id?) ...[
@@ -229,8 +290,11 @@ class HabitProgress extends StatelessWidget {
               _Number(session: session, habit: habit, numberId: id),
             ],
             const Gap(),
-            if ((phone.daysSince(habit.id) ?? 0) >= 28)
+            if (since >= 28 && habit == phone.goal!.habits.first)
+              // Asked once, not for every habit.
               _afterAWhile(context)
+            else if (plan.avoids)
+              _without(context)
             else if (doneToday)
               DesignSystemButton(
                 label: 'Done today',
@@ -247,6 +311,18 @@ class HabitProgress extends StatelessWidget {
                 leadingIcon: LottiIcons.confirm,
                 size: DesignSystemButtonSize.large,
                 fullWidth: true,
+                onPressed: () => _mark(isDone: true),
+              ),
+            if (plan.small case final small?
+                when !doneToday &&
+                    since < 28 &&
+                    habit.numberId == null &&
+                    !plan.avoids)
+              DesignSystemButton(
+                label: 'Just ${small[0].toLowerCase()}${small.substring(1)}',
+                variant: DesignSystemButtonVariant.tertiary,
+                fullWidth: true,
+                semanticsLabel: 'Mark done with the small version: $small',
                 onPressed: () => _mark(isDone: true),
               ),
           ],
@@ -268,11 +344,15 @@ class HabitProgress extends StatelessWidget {
     }
     final since = session.phone.daysSince(habit.id);
     if (since == null) {
-      return plan.moment == null
-          ? 'The first one can be today.'
-          : 'The first one: ${plan.moment!.toLowerCase()}.';
+      return plan.avoids
+          ? 'The first day can be today.'
+          : 'The first one can be now.';
     }
-    if (since >= 28) return 'All of them still count. What suits you now?';
+    if (since >= 28) {
+      return habit == session.phone.goal!.habits.first
+          ? 'All of them still count. What suits you now?'
+          : 'All of them still count.';
+    }
     if (since >= 7) {
       return plan.small == null
           ? 'One today makes ${total + 1}.'
@@ -285,12 +365,57 @@ class HabitProgress extends StatelessWidget {
         : '$week in the last 7 days. Today can be number ${week + 1}.';
   }
 
+  /// A day without is known in the evening or the morning after.
+  Widget _without(BuildContext context) {
+    final phone = session.phone;
+    final weekdays = habit.plan.weekdays;
+    final open = [
+      for (final (label, day) in [
+        ('Yesterday', phone.dayAgo(1)),
+        ('Today', phone.today),
+      ])
+        if (!day.isBefore(phone.goal!.startedOn) &&
+            (weekdays.isEmpty || weekdays.contains(day.weekday)))
+          (label: label, day: day, isDone: phone.doneOn(habit.id, day)),
+    ];
+    if (open.isEmpty) {
+      return Text('A day off from your plan.', style: context.quiet);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Which days went without?', style: context.plain),
+        const Gap(3),
+        Wrap(
+          spacing: context.designTokens.spacing.step3,
+          runSpacing: context.designTokens.spacing.step3,
+          children: [
+            for (final (:label, :day, :isDone) in open)
+              DesignSystemButton(
+                label: label,
+                leadingIcon: isDone ? LottiIcons.confirm : null,
+                variant: isDone
+                    ? DesignSystemButtonVariant.secondary
+                    : DesignSystemButtonVariant.primary,
+                size: DesignSystemButtonSize.medium,
+                onPressed: () => session.changePhone(
+                  (phone) => phone.mark(habit, day, isDone: !isDone),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   Widget _afterAWhile(BuildContext context) => Wrap(
     spacing: context.designTokens.spacing.step3,
     runSpacing: context.designTokens.spacing.step3,
     children: [
+      // The way back is small; the plan that lapsed is not the first offer.
       DesignSystemButton(
-        label: 'Go on as before',
+        label: habit.plan.small ?? 'One today',
+        leadingIcon: LottiIcons.confirm,
         size: DesignSystemButtonSize.medium,
         onPressed: () => _mark(isDone: true),
       ),
@@ -306,6 +431,12 @@ class HabitProgress extends StatelessWidget {
             phone.mark(habit, phone.today, isDone: true);
           }),
         ),
+      DesignSystemButton(
+        label: 'Go on as before',
+        variant: DesignSystemButtonVariant.secondary,
+        size: DesignSystemButtonSize.medium,
+        onPressed: () => _mark(isDone: true),
+      ),
     ],
   );
 }
@@ -314,6 +445,9 @@ String _lowerOften(PlanHabit plan) {
   final words = oftenWords(plan);
   return plan.weekdays.isEmpty ? words.toLowerCase() : words;
 }
+
+String _count(num value, String unit) =>
+    value == 1 && unit == 'reps' ? '1 rep' : '$value $unit';
 
 /// The number that should go up: today, the total and the last two weeks.
 class _Number extends StatelessWidget {
@@ -344,7 +478,7 @@ class _Number extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '$today $unit today · ${phone.sum(numberId)} in all · aim $aim',
+          '${_count(today, unit)} today · ${phone.sum(numberId)} in all · aim $aim',
           style: context.plain,
         ),
         const Gap(3),
@@ -379,9 +513,13 @@ class _Number extends StatelessWidget {
           spacing: tokens.spacing.step3,
           runSpacing: tokens.spacing.step3,
           children: [
-            for (final value in {(aim / 6).ceil(), (aim / 3).ceil(), aim})
+            for (final value in {
+              if (unit == 'reps') 1 else (aim / 6).ceil(),
+              (aim / 3).ceil(),
+              aim,
+            })
               DesignSystemButton(
-                label: '$value $unit',
+                label: _count(value, unit),
                 leadingIcon: LottiIcons.add,
                 size: DesignSystemButtonSize.medium,
                 variant: DesignSystemButtonVariant.outlined,
