@@ -11,12 +11,13 @@ import 'package:material_ui/material_ui.dart';
 /// One item of the Agenda, as a row on the agenda's one card.
 ///
 /// Left to right: a time column (the item's first block's start, or a dash
-/// when it has none), the category as a small dot, the name — a linked
-/// item's task's own — and the time planned, on the page's shared
-/// [DayRowScaffold]. Lines below, running under the figure, appear only when
-/// there is something to say: the task's own one-liner, in full, then one line of
-/// what stands out — *Focus*, an event's status, *Overdue* in error ink. What
-/// the planner thought when it placed the item is not told here.
+/// when it has none), the category as a small dot and the name — a linked
+/// item's task's own — on the page's shared [DayRowScaffold]. Nothing shares
+/// the name's line, which a large text size would leave no room for it. Under it,
+/// when there is something to say: the task's own one-liner, in full, then one
+/// line of the time planned and what stands out — *Focus*, an event's status,
+/// *Overdue* in error ink. What the planner thought when it placed the item is
+/// not told here.
 ///
 /// - **In progress**: "Now" under its time and a `step1` teal edge down the
 ///   row.
@@ -115,9 +116,18 @@ class DayAgendaRow extends StatelessWidget {
             style: titleStyle,
           );
 
-    // Under the name, full width beneath the figure too: the one-liner, then
-    // one line of what stands out.
+    // Under the name, which shares its line with nothing: the one-liner, then
+    // one line of the planned time and what stands out.
+    final estimate = plannedMinutes ?? item.totalEstimateMinutes;
     final marks = [
+      if (estimate != null)
+        TextSpan(
+          text: formatMinutesCompact(estimate),
+          style: caption.copyWith(
+            color: tokens.colors.text.mediumEmphasis,
+            fontFeatures: dayFigures,
+          ),
+        ),
       if (focus) dayFocusLabel(context),
       if (status != null) TextSpan(text: status),
       if (untouched)
@@ -164,10 +174,6 @@ class DayAgendaRow extends StatelessWidget {
             ),
           );
 
-    // Every list on the page keeps one meaning per column: the mark says
-    // where a row stands (its category, or the check once done) and the
-    // trailing figure is always its time.
-    final estimate = plannedMinutes ?? item.totalEstimateMinutes;
     final start = this.start;
     final row = DayRowScaffold(
       time: start == null ? '—' : formatClock(context, start),
@@ -193,12 +199,9 @@ class DayAgendaRow extends StatelessWidget {
               colorHex: item.category.colorHex,
               name: item.category.name,
             ),
-      trailing: estimate == null && !_isLinked
-          ? null
-          : DayRowTrailing(
-              figure: estimate == null ? null : formatMinutesCompact(estimate),
-              icon: _isLinked ? LottiIcons.chevronRight : null,
-            ),
+      trailing: _isLinked
+          ? const DayRowTrailing(icon: LottiIcons.chevronRight)
+          : null,
       below: below,
       child: title,
     );

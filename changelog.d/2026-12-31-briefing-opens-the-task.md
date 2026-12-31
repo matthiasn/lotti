@@ -7,9 +7,10 @@
   top of the task's page, in full at any text size. The planner's remarks on why it
   placed a task are gone from the plan, and so are its comments on tasks in the
   briefing.
-- **The briefing is easier to read.** A task's name has its line to itself, *Due
-  today* stands below the summary, and the time spent on each task stays in its own
-  section further down.
+- **The Agenda is easier to read.** In the plan and the briefing a task's name has its
+  line to itself, also at a large text size. The planned time and *Due today* stand
+  below the summary, and the time spent on each task stays in its own section further
+  down.
 
 ### Fixed
 - **Back from a task returns to where you opened it.** On a phone, a task opened

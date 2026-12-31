@@ -74,6 +74,15 @@ Future<void> _pump(
 DsTokens _tokens(WidgetTester tester) =>
     tester.element(find.byType(DayAgendaRow)).designTokens;
 
+TextStyle _spanStyle(WidgetTester tester, String text) {
+  TextStyle? style;
+  tester.widget<Text>(find.text(text)).textSpan!.visitChildren((span) {
+    if (span is TextSpan && span.text == text) style = span.style;
+    return style == null;
+  });
+  return style!;
+}
+
 TextStyle _styleOf(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style!;
 
@@ -164,19 +173,28 @@ void main() {
       expect(style.decoration, isNull);
     });
 
-    testWidgets('the estimate sits at the right, tabular and medium-emphasis', (
+    testWidgets('the estimate stands under the name, tabular and '
+        'medium-emphasis, and takes no width from it at a large text size', (
       tester,
     ) async {
-      await _pump(tester, _item());
+      const name = 'Deep work on the migration';
+      double nameWidth() =>
+          tester.renderObject<RenderBox>(find.text(name)).constraints.maxWidth;
+      await _pump(tester, _item(estimate: null), textScale: 2);
+      final alone = nameWidth();
+      await _pump(tester, _item(), textScale: 2);
 
+      expect(nameWidth(), alone);
       final estimate = find.text('2h');
       expect(
         tester.getTopLeft(estimate).dx,
-        greaterThan(
-          tester.getTopRight(find.text('Deep work on the migration')).dx,
-        ),
+        tester.getTopLeft(find.text(name)).dx,
       );
-      final style = _styleOf(tester, '2h');
+      expect(
+        tester.getTopLeft(estimate).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text(name)).dy),
+      );
+      final style = _spanStyle(tester, '2h');
       expect(style.color, _tokens(tester).colors.text.mediumEmphasis);
       expect(style.fontFeatures, dayFigures);
     });
@@ -199,7 +217,7 @@ void main() {
     testWidgets('a one-line row is centred in the touch target', (
       tester,
     ) async {
-      await _pump(tester, _item());
+      await _pump(tester, _item(estimate: null));
 
       final row = tester.getRect(find.byType(DayAgendaRow));
       final title = tester.getRect(find.text('Deep work on the migration'));
@@ -226,10 +244,10 @@ void main() {
     testWidgets('a row has one line when there is nothing more to say', (
       tester,
     ) async {
-      await _pump(tester, _item());
+      await _pump(tester, _item(estimate: null));
 
       expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
-      expect(find.byType(RichText), findsNWidgets(3)); // time, title, estimate
+      expect(find.byType(RichText), findsNWidgets(2)); // time, title
     });
   });
 
@@ -282,41 +300,52 @@ void main() {
       expect(find.text('Something else'), findsNothing);
     });
 
-    testWidgets("the day's focus leads what stands out, under the one-liner", (
-      tester,
-    ) async {
-      await _pump(
+    testWidgets(
+      'the planned time and what stands out share a line under the one-liner',
+      (
         tester,
-        _item(taskId: 'task-1', state: AgendaItemState.overdue),
-        focus: true,
-        oneLiner: 'Two tables are moved.',
-      );
-      final tokens = _tokens(tester);
-      final messages = tester.element(find.byType(DayAgendaRow)).messages;
+      ) async {
+        await _pump(
+          tester,
+          _item(taskId: 'task-1', state: AgendaItemState.overdue),
+          focus: true,
+          oneLiner: 'Two tables are moved.',
+        );
+        final tokens = _tokens(tester);
+        final messages = tester.element(find.byType(DayAgendaRow)).messages;
 
-      final marks = find.text(
-        '${messages.dailyOsNextAgendaFocus} · Overdue',
-        findRichText: true,
-      );
-      final spans = <TextSpan>[];
-      tester.widget<RichText>(marks).text.visitChildren((span) {
-        if (span is TextSpan && span.text != null) spans.add(span);
-        return true;
-      });
-      expect(spans.first.style!.color, tokens.colors.interactive.enabled);
-      expect(spans.last.style!.color, tokens.colors.alert.error.ink);
-      expect(
-        tester.getTopLeft(marks).dy,
-        greaterThanOrEqualTo(
-          tester.getBottomLeft(find.text('Two tables are moved.')).dy,
-        ),
-      );
-    });
+        final marks = find.text(
+          '2h · ${messages.dailyOsNextAgendaFocus} · Overdue',
+          findRichText: true,
+        );
+        final spans = <TextSpan>[];
+        tester.widget<RichText>(marks).text.visitChildren((span) {
+          if (span is TextSpan && span.text != null) spans.add(span);
+          return true;
+        });
+        expect(
+          spans
+              .singleWhere(
+                (span) => span.text == messages.dailyOsNextAgendaFocus,
+              )
+              .style!
+              .color,
+          tokens.colors.interactive.enabled,
+        );
+        expect(spans.last.style!.color, tokens.colors.alert.error.ink);
+        expect(
+          tester.getTopLeft(marks).dy,
+          greaterThanOrEqualTo(
+            tester.getBottomLeft(find.text('Two tables are moved.')).dy,
+          ),
+        );
+      },
+    );
 
     testWidgets('a focus with nothing else to say still gets its line', (
       tester,
     ) async {
-      await _pump(tester, _item(), focus: true);
+      await _pump(tester, _item(estimate: null), focus: true);
       final messages = tester.element(find.byType(DayAgendaRow)).messages;
 
       expect(
@@ -326,7 +355,10 @@ void main() {
     });
 
     testWidgets('overdue alone is the whole meta line', (tester) async {
-      await _pump(tester, _item(state: AgendaItemState.overdue));
+      await _pump(
+        tester,
+        _item(state: AgendaItemState.overdue, estimate: null),
+      );
 
       expect(find.text('Overdue'), findsOneWidget);
     });
@@ -390,25 +422,6 @@ void main() {
         expect(find.byType(LinearProgressIndicator), findsNothing);
       });
     }
-
-    testWidgets('the one-liner runs under the figure, not beside it', (
-      tester,
-    ) async {
-      const line = 'Because the morning is quiet';
-      await _pump(tester, _item(), oneLiner: line);
-
-      expect(
-        tester.getTopLeft(find.text(line)).dx,
-        closeTo(
-          tester.getTopLeft(find.text('Deep work on the migration')).dx,
-          0.01,
-        ),
-      );
-      expect(
-        tester.getRect(find.text(line)).right,
-        greaterThan(tester.getTopLeft(find.text('2h')).dx),
-      );
-    });
   });
 
   group('DayAgendaRow done', () {
@@ -434,7 +447,7 @@ void main() {
         tester.widget<Icon>(find.byIcon(LottiIcons.confirm)).color,
         tokens.colors.text.mediumEmphasis,
       );
-      // The check takes the category dot's place; the time stays trailing.
+      // The check takes the category dot's place; the time stays.
       expect(
         find.byKey(const Key('daily_os_agenda_row_dot')),
         findsNothing,

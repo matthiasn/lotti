@@ -773,8 +773,9 @@ keyed by item id.
   private entries show for a private task. Neither the plan's wording for the item nor
   why the planner placed it is shown
   ([ADR 0247](../../../docs/adr/0247-the-agenda-shows-a-tasks-own-one-liner.md)). What
-  stands out follows on a line of its own: *Focus*, an event's status, *Overdue*. The
-  figure is the item's linked blocks' minutes.
+  stands out follows on a line of its own: the minutes of the item's linked blocks,
+  *Focus*, an event's status, *Overdue*. Nothing shares the name's line: at double
+  text size a duration beside it left room for one letter.
 - **States.** In progress: "Now" and the teal edge. Done: low-emphasis words
   struck through, the check as its mark, no one-liner.
 - **No plan is one row** under the same header: "No plan yet for today." and
