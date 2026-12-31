@@ -70,7 +70,7 @@ def readable(reply):
         weekday = "Mon Tue Wed Thu Fri Sat Sun".split()[date.fromisoformat(due).weekday()] if due is not None else ""
     except (TypeError, ValueError):
         return UNUSABLE
-    if priority not in (None, *PRIORITIES) or not (minutes is None or type(minutes) is int):
+    if priority not in (None, *PRIORITIES) or not (minutes is None or type(minutes) is int and 1 <= minutes <= 1440):
         return UNUSABLE
     lines += [f"  due {weekday} {due}"] if due else []
     lines += [f"  priority {priority}"] if priority else []
