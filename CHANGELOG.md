@@ -4,6 +4,59 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.162]
+
+### Added
+
+- **See your words while you are still speaking.** When TinyASR is the model
+  that transcribes a chat, what you say appears in the message box as you
+  talk, and settles as it hears more. This works in every chat, in the guided
+  goal setup and when improving an agent. When you finish, the whole
+  recording is read once more, so the text you check and send is the full
+  transcript.
+- **Say what should change in an event summary.** *Share summary* has a field
+  to speak or type into: "leave out the station, zoom into the clock, start
+  with the hill". Lotti shows the changes one by one, with the pages as they
+  would be. Nothing is changed or shared before you apply it, and *Undo*
+  takes it back. The field says which service gets your words. Your photos
+  and the texts of your entries are not sent.
+- **Zoom into a photo, or crop it, for what you share.** Tap the frame on a
+  ticked photo and draw what should be seen. A story moves in on the detail,
+  a PDF shows it beside the whole photo. What you crop away is not in the
+  file. Your photo stays as it is.
+
+### Changed
+
+- **A task in the day's briefing opens with one tap.** It used to unfold its
+  checklist and a few buttons on the Agenda. Now it stays one row, and the
+  tap goes to the task, where the checklist is. The *Plan at …* and
+  *Tomorrow* buttons are gone.
+- **The Agenda shows each task's own one-line summary.** It is the sentence
+  at the top of the task's page, in full at any text size. The planner's
+  remarks on why it placed a task are gone from the plan, and so are its
+  comments on tasks in the briefing.
+- **The Agenda is easier to read.** In the plan and the briefing a task's
+  name has its line to itself, also at a large text size. The planned time
+  and *Due today* stand below the summary, and the time spent on each task
+  stays in its own section further down.
+- **A folded image analysis no longer names its model.** Which model wrote
+  it, and what that used and cost, appears once you tap *Show more*, as it
+  already does for a recording's summary.
+
+### Fixed
+
+- **Back from a task returns to where you opened it.** On a phone, a task
+  opened from the Agenda went back to the task list instead of the day. The
+  arrow, the system's back button and the edge swipe now all return to the
+  day, person or project you came from.
+- **The system's back button no longer needs an extra press** to leave a task
+  after a document of it that was opened from a link.
+- **Deleting a linked task returns to the task you opened it from,** not to
+  the list. On desktop, opening a task from another page now always shows
+  that task, even if a linked one was still open over it.
+- **The heading of the last stop no longer stands alone in the PDF.** It was
+  at the foot of one page, with its photo on the next.
+
 ## [1.1.161]
 
 ### Added
