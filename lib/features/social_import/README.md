@@ -30,7 +30,7 @@ the entries, and the Android file picker (`ZipPickerPlugin.kt`).
 
 It does not own the entries themselves (`SocialPostData` and `ListenData` in
 `lib/classes`), nor how one looks on its page and in the Logbook, which the
-[journal](../journal/README.md) does. Town names come from the city list in
+[journal](../journal/README.md) does. Town names come from
 `lib/map`.
 
 ## How it runs

@@ -13966,7 +13966,6 @@
   },
   "socialImportChooseFiles": "Choose ZIP files",
   "socialImportChooseOther": "Choose another file",
-  "socialImportCityCredit": "City names: GeoNames, CC BY 4.0",
   "socialImportDamagedBody": "The download may be incomplete. Download the export again, then choose the new file.",
   "socialImportDamagedTitle": "This file can’t be read",
   "socialImportDeletedCount": "{count, plural, =1{1 post you deleted stays deleted.} other{{count} posts you deleted stay deleted.}}",

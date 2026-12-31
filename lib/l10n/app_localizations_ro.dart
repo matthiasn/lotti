@@ -19529,9 +19529,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get socialImportChooseOther => 'Alegeți alt fișier';
 
   @override
-  String get socialImportCityCredit => 'Numele orașelor: GeoNames, CC BY 4.0';
-
-  @override
   String get socialImportDamagedBody =>
       'Descărcarea poate fi incompletă. Descărcați din nou exportul, apoi alegeți fișierul nou.';
 

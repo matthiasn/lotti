@@ -6749,7 +6749,6 @@
   "socialImportChartLabel": "Příspěvky podle let, {from} až {to}. Nejvíc v roce {year}: {count}.",
   "socialImportChooseFiles": "Vybrat soubory ZIP",
   "socialImportChooseOther": "Vybrat jiný soubor",
-  "socialImportCityCredit": "Názvy měst: GeoNames, CC BY 4.0",
   "socialImportDamagedBody": "Stažení možná není úplné. Stáhni export znovu a pak vyber nový soubor.",
   "socialImportDamagedTitle": "Tento soubor nelze přečíst",
   "socialImportDeletedCount": "{count, plural, =1{1 smazaný příspěvek zůstane smazaný.} few{{count} smazané příspěvky zůstanou smazané.} other{{count} smazaných příspěvků zůstane smazaných.}}",

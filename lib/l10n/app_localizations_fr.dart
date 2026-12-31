@@ -19439,9 +19439,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get socialImportChooseOther => 'Choisir un autre fichier';
 
   @override
-  String get socialImportCityCredit => 'Noms des villes : GeoNames, CC BY 4.0';
-
-  @override
   String get socialImportDamagedBody =>
       'Le téléchargement est peut-être incomplet. Télécharge à nouveau l’export, puis choisis le nouveau fichier.';
 

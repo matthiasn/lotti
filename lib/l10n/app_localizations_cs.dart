@@ -19421,9 +19421,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get socialImportChooseOther => 'Vybrat jiný soubor';
 
   @override
-  String get socialImportCityCredit => 'Názvy měst: GeoNames, CC BY 4.0';
-
-  @override
   String get socialImportDamagedBody =>
       'Stažení možná není úplné. Stáhni export znovu a pak vyber nový soubor.';
 

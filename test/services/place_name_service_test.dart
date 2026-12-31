@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -16,6 +15,7 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/place_name_service.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../map/place_test_data.dart';
 import '../mocks/mocks.dart';
 
 final _day = DateTime(2026, 7, 17, 8);
@@ -38,12 +38,7 @@ Metadata _meta(String id) => Metadata(
 JournalEntity _entry(String id, Geolocation? place) =>
     JournalEntity.journalEntry(meta: _meta(id), geolocation: place);
 
-/// Cut from the files of PlaceFiles, around the spots of these tests.
-Future<PlaceData> _files(Invocation _) async {
-  Uint8List read(String name) =>
-      File('test/test_data/places/$name').readAsBytesSync();
-  return (towns: read('cities.tsv.gz'), borders: read('borders.bin.gz'));
-}
+Future<PlaceData> _files(Invocation _) async => realPlaces();
 
 void main() {
   late JournalDb db;

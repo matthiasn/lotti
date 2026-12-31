@@ -59,6 +59,21 @@ void main() {
     expect(asked, hasLength(2));
   });
 
+  test('who asks during a download waits for the same one', () async {
+    final one = files();
+    final both = await Future.wait([one.load(), one.load()]);
+    expect(both.map((data) => data.towns), everyElement(towns));
+    expect(asked, hasLength(2));
+  });
+
+  test('after a failure it can be asked again', () async {
+    final one = files();
+    server['towns.gz'] = http.Response('', 503);
+    await expectLater(one.load(), throwsA(isA<HttpException>()));
+    server['towns.gz'] = http.Response.bytes(towns, 200);
+    expect((await one.load()).towns, towns);
+  });
+
   test('a file that is cut off on the disk is downloaded again', () async {
     await files().load();
     stored('towns.gz').writeAsBytesSync(Uint8List(3));

@@ -7,10 +7,14 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
 import 'package:lotti/features/social_import/state/social_import_controller.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/real_journal_persistence.dart';
+import '../../../map/place_test_data.dart';
+import '../../../mocks/mocks.dart';
 import '../social_export_fixtures.dart';
 import '../social_import_fakes.dart';
 
@@ -67,6 +71,40 @@ void main() {
       expect(picker.forgotten.single.name, 'one.zip');
     },
   );
+
+  test('files are read without their towns when those cannot be had', () async {
+    final files = MockPlaceFiles();
+    final places = <PlaceData?>[];
+    ProviderContainer reading() {
+      final container = ProviderContainer(
+        overrides: socialImportOverrides(
+          picker: picker,
+          service: service,
+          onPlaces: places.add,
+          placeFiles: files,
+        ),
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    Future<SocialImportState> choose() async {
+      picker.next = [zip('one.zip')];
+      final container = reading();
+      await container
+          .read(socialImportControllerProvider.notifier)
+          .chooseFiles();
+      return container.read(socialImportControllerProvider);
+    }
+
+    when(files.load).thenAnswer((_) async => realPlaces());
+    await choose();
+    expect(places.single, isNotNull);
+
+    when(files.load).thenThrow(const SocketException('offline'));
+    expect(await choose(), isA<SocialImportPreview>());
+    expect(places.last, isNull);
+  });
 
   test('closing the dialog leaves everything as it was', () async {
     await controller().chooseFiles();
@@ -216,12 +254,13 @@ void main() {
       instagramExport()..removeWhere((name, _) => name.endsWith('.mp4')),
     );
     picker.next = [(name: 'instagram.zip', path: path, bytes: 1)];
-    // All but the file dialog is as in the app.
+    // All but the file dialog and the download is as in the app.
     container = ProviderContainer(
       overrides: [
         zipPickerProvider.overrideWithValue(picker),
         journalDbProvider.overrideWithValue(real.journalDb),
         persistenceLogicProvider.overrideWithValue(real.persistenceLogic),
+        placeFilesProvider.overrideWithValue(fakePlaceFiles()),
       ],
     );
     addTearDown(container.dispose);
@@ -242,7 +281,6 @@ void main() {
     )).cast<SocialPostEntry>();
     final kayak = posts.singleWhere((it) => it.data.likes == 27);
     expect(kayak.entryText?.plainText, 'Kajak um elf 🛶\n');
-    // From the city list the app ships.
     expect(kayak.data.place, 'Nuuk, Greenland');
     expect(
       await real.journalDb.getLinkedEntities(kayak.meta.id),

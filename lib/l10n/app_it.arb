@@ -7340,7 +7340,6 @@
   "socialImportChartLabel": "Post per anno, dal {from} al {to}. Il massimo nel {year}: {count}.",
   "socialImportChooseFiles": "Scegli file ZIP",
   "socialImportChooseOther": "Scegli un altro file",
-  "socialImportCityCredit": "Nomi delle città: GeoNames, CC BY 4.0",
   "socialImportDamagedBody": "Forse il download è incompleto. Scarica di nuovo l’esportazione, poi scegli il nuovo file.",
   "socialImportDamagedTitle": "Questo file non è leggibile",
   "socialImportDeletedCount": "{count, plural, =1{1 post che hai eliminato resta eliminato.} other{{count} post che hai eliminato restano eliminati.}}",

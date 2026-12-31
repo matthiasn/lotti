@@ -5,7 +5,7 @@ import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:lotti/features/social_import/service/social_import_service.dart';
 import 'package:lotti/features/social_import/service/zip_picker.dart';
 import 'package:lotti/features/social_import/state/spotify_import_controller.dart';
-import 'package:lotti/map/cities.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:meta/meta.dart';
@@ -90,7 +90,7 @@ final socialImportServiceProvider = Provider<SocialImportService>(
 /// Reads the export in the files at the given paths.
 typedef SocialExportReader = Future<SocialExport> Function(
   List<String> paths, {
-  required String citiesSource,
+  required PlaceData? places,
 });
 
 final socialExportReaderProvider = Provider<SocialExportReader>(
@@ -171,7 +171,7 @@ class SocialImportController extends Notifier<SocialImportState> {
     try {
       final export = await ref.read(socialExportReaderProvider)(
         [for (final file in files) file.path],
-        citiesSource: await ref.read(citiesSourceProvider)(),
+        places: await _places(),
       );
       final plan = await ref
           .read(socialImportServiceProvider)
@@ -190,6 +190,16 @@ class SocialImportController extends Notifier<SocialImportState> {
         files: files,
         problem: SocialExportProblem.damaged,
       );
+    }
+  }
+
+  /// Without them posts are imported all the same, only without their town.
+  Future<PlaceData?> _places() async {
+    try {
+      return await ref.read(placeFilesProvider).load();
+    } on Object catch (exception, stackTrace) {
+      _log(exception, stackTrace, 'places');
+      return null;
     }
   }
 

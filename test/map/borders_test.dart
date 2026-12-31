@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/map/borders.dart';
 
 /// Lines of `left, right, then longitude and latitude in turn`, in whole
-/// degrees, as `tool/cities/build_cities.py` packs them.
+/// degrees, as `tool/cities/build_places.py` packs them.
 Uint8List _pack(List<List<int>> lines) {
   final out = <int>[];
   void put(int number) {

@@ -6,11 +6,8 @@ import 'package:lotti/classes/social_post_data.dart';
 import 'package:lotti/features/social_import/service/social_export_reader.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../map/place_test_data.dart';
 import '../social_export_fixtures.dart';
-
-const _cities =
-    '=Greenland\nNuuk\t64.18\t-51.72\t18\n'
-    '=France\nParis\t48.85\t2.35\t2138';
 
 void main() {
   late Directory folder;
@@ -20,7 +17,7 @@ void main() {
 
   Future<SocialExport> read(Map<String, Object> files) => readSocialExport(
     [writeZip(folder, 'export.zip', files)],
-    citiesSource: _cities,
+    places: realPlaces(),
   );
 
   Matcher failsWith(SocialExportProblem problem) => throwsA(
@@ -70,7 +67,7 @@ void main() {
     final export = await readSocialExport([
       writeZip(folder, 'facebook.zip', facebookExport()),
       writeZip(folder, 'instagram.zip', instagramExport()),
-    ], citiesSource: _cities);
+    ], places: realPlaces());
 
     expect(
       export.posts.map((it) => it.data.platform).toSet(),
@@ -91,7 +88,7 @@ void main() {
         .map((it) => it.place)
         .nonNulls
         .single;
-    expect(spot.reach, closeTo(1400, 100));
+    expect(spot.reach, closeTo(1300, 100));
   });
 
   test(
@@ -99,12 +96,21 @@ void main() {
     () async {
       final export = await readSocialExport([
         writeZip(folder, 'instagram.zip', instagramExport()),
-      ], citiesSource: '=Fiji\nIceport\t-16.80\t179.95\t20\n');
+      ], places: placesOf('=Fiji\n+\nIceport\t-16.80\t179.95\t20'));
 
       final post = export.posts.singleWhere((it) => it.place != null);
       expect((post.data.place, post.place!.reach), (null, 1000));
     },
   );
+
+  test('without the towns, posts are read without theirs', () async {
+    final export = await readSocialExport([
+      writeZip(folder, 'facebook.zip', facebookExport()),
+      writeZip(folder, 'instagram.zip', instagramExport()),
+    ], places: null);
+
+    expect(export.posts.map((it) => it.data.place).nonNulls, ['Café Aurora']);
+  });
 
   test('counts the photos and videos that the files do not hold', () async {
     final export = await read(facebookExport(photos: null));
@@ -133,7 +139,7 @@ void main() {
       ..writeAsStringSync('the download broke off');
 
     await expectLater(
-      readSocialExport([file.path], citiesSource: _cities),
+      readSocialExport([file.path], places: realPlaces()),
       failsWith(SocialExportProblem.damaged),
     );
   });

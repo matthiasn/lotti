@@ -13,11 +13,12 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/logic/photo_library.dart';
 import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
-import 'package:lotti/map/cities.dart';
+import 'package:lotti/map/place_files.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../../map/place_test_data.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../relationships/helpers/check_in_speech_fakes.dart';
@@ -45,6 +46,8 @@ void main() {
   late ProviderContainer container;
 
   void start({String? recordingFor}) {
+    final files = MockPlaceFiles();
+    when(files.load).thenAnswer((_) async => realPlaces());
     recorder = FakeAudioRecorderController(runningFor: recordingFor);
     container = ProviderContainer(
       overrides: [
@@ -53,9 +56,7 @@ void main() {
         loggingServiceProvider.overrideWithValue(logging),
         photoLibraryProvider.overrideWithValue(library),
         audioRecorderControllerProvider.overrideWith(() => recorder),
-        citiesSourceProvider.overrideWithValue(
-          () async => '=GL\nNuuk\t64.18\t-51.72\t19',
-        ),
+        placeFilesProvider.overrideWithValue(files),
       ],
       retry: (_, _) => null,
     );

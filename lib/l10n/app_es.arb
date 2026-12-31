@@ -6742,7 +6742,6 @@
   "socialImportChartLabel": "Publicaciones por año, de {from} a {to}. La mayoría en {year}: {count}.",
   "socialImportChooseFiles": "Elegir archivos ZIP",
   "socialImportChooseOther": "Elegir otro archivo",
-  "socialImportCityCredit": "Nombres de ciudades: GeoNames, CC BY 4.0",
   "socialImportDamagedBody": "Puede que la descarga esté incompleta. Descarga la exportación otra vez y elige el archivo nuevo.",
   "socialImportDamagedTitle": "Este archivo no se puede leer",
   "socialImportDeletedCount": "{count, plural, =1{1 publicación que borraste sigue borrada.} other{{count} publicaciones que borraste siguen borradas.}}",

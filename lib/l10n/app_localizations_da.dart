@@ -19145,9 +19145,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get socialImportChooseOther => 'Vælg en anden fil';
 
   @override
-  String get socialImportCityCredit => 'Bynavne: GeoNames, CC BY 4.0';
-
-  @override
   String get socialImportDamagedBody =>
       'Måske er downloadet ufuldstændigt. Download eksporten igen, og vælg så den nye fil.';
 

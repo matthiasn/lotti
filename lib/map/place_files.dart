@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -46,7 +47,13 @@ class PlaceFiles {
 
   /// The files from the disk, after a download where they are not there yet.
   /// Throws when that does not work, as without a network.
-  Future<PlaceData> load() async =>
+  /// Whoever asks meanwhile waits for the same download.
+  Future<PlaceData> load() =>
+      _loading ??= _loadAll().whenComplete(() => _loading = null);
+
+  Future<PlaceData>? _loading;
+
+  Future<PlaceData> _loadAll() async =>
       (towns: await _load(_towns), borders: await _load(_borders));
 
   Future<Uint8List> _load(PlaceFile wanted) async {
@@ -72,5 +79,13 @@ class PlaceFiles {
     return bytes;
   }
 }
+
+/// One for the whole app, so that nothing is downloaded twice at a time.
+final placeFiles = PlaceFiles();
+
+final placeFilesProvider = Provider<PlaceFiles>(
+  (ref) => placeFiles,
+  name: 'placeFilesProvider',
+);
 
 String _digestOf(Uint8List bytes) => sha256.convert(bytes).toString();
