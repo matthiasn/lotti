@@ -60,6 +60,8 @@ Future<Uint8List?> eventStoryVideo(
   );
   final parts = List<List<VideoSample>?>.filled(slides.length, null);
   final running = <Future<void>>{};
+  var isOver = false;
+  bool isUnwanted() => isOver || (isCancelled?.call() ?? false);
   var size = ui.Size.zero;
   var done = 0;
 
@@ -85,7 +87,9 @@ Future<Uint8List?> eventStoryVideo(
   }
 
   final frames = slides.map(storyFrames).sum;
-  void report(int more) => onProgress?.call((done += more) / frames);
+  void report(int more) {
+    if (!isOver) onProgress?.call((done += more) / frames);
+  }
 
   Future<List<VideoSample>?> flown(
     EventSummaryPage slide, {
@@ -97,7 +101,7 @@ Future<Uint8List?> eventStoryVideo(
     try {
       EventSummaryPage? before;
       for (var i = from; i < storyFlightFrames(slide); i++) {
-        if (isCancelled?.call() ?? false) return null;
+        if (isUnwanted()) return null;
         final page = storyFlightAt(slide, i);
         final image = await draw(page);
         final ByteData pixels;
@@ -129,53 +133,61 @@ Future<Uint8List?> eventStoryVideo(
   EventSummaryPage start(EventSummaryPage slide) =>
       slide.flight == null ? slide : storyFlightAt(slide, 0);
 
-  var id = 0;
-  var next = await drawn(start(slides.first));
-  for (final (i, slide) in slides.indexed) {
-    final flight = storyFlightFrames(slide);
-    final now = flight == 0 ? next : await drawn(slide);
-    final coming = i == slides.length - 1 ? null : slides[i + 1];
-    if (coming != null) next = await drawn(start(coming));
-    while (running.length >= most) {
-      await Future.any(running);
+  try {
+    var id = 0;
+    var next = await drawn(start(slides.first));
+    for (final (i, slide) in slides.indexed) {
+      final flight = storyFlightFrames(slide);
+      final now = flight == 0 ? next : await drawn(slide);
+      final coming = i == slides.length - 1 ? null : slides[i + 1];
+      if (coming != null) next = await drawn(start(coming));
+      while (running.length >= most) {
+        await Future.any(running);
+      }
+      if (isUnwanted()) return null;
+      final from = i == 0 ? 0 : videoFade;
+      // Taken now: by the time a flight is over, other slides had their turn.
+      final flownId = flight == 0 ? 0 : id++ & 1;
+      final standingId = id++ & 1;
+      final standing = _sent(now);
+      final after = coming == null ? null : _sent(next);
+      late final Future<void> job;
+      // One that fails stays, for whoever waits next to hear of it.
+      job = () async {
+        final before = flight == 0
+            ? const <VideoSample>[]
+            : await flown(slide, from: from, id: flownId);
+        if (before == null) return;
+        final rest = await _encode(
+          standing,
+          slide,
+          after,
+          coming,
+          frames: storyFrames(slide) - flight,
+          from: flight == 0 ? from : 0,
+          id: standingId,
+          width: size.width.toInt(),
+          height: size.height.toInt(),
+        );
+        parts[i] = [...before, ...rest];
+        report(storyFrames(slide) - math.max(0, flight - from));
+      }().then((_) => running.remove(job));
+      running.add(job..ignore());
     }
-    if (isCancelled?.call() ?? false) return null;
-    final from = i == 0 ? 0 : videoFade;
-    // Taken now: by the time a flight is over, other slides had their turn.
-    final flownId = flight == 0 ? 0 : id++ & 1;
-    final standingId = id++ & 1;
-    final standing = _sent(now);
-    final after = coming == null ? null : _sent(next);
-    late final Future<void> job;
-    // One that fails stays, for whoever waits next to hear of it.
-    job = () async {
-      final before = flight == 0
-          ? const <VideoSample>[]
-          : await flown(slide, from: from, id: flownId);
-      if (before == null) return;
-      final rest = await _encode(
-        standing,
-        slide,
-        after,
-        coming,
-        frames: storyFrames(slide) - flight,
-        from: flight == 0 ? from : 0,
-        id: standingId,
-        width: size.width.toInt(),
-        height: size.height.toInt(),
-      );
-      parts[i] = [...before, ...rest];
-      report(storyFrames(slide) - math.max(0, flight - from));
-    }().then((_) => running.remove(job));
-    running.add(job..ignore());
+    await Future.wait(running.toList());
+    if (isUnwanted()) return null;
+    return slideVideo(
+      [for (final part in parts) ...part!],
+      width: size.width.toInt(),
+      height: size.height.toInt(),
+    );
+  } finally {
+    // Nothing goes on behind the back of whoever tries it once more.
+    isOver = true;
+    await Future.wait([
+      for (final job in running) job.then((_) {}, onError: (_) {}),
+    ]);
   }
-  await Future.wait(running.toList());
-  if (isCancelled?.call() ?? false) return null;
-  return slideVideo(
-    [for (final part in parts) ...part!],
-    width: size.width.toInt(),
-    height: size.height.toInt(),
-  );
 }
 
 typedef _Drawn = ({ByteData back, int backWidth, ByteData? words});

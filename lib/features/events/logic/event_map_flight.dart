@@ -26,17 +26,23 @@ class EventMapFlight {
       span: whole.span * _farOut,
       reached: -1.0,
     );
+    var last = 0;
     for (final (index, stop) in stops.indexed) {
       final to = (focus: spots[stop], span: near, reached: stop.toDouble());
-      _legs.add(_Leg(from, to, index == 0 ? null : _onWay));
+      _legs.add(
+        index == 0
+            ? _Leg(from, to)
+            : _Leg(from, to, onWay: _onWay, distance: _between(last, stop)),
+      );
       from = to;
+      last = stop;
     }
     _legs.add(
       _Leg(from, (
         focus: whole.focus,
         span: whole.span,
         reached: spots.length - 1.0,
-      ), null),
+      )),
     );
     final rests = _rest * (_legs.length - 1);
     final flown = _legs.map((leg) => leg.seconds).sum;
@@ -76,6 +82,12 @@ class EventMapFlight {
     ];
   }
 
+  /// How far it is from one of [spots] to another by way of those between them,
+  /// which can be a long way round to the same place.
+  double _between(int from, int to) => [
+    for (var i = from; i < to; i++) (spots[i + 1] - spots[i]).distance,
+  ].sum;
+
   /// Where on the way through all [spots] one is who has [reached] so far.
   Offset _onWay(double reached) {
     final before = reached.floor().clamp(0, spots.length - 1);
@@ -100,7 +112,8 @@ class EventMapFlight {
 }
 
 class _Leg {
-  new(this.from, this.to, this.onWay) {
+  new(this.from, this.to, {this.onWay, double? distance})
+    : _distance = distance ?? (to.focus - from.focus).distance {
     final way = _distance;
     final (before, after) = (from.span, to.span);
     if (way < math.min(before, after) * 1e-3) {
@@ -132,7 +145,7 @@ class _Leg {
 
   double? _bend;
   late final double _length;
-  late final double _distance = (to.focus - from.focus).distance;
+  final double _distance;
 
   double get seconds => _length == 0 ? 0 : (_length * 0.8).clamp(0.8, 1.9);
 

@@ -363,7 +363,23 @@ void main() {
       EventSummary(title: title, when: 'Thu', stops: const []),
       shareLabels,
     ).pages;
-    expect(wordsOn(pages.take(1)), contains(title));
+    final words = pages.first.marks
+        .whereType<WordsMark>()
+        .firstWhere((it) => it.words.plainText == title)
+        .words;
+    expect(words.didExceedMaxLines, isFalse);
+    double sizeOf(String title) =>
+        EventSummaryPaper(
+              EventSummary(title: title, when: 'Thu', stops: const []),
+              shareLabels,
+            ).pages.first.marks
+            .whereType<WordsMark>()
+            .first
+            .words
+            .text!
+            .style!
+            .fontSize!;
+    expect(sizeOf(title), lessThan(sizeOf('The launch')));
   });
 
   Glados3(

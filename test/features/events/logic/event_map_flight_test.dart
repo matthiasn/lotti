@@ -98,6 +98,20 @@ void main() {
     expect(reached, [...reached]..sort());
   });
 
+  test('goes there and back, also where it only rests at one end', () {
+    final flight = _over([
+      for (var i = 0; i < 13; i++) Offset(0.498 + (i % 2) * 0.004, 0.5),
+    ]);
+    final frames = _frames(flight);
+    var ways = 0;
+    for (final (index, it) in frames.indexed.skip(1)) {
+      const middle = 0.5;
+      if (frames[index - 1].focus.dx < middle && it.focus.dx >= middle) ways++;
+      expect((it.focus - frames[index - 1].focus).distance, lessThan(0.0008));
+    }
+    expect(ways, greaterThanOrEqualTo(6));
+  });
+
   test('stops at one place are one, and never too close', () {
     const spot = Offset(0.5, 0.5);
     final frames = _frames(_over([spot, spot, spot], closest: 0.008));

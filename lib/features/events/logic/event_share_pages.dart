@@ -112,7 +112,7 @@ class EventSummaryPaper {
       summary.title,
       _ink(_styles.heading.heading2, color),
       width: width,
-      maxLines: 5,
+      maxLines: 8,
     );
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -32,6 +33,25 @@ Future<ui.Image> _draw(EventSummaryPage page, {double scale = 1}) {
   }
 }
 
+EventSummaryPage _map(
+  double span, {
+  EventSlideFlight? flight,
+  double seconds = 2,
+}) => EventSummaryPage(
+  size: _size,
+  ground: const Color(0xFF203040),
+  marks: [
+    MapMark(
+      box: Offset.zero & _size,
+      view: (centre: const Offset(0.5, 0.5), span: span),
+      trail: const [],
+      brightness: Brightness.dark,
+    ),
+  ],
+  seconds: seconds,
+  flight: flight,
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -58,30 +78,15 @@ void main() {
 
   test('a map is flown over, a frame at a time, and then stands', () async {
     final flown = <double>[];
-    EventSummaryPage map(double span, {EventSlideFlight? flight}) =>
-        EventSummaryPage(
-          size: _size,
-          ground: const Color(0xFF203040),
-          marks: [
-            MapMark(
-              box: Offset.zero & _size,
-              view: (centre: const Offset(0.5, 0.5), span: span),
-              trail: const [],
-              brightness: Brightness.dark,
-            ),
-          ],
-          seconds: 2,
-          flight: flight,
-        );
     final slides = [
       _slide(1),
-      map(
+      _map(
         0.1,
         flight: (
           seconds: 1.0,
           at: (time) {
             flown.add(time);
-            return map(0.2 - time / 10);
+            return _map(0.2 - time / 10);
           },
         ),
       ),
@@ -161,6 +166,47 @@ void main() {
       );
     },
   );
+
+  test('a flight ends with the video that failed', () async {
+    const torn = Color(0xFF800000);
+    var flown = 0;
+    final isFlying = Completer<void>();
+    final flight = _map(
+      0.1,
+      seconds: 21,
+      flight: (
+        seconds: 20.0,
+        at: (time) {
+          if (++flown == 5) isFlying.complete();
+          return _map(0.2 - time / 1000);
+        },
+      ),
+    );
+    final seen = <double>[];
+    await expectLater(
+      eventStoryVideo(
+        [
+          flight,
+          _slide(1),
+          const EventSummaryPage(size: _size, ground: torn, marks: []),
+        ],
+        draw: (page) async {
+          if (page.ground != torn) return _draw(page);
+          await isFlying.future;
+          throw StateError('no memory');
+        },
+        onProgress: seen.add,
+      ),
+      throwsStateError,
+    );
+    final (frames, reports) = (flown, seen.length);
+    expect(frames, lessThan(600));
+    // Tried once more, it has nothing of the first time in it.
+    await eventStoryVideo([
+      _map(0.1, flight: (seconds: 1.0, at: (time) => _map(0.2 - time / 10))),
+    ], draw: _draw);
+    expect((flown, seen.length), (frames, reports));
+  });
 
   test('a slide that cannot be drawn is an error, not a gap', () async {
     var drawn = 0;
