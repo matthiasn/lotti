@@ -201,7 +201,12 @@ class _DocumentEditViewState extends ConsumerState<DocumentEditView> {
       _error = null;
     });
     final onLeft = widget.onLeft;
-    final isGone = await _repository.delete(widget.document.id);
+    var isGone = false;
+    try {
+      isGone = await _repository.delete(widget.document.id);
+    } catch (error, stackTrace) {
+      _failed(error, stackTrace);
+    }
     if (!mounted) return;
     if (!isGone) {
       return setState(() {

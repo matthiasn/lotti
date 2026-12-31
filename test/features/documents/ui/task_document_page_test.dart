@@ -1057,7 +1057,7 @@ void main() {
       );
     });
 
-    testWidgets('Decide while the chat is answering waits in its field', (
+    testWidgets('Decide waits while a chat is answering', (
       tester,
     ) async {
       await show(tester, DocumentFlowBench());
@@ -1070,17 +1070,14 @@ void main() {
       unawaited(container.read(provider.notifier).send('chat', text: 'First'));
       await tester.pump();
 
-      await tester.tap(find.text('Decide'));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(bench.calls.last, 'about letter');
-      expect(
-        container.read(provider).local('chat').draft,
-        contains('Who lets the electrician in'),
+      DesignSystemButton decide() => tester.widget(
+        find.widgetWithText(DesignSystemButton, 'Decide'),
       );
+      expect(decide().onPressed, isNull);
+      expect(bench.calls, ['send First']);
       answer.complete(QueryTurnStatus.idle);
       await tester.pumpAndSettle();
+      expect(decide().onPressed, isNotNull);
     });
 
     testWidgets('words that led to nothing are in the field again after '

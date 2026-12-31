@@ -25,6 +25,7 @@ class DocumentLinesView extends StatelessWidget {
     this.picked,
     this.onPick,
     this.onDecide,
+    this.canDecide = true,
     this.changedKey,
     super.key,
   });
@@ -39,6 +40,9 @@ class DocumentLinesView extends StatelessWidget {
 
   /// Null where nobody can be asked.
   final ValueChanged<DocumentLine>? onDecide;
+
+  /// Off for as long as something else is being answered.
+  final bool canDecide;
 
   /// Goes on the first changed line, to bring it into view.
   final Key? changedKey;
@@ -148,7 +152,7 @@ class DocumentLinesView extends StatelessWidget {
                 key: DocumentLinesKeys.decide(index),
                 label: context.messages.documentDecide,
                 variant: DesignSystemButtonVariant.outlined,
-                onPressed: () => onDecide!(line),
+                onPressed: canDecide ? () => onDecide!(line) : null,
               ),
             ),
           ],

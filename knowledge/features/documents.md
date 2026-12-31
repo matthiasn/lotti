@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.6, at: 2026-12-31T19:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T20:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: new-document
@@ -700,7 +700,11 @@ A device on an older build skips both variants as undeserializable.
   - **who it is from**
     ([`TaskDocumentByline`](../../lib/features/documents/ui/widgets/task_document_byline.dart)):
     "Written by Mistral Large 4, edited by you · 2 h ago", led by a cloud where any
-    of the models named runs in one, and by a phone where all of them run here.
+    model that wrote along the shown version's line runs in one, named here or not,
+    and by a phone where all of them are known to run here
+    (`stayedOnThisDevice`). It has neither while that is not known of one. A version
+    keeps its model and not the provider, so where two providers offer the same
+    model and only one of them runs here, that model's place is not known.
 
   **Who a text is from** is `taskDocumentAuthorsProvider`'s: whoever wrote the
   first version, the last model that changed it since, and whether the user did.
@@ -766,7 +770,8 @@ A device on an older build skips both variants as undeserializable.
   Each is drawn on its own, so `drawnLines` gives a numbered item the number it has
   in its list. A tap picks one. A point the text leaves open, written as the callout
   `> [!question]` (`documentSkillOutputFormat` and the planner's instructions ask for it),
-  stands on a tint under *Open question*, with *Decide*, which sends that very point to the chat. Every
+  stands on a tint under *Open question*, with *Decide*, which sends that very point to the chat
+  and is off while a chat is answering. Every
   place that shows the text elsewhere takes the marker out
   (`withoutOpenQuestionMarks`).
 - **What a change did is marked in the text.** `documentChangeShownProvider` names
@@ -783,8 +788,10 @@ A device on an older build skips both variants as undeserializable.
   the picked line, which it quotes, and names the model that answers. It sends
   them to the document's own chat (`QueryChatController.aboutDocument`). The page
   stays while the change is written, with a way to stop it. An answer that changed
-  nothing — a question back, usually — opens the chat it is in. A request that
-  failed or was stopped gives its words back. The bar is not there without an
+  nothing — a question back, usually — opens the chat it is in; the version has to
+  come from this turn (its `changeEffectKey` names the question), not from another
+  device's. A request that failed or was stopped gives its words back to the page's
+  field, also when the page was being edited by then. The bar is not there without an
   agent on the task, with the chat off, or while the chat stands beside the page
   and is the place to ask.
 - **Editing on the page.**

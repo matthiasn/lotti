@@ -199,8 +199,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     _words.text = now.isEmpty ? words : '$words\n$now';
   }
 
-  /// Opens the document's chat, saying [message] there if there is one. While
-  /// something said there is being answered it waits in the chat's field.
+  /// Opens the document's chat, saying [message] there if there is one.
   Future<void> _openChat(
     QueryChatKey chatKey,
     String title, {
@@ -211,17 +210,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     final id = await chat.aboutDocument(widget.documentId, title: title);
     if (id == null || !mounted) return;
     container.read(queryPaneOpenProvider(chatKey.scope).notifier).open = true;
-    if (message == null) return;
-    final local = container
-        .read(queryChatControllerProvider(chatKey))
-        .local(id);
-    if (local.status != QueryTurnStatus.running) {
-      return chat.send(id, text: message);
-    }
-    chat.updateDraft(
-      id,
-      local.draft.isEmpty ? message : '${local.draft}\n$message',
-    );
+    if (message != null) await chat.send(id, text: message);
   }
 
   @override
@@ -334,6 +323,17 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
     // Beside the page the chat is where one asks; over it, nobody sees this.
     final isChatBeside =
         ref.watch(queryPaneOpenProvider(chat)) && isDesktopLayout(context);
+    // A chat takes one thing at a time, and which one is this document's is not
+    // known before it is opened.
+    final isAnswering =
+        chatKey != null &&
+        ref.watch(
+          queryChatControllerProvider(chatKey).select(
+            (session) => session.chats.values.any(
+              (chat) => chat.status == QueryTurnStatus.running,
+            ),
+          ),
+        );
     final shown = ref.watch(documentChangeShownProvider);
     final versions = ref.watch(taskDocumentVersionsProvider(key)).value;
     final change =
@@ -543,6 +543,7 @@ class _TaskDocumentPageState extends ConsumerState<TaskDocumentPage> {
                                     () =>
                                         _picked = line == picked ? null : line,
                                   ),
+                            canDecide: !isAnswering,
                             onDecide: chatKey == null
                                 ? null
                                 : (line) => _openChat(
@@ -697,6 +698,7 @@ class _DocumentBody extends StatelessWidget {
     required this.changedKey,
     required this.onPick,
     required this.onDecide,
+    required this.canDecide,
   });
 
   final TaskDocumentKey documentKey;
@@ -709,6 +711,7 @@ class _DocumentBody extends StatelessWidget {
   final Key changedKey;
   final ValueChanged<DocumentLine>? onPick;
   final ValueChanged<DocumentLine>? onDecide;
+  final bool canDecide;
 
   @override
   Widget build(BuildContext context) {
@@ -773,6 +776,7 @@ class _DocumentBody extends StatelessWidget {
                     changedKey: changedKey,
                     onPick: onPick,
                     onDecide: onDecide,
+                    canDecide: canDecide,
                   ),
               ],
             ),
