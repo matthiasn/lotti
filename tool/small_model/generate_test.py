@@ -46,17 +46,17 @@ class FactsTest(unittest.TestCase):
             self.assertGreater(sum(bool(n[trap]) for n in notes), 50, trap)
         self.assertTrue(all(date.fromisoformat(n["expected"]["dueDate"] or "9999-01-01") >= date.fromisoformat(n["today"]) for n in notes))
 
-    def test_ideas_are_put_off_in_many_ways_that_the_checker_knows(self):
+    def test_steps_are_taken_back_in_many_ways_that_the_checker_knows(self):
         used = Counter()
         for number in range(4000):
             language = LANGUAGES[number % 2]
             note, prompt = make_facts("train", language, 1, number)
-            phrases = [p for p in generate._PUT_OFF[language] if repr(p) in prompt[0]["content"]]
+            phrases = [p for p in generate._TAKEN_BACK[language] if repr(p) in prompt[0]["content"]]
             self.assertEqual(len(phrases), len(note["leaveOut"]))
             used.update((language, p) for p in phrases)
         for language in LANGUAGES:
-            self.assertGreaterEqual(len(generate._PUT_OFF[language]), 10)
-            for phrase in generate._PUT_OFF[language]:
+            self.assertGreaterEqual(len(generate._TAKEN_BACK[language]), 10)
+            for phrase in generate._TAKEN_BACK[language]:
                 self.assertGreater(used[language, phrase], 10, phrase)
                 self.assertRegex(phrase, check._PUT_OFF[language])
 

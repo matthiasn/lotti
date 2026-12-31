@@ -54,7 +54,7 @@ def speak(body):
     rng = random.Random(prompt)
     pick = lambda *options: rng.choice(options)
     parts = []
-    for fact in re.findall(r"^- (The task.*|When.*|How long.*|How pressing.*|An idea.*|The steps.*(?:\n  \d.*)+)", prompt, re.M):
+    for fact in re.findall(r"^- (The task.*|When.*|How long.*|How pressing.*|Later.*|The steps.*(?:\n  \d.*)+)", prompt, re.M):
         head, _, value = fact.partition(": ") if "\n" not in fact else fact.partition("\n")
         quoted = re.findall(r"['\"]([^'\"]*(?:'s [^'\"]*)?)['\"]", value) if value[:1] in "'\"f" else []
         if "\n" in fact:
@@ -66,9 +66,9 @@ def speak(body):
                     parts.append(pick("dann", "danach", "und dann noch") + f" muss ich {step}" if german else pick("then", "after that", "and I need to") + f" {step}")
         elif head.startswith("The task"):
             parts.append(pick("also ich muss", "ähm ich muss mal", "so, ich will") + f" {value}" if german else pick("okay so I need to", "um I have to", "right, I want to") + f" {value}")
-        elif head.startswith("An idea"):
-            idea, _, phrase = value.partition(", with the words ")
-            parts.append(f"{idea}, {phrase[1:-1]}")
+        elif head.startswith("Later"):
+            idea, _, phrase = value.partition(". The sentence, with that step in place of the dots: ")
+            parts.append(phrase[1:-1].replace("…", idea))
         elif len(quoted) == 2:
             parts.append(f"{quoted[0]}, ach nein, {quoted[1]}" if german else f"{quoted[0]}, no wait, {quoted[1]}")
         else:

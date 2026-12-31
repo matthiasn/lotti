@@ -98,6 +98,7 @@ class ProblemsTest(unittest.TestCase):
             ("sample-de-02", "ich muss noch Blumen für Oma bestellen, Tiefe messen wäre auch noch was, aber das, nee, das mache ich, äh, irgendwann später", "Tiefe messen"),
             ("sample-de-02", "ich muss noch Blumen für Oma bestellen, Tiefe messen, ja, das muss warten", "Tiefe messen"),
             ("sample-de-02", "ich muss noch Blumen für Oma bestellen, Tiefe messen, das schiebe ich auf", "Tiefe messen"),
+            ("sample-de-02", "ich muss noch Blumen für Oma bestellen und die Tiefe messen, ach nee, warte, Tiefe messen doch nicht", "Tiefe messen"),
         ):
             with self.subTest(text=text):
                 self.assertEqual(problems(changed(name, transcript=text, leaveOut=[idea] if idea else [])), [])
