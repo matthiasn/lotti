@@ -17,7 +17,7 @@ void main() {
   final borders = utf8.encode('the borders');
 
   PlaceFile wanted(String name, List<int> bytes) =>
-      (name: name, bytes: bytes.length, sha256: '${sha256.convert(bytes)}');
+      (name: name, sha256: '${sha256.convert(bytes)}');
 
   PlaceFiles files() => PlaceFiles(
     client: MockClient((request) async {
@@ -74,9 +74,10 @@ void main() {
     expect((await one.load()).towns, towns);
   });
 
-  test('a file that is cut off on the disk is downloaded again', () async {
+  test('a file that got damaged on the disk is downloaded again', () async {
     await files().load();
-    stored('towns.gz').writeAsBytesSync(Uint8List(3));
+    // As long as before.
+    stored('towns.gz').writeAsBytesSync(Uint8List(towns.length));
     asked.clear();
 
     expect((await files().load()).towns, towns);

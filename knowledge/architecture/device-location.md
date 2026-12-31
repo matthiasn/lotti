@@ -5,7 +5,7 @@ description: How a new entry gets its geolocation — platform routing, the nati
 resource: ../../lib/utils/location.dart
 tags: [location, geolocation, permissions, android, ios, macos, linux, fdroid, privacy]
 status: stable
-generated: { by: claude-code/opus-5, at: 2026-12-31T16:00:00Z }
+generated: { by: claude-code/opus-5, at: 2026-12-31T18:00:00Z }
 stale_after: 2027-01-11
 sources:
   - id: device-location
