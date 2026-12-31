@@ -46,6 +46,13 @@ _PRIORITY = {
            "P2": ("mittlere Priorität", "normale Priorität"),
            "P3": ("niedrige Priorität", "keine Eile", "das ist nicht dringend", "das eilt nicht")},
 }
+# Left to itself, a writing model says "später" nearly every time, and a model trained on that knows no other way.
+_PUT_OFF = {
+    "en": ("I'm putting that off", "that can wait", "not now", "I'll do that later", "some other time", "I'll do that another day",
+           "I'll skip that for now", "I'll leave that out", "that has to wait", "maybe next time", "I'll get to that eventually", "not yet"),
+    "de": ("das schiebe ich auf", "das schiebe ich erst mal auf", "das verschiebe ich", "das mache ich später", "das mache ich ein andermal",
+           "das lasse ich weg", "das lassen wir erst mal", "das kann noch warten", "das muss warten", "jetzt nicht", "irgendwann mal", "das kommt später dran"),
+}
 _STYLES = (
     "calm and brief, with only a few filler words",
     "rambling, circles back to the topic, many filler words",
@@ -171,7 +178,8 @@ def make_facts(split, language, seed, number):
         # From another domain, so that it cannot be mistaken for one of the steps.
         other = rng.choice([d for d in sorted(DOMAINS) if d != domain])
         leave_out = [rng.choice([s[language] for s in _open(DOMAINS[other][1], sealed) if "{" not in s[language]])]
-        brief.append(f"An idea the speaker mentions but explicitly puts off, not part of the task: {leave_out[0]}")
+        phrase = rng.choice(_PUT_OFF[language])
+        brief.append(f"An idea the speaker mentions but puts off, not part of the task: {leave_out[0]}, with the words {phrase!r}")
     head, rest = brief[:1], brief[1:]
     rng.shuffle(rest)
     note = {
@@ -195,7 +203,7 @@ How they talk: {rng.choice(_STYLES)}. They are {rng.choice(_PLACES)}, but do not
 Rules:
 - Everything listed above is said once, in natural spoken {name}. It is listed in shorthand: use the same verb, nouns, names and numbers, but say it as a person would, in real sentences with every article and ending in place.
 - Say the steps in the order listed and do not change your mind about it.
-- Say the quoted phrases about dates, times and urgency with exactly those words.
+- Say every quoted phrase with exactly those words.
 - Add nothing else to do, and no other date, weekday, length of time or word about urgency or importance.
 - If no date, length of time or urgency is listed, do not mention any.
 - Plain running text: no list, no headings, no quotation marks, no explanation. Output only the transcript."""}]

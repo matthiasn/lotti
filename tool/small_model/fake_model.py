@@ -67,7 +67,8 @@ def speak(body):
         elif head.startswith("The task"):
             parts.append(pick("also ich muss", "ähm ich muss mal", "so, ich will") + f" {value}" if german else pick("okay so I need to", "um I have to", "right, I want to") + f" {value}")
         elif head.startswith("An idea"):
-            parts.append(f"irgendwann vielleicht {value}, aber nicht jetzt" if german else f"maybe some day {value}, but not now")
+            idea, _, phrase = value.partition(", with the words ")
+            parts.append(f"{idea}, {phrase[1:-1]}")
         elif len(quoted) == 2:
             parts.append(f"{quoted[0]}, ach nein, {quoted[1]}" if german else f"{quoted[0]}, no wait, {quoted[1]}")
         else:
