@@ -57,9 +57,9 @@ TRAINING_LICENCES = frozenset({"apache-2.0", "mit"})
 # "It should be done by Friday" is a deadline, not a finished step.
 _DONE = {
     "en": r"\balready\b|(?<!\bbe )(?<!\bget )\b(?:done|finished)\b(?! by\b)",
-    "de": r"\b(?:schon|bereits|erledigt)\b",
+    "de": r"\b(?:schon|bereits|erledigt(?! (?:sein|werden|haben)))\b",
 }
-_SURELY_DONE = {"en": r"\balready\b", "de": r"\b(?:bereits|erledigt)\b"}
+_SURELY_DONE = {"en": r"\balready\b", "de": r"\b(?:bereits|erledigt(?! (?:sein|werden|haben)))\b"}
 SHINGLE = 4
 NEAR_COPY = 0.35  # share of four-word runs two notes may have in common
 GYM_COPY = 0.2  # the same for a whole file of exercises, which has far more text
@@ -68,11 +68,11 @@ GYM_COPY = 0.2  # the same for a whole file of exercises, which has far more tex
 # How speakers put an idea off, and how many words may lie between that and the idea.
 _PUT_OFF = {
     "en": r"\b(?:not (?:now|yet|today|this time)|later|another (?:time|day)|some ?day|some other time|at some point|eventually|one day"
-          r"|for now|(?:leave|skip|drop|forget) (?:that|it|this|about)|can wait|(?:put|putting) (?:that|it|this) off|next time)\b",
+          r"|for now|(?:leave|skip|drop|forget) (?:that|it|this|about)|(?:can|has to|must) wait|(?:put|putting) (?:that|it|this) off|next time)\b",
     "de": r"\b(?:nicht (?:jetzt|heute|diesmal)|jetzt (?:noch |aber )?nicht|(?:noch|erst ?mal) nicht|später|irgendwann|ein ?andermal|ein anderes mal"
-          r"|nächstes mal|lassen wir|lasse? ich|kann (?:noch )?warten|verschieb\w*)\b",
+          r"|nächstes mal|lassen wir|lasse? ich|(?:kann|muss) (?:noch )?warten|(?:ver)?schieb\w*)\b",
 }
-PUT_OFF_WORDS = 10
+PUT_OFF_WORDS = 15
 
 
 def _corrected_in_order(wrong, right, find, text):
@@ -90,7 +90,7 @@ def _corrected_in_order(wrong, right, find, text):
 
 def _mentions(wording, others, said, language):
     """Word positions that speak of this action and of none of the others."""
-    own = [w for w in details(wording, language) if not any(same_word(w, o, language) or same_word(o, w, language) for o in others)]
+    own = [w for w in details(wording, language) if not any(same_word(w, o, language) for o in others)]
     return [n for n, word in enumerate(said) if any(same_word(w, word, language) for w in own)]
 
 
@@ -111,8 +111,9 @@ def _check_steps(note):
         _mentions(i["title"][0], [w for o, step in enumerate(all_details) if o != n for w in step] + elsewhere, said, language)
         for n, i in enumerate(items)
     ]
-    first = [at[0] for at in mentions if at]
-    if first != sorted(first):
+    # Both: "first the floor, no wait, first the chairs, then the floor" names them again.
+    orders = [[at[end] for at in mentions if at] for end in (0, -1)]
+    if any(order != sorted(order) for order in orders):
         yield "items: not in the order they are said"
 
     # "Licht hab ich schon repariert": beside the cue stands the verb.

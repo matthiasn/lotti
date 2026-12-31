@@ -124,7 +124,7 @@ def next_weekday(today, index):
 
 _DATES = {
     "en": {
-        "ignore": r"\b(?:last|every|each) (?:{wd})\b|\bnot today\b",
+        "ignore": r"\btoday(?:'s| has) been\b|\btoday was\b|\b(?:last|every|each) (?:{wd})\b|\bnot today\b",
         "vague": r"\bnext (?:{wd}|week|month)\b|\b(?:{wd}) week\b|\bweek on (?:{wd})\b|\bthis week\b"
         r"|\bend of (?:the |this |next )?week\b|\bweekend\b|\b(?:mid|early|late|middle of|beginning of|start of) (?:{mo})\b"
         r"|\b(?:few|couple of|couple) (?:days|weeks|months)\b|\bend of next month\b",
@@ -140,7 +140,7 @@ _DATES = {
         "today": r"\b(?:today|tonight)\b",
     },
     "de": {
-        "ignore": r"\b(?:letzte[nr]?|jede[nr]?) (?:{wd})\b|\bnicht heute\b"
+        "ignore": r"\b(?:letzte[nr]?|jede[nr]?) (?:{wd})\b|\bnicht heute\b|\btag heute\b|\bheute (?:war|lief|läuft)\b|\b(?:war|lief|läuft) heute\b"
         r"|\b(?:guten|am|heute|gestern|jeden|diesen|{wd}) morgen\b(?! (?:abend|mittag|nachmittag))",
         "vague": r"\bnächste[nrs]? (?:{wd}|woche|monats?)\b|\b(?:diese|dieser) woche\b|\b(?:{wd}) in (?:einer|\d+) wochen?\b"
         r"|\b(?:ende der|ende dieser) woche\b|\bwochenende\b|\b(?:mitte|anfang) (?:{mo})\b"
@@ -472,19 +472,18 @@ def negated(wording, transcript, language):
     said, group = words(transcript, language), action_group(wording, language)
     return any(
         _NOT[language].fullmatch(said[before]) and said[before + 1] not in _NOT_ABOUT_IT[language]
-        and "eilt" not in said[max(0, before - 2) : before]  # "das eilt nicht" is the priority
+        and not (said[before] == "nicht" and "eilt" in said[max(0, before - 2) : before])  # that is the priority
         for n, word in enumerate(said) if any(same_verb(verb, word, language) for verb in group)
         for before in range(max(0, n - 3), n)
     )
 
 
 def _quantities(spoken, group, language):
-    """Each number with the words up to the next one, without the verb: what it counts comes first."""
+    """Each number with the words up to the next one: what it counts comes first."""
+    if language == "de" and any(same_verb(verb, spoken[-1], language) for verb in group):
+        spoken = spoken[:-1]  # the verb at the end belongs to every number
     at = [n for n, word in enumerate(spoken) if word[0].isdigit() and not word.endswith("o")]
-    return [
-        (spoken[n], [w for w in _content(spoken[n + 1 : end], language) if not any(same_verb(verb, w, language) for verb in group)])
-        for n, end in zip(at, [*at[1:], None])
-    ]
+    return [(spoken[n], _content(spoken[n + 1 : end], language)) for n, end in zip(at, [*at[1:], None])]
 
 
 def _quantity_moved(wanted, given, group, language):
@@ -562,7 +561,7 @@ _COMMON = {
 
 
 def looks_like(text, language):
-    """A note in the other language shares hardly any everyday words with this one."""
+    """Whether the everyday words speak for no other language; a very short note may have none."""
     spoken = words(text, language)
     counts = {code: sum(w in _COMMON[code] for w in spoken) for code in LANGUAGES}
-    return counts[language] > max(n for code, n in counts.items() if code != language)
+    return counts[language] >= max(n for code, n in counts.items() if code != language)

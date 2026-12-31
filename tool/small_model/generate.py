@@ -51,7 +51,7 @@ _STYLES = (
     "rambling, circles back to the topic, many filler words",
     "in a hurry, clipped half sentences",
     "thinking aloud, long pauses that show as fillers and restarts",
-    "chatty, starts with a sentence about how the day is going",
+    "chatty, starts with a sentence about how things are going, without naming the day",
     "tired, trails off and picks the thread up again",
     "matter-of-fact, almost like dictating, but still spoken",
     "enthusiastic, run-on sentences joined with 'and'",
@@ -193,7 +193,8 @@ What they say:
 How they talk: {rng.choice(_STYLES)}. They are {rng.choice(_PLACES)}, but do not have to mention it. The transcript has {rng.choice(_RECOGNITION)}.
 
 Rules:
-- Everything listed above is said once, in natural spoken {name}. Use the same verb, nouns, names and numbers as listed, but build them into real sentences.
+- Everything listed above is said once, in natural spoken {name}. It is listed in shorthand: use the same verb, nouns, names and numbers, but say it as a person would, in real sentences with every article and ending in place.
+- Say the steps in the order listed and do not change your mind about it.
 - Say the quoted phrases about dates, times and urgency with exactly those words.
 - Add nothing else to do, and no other date, weekday, length of time or word about urgency or importance.
 - If no date, length of time or urgency is listed, do not mention any.

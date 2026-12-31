@@ -159,6 +159,7 @@ class WordingTest(unittest.TestCase):
             (pads, "das eilt nicht und Bremsbeläge kaufen muss ich", "de", False),
             (pads, "das eilt wirklich nicht Bremsbeläge kaufen muss ich", "de", False),
             (pads, "das eilt nicht und Bremsbeläge muss ich nicht kaufen", "de", True),
+            (pads, "es eilt, aber keine Bremsbeläge kaufen", "de", True),
             (phone, "I wanted to cancel the old phone contract, but do not cancel it", "en", True),
             (phone, "it does not work and I need to cancel the old phone contract", "en", False),
             ("Email Nadia", "I must not call and email Nadia", "en", True),
@@ -206,6 +207,10 @@ class WordingTest(unittest.TestCase):
         for said, verdict in (("3 Nägel und 2 Schrauben kaufen", "right"), ("3 Schrauben und 2 Nägel kaufen", "doubtful")):
             with self.subTest(said=said):
                 self.assertEqual(judge_wording(["2 Schrauben und 3 Nägel kaufen"], said, screws, "de"), verdict)
+        copies = "please copy 2 scans and 3 copies"
+        for said, verdict in (("Copy 3 copies and 2 scans", "right"), ("Copy 3 scans and 2 copies", "doubtful")):
+            with self.subTest(said=said):
+                self.assertEqual(judge_wording(["Copy 2 scans and 3 copies"], said, copies, "en"), verdict)
         self.assertEqual(judge_wording(["Order forty sausages"], "Order forty drinks and sausages", note, "en"), "doubtful")
 
     def test_words_from_elsewhere_in_the_note(self):

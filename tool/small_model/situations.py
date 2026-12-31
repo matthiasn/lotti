@@ -37,7 +37,7 @@ Tidy the pantry | Vorratskammer aufräumen
 -
 Buy masking tape | Kreppband kaufen
 Find the manual | Anleitung suchen
-Call {person} about the water connection | {person} wegen Wasseranschluss anrufen
+Call {person} about the water connection | {person} wegen des Wasseranschlusses anrufen
 Measure the height | Höhe messen
 Order a new filter | Neuen Filter bestellen
 Compare prices | Preise vergleichen
@@ -57,7 +57,7 @@ Replace the car battery | Autobatterie austauschen
 Photograph the scratches | Kratzer fotografieren
 Find the service booklet | Serviceheft suchen
 Call the garage | Werkstatt anrufen
-Ask {person} for a quote | {person} nach Kostenvoranschlag fragen
+Ask {person} for a quote | {person} nach einem Kostenvoranschlag fragen
 Buy brake pads | Bremsbeläge kaufen
 Check the oil level | Ölstand prüfen
 Renew the insurance | Versicherung verlängern
@@ -74,7 +74,7 @@ Book the ferry | Fähre buchen
 Plan the ski holiday | Skiurlaub planen
 -
 Renew the passport | Reisepass verlängern
-Ask {person} for the tent | {person} nach Zelt fragen
+Ask {person} for the tent | {person} nach dem Zelt fragen
 Print the tickets | Fahrkarten drucken
 Reserve a table for {person} | Tisch für {person} reservieren
 Buy sun cream | Sonnencreme kaufen
@@ -112,7 +112,7 @@ Apply for the parking permit | Parkausweis beantragen
 Submit the insurance claim | Schadensmeldung einreichen
 -
 Scan the receipts | Belege scannen
-Call {person} about the deadline | {person} wegen Frist anrufen
+Call {person} about the deadline | {person} wegen der Frist anrufen
 Find the contract number | Vertragsnummer suchen
 Print the form | Formular drucken
 Sign the letter | Brief unterschreiben
@@ -130,7 +130,7 @@ Write the job advert | Stellenanzeige schreiben
 Plan the office move | Büroumzug planen
 Update the staff handbook | Mitarbeiterhandbuch aktualisieren
 -
-Ask {person} for the sales figures | {person} nach Verkaufszahlen fragen
+Ask {person} for the sales figures | {person} nach den Verkaufszahlen fragen
 Book a meeting room | Besprechungsraum buchen
 Send {person} the draft | {person} den Entwurf schicken
 Order business cards | Visitenkarten bestellen
@@ -169,14 +169,14 @@ Plan the charity run | Spendenlauf planen
 Prepare the chess evening | Schachabend vorbereiten
 -
 Call the town hall | Rathaus anrufen
-Ask {person} for the hall key | {person} nach Hallenschlüssel fragen
+Ask {person} for the hall key | {person} nach dem Hallenschlüssel fragen
 Print the posters | Plakate drucken
 Order medals | Medaillen bestellen
 Invite the press | Presse einladen
 Collect the donation box from {person} | Spendenbox bei {person} abholen
 Write the programme | Programm schreiben
 Count the chairs | Stühle zählen
-Buy batteries for the microphone | Batterien für Mikrofon kaufen
+Buy batteries for the microphone | Batterien für das Mikrofon kaufen
 # health
 Plan the marathon training | Marathontraining planen
 Book the eye test | Sehtest buchen
@@ -189,7 +189,7 @@ Book the hearing test | Hörtest buchen
 -
 Find the vaccination card | Impfpass suchen
 Call the health insurer | Krankenkasse anrufen
-Ask {person} for a recommendation | {person} nach Empfehlung fragen
+Ask {person} for a recommendation | {person} nach einer Empfehlung fragen
 Collect the prescription | Rezept abholen
 Buy running shoes | Laufschuhe kaufen
 Write a symptom diary | Symptomtagebuch schreiben
@@ -209,7 +209,7 @@ Repair the chicken coop | Hühnerstall reparieren
 Buy straw | Stroh kaufen
 Call the vet | Tierarzt anrufen
 Order food bowls | Futternäpfe bestellen
-Ask {person} for a transport box | {person} nach Transportbox fragen
+Ask {person} for a transport box | {person} nach einer Transportbox fragen
 Buy wire mesh | Maschendraht kaufen
 Check the water temperature | Wassertemperatur prüfen
 Send {person} the feeding times | {person} die Fütterungszeiten schicken
@@ -245,7 +245,7 @@ Sell the sofa | Sofa verkaufen
 Install the curtain rails | Gardinenstangen montieren
 -
 Order moving boxes | Umzugskartons bestellen
-Ask {person} for the van | {person} nach Transporter fragen
+Ask {person} for the van | {person} nach dem Transporter fragen
 Label the boxes | Kisten beschriften
 Call the landlord | Vermieter anrufen
 Buy wall plugs | Dübel kaufen
@@ -266,7 +266,7 @@ Build the bedside table | Nachttisch bauen
 Buy sandpaper | Schleifpapier kaufen
 Cut the boards | Bretter schneiden
 Order wood glue | Holzleim bestellen
-Ask {person} for the saw | {person} nach Säge fragen
+Ask {person} for the saw | {person} nach der Säge fragen
 Draw a sketch | Skizze zeichnen
 Buy small screws | Kleine Schrauben kaufen
 Measure the depth | Tiefe messen
