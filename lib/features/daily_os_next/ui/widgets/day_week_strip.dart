@@ -118,12 +118,14 @@ class _DayWeekStripState extends ConsumerState<DayWeekStrip> {
         ref.watch(firstDayOfWeekIndexProvider).value ??
         MaterialLocalizations.of(context).firstDayOfWeekIndex;
     final scaler = MediaQuery.textScalerOf(context);
-    final lineHeight = tokens.typography.lineHeight;
+    // As text is laid out: a platform's scaler need not be linear.
+    double lineOf(TextStyle style) =>
+        scaler.scale(style.fontSize!) * style.height!;
     // A page view cannot size itself by its pages.
     final height = math.max(
       TapTargets.minimum,
-      scaler.scale(lineHeight.caption) +
-          scaler.scale(lineHeight.subtitle2) +
+      lineOf(tokens.typography.styles.others.caption) +
+          lineOf(tokens.typography.styles.subtitle.subtitle2) +
           tokens.spacing.step1 +
           tokens.spacing.step2 * 2,
     );

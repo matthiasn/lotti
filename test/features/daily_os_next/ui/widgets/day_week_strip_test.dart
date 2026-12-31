@@ -23,7 +23,7 @@ Future<void> _pump(
   ValueChanged<DateTime>? onSelect,
   bool showWeekChevrons = false,
   double width = 390,
-  double textScale = 1,
+  TextScaler scaler = TextScaler.noScaling,
   List<Override> overrides = const [],
 }) async {
   await tester.pumpWidget(
@@ -45,7 +45,7 @@ Future<void> _pump(
       ),
       mediaQueryData: MediaQueryData(
         size: const Size(1400, 900),
-        textScaler: TextScaler.linear(textScale),
+        textScaler: scaler,
       ),
       overrides: overrides,
     ),
@@ -93,6 +93,18 @@ class _HostState extends State<_Host> {
     width: 390,
     child: DayWeekStrip(selected: day, today: _tuesday, onSelect: show),
   );
+}
+
+/// Grows small text more than large, as a phone's own scaler does.
+class _NonlinearTextScaler extends TextScaler {
+  const new();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize <= 16 ? fontSize * 2 : fontSize * 1.5 + 8;
+
+  @override
+  double get textScaleFactor => 2;
 }
 
 void main() {
@@ -173,7 +185,7 @@ void main() {
     testWidgets('gives the initials when the widest name does not fit', (
       tester,
     ) async {
-      await _pump(tester, textScale: 2);
+      await _pump(tester, scaler: const TextScaler.linear(2));
 
       expect(weekdays(tester), ['S', 'M', 'T', 'W', 'T', 'F', 'S']);
       expect(tester.takeException(), isNull);
@@ -229,6 +241,27 @@ void main() {
           .style!;
       expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
     });
+  });
+
+  testWidgets('is as high as its words with a scaler that is not linear', (
+    tester,
+  ) async {
+    const scaler = _NonlinearTextScaler();
+    await _pump(tester, scaler: scaler);
+    final tokens = _tokens(tester);
+    final styles = tokens.typography.styles;
+    double line(TextStyle style) =>
+        scaler.scale(style.fontSize!) * style.height!;
+    expect(
+      tester.getSize(find.byType(DayWeekStrip)).height,
+      greaterThanOrEqualTo(
+        line(styles.others.caption) +
+            line(styles.subtitle.subtitle2) +
+            tokens.spacing.step1 +
+            tokens.spacing.step2 * 2,
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   group('DayWeekStrip today dot', () {

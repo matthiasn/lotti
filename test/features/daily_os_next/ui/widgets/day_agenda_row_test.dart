@@ -379,6 +379,27 @@ void main() {
       );
     });
 
+    testWidgets('how long is never cut on a phone, however large the text', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _item(),
+        start: _ten,
+        size: const Size(320, 640),
+        textScale: 3,
+      );
+      final time = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('10:00 AM · 2h'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(time.size.width, lessThanOrEqualTo(320));
+      expect(time.didExceedMaxLines, isFalse);
+      expect(time.size.height, greaterThan(time.getMaxIntrinsicHeight(1000)));
+    });
+
     testWidgets('a focus with nothing else to say still gets its line', (
       tester,
     ) async {

@@ -192,9 +192,10 @@ class DayRowScaffold extends StatelessWidget {
     final timeText = Text(
       _timeOf(context, time, isNarrow: isNarrow),
       semanticsLabel: isNarrow ? time : null,
-      textAlign: TextAlign.end,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      // Stacked it has the line's width, and wraps rather than lose its end.
+      textAlign: stacked ? TextAlign.start : TextAlign.end,
+      maxLines: stacked ? null : 1,
+      overflow: stacked ? null : TextOverflow.ellipsis,
       style: _timeStyle(tokens).copyWith(color: timeColor),
     );
     final overlineText = switch (timeOverline) {

@@ -37,13 +37,27 @@ class DayGoalsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final goals = ref.watch(dayGoalsProvider(date)).value;
+    final read = ref.watch(dayGoalsProvider(date));
+    final goals = read.value;
     final briefed = watchDayBriefingGoals(context, ref, date);
     // Today waits until it is known who needs the user, so no row shows and
     // then moves.
-    if (goals == null || (briefed != null && !briefed.resolved)) {
+    if ((goals == null && !read.hasError) ||
+        (briefed != null && !briefed.resolved)) {
       return const SizedBox.shrink();
     }
+    final session = briefed == null
+        ? null
+        : Padding(
+            padding: EdgeInsets.only(top: context.designTokens.spacing.step2),
+            child: GoalTodaySessionButton(
+              door: GoalTodayDoor.day,
+              entries: briefed.entries,
+              dueTasks: dayOpenDueCountProvider(date),
+            ),
+          );
+    // Without the list the user can still go through what needs them.
+    if (goals == null) return session ?? const SizedBox.shrink();
     bool needed(DayGoal goal) =>
         briefed != null && briefed.neededIds.contains(goal.agentId);
     final leftOnly = ref.watch(dayAgendaLeftOnlyProvider);
@@ -62,19 +76,12 @@ class DayGoalsSection extends ConsumerWidget {
       ],
       done: goals.achieved.map(row).toList(),
     );
-    if (briefed == null) return group;
+    if (session == null) return group;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         group,
-        Padding(
-          padding: EdgeInsets.only(top: context.designTokens.spacing.step2),
-          child: GoalTodaySessionButton(
-            door: GoalTodayDoor.day,
-            entries: briefed.entries,
-            dueTasks: dayOpenDueCountProvider(date),
-          ),
-        ),
+        session,
       ],
     );
   }

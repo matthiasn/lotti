@@ -185,6 +185,22 @@ void main() {
       expect(start, findsNothing);
     });
 
+    testWidgets('goals that cannot be read still leave going through today', (
+      tester,
+    ) async {
+      await _pump(tester, null, extra: today(resolved: true));
+      for (var i = 0; i < 3; i++) {
+        await tester.pump();
+      }
+      expect(
+        find.byKey(const ValueKey('goal-today-session-open')),
+        findsOneWidget,
+      );
+      expect(find.byType(DaySectionHeader), findsNothing);
+      // The provider's retry.
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
     testWidgets('nothing is listed until it is known who needs the user, so '
         'no row shows first and then moves', (tester) async {
       await _pump(tester, goals, extra: today(resolved: false));

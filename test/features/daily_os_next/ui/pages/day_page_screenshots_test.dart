@@ -2716,16 +2716,26 @@ void main() {
             proposesChanges: false,
             now: day == 'today' ? _now : _now.add(const Duration(days: 2)),
           );
+          final strip = find.byType(DayWeekStrip);
+          final selected = tester.widget<DayWeekStrip>(strip).selected;
+          expect(DateUtils.isSameDay(selected, _now), isTrue);
+          expect(
+            find.byKey(const Key('daily_os_week_strip_today_dot')),
+            day == 'today' ? findsNothing : findsOneWidget,
+          );
           await captureScreenshot(tester, 'day_week_$name');
           if (device != proDevice || day != 'today') return;
           // Halfway to the next week, the finger still down.
-          final swipe = await tester.startGesture(
-            tester.getCenter(find.byType(DayWeekStrip)),
-          );
+          final swipe = await tester.startGesture(tester.getCenter(strip));
           for (var i = 0; i < 10; i++) {
             await swipe.moveBy(const Offset(-20, 0));
             await tester.pump(const Duration(milliseconds: 20));
           }
+          final pager = tester.widget<PageView>(
+            find.descendant(of: strip, matching: find.byType(PageView)),
+          );
+          expect(pager.controller!.page! % 1, inExclusiveRange(0.2, 0.8));
+          expect(tester.widget<DayWeekStrip>(strip).selected, selected);
           await captureScreenshot(tester, 'day_week_${name}_swipe');
           await swipe.cancel();
           await settleFrames(tester);
