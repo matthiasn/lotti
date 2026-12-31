@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
+import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/labels/state/label_editor_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/category_selection_chip.dart';
@@ -16,7 +18,7 @@ import 'package:lotti/widgets/settings/settings_switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Form for creating or editing a label, shown as a page of a sheet whose
-/// title names it.
+/// title names it, with [LabelEditorActionBar] as the page's action bar.
 ///
 /// Backed by [LabelEditorController] (keyed on [args]): name, description, a
 /// [ColorPicker] over [labelColorPresets], an applicable-categories
@@ -31,18 +33,10 @@ import 'package:material_ui/material_ui.dart';
 class LabelEditorSheet extends ConsumerStatefulWidget {
   const new({
     required this.args,
-    required this.onSaved,
-    required this.onCancel,
     super.key,
   });
 
   final LabelEditorArgs args;
-
-  /// Takes the saved label and closes the form.
-  final ValueChanged<LabelDefinition> onSaved;
-
-  /// Closes the form without saving.
-  final VoidCallback onCancel;
 
   @override
   ConsumerState<LabelEditorSheet> createState() => _LabelEditorSheetState();
@@ -86,8 +80,6 @@ class _LabelEditorSheetState extends ConsumerState<LabelEditorSheet> {
     );
 
     final controller = ref.read(controllerProvider.notifier);
-
-    final saveEnabled = !state.isSaving && state.name.trim().isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -242,47 +234,82 @@ class _LabelEditorSheetState extends ConsumerState<LabelEditorSheet> {
           value: state.isPrivate,
           onChanged: (value) => controller.setPrivate(isPrivateValue: value),
         ),
-        if (state.errorMessage != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            state.errorMessage!,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.error,
+        // Clears the glass action bar lying over the page's end.
+        SizedBox(
+          height: DesignSystemGlassActionFooter.reservedHeightFor(context),
+        ),
+      ],
+    );
+  }
+}
+
+/// The form's Cancel and Create buttons, for the page's sticky action bar.
+/// Why a save failed is said right above them, where the user is looking.
+class LabelEditorActionBar extends ConsumerWidget {
+  const new({
+    required this.args,
+    required this.onSaved,
+    required this.onCancel,
+    super.key,
+  });
+
+  /// The [LabelEditorSheet.args] of the form above.
+  final LabelEditorArgs args;
+
+  /// Takes the saved label and closes the form.
+  final ValueChanged<LabelDefinition> onSaved;
+
+  /// Closes the form without saving.
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designTokens;
+    final provider = labelEditorControllerProvider(args);
+    final state = ref.watch(provider);
+    final error = state.errorMessage;
+    final canSave = !state.isSaving && state.name.trim().isNotEmpty;
+
+    return DesignSystemGlassActionFooter(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (error != null)
+            Padding(
+              padding: EdgeInsets.only(bottom: tokens.spacing.step3),
+              child: Text(
+                error,
+                style: tokens.typography.styles.body.bodyMedium.copyWith(
+                  color: tokens.colors.alert.error.ink,
+                ),
+              ),
+            ),
+          DesignSystemModalActionBar(
+            secondary: [
+              DesignSystemButton(
+                label: context.messages.cancelButton,
+                variant: DesignSystemButtonVariant.secondary,
+                size: DesignSystemButtonSize.large,
+                onPressed: state.isSaving ? null : onCancel,
+              ),
+            ],
+            primary: DesignSystemButton(
+              label: args.label == null
+                  ? context.messages.createButton
+                  : context.messages.saveButton,
+              size: DesignSystemButtonSize.large,
+              fullWidth: true,
+              // Disabled while saving in lieu of an in-button spinner.
+              onPressed: canSave
+                  ? () async {
+                      final result = await ref.read(provider.notifier).save();
+                      if (context.mounted && result != null) onSaved(result);
+                    }
+                  : null,
             ),
           ),
         ],
-        const SizedBox(height: 24),
-        Row(
-          children: [
-            Expanded(
-              child: DesignSystemButton(
-                label: context.messages.cancelButton,
-                variant: DesignSystemButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: state.isSaving ? null : widget.onCancel,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              // Disabled while saving in lieu of an in-button spinner
-              // (DesignSystemButton has no loading affordance yet).
-              child: DesignSystemButton(
-                label: widget.args.label == null
-                    ? context.messages.createButton
-                    : context.messages.saveButton,
-                fullWidth: true,
-                onPressed: (saveEnabled && !state.isSaving)
-                    ? () async {
-                        final result = await controller.save();
-                        if (!mounted || result == null) return;
-                        widget.onSaved(result);
-                      }
-                    : null,
-              ),
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 }

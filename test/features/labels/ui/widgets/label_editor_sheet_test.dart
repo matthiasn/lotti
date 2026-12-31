@@ -96,13 +96,19 @@ void main() {
     VoidCallback? onCancel,
     bool recordController = false,
   }) async {
+    final args = LabelEditorArgs(label: label, initialName: initialName);
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         SingleChildScrollView(
-          child: LabelEditorSheet(
-            args: LabelEditorArgs(label: label, initialName: initialName),
-            onSaved: onSaved ?? (_) {},
-            onCancel: onCancel ?? () {},
+          child: Column(
+            children: [
+              LabelEditorSheet(args: args),
+              LabelEditorActionBar(
+                args: args,
+                onSaved: onSaved ?? (_) {},
+                onCancel: onCancel ?? () {},
+              ),
+            ],
           ),
         ),
         overrides: withServiceOverrides(

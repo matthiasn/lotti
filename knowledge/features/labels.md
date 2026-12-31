@@ -166,7 +166,9 @@ Two runtime rules matter:
   out of scope**, so the user can still remove them. Without this rule, category
   scoping would create stranded labels the UI can hide but not undo.
 - **Inline quick-create is allowed from the selector**, and a newly created label
-  is immediately selected.
+  is immediately selected. The form (`LabelEditorSheet`) is the selector's next page and
+  its categories the page after that, so `LabelSelectionModalUtils` keeps the form's
+  `labelEditorControllerProvider` alive while either page is in front.
 
 `LabelChip` is intentionally modest: neutral chrome, a coloured dot, and a
 tooltip preferring the description over the bare name. The task-specific

@@ -86,10 +86,15 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: LabelEditorSheet(
-                args: args,
-                onSaved: (_) {},
-                onCancel: () {},
+              child: Column(
+                children: [
+                  const LabelEditorSheet(args: args),
+                  LabelEditorActionBar(
+                    args: args,
+                    onSaved: (_) {},
+                    onCancel: () {},
+                  ),
+                ],
               ),
             ),
           ),

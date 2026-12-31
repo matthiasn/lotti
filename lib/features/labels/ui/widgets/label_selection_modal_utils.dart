@@ -123,7 +123,8 @@ class _LabelPickerBody extends ConsumerWidget {
         final result = await SheetPages.push<LabelDefinition?>(
           context: context,
           title: context.messages.settingsLabelsCreateTitle,
-          builder: (_, done) => LabelEditorSheet(
+          builder: (_, _) => LabelEditorSheet(args: args),
+          stickyActionBarBuilder: (_, done) => LabelEditorActionBar(
             args: args,
             onSaved: done,
             onCancel: () => done(null),

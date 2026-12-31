@@ -192,7 +192,7 @@ void main() {
 
     // The editor saves and returns the new definition.
     tester
-        .widget<LabelEditorSheet>(find.byType(LabelEditorSheet))
+        .widget<LabelEditorActionBar>(find.byType(LabelEditorActionBar))
         .onSaved(testLabelDefinition1.copyWith(id: 'lc', name: 'Gamma'));
     await tester.pumpAndSettle();
     expect(find.byType(LabelEditorSheet), findsNothing);
