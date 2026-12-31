@@ -8,10 +8,14 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
+import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
+
+final Finder _sheets = find.byWidgetPredicate((w) => w is WoltModalSheet);
 
 /// Drives [LabelSelectionModalUtils.openLabelSelector] end-to-end so the modal's
 /// Apply footer (commit success and failure) and the create-from-search
@@ -145,18 +149,22 @@ void main() {
 
     await tester.tap(createRow);
     await tester.pumpAndSettle();
+    // It is the sheet's next page, not a sheet on top.
     expect(find.byType(LabelEditorSheet), findsOneWidget);
+    expect(_sheets, findsOneWidget);
+    expect(find.text('Create label'), findsOneWidget);
 
     // The editor seeds its name from the trimmed query.
     expect(
       tester
           .widget<LabelEditorSheet>(find.byType(LabelEditorSheet))
+          .args
           .initialName,
       'Gamma',
     );
 
-    // Dismiss the editor (returns no label); create-from-search resolves.
-    Navigator.of(tester.element(find.byType(LabelEditorSheet))).pop();
+    // Back from the editor (returns no label); create-from-search resolves.
+    await tester.tap(findMaterialTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(LabelEditorSheet), findsNothing);
 
@@ -183,9 +191,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // The editor saves and returns the new definition.
-    Navigator.of(
-      tester.element(find.byType(LabelEditorSheet)),
-    ).pop(testLabelDefinition1.copyWith(id: 'lc', name: 'Gamma'));
+    tester
+        .widget<LabelEditorSheet>(find.byType(LabelEditorSheet))
+        .onSaved(testLabelDefinition1.copyWith(id: 'lc', name: 'Gamma'));
     await tester.pumpAndSettle();
     expect(find.byType(LabelEditorSheet), findsNothing);
 
@@ -198,6 +206,40 @@ void main() {
         removed: <String>{},
       ),
     ).called(1);
+  });
+
+  testWidgets('what the user typed for a new label is still there after its '
+      'categories were picked on the next page', (tester) async {
+    setTestSurfaceSize(tester, const Size(800, 1600));
+    when(() => cache.sortedCategories).thenReturn([categoryMindfulness]);
+    when(
+      () => cache.getCategoryById(categoryMindfulness.id),
+    ).thenReturn(categoryMindfulness);
+    await openSelector(tester, updateResult: true);
+    await tester.enterText(find.byType(TextField), 'Gamma');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('label-picker-create')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Gamma rays');
+    await tester.enterText(find.byType(TextField).at(1), 'From space');
+    await tester.ensureVisible(find.text('Add category'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add category'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LabelEditorSheet), findsNothing);
+    expect(_sheets, findsOneWidget);
+
+    await tester.tap(
+      find.byKey(ValueKey('category-picker-row-${categoryMindfulness.id}')),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('category-picker-apply')));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'Gamma rays'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'From space'), findsOneWidget);
+    expect(find.text(categoryMindfulness.name), findsOneWidget);
   });
 
   // The edit is the difference to what the picker opened with: a label it

@@ -10,22 +10,22 @@ import 'package:material_ui/material_ui.dart';
 /// Renders all statuses as a vertical list of tappable rows — icon, label,
 /// and a trailing checkmark on the currently-selected row.  The design
 /// adapts to small screens (bottom sheet) and large screens (centred dialog)
-/// via `ModalUtils.showSinglePageModal` / `ModalUtils.modalTypeBuilder` at
-/// the call site.
+/// via `SheetPages.push` at the call site.
 ///
-/// Tapping a row calls [Navigator.pop] with the selected status string so the
-/// caller can handle the state update.
+/// Tapping a row hands its status string to [onSelected].
 ///
 /// The [labelResolver] parameter can be injected in tests to avoid a
 /// full-localisation context.
 class TaskStatusModalContent extends StatelessWidget {
   const new({
     required this.task,
+    required this.onSelected,
     this.labelResolver,
     super.key,
   });
 
   final Task task;
+  final ValueChanged<String> onSelected;
 
   /// Resolves the display label for a status string.
   /// Falls back to [taskLabelFromStatusString] when not provided.
@@ -59,7 +59,7 @@ class TaskStatusModalContent extends StatelessWidget {
             color: statusColor,
             size: tokens.spacing.step6,
           ),
-          onTap: () => Navigator.pop(context, status),
+          onTap: () => onSelected(status),
         );
       }).toList(),
     );

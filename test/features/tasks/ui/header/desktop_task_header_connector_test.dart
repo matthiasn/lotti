@@ -818,7 +818,7 @@ void main() {
     }
 
     testWidgets(
-      'category picked through the fly-out closes its modal without popping '
+      'category picked through the fly-out returns to it without popping '
       'the outer route',
       (tester) async {
         // Reproduces the bottom-nav topology: the connector lives in a
@@ -856,22 +856,20 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         await tester.tap(find.text('Details'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
 
         await tester.tap(find.text('Category'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
 
         await tester.tap(find.text('Focus'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
 
         // The selection persisted through the shared picker...
         expect(tracker.updateCategoryIdCalls, equals(['cat-pick']));
-        // ...the category modal closed, and the outer nested route was NOT
-        // popped — the connector is still mounted.
+        // ...the details are back in front, and the outer nested route was
+        // NOT popped — the connector is still mounted.
         expect(find.byType(CategoryPickerSheet), findsNothing);
+        expect(find.byType(TaskMetaSection), findsOneWidget);
         expect(find.byType(DesktopTaskHeaderConnector), findsOneWidget);
       },
     );

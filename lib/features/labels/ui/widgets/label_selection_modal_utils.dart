@@ -4,6 +4,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
+import 'package:lotti/features/labels/state/label_editor_controller.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/labels/ui/label_ui_utils.dart';
 import 'package:lotti/features/labels/ui/widgets/label_editor_sheet.dart';
@@ -11,7 +12,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/utils/color.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,33 +30,33 @@ abstract final class LabelSelectionModalUtils {
   /// The picker offers category-scoped (plus already-assigned) labels and an
   /// inline "create label" affordance. Selections are staged in a local
   /// [ValueNotifier] and only committed via [LabelsRepository.updateLabels] when
-  /// the apply footer is tapped; the staged set is always disposed.
+  /// the apply footer is tapped. Opened from a page of a [SheetPages] sheet
+  /// the picker is that sheet's next page, as creating a label is the picker's.
   static Future<void> openLabelSelector({
     required BuildContext context,
     required String entryId,
     required List<String> initialLabelIds,
     String? categoryId,
-  }) async {
+  }) {
+    // Not disposed: the page is still on screen, sliding out, when the picker
+    // closes, and rebuilds its listeners as it goes.
     final staged = ValueNotifier<Set<String>>({...initialLabelIds});
-    try {
-      await ModalUtils.showSinglePageModal<void>(
-        context: context,
-        title: context.messages.settingsLabelsTitle,
-        padding: EdgeInsets.zero,
-        stickyActionBarBuilder: (_) => _LabelApplyFooter(
-          staged: staged,
-          shown: initialLabelIds.toSet(),
-          entryId: entryId,
-        ),
-        builder: (_) => _LabelPickerBody(
-          initialLabelIds: initialLabelIds,
-          categoryId: categoryId,
-          staged: staged,
-        ),
-      );
-    } finally {
-      staged.dispose();
-    }
+    return SheetPages.push<void>(
+      context: context,
+      title: context.messages.settingsLabelsTitle,
+      padding: EdgeInsets.zero,
+      stickyActionBarBuilder: (_, done) => _LabelApplyFooter(
+        staged: staged,
+        shown: initialLabelIds.toSet(),
+        entryId: entryId,
+        onApplied: () => done(null),
+      ),
+      builder: (_, _) => _LabelPickerBody(
+        initialLabelIds: initialLabelIds,
+        categoryId: categoryId,
+        staged: staged,
+      ),
+    );
   }
 }
 
@@ -110,14 +111,28 @@ class _LabelPickerBody extends ConsumerWidget {
 
     Future<String?> createFromQuery(String query) async {
       final trimmed = query.trim();
-      final result = await ModalUtils.showBottomSheet<LabelDefinition>(
-        context: context,
-        isScrollControlled: true,
-        useRootNavigator: true,
-        builder: (_) =>
-            LabelEditorSheet(initialName: trimmed.isEmpty ? null : trimmed),
+      final args = LabelEditorArgs(
+        initialName: trimmed.isEmpty ? null : trimmed,
       );
-      return result?.id;
+      // Holds what the user typed while the form's category picker covers it.
+      final draft = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).listen(labelEditorControllerProvider(args), (_, _) {});
+      try {
+        final result = await SheetPages.push<LabelDefinition?>(
+          context: context,
+          title: context.messages.settingsLabelsCreateTitle,
+          builder: (_, done) => LabelEditorSheet(
+            args: args,
+            onSaved: done,
+            onCancel: () => done(null),
+          ),
+        );
+        return result?.id;
+      } finally {
+        draft.close();
+      }
     }
 
     return EntityPickerSheet(
@@ -155,6 +170,7 @@ class _LabelApplyFooter extends ConsumerWidget {
     required this.staged,
     required this.shown,
     required this.entryId,
+    required this.onApplied,
   });
 
   final ValueNotifier<Set<String>> staged;
@@ -164,6 +180,9 @@ class _LabelApplyFooter extends ConsumerWidget {
   final Set<String> shown;
   final String entryId;
 
+  /// Closes the picker once the edit is stored.
+  final VoidCallback onApplied;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return buildPickerApplyFooter(
@@ -171,7 +190,6 @@ class _LabelApplyFooter extends ConsumerWidget {
       label: context.messages.tasksLabelsSheetApply,
       buttonKey: const ValueKey('label-picker-apply'),
       onTap: () async {
-        final navigator = Navigator.of(context);
         final messages = context.messages;
         final repository = ref.read(labelsRepositoryProvider);
         // Only the user's edit: a label another writer put on while the
@@ -185,7 +203,7 @@ class _LabelApplyFooter extends ConsumerWidget {
           return;
         }
         if (ok ?? false) {
-          navigator.pop();
+          onApplied();
         } else {
           context.showToast(
             tone: DesignSystemToastTone.error,

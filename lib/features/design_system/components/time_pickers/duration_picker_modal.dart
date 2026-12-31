@@ -3,7 +3,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_mo
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Builds the one-tap row above the wheel for [current], with [onQuickPick]
@@ -20,7 +20,8 @@ typedef DurationQuickPicksBuilder = Widget Function(
 ///
 /// One shape for a task's estimate and a check-in's length: the host names
 /// the modal, reads the wheel's draft back for accessibility through
-/// [semanticsLabelOf], and supplies the chips.
+/// [semanticsLabelOf], and supplies the chips. Opened from a page of a
+/// [SheetPages] sheet it is that sheet's next page.
 Future<void> showDurationPicker({
   required BuildContext context,
   required String title,
@@ -31,19 +32,14 @@ Future<void> showDurationPicker({
 }) async {
   final tokens = context.designTokens;
   var selectedDuration = initialDuration;
-  await ModalUtils.showSinglePageModal<void>(
+  final picked = await SheetPages.push<Duration>(
     context: context,
-    builder: (modalContext) => _DurationPickerBody(
+    builder: (_, done) => _DurationPickerBody(
       initialDuration: initialDuration,
       quickPicks: quickPicks,
       semanticsLabelOf: semanticsLabelOf,
       onDurationChanged: (duration) => selectedDuration = duration,
-      onQuickPick: (duration) async {
-        // Pop first, then write — the same order Clear uses below, so the
-        // modal never sits open over an awaited save.
-        Navigator.of(modalContext).pop();
-        if (duration != initialDuration) await onDurationChanged(duration);
-      },
+      onQuickPick: done,
     ),
     title: title,
     padding: EdgeInsets.fromLTRB(
@@ -52,22 +48,17 @@ Future<void> showDurationPicker({
       tokens.spacing.step5,
       tokens.spacing.step11 + tokens.spacing.step6,
     ),
-    stickyActionBarBuilder: (modalContext) => _DurationPickerActionBar(
+    stickyActionBarBuilder: (_, done) => _DurationPickerActionBar(
       title: title,
       onClear: initialDuration == Duration.zero
           ? null
-          : () async {
-              Navigator.of(modalContext).pop();
-              await onDurationChanged(Duration.zero);
-            },
-      onDone: () async {
-        Navigator.of(modalContext).pop();
-        if (selectedDuration != initialDuration) {
-          await onDurationChanged(selectedDuration);
-        }
-      },
+          : () => done(Duration.zero),
+      onDone: () => done(selectedDuration),
     ),
   );
+  if (picked != null && picked != initialDuration) {
+    await onDurationChanged(picked);
+  }
 }
 
 /// The quick picks over the wheel. The wheel is deliberately unframed: it is

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/widgets/modal/sheet_pages.dart';
@@ -173,6 +175,109 @@ void main() {
       await tester.tap(find.text('Teal'));
       await tester.pumpAndSettle();
       expect(answers, ['Teal']);
+    });
+
+    /// Opens a form sheet whose field pushes [page], with an action bar.
+    Future<void> openWithBar(
+      WidgetTester tester, {
+      required SheetPageBuilder<String> page,
+      required SheetPageBuilder<String> bar,
+      List<String?>? answers,
+    }) async {
+      final context = await _host(tester);
+      unawaited(
+        SheetPages.show<void>(
+          context: context,
+          title: 'Form',
+          stickyActionBarBuilder: (_, _) => const Text('form bar'),
+          builder: (pageContext, _) => TextButton(
+            onPressed: () async {
+              final answer = await SheetPages.push<String>(
+                context: pageContext,
+                title: 'Colour',
+                stickyActionBarBuilder: bar,
+                builder: page,
+              );
+              answers?.add(answer);
+            },
+            child: const Text('field'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('field'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('each page has its own action bar, which can answer', (
+      tester,
+    ) async {
+      final answers = <String?>[];
+      await openWithBar(
+        tester,
+        answers: answers,
+        page: (_, _) => const Text('wheel'),
+        bar: (_, done) => _choices(done, ['Apply']),
+      );
+      expect(find.text('form bar'), findsNothing);
+
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(answers, ['Apply']);
+      expect(find.text('Apply'), findsNothing);
+      expect(find.text('form bar'), findsOneWidget);
+    });
+
+    testWidgets('an answer that arrives after the user went back moves '
+        'nothing', (tester) async {
+      final answers = <String?>[];
+      late ValueChanged<String> answer;
+      await openWithBar(
+        tester,
+        answers: answers,
+        page: (_, done) {
+          answer = done;
+          return const Text('saving');
+        },
+        bar: (_, _) => const SizedBox.shrink(),
+      );
+      await tester.tap(findMaterialTooltip('Back'));
+      await tester.pumpAndSettle();
+      final stale = answer;
+      await tester.tap(find.text('field'));
+      await tester.pumpAndSettle();
+
+      stale('too late');
+      await tester.pumpAndSettle();
+      // The page opened since is still in front and unanswered.
+      expect(find.text('saving'), findsOneWidget);
+      expect(answers, [null]);
+    });
+
+    testWidgets('an answer given as the sheet closes leaves its page in '
+        'front', (tester) async {
+      final answers = <String?>[];
+      await openWithBar(
+        tester,
+        answers: answers,
+        page: (context, done) => TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+            done('Teal');
+          },
+          child: const Text('Teal'),
+        ),
+        bar: (_, _) => const SizedBox.shrink(),
+      );
+      await tester.tap(find.text('Teal'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Teal'), findsOneWidget);
+      expect(find.text('field'), findsNothing);
+
+      await tester.pumpAndSettle();
+      expect(answers, ['Teal']);
+      expect(_sheets, findsNothing);
     });
 
     testWidgets('closing the sheet on a later page answers null and runs '

@@ -10,7 +10,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/themes/colors.dart';
 import 'package:lotti/utils/entry_tools.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,7 +72,9 @@ typedef CategoryMultiResult = ({
 ///
 /// Tapping a category applies it and closes immediately; the returned future
 /// resolves to [CategoryPicked]. The "none" row resolves to [CategoryCleared];
-/// dismissing resolves to `null`.
+/// dismissing resolves to `null`. Opened from a page of a [SheetPages] sheet
+/// the picker is that sheet's next page, as creating a category is the
+/// picker's.
 Future<CategorySingleResult?> showCategoryPicker({
   required BuildContext context,
   required String title,
@@ -81,12 +83,13 @@ Future<CategorySingleResult?> showCategoryPicker({
   bool allowCreate = true,
   bool allowClear = true,
 }) {
-  return ModalUtils.showSinglePageModal<CategorySingleResult>(
+  return SheetPages.push<CategorySingleResult>(
     context: context,
     title: title,
     padding: EdgeInsets.zero,
-    builder: (modalContext) => CategoryPickerSheet(
+    builder: (_, done) => CategoryPickerSheet(
       mode: CategoryPickerMode.single,
+      onPicked: done,
       options: options ?? getIt<EntitiesCacheService>().sortedCategories,
       currentCategoryId: currentCategoryId,
       allowCreate: allowCreate,
@@ -116,38 +119,34 @@ Future<CategoryMultiResult?> showCategoryMultiPicker({
 }) async {
   final resolvedOptions =
       options ?? getIt<EntitiesCacheService>().sortedCategories;
+  // Not disposed: the page is still on screen, sliding out, when the answer
+  // arrives, and rebuilds its listeners as it goes.
   final staged = ValueNotifier<Set<String>>({...initialSelectedIds});
-  try {
-    final raw = await ModalUtils.showSinglePageModal<Set<String>>(
-      context: context,
-      title: title,
-      padding: EdgeInsets.zero,
-      stickyActionBarBuilder: (footerContext) => buildPickerApplyFooter(
-        context: footerContext,
-        label: applyLabel ?? footerContext.messages.tasksLabelsSheetApply,
-        onTap: () => Navigator.of(footerContext).pop(staged.value),
-        buttonKey: const ValueKey('category-picker-apply'),
-      ),
-      builder: (modalContext) => CategoryPickerSheet(
-        mode: CategoryPickerMode.multi,
-        options: resolvedOptions,
-        stagedNotifier: staged,
-        showUnassignedRow: showUnassignedRow,
-        allowCreate: allowCreate,
-      ),
-    );
-    if (raw == null) {
-      return null;
-    }
-    return resolveCategoryMultiResult(
-      raw: raw,
-      initialSelectedIds: initialSelectedIds,
-      liveIds: resolvedOptions.map((c) => c.id).toSet(),
-      intersectWithLiveIds: intersectWithLiveIds,
-    );
-  } finally {
-    staged.dispose();
-  }
+  final raw = await SheetPages.push<Set<String>>(
+    context: context,
+    title: title,
+    padding: EdgeInsets.zero,
+    stickyActionBarBuilder: (footerContext, done) => buildPickerApplyFooter(
+      context: footerContext,
+      label: applyLabel ?? footerContext.messages.tasksLabelsSheetApply,
+      onTap: () => done(staged.value),
+      buttonKey: const ValueKey('category-picker-apply'),
+    ),
+    builder: (_, _) => CategoryPickerSheet(
+      mode: CategoryPickerMode.multi,
+      options: resolvedOptions,
+      stagedNotifier: staged,
+      showUnassignedRow: showUnassignedRow,
+      allowCreate: allowCreate,
+    ),
+  );
+  if (raw == null) return null;
+  return resolveCategoryMultiResult(
+    raw: raw,
+    initialSelectedIds: initialSelectedIds,
+    liveIds: resolvedOptions.map((c) => c.id).toSet(),
+    intersectWithLiveIds: intersectWithLiveIds,
+  );
 }
 
 /// Maps the raw staged set returned by the sheet into a [CategoryMultiResult].
@@ -196,6 +195,7 @@ class CategoryPickerSheet extends ConsumerStatefulWidget {
     required this.mode,
     required this.options,
     this.currentCategoryId,
+    this.onPicked,
     this.stagedNotifier,
     this.showUnassignedRow = false,
     this.allowCreate = true,
@@ -205,6 +205,10 @@ class CategoryPickerSheet extends ConsumerStatefulWidget {
   }) : assert(
          mode == CategoryPickerMode.single || stagedNotifier != null,
          'Multi mode requires a stagedNotifier.',
+       ),
+       assert(
+         mode == CategoryPickerMode.multi || onPicked != null,
+         'Single mode requires onPicked.',
        );
 
   final CategoryPickerMode mode;
@@ -214,6 +218,9 @@ class CategoryPickerSheet extends ConsumerStatefulWidget {
 
   /// Single mode: the currently assigned category id (pinned + clearable).
   final String? currentCategoryId;
+
+  /// Single mode: takes the pick, a category or the "none" row.
+  final ValueChanged<CategorySingleResult>? onPicked;
 
   /// Multi mode: externally-owned staged selection. Toggling a row mutates it.
   final ValueNotifier<Set<String>>? stagedNotifier;
@@ -352,25 +359,25 @@ class _CategoryPickerSheetState extends ConsumerState<CategoryPickerSheet> {
 
   void _onPick(String id) {
     if (id == _kCategoryPickerClearSentinel) {
-      Navigator.of(context).pop(const CategoryCleared());
+      widget.onPicked!(const CategoryCleared());
       return;
     }
     final category = _lastCreated?.id == id
         ? _lastCreated
         : widget.options.where((c) => c.id == id).firstOrNull;
     if (category != null) {
-      Navigator.of(context).pop(CategoryPicked(category));
+      widget.onPicked!(CategoryPicked(category));
     }
   }
 
   Future<String?> _createFromQuery(String query) async {
-    CategoryDefinition? created;
-    await ModalUtils.showSinglePageModal<void>(
+    final created = await SheetPages.push<CategoryDefinition?>(
       context: context,
       title: context.messages.createCategoryTitle,
-      builder: (_) => CategoryCreateModal(
+      builder: (_, done) => CategoryCreateModal(
         initialName: query,
-        onCategoryCreated: (category) => created = category,
+        onCategoryCreated: done,
+        onCancel: () => done(null),
       ),
     );
     _lastCreated = created;

@@ -14,6 +14,7 @@ import 'package:lotti/features/agents/ui/agent_maintenance_section.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/ai_consumption/ui/widgets/ai_cost_indicator.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/tasks/ui/header/task_meta_flyout.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_ai_cost_indicator.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -371,5 +372,32 @@ void main() {
     await tapCost(tester);
 
     expectInternalsOpened(tester);
+  });
+
+  testWidgets('in the details sheet, the internals take the place of the '
+      'sheet', (tester) async {
+    await tester.pumpWidget(
+      pump(
+        callCount: 4,
+        taskAgent: agent,
+        indicator: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => TaskMetaFlyout.show(context, taskId: taskId),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(AiCostIndicator));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expectInternalsOpened(tester);
+    expect(find.text('Task details'), findsNothing);
   });
 }

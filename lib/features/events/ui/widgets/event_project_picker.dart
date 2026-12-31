@@ -27,6 +27,7 @@ Future<void> showEventProjectPicker({
         projectsAsync: ref.watch(eventProjectChoicesProvider(categoryId)),
         currentProjectId: currentProjectId,
         updateFailedText: context.messages.eventsProjectSaveFailed,
+        onPicked: () => Navigator.of(context).pop(),
         onProjectSelected: (project) => ref
             .read(eventProjectRepositoryProvider)
             .setProjectOf(eventId, project?.meta.id),

@@ -71,7 +71,7 @@ void main() {
   /// observable as [page] leaving the tree.
   Future<void> pumpPushed(
     WidgetTester tester,
-    Widget page, {
+    Widget Function(VoidCallback close) page, {
     List<Override> overrides = const [],
   }) async {
     await tester.pumpWidget(
@@ -82,7 +82,9 @@ void main() {
               child: TextButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(body: page),
+                    builder: (routeContext) => Scaffold(
+                      body: page(() => Navigator.of(routeContext).pop()),
+                    ),
                   ),
                 ),
                 child: const Text('open'),
@@ -139,6 +141,7 @@ void main() {
       makeTestableWidgetNoScroll(
         Scaffold(
           body: ProjectSelectionModalContent(
+            onPicked: () {},
             categoryId: categoryId,
             taskIsPrivate: taskIsPrivate,
             onProjectSelected: onProjectSelected ?? (_) async => true,
@@ -167,6 +170,7 @@ void main() {
       makeTestableWidgetNoScroll(
         Scaffold(
           body: ProjectSelectionModalBody(
+            onPicked: () {},
             projectsAsync: projectsAsync,
             onProjectSelected: onProjectSelected ?? (_) async => true,
             currentProjectId: currentProjectId,
@@ -189,9 +193,10 @@ void main() {
     Future<void> Function(ProjectEntry project)? onLinkAfterDismiss,
   }) => pumpPushed(
     tester,
-    ProjectSelectionModalBody(
+    (close) => ProjectSelectionModalBody(
       projectsAsync: AsyncData(projects),
       onProjectSelected: onProjectSelected,
+      onPicked: close,
       currentProjectId: currentProjectId,
       onOpenProject: onOpenProject,
       onCreateProject: onCreateProject,
@@ -258,6 +263,7 @@ void main() {
       final host = makeTestableWidgetWithContainer(
         Scaffold(
           body: ProjectSelectionModalContent(
+            onPicked: () {},
             categoryId: categoryId,
             taskIsPrivate: false,
             onProjectSelected: (_) async => true,
@@ -391,9 +397,10 @@ void main() {
       var writes = 0;
       await pumpPushed(
         tester,
-        ProjectSelectionModalContent(
+        (close) => ProjectSelectionModalContent(
           categoryId: categoryId,
           taskIsPrivate: false,
+          onPicked: close,
           onProjectSelected: (_) async {
             writes++;
             return true;
@@ -964,6 +971,7 @@ void main() {
         makeTestableWidgetNoScroll(
           Scaffold(
             body: ProjectSelectionModalContent(
+              onPicked: () {},
               categoryId: categoryId,
               taskIsPrivate: true,
               onProjectSelected: (project) async {
@@ -1050,6 +1058,7 @@ void main() {
       Widget body(List<ProjectEntry> projects) => makeTestableWidgetNoScroll(
         Scaffold(
           body: ProjectSelectionModalBody(
+            onPicked: () {},
             projectsAsync: AsyncData(projects),
             onProjectSelected: (_) async => false,
             onCreateProject: (_) async => gamma,

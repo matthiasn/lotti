@@ -8,7 +8,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/utils/device_region.dart';
 import 'package:lotti/utils/first_day_of_week_picker.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The outcome of a design-system calendar modal.
@@ -28,6 +28,7 @@ class DesignSystemDatePickerResult {
 /// headers and locale-aware month navigation, inside the app's token-backed
 /// sheet chrome. A null result means the sheet was dismissed; [allowClear]
 /// adds an explicit result that callers can distinguish from cancellation.
+/// Opened from a page of a [SheetPages] sheet it is that sheet's next page.
 Future<DesignSystemDatePickerResult?> showDesignSystemDatePicker({
   required BuildContext context,
   required String title,
@@ -35,48 +36,42 @@ Future<DesignSystemDatePickerResult?> showDesignSystemDatePicker({
   required DateTime firstDate,
   required DateTime lastDate,
   bool allowClear = false,
-}) async {
+}) {
   final tokens = context.designTokens;
+  // Not disposed: the page is still on screen, sliding out, when the answer
+  // arrives, and rebuilds its listeners as it goes.
   final selectedDate = ValueNotifier(
     _clampCalendarDate(initialDate, firstDate, lastDate),
   );
 
-  try {
-    return await ModalUtils.showSinglePageModal<DesignSystemDatePickerResult>(
-      context: context,
-      title: title,
-      padding: EdgeInsets.fromLTRB(
-        tokens.spacing.step5,
-        tokens.spacing.step5,
-        tokens.spacing.step5,
-        tokens.spacing.step11 + tokens.spacing.step6,
+  return SheetPages.push<DesignSystemDatePickerResult>(
+    context: context,
+    title: title,
+    padding: EdgeInsets.fromLTRB(
+      tokens.spacing.step5,
+      tokens.spacing.step5,
+      tokens.spacing.step5,
+      tokens.spacing.step11 + tokens.spacing.step6,
+    ),
+    builder: (_, _) => ValueListenableBuilder(
+      valueListenable: selectedDate,
+      builder: (context, date, _) => DesignSystemCalendarPicker(
+        selectedDate: date,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        onDateChanged: (value) => selectedDate.value = value,
       ),
-      builder: (_) => ValueListenableBuilder(
-        valueListenable: selectedDate,
-        builder: (context, date, _) => DesignSystemCalendarPicker(
-          selectedDate: date,
-          firstDate: firstDate,
-          lastDate: lastDate,
-          onDateChanged: (value) => selectedDate.value = value,
-        ),
+    ),
+    stickyActionBarBuilder: (_, done) => ValueListenableBuilder(
+      valueListenable: selectedDate,
+      builder: (context, date, _) => DesignSystemDatePickerActionBar(
+        onClear: allowClear
+            ? () => done(const DesignSystemDatePickerResult.cleared())
+            : null,
+        onDone: () => done(DesignSystemDatePickerResult.selected(date)),
       ),
-      stickyActionBarBuilder: (modalContext) => ValueListenableBuilder(
-        valueListenable: selectedDate,
-        builder: (context, date, _) => DesignSystemDatePickerActionBar(
-          onClear: allowClear
-              ? () => Navigator.of(
-                  modalContext,
-                ).pop(const DesignSystemDatePickerResult.cleared())
-              : null,
-          onDone: () => Navigator.of(
-            modalContext,
-          ).pop(DesignSystemDatePickerResult.selected(date)),
-        ),
-      ),
-    );
-  } finally {
-    selectedDate.dispose();
-  }
+    ),
+  );
 }
 
 /// Token-backed frame shared by date/time picker sections.

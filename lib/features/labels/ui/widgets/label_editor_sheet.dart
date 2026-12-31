@@ -15,27 +15,34 @@ import 'package:lotti/utils/label_color_presets.dart';
 import 'package:lotti/widgets/settings/settings_switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bottom-sheet form for creating or editing a label.
+/// Form for creating or editing a label, shown as a page of a sheet whose
+/// title names it.
 ///
-/// Backed by [LabelEditorController] (keyed on a [LabelEditorArgs] built from
-/// [label]/[initialName]): name, description, a [ColorPicker] over
-/// [labelColorPresets], an applicable-categories multi-picker, and a privacy
-/// switch. The text controllers are seeded once and only re-synced from
-/// controller state on programmatic changes, so user typing is never clobbered.
-/// On save the sheet pops with the persisted [LabelDefinition] and invokes
-/// [onSaved]. This is the inline/modal counterpart to the full-page
-/// `LabelDetailsPage`.
+/// Backed by [LabelEditorController] (keyed on [args]): name, description, a
+/// [ColorPicker] over [labelColorPresets], an applicable-categories
+/// multi-picker, and a privacy switch. The text controllers are seeded from
+/// the controller state and only re-synced from it on programmatic changes, so
+/// user typing is never clobbered.
+///
+/// The category picker is the sheet's next page, which unmounts this form: the
+/// opener keeps `labelEditorControllerProvider(args)` alive so the input is
+/// still there when the form slides back. This is the inline/modal counterpart
+/// to the full-page `LabelDetailsPage`.
 class LabelEditorSheet extends ConsumerStatefulWidget {
   const new({
-    this.label,
-    this.onSaved,
-    this.initialName,
+    required this.args,
+    required this.onSaved,
+    required this.onCancel,
     super.key,
   });
 
-  final LabelDefinition? label;
-  final void Function(LabelDefinition label)? onSaved;
-  final String? initialName;
+  final LabelEditorArgs args;
+
+  /// Takes the saved label and closes the form.
+  final ValueChanged<LabelDefinition> onSaved;
+
+  /// Closes the form without saving.
+  final VoidCallback onCancel;
 
   @override
   ConsumerState<LabelEditorSheet> createState() => _LabelEditorSheetState();
@@ -44,21 +51,13 @@ class LabelEditorSheet extends ConsumerStatefulWidget {
 class _LabelEditorSheetState extends ConsumerState<LabelEditorSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _descriptionController;
-  late final LabelEditorArgs _args;
 
   @override
   void initState() {
     super.initState();
-    _args = LabelEditorArgs(
-      label: widget.label,
-      initialName: widget.initialName,
-    );
-    _nameController = TextEditingController(
-      text: widget.label?.name ?? widget.initialName ?? '',
-    );
-    _descriptionController = TextEditingController(
-      text: widget.label?.description ?? '',
-    );
+    final state = ref.read(labelEditorControllerProvider(widget.args));
+    _nameController = TextEditingController(text: state.name);
+    _descriptionController = TextEditingController(text: state.description);
   }
 
   @override
@@ -71,7 +70,7 @@ class _LabelEditorSheetState extends ConsumerState<LabelEditorSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final controllerProvider = labelEditorControllerProvider(_args);
+    final controllerProvider = labelEditorControllerProvider(widget.args);
     final state = ref.watch(controllerProvider);
     ref.listen(
       controllerProvider,
@@ -90,233 +89,200 @@ class _LabelEditorSheetState extends ConsumerState<LabelEditorSheet> {
 
     final saveEnabled = !state.isSaving && state.name.trim().isNotEmpty;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  widget.label == null ? LottiIcons.add : LottiIcons.edit,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    widget.label == null
-                        ? context.messages.settingsLabelsCreateTitle
-                        : context.messages.settingsLabelsEditTitle,
-                    style: Theme.of(context).textTheme.titleLarge,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextField(
+          controller: _nameController,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: context.messages.settingsLabelsNameLabel,
+            hintText: context.messages.settingsLabelsNameHint,
+          ),
+          onChanged: controller.setName,
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _descriptionController,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: context.messages.settingsLabelsDescriptionLabel,
+            hintText: context.messages.settingsLabelsDescriptionHint,
+          ),
+          minLines: 2,
+          maxLines: 4,
+          onChanged: controller.setDescription,
+        ),
+        const SizedBox(height: 24),
+        Text(
+          context.messages.settingsLabelsColorHeading,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: theme.colorScheme.surfaceContainerHighest,
+          ),
+          padding: const EdgeInsets.all(12),
+          child: ColorPicker(
+            color: colorFromCssHex(
+              state.colorHex,
+              substitute: theme.colorScheme.primary,
+            ),
+            onColorChanged: controller.setColor,
+            selectedPickerTypeColor: context.colorScheme.primary,
+            pickersEnabled: const <ColorPickerType, bool>{
+              ColorPickerType.custom: true,
+              ColorPickerType.wheel: true,
+              ColorPickerType.accent: false,
+              ColorPickerType.primary: true,
+              ColorPickerType.bw: false,
+              ColorPickerType.both: false,
+            },
+            customColorSwatchesAndNames: {
+              for (final preset in labelColorPresets)
+                ColorTools.createPrimarySwatch(
+                  colorFromCssHex(
+                    preset.hex,
+                    substitute: Colors.blue,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _nameController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: context.messages.settingsLabelsNameLabel,
-                hintText: context.messages.settingsLabelsNameHint,
-              ),
-              onChanged: controller.setName,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _descriptionController,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: context.messages.settingsLabelsDescriptionLabel,
-                hintText: context.messages.settingsLabelsDescriptionHint,
-              ),
-              minLines: 2,
-              maxLines: 4,
-              onChanged: controller.setDescription,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              context.messages.settingsLabelsColorHeading,
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: theme.colorScheme.surfaceContainerHighest,
-              ),
-              padding: const EdgeInsets.all(12),
-              child: ColorPicker(
-                color: colorFromCssHex(
-                  state.colorHex,
-                  substitute: theme.colorScheme.primary,
-                ),
-                onColorChanged: controller.setColor,
-                selectedPickerTypeColor: context.colorScheme.primary,
-                pickersEnabled: const <ColorPickerType, bool>{
-                  ColorPickerType.custom: true,
-                  ColorPickerType.wheel: true,
-                  ColorPickerType.accent: false,
-                  ColorPickerType.primary: true,
-                  ColorPickerType.bw: false,
-                  ColorPickerType.both: false,
-                },
-                customColorSwatchesAndNames: {
-                  for (final preset in labelColorPresets)
-                    ColorTools.createPrimarySwatch(
-                      colorFromCssHex(
-                        preset.hex,
-                        substitute: Colors.blue,
-                      ),
-                    ): preset.name,
-                },
-                pickerTypeLabels: <ColorPickerType, String>{
-                  ColorPickerType.custom:
-                      context.messages.settingsLabelsColorSubheading,
-                  ColorPickerType.wheel: context.messages.customColor,
-                },
-                colorNameTextStyle: theme.textTheme.bodySmall,
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Applicable categories section (between color and privacy)
-            Text(
-              context.messages.settingsLabelsCategoriesHeading,
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Builder(
-              builder: (_) {
-                final cache = getIt<EntitiesCacheService>();
-                final chips =
-                    state.selectedCategoryIds
-                        .map(cache.getCategoryById)
-                        .whereType<CategoryDefinition>()
-                        .toList()
-                      ..sort(
-                        (a, b) => a.name.toLowerCase().compareTo(
-                          b.name.toLowerCase(),
-                        ),
-                      );
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (chips.isEmpty)
-                      Text(
-                        context.messages.settingsLabelsCategoriesNone,
-                        style: theme.textTheme.bodySmall,
-                      )
-                    else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final category in chips)
-                            CategorySelectionChip(
-                              name: category.name,
-                              color: colorFromCssHex(
-                                category.color,
-                                substitute: Theme.of(
-                                  context,
-                                ).colorScheme.primary,
-                              ),
-                              onRemove: () =>
-                                  controller.removeCategoryId(category.id),
-                              removeTooltip: context
-                                  .messages
-                                  .settingsLabelsCategoriesRemoveTooltip,
-                            ),
-                        ],
-                      ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: DesignSystemButton(
-                        label: context.messages.settingsLabelsCategoriesAdd,
-                        leadingIcon: LottiIcons.add,
-                        variant: DesignSystemButtonVariant.secondary,
-                        onPressed: () async {
-                          final result = await showCategoryMultiPicker(
-                            context: context,
-                            title: context.messages.settingsLabelsCategoriesAdd,
-                            initialSelectedIds: state.selectedCategoryIds,
-                          );
-                          if (result == null) return;
-                          // The picker is seeded with the current set and
-                          // returns the full edited set, so replace it
-                          // wholesale — applying additions and removals
-                          // together.
-                          controller.setCategoryIds(result.ids);
-                        },
-                      ),
+                ): preset.name,
+            },
+            pickerTypeLabels: <ColorPickerType, String>{
+              ColorPickerType.custom:
+                  context.messages.settingsLabelsColorSubheading,
+              ColorPickerType.wheel: context.messages.customColor,
+            },
+            colorNameTextStyle: theme.textTheme.bodySmall,
+          ),
+        ),
+        const SizedBox(height: 24),
+        // Applicable categories section (between color and privacy)
+        Text(
+          context.messages.settingsLabelsCategoriesHeading,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        Builder(
+          builder: (_) {
+            final cache = getIt<EntitiesCacheService>();
+            final chips =
+                state.selectedCategoryIds
+                    .map(cache.getCategoryById)
+                    .whereType<CategoryDefinition>()
+                    .toList()
+                  ..sort(
+                    (a, b) => a.name.toLowerCase().compareTo(
+                      b.name.toLowerCase(),
                     ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-            SettingsSwitchRow(
-              title: context.messages.settingsLabelsPrivateTitle,
-              subtitle: context.messages.settingsLabelsPrivateDescription,
-              value: state.isPrivate,
-              onChanged: (value) =>
-                  controller.setPrivate(isPrivateValue: value),
-            ),
-            if (state.errorMessage != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                state.errorMessage!,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
-            Row(
+                  );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: DesignSystemButton(
-                    label: context.messages.cancelButton,
-                    variant: DesignSystemButtonVariant.secondary,
-                    fullWidth: true,
-                    onPressed: state.isSaving
-                        ? null
-                        : () => Navigator.of(context).pop(),
+                if (chips.isEmpty)
+                  Text(
+                    context.messages.settingsLabelsCategoriesNone,
+                    style: theme.textTheme.bodySmall,
+                  )
+                else
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final category in chips)
+                        CategorySelectionChip(
+                          name: category.name,
+                          color: colorFromCssHex(
+                            category.color,
+                            substitute: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                          ),
+                          onRemove: () =>
+                              controller.removeCategoryId(category.id),
+                          removeTooltip: context
+                              .messages
+                              .settingsLabelsCategoriesRemoveTooltip,
+                        ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  // Disabled while saving in lieu of an in-button spinner
-                  // (DesignSystemButton has no loading affordance yet).
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
                   child: DesignSystemButton(
-                    label: widget.label == null
-                        ? context.messages.createButton
-                        : context.messages.saveButton,
-                    fullWidth: true,
-                    onPressed: (saveEnabled && !state.isSaving)
-                        ? () async {
-                            final navigator = Navigator.of(context);
-                            final result = await controller.save();
-                            if (!mounted) return;
-                            if (result != null) {
-                              widget.onSaved?.call(result);
-                              navigator.pop(result);
-                            }
-                          }
-                        : null,
+                    label: context.messages.settingsLabelsCategoriesAdd,
+                    leadingIcon: LottiIcons.add,
+                    variant: DesignSystemButtonVariant.secondary,
+                    onPressed: () async {
+                      final result = await showCategoryMultiPicker(
+                        context: context,
+                        title: context.messages.settingsLabelsCategoriesAdd,
+                        initialSelectedIds: state.selectedCategoryIds,
+                      );
+                      if (result == null) return;
+                      // The picker is seeded with the current set and
+                      // returns the full edited set, so replace it
+                      // wholesale — applying additions and removals
+                      // together.
+                      controller.setCategoryIds(result.ids);
+                    },
                   ),
                 ),
               ],
+            );
+          },
+        ),
+        const SizedBox(height: 24),
+        SettingsSwitchRow(
+          title: context.messages.settingsLabelsPrivateTitle,
+          subtitle: context.messages.settingsLabelsPrivateDescription,
+          value: state.isPrivate,
+          onChanged: (value) => controller.setPrivate(isPrivateValue: value),
+        ),
+        if (state.errorMessage != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            state.errorMessage!,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: DesignSystemButton(
+                label: context.messages.cancelButton,
+                variant: DesignSystemButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: state.isSaving ? null : widget.onCancel,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              // Disabled while saving in lieu of an in-button spinner
+              // (DesignSystemButton has no loading affordance yet).
+              child: DesignSystemButton(
+                label: widget.args.label == null
+                    ? context.messages.createButton
+                    : context.messages.saveButton,
+                fullWidth: true,
+                onPressed: (saveEnabled && !state.isSaving)
+                    ? () async {
+                        final result = await controller.save();
+                        if (!mounted || result == null) return;
+                        widget.onSaved(result);
+                      }
+                    : null,
+              ),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

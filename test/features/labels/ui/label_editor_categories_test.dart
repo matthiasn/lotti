@@ -4,6 +4,7 @@ import 'package:form_builder_validators/localization/l10n.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
+import 'package:lotti/features/labels/state/label_editor_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/category_selection_chip.dart';
 import 'package:lotti/features/labels/ui/widgets/label_editor_sheet.dart';
 import 'package:lotti/get_it.dart';
@@ -65,6 +66,8 @@ void main() {
     await getIt.reset();
   });
 
+  const args = LabelEditorArgs(initialName: 'Scoped Label');
+
   Widget host() {
     return MediaQuery(
       data: const MediaQueryData(size: Size(1200, 1800)),
@@ -81,9 +84,13 @@ void main() {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: Center(
-              child: LabelEditorSheet(initialName: 'Scoped Label'),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: LabelEditorSheet(
+                args: args,
+                onSaved: (_) {},
+                onCancel: () {},
+              ),
             ),
           ),
         ),

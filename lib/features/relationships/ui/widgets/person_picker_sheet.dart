@@ -8,7 +8,7 @@ import 'package:lotti/features/relationships/state/relationships_providers.dart'
 import 'package:lotti/features/relationships/ui/model/people_list_model.dart';
 import 'package:lotti/features/relationships/ui/shared/persona_avatar.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,24 +22,22 @@ Future<Set<String>?> showPersonPicker({
   required BuildContext context,
   required String title,
   required Set<String> initialSelectedIds,
-}) async {
+}) {
+  // Not disposed: the page is still on screen, sliding out, when the answer
+  // arrives, and rebuilds its listeners as it goes.
   final staged = ValueNotifier<Set<String>>({...initialSelectedIds});
-  try {
-    return await ModalUtils.showSinglePageModal<Set<String>>(
-      context: context,
-      title: title,
-      padding: EdgeInsets.zero,
-      stickyActionBarBuilder: (footerContext) => buildPickerApplyFooter(
-        context: footerContext,
-        label: footerContext.messages.tasksLabelsSheetApply,
-        onTap: () => Navigator.of(footerContext).pop(staged.value),
-        buttonKey: const ValueKey('person-picker-apply'),
-      ),
-      builder: (_) => PersonPickerSheet(stagedNotifier: staged),
-    );
-  } finally {
-    staged.dispose();
-  }
+  return SheetPages.push<Set<String>>(
+    context: context,
+    title: title,
+    padding: EdgeInsets.zero,
+    stickyActionBarBuilder: (footerContext, done) => buildPickerApplyFooter(
+      context: footerContext,
+      label: footerContext.messages.tasksLabelsSheetApply,
+      onTap: () => done(staged.value),
+      buttonKey: const ValueKey('person-picker-apply'),
+    ),
+    builder: (_, _) => PersonPickerSheet(stagedNotifier: staged),
+  );
 }
 
 /// Picks the people on [entryId] — who was at an event, who a task is with —
@@ -55,6 +53,8 @@ Future<void> editPeopleOnEntry({
   required String title,
   required String saveFailedMessage,
 }) async {
+  // As a sheet's next page the picker unmounts [context].
+  final messenger = ScaffoldMessenger.of(context);
   final picked = await showPersonPicker(
     context: context,
     title: title,
@@ -66,8 +66,8 @@ Future<void> editPeopleOnEntry({
     currentIds: currentIds,
     personIds: picked,
   );
-  if (!saved && context.mounted) {
-    context.showToast(
+  if (!saved && messenger.mounted) {
+    messenger.showDesignSystemToast(
       tone: DesignSystemToastTone.error,
       title: saveFailedMessage,
     );
