@@ -1,4 +1,4 @@
-/// Plays the three prototype routes from the launcher to the goal page.
+/// Plays the four prototype routes from the launcher to the goal page.
 ///
 /// With `LOTTI_SCREENSHOT_DIR` set, each step is also written there as an
 /// image, on a phone and, for the main steps, a desktop window.
@@ -6,6 +6,7 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
@@ -77,7 +78,9 @@ void main() {
       await tester.tap(find.text(label));
       await settle(tester);
     }
-    await tester.scrollUntilVisible(find.text(name), -200);
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
+    await settle(tester);
+    await tester.scrollUntilVisible(find.text(name), 200);
     await tester.tap(find.text(name));
     await settle(tester);
   }
@@ -261,11 +264,11 @@ void main() {
     tester,
   ) async {
     await open(tester, 'Say it once', example: 'Push-ups');
-    await tap(tester, 'Show the coach a number I record');
+    await tap(tester, 'Show my numbers');
     await shot(tester, 'picker');
     await tap(tester, 'Press-ups');
     await tap(tester, 'Done');
-    expect(find.text('Coach sees: Press-ups'), findsOne);
+    expect(find.text('Shown: Press-ups'), findsOne);
     await speak(tester);
     expect(canStart(tester), isTrue);
     await tap(tester, 'What was sent');
@@ -301,6 +304,81 @@ void main() {
     await tap(tester, 'After lunch');
     expect(find.text('5 times a week · After lunch'), findsOne);
     expect(find.textContaining('a better moment'), findsNothing);
+  });
+
+  testWidgets('both: a picked habit and a spoken change share one page', (
+    tester,
+  ) async {
+    await open(tester, 'Say it or pick it');
+    route = 'both_pick';
+    await shot(tester, 'start');
+    await tap(tester, 'Get stronger');
+    expect(find.text('Make it yours'), findsOne);
+    expect(canStart(tester), isFalse);
+    await top(tester);
+    await shot(tester, 'plan');
+    await tap(tester, 'Yes, in “Press-ups”');
+    await tap(tester, 'After getting up');
+    expect(canStart(tester), isTrue);
+    await tap(tester, 'What was sent');
+    expect(
+      find.text('Nothing. Everything so far happened on this phone.'),
+      findsOne,
+    );
+    await tester.tap(find.byTooltip('Close').last);
+    await settle(tester);
+    // The microphone goes on from the picked plan.
+    await speak(tester);
+    expect(
+      find.text('3 times a week · After getting up · aim for 10 reps'),
+      findsOne,
+    );
+    await top(tester);
+    await shot(tester, 'spoken_change');
+    await tap(tester, 'Start this goal');
+    expect(find.text('0 reps today · 30 in all · aim 10'), findsOne);
+    await shot(tester, 'goal');
+  });
+
+  testWidgets('both: a picked habit can be put back for another', (
+    tester,
+  ) async {
+    await open(tester, 'Say it or pick it');
+    await tap(tester, 'Walk more');
+    expect(find.textContaining('already have “Walk”'), findsOne);
+    // One habit is asked about at a time.
+    expect(find.text('When does it fit into your day?'), findsNothing);
+    await tap(tester, 'Yes, use “Walk”');
+    expect(find.text('When does it fit into your day?'), findsOne);
+    await tap(tester, 'After coffee');
+    await top(tester);
+    route = 'both_walk';
+    await shot(tester, 'evening_next');
+    await tester.tap(find.byTooltip('Back'));
+    await settle(tester);
+    expect(find.text('What do you want this year?'), findsOne);
+    await tap(tester, 'Healthy gums');
+    expect(find.text('Floss'), findsOne);
+    expect(find.text('Morning walk'), findsNothing);
+  });
+
+  testWidgets('both: own words, with only the picked number sent', (
+    tester,
+  ) async {
+    await open(tester, 'Say it or pick it', example: 'Push-ups');
+    await tap(tester, 'Show my numbers');
+    await tap(tester, 'Press-ups');
+    await tap(tester, 'Done');
+    await speak(tester);
+    expect(find.text('Is this what you mean?'), findsOne);
+    expect(find.text('Every day · aim for 30 reps'), findsOne);
+    expect(canStart(tester), isTrue);
+    await tap(tester, 'What was sent');
+    expect(find.text('Numbers you picked: Press-ups (reps)'), findsOne);
+    await tester.tap(find.byTooltip('Close').last);
+    await settle(tester);
+    await tap(tester, 'Start this goal');
+    expect(find.text('0 reps today · 30 in all · aim 30'), findsOne);
   });
 
   testWidgets('goal: a milestone, a quiet month and a smaller plan', (
@@ -362,6 +440,37 @@ void main() {
     await settle(tester);
     expect(find.text('Play the cello'), findsWidgets);
     expect(canStart(tester), isTrue);
+  });
+
+  testWidgets('both: nothing is cut off at double text size', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    void nothingCut() {
+      for (final text in tester.renderObjectList<RenderParagraph>(
+        find.byType(RichText),
+      )) {
+        expect(
+          text.didExceedMaxLines,
+          isFalse,
+          reason: text.text.toPlainText(),
+        );
+      }
+    }
+
+    await open(tester, 'Say it or pick it');
+    nothingCut();
+    route = 'both_large';
+    await shot(tester, 'start');
+    await tap(tester, 'Get stronger');
+    await top(tester);
+    nothingCut();
+    await shot(tester, 'plan');
+    await tap(tester, 'Yes, in “Press-ups”');
+    await tap(tester, 'After getting up');
+    await tap(tester, 'Start this goal');
+    nothingCut();
+    expect(find.text('Started. Your plan is in place.'), findsOne);
+    await shot(tester, 'goal');
   });
 
   if (_shoot) {

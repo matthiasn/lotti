@@ -67,7 +67,7 @@ const _weekdays = {1, 2, 3, 4, 5};
 const recipes = [
   Recipe(
     goal: 'Less sugar',
-    line: 'No sweets or sugary drinks, Monday to Friday',
+    line: 'No sweets, Monday to Friday',
     icon: LottiIcons.eco,
     craving: true,
     habits: [

@@ -1,4 +1,4 @@
-/// Three playable ways to set up a goal, for steering a decision. Not part of
+/// Four playable ways to set up a goal, for steering a decision. Not part of
 /// the app: nothing under `lib/` knows this folder, and it is started by
 /// itself:
 ///
@@ -31,7 +31,7 @@ class GoalSetupPrototype extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Goal setup, three ways',
+    title: 'Goal setup, four ways',
     debugShowCheckedModeBanner: false,
     theme: DesignSystemTheme.light(),
     darkTheme: DesignSystemTheme.dark(),
@@ -64,6 +64,11 @@ _routes = [
     name: 'Say it once',
     line: 'One sentence, then one page that shows what became of your words.',
     open: SayRoute.new,
+  ),
+  (
+    name: 'Say it or pick it',
+    line: 'Your own words or a ready-made habit, on the same page.',
+    open: SayRoute.withShelf,
   ),
 ];
 
@@ -107,7 +112,7 @@ class _LauncherState extends State<Launcher> {
     return ProtoPage(
       title: 'Prototype with invented data. No model, nothing is sent.',
       children: [
-        const Heading('Three ways to set up a goal'),
+        const Heading('Four ways to set up a goal'),
         const Gap(),
         if (_left case final left?) ...[
           DesignSystemButton(

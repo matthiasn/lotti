@@ -70,6 +70,9 @@ class Session extends ChangeNotifier {
   /// The prototype itself sends nothing.
   final List<({String words, List<String> measurables})> sent = [];
 
+  /// Whether the plan began as a ready-made one and not in the user's words.
+  bool picked = false;
+
   Reply? lastReply;
   bool thinking = false;
   String? failedWords;
@@ -81,6 +84,11 @@ class Session extends ChangeNotifier {
 
   /// The line the simulated microphone hears next.
   String get nextLine {
+    if (picked) {
+      return plan.habits.length > 1
+          ? examples.first.says.last
+          : 'Make it three times a week.';
+    }
     final says = examples[example].says;
     return says[_heardExamples.clamp(0, says.length - 1)];
   }
@@ -90,6 +98,21 @@ class Session extends ChangeNotifier {
     _before = plan.copy();
     change(plan);
     plan.linkSameNames(phone);
+    notifyListeners();
+  }
+
+  /// Begins with [ready]; [putBack] returns to the choice.
+  void pick(Plan ready) {
+    picked = true;
+    plan = ready..linkSameNames(phone);
+    notifyListeners();
+  }
+
+  void putBack() {
+    picked = false;
+    plan = Plan();
+    _before = null;
+    statements.clear();
     notifyListeners();
   }
 

@@ -1,5 +1,8 @@
-/// Route 3, "Say it once": one sentence, then one page that shows which of
+/// Routes 3 and 4. "Say it once": one sentence, then one page that shows which of
 /// the user's words became what. Corrections go into the same page.
+///
+/// "Say it or pick it" opens on the ready-made habits as well, and both ways
+/// in lead to the same page.
 library;
 
 import 'package:lotti/features/companion/rig/companion_painter.dart';
@@ -9,12 +12,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'common.dart';
 import 'goal_page.dart';
+import 'route_pick.dart';
 import 'session.dart';
 
 class SayRoute extends StatelessWidget {
-  const new(this.session, {super.key});
+  const new(this.session, {super.key}) : shelf = false;
+
+  const new withShelf(this.session, {super.key}) : shelf = true;
 
   final Session session;
+
+  /// Whether the first page also offers ready-made habits.
+  final bool shelf;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -25,13 +34,28 @@ class SayRoute extends StatelessWidget {
       return ProtoPage(
         title: 'New goal',
         session: session,
-        bottom: VoiceBar(
-          session: session,
-          hint: planned ? 'Say what to change' : 'What do you want?',
+        leave: session.picked ? LottiIcons.back : LottiIcons.close,
+        onLeave: session.picked ? session.putBack : null,
+        bottom: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Beside the microphone: it is about what goes with the words.
+            if (shelf && !planned) ShowNumbersButton(session),
+            VoiceBar(
+              session: session,
+              hint: planned
+                  ? 'Say what to change'
+                  : shelf
+                  ? 'Or say it yourself'
+                  : 'What do you want?',
+            ),
+          ],
         ),
         children: planned
             ? [
-                const Heading('Is this what you mean?'),
+                Heading(
+                  session.picked ? 'Make it yours' : 'Is this what you mean?',
+                ),
                 const Gap(),
                 for (final statement in session.statements) ...[
                   _Quote(statement),
@@ -62,6 +86,21 @@ class SayRoute extends StatelessWidget {
                     openGoal(context, session);
                   },
                 ),
+              ]
+            : shelf
+            ? [
+                Row(
+                  spacing: context.designTokens.spacing.step5,
+                  children: const [
+                    SizedBox.square(
+                      dimension: ControlSizes.companionEdge,
+                      child: CompanionView(framing: CompanionFraming.bust),
+                    ),
+                    Expanded(child: Heading('What do you want this year?')),
+                  ],
+                ),
+                const Gap(),
+                Shelf(phone: session.phone, onPick: session.pick),
               ]
             : [
                 const SizedBox(

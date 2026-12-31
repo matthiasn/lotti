@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import 'coach.dart';
 import 'common.dart';
 import 'goal_page.dart';
+import 'phone.dart';
 import 'plan.dart';
 import 'recipes.dart';
 import 'session.dart';
@@ -38,7 +39,33 @@ class PickRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phone = session.phone;
+    return ProtoPage(
+      title: 'New goal',
+      session: session,
+      children: [
+        const Heading('What would you like to do more often?'),
+        const Gap(3),
+        Text(
+          'Pick one and make it yours. All of this stays on this phone.',
+          style: context.plain,
+        ),
+        const Gap(6),
+        Shelf(phone: session.phone, onPick: (plan) => _fit(context, plan)),
+      ],
+    );
+  }
+}
+
+/// Ways to begin without a word: what the user already does, then the
+/// ready-made habits.
+class Shelf extends StatelessWidget {
+  const new({required this.phone, required this.onPick, super.key});
+
+  final Phone phone;
+  final ValueChanged<Plan> onPick;
+
+  @override
+  Widget build(BuildContext context) {
     final going = [
       for (final habit in phone.habits)
         if (phone.doneLately(habit.id) > 0) habit,
@@ -57,17 +84,9 @@ class PickRoute extends StatelessWidget {
             ),
           ),
         );
-    return ProtoPage(
-      title: 'New goal',
-      session: session,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Heading('What would you like to do more often?'),
-        const Gap(3),
-        Text(
-          'Pick one and make it yours. All of this stays on this phone.',
-          style: context.plain,
-        ),
-        const Gap(6),
         if (going.isNotEmpty) ...[
           Text('You already do this', style: context.strong),
           const Gap(3),
@@ -76,8 +95,7 @@ class PickRoute extends StatelessWidget {
               LottiIcons.checkboxChecked,
               habit.name,
               '${phone.doneLately(habit.id)} of the last 28 days',
-              () => _fit(
-                context,
+              () => onPick(
                 Plan(
                   title: 'Keep up: ${habit.name.toLowerCase()}',
                   habits: [
@@ -100,8 +118,7 @@ class PickRoute extends StatelessWidget {
             recipe.icon,
             recipe.goal,
             recipe.line,
-            () => _fit(
-              context,
+            () => onPick(
               Plan(
                 title: recipe.goal,
                 habits: [for (final habit in recipe.habits) habit.toHabit()],
@@ -111,7 +128,7 @@ class PickRoute extends StatelessWidget {
         card(LottiIcons.edit, 'Something else', 'In your own words', () async {
           final title = await askWords(context, 'What will you do?', '');
           if (title != null && context.mounted) {
-            _fit(context, Plan(title: title, habits: [ownHabit(title)]));
+            onPick(Plan(title: title, habits: [ownHabit(title)]));
           }
         }),
       ],

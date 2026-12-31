@@ -46,6 +46,7 @@ class ProtoPage extends StatelessWidget {
     this.bottom,
     this.controller,
     this.leave = LottiIcons.close,
+    this.onLeave,
     super.key,
   });
 
@@ -57,6 +58,9 @@ class ProtoPage extends StatelessWidget {
   final Widget? bottom;
   final ScrollController? controller;
   final IconData leave;
+
+  /// Replaces leaving the page.
+  final VoidCallback? onLeave;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +90,8 @@ class ProtoPage extends StatelessWidget {
                         DesignSystemIconAction(
                           icon: leave,
                           tooltip: leave == LottiIcons.close ? 'Close' : 'Back',
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed:
+                              onLeave ?? () => Navigator.of(context).pop(),
                         ),
                     ],
                   ),
@@ -252,6 +257,18 @@ class HabitRow extends StatelessWidget {
   final Session session;
   final PlanHabit habit;
 
+  /// A picked habit has no moment yet, and a named obstacle calls for a new
+  /// one. One habit is asked about at a time, and it never blocks the start.
+  bool get _asksWhen {
+    final plan = session.plan;
+    return (session.picked || plan.obstacle != null) &&
+        !plan.askedWhen &&
+        habit ==
+            plan.habits
+                .where((own) => own.moment == null && own.moments.isNotEmpty)
+                .firstOrNull;
+  }
+
   @override
   Widget build(BuildContext context) {
     final phone = session.phone;
@@ -304,13 +321,12 @@ class HabitRow extends StatelessWidget {
         if (choice != null) ...[
           const Gap(4),
           Choice(question: choice.question, answers: choice.answers),
-        ] else if (session.plan.obstacle != null &&
-            !session.plan.askedWhen &&
-            habit.moment == null &&
-            habit.moments.isNotEmpty) ...[
+        ] else if (_asksWhen) ...[
           const Gap(4),
           Choice(
-            question: betterMoment(habit),
+            question: session.plan.obstacle == null
+                ? 'When does it fit into your day?'
+                : betterMoment(habit),
             answers: {
               for (final moment in habit.moments)
                 moment: () => session.edit((_) => habit.moment = moment),
@@ -521,7 +537,7 @@ class _VoiceBarState extends State<VoiceBar> {
   Widget build(BuildContext context) => DesignSystemChatInput(
     controller: _words,
     hintText: widget.hint,
-    helperText: 'The microphone is simulated',
+    helperText: 'Simulated microphone',
     showKeyboardHint: false,
     phase: _take == null
         ? DesignSystemChatInputPhase.compose
@@ -557,9 +573,7 @@ class ShowNumbersButton extends StatelessWidget {
     ];
     if (session.phone.measurables.isEmpty) return const SizedBox.shrink();
     return DesignSystemButton(
-      label: names.isEmpty
-          ? 'Show the coach a number I record'
-          : 'Coach sees: ${names.join(', ')}',
+      label: names.isEmpty ? 'Show my numbers' : 'Shown: ${names.join(', ')}',
       leadingIcon: LottiIcons.measure,
       variant: DesignSystemButtonVariant.tertiary,
       onPressed: () => ModalUtils.showSinglePageModal<void>(
