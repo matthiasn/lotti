@@ -1,9 +1,11 @@
 import 'package:lotti/features/tasks/ui/header/task_meta_section.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The modal host for [TaskMetaSection].
+/// The modal host for [TaskMetaSection]: the first page of a sheet whose
+/// pickers slide in as its next pages ([SheetPages]), never as a second sheet
+/// on top.
 ///
 /// The fall-back surface: on a phone, in a narrow pane, and anywhere the
 /// persistent details column (`TaskMetaColumn`) cannot fit, this is where the
@@ -25,16 +27,12 @@ abstract final class TaskMetaFlyout {
   /// the scrim covers the whole celebration, and the bottom sheet on a phone,
   /// where it covers less but the rule is worth more than the exception.
   static Future<void> show(BuildContext context, {required String taskId}) {
-    return ModalUtils.showSinglePageModal<void>(
+    return SheetPages.show<void>(
       context: context,
       title: context.messages.taskMetaSheetTitle,
-      builder: (modalContext) => TaskMetaSection(
+      builder: (_, done) => TaskMetaSection(
         taskId: taskId,
-        // The status picker has already popped by the time this runs, so the
-        // fly-out is the top route and `pop` closes it and nothing else.
-        onStatusPicked: () {
-          if (modalContext.mounted) Navigator.of(modalContext).pop();
-        },
+        onStatusPicked: () => done(null),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/ui/goal_picker_sheet.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -197,6 +198,49 @@ void main() {
       await apply(tester);
 
       expect(find.text('Could not update the goals.'), findsOneWidget);
+    });
+
+    testWidgets('says so too from a page of another sheet, which the picker '
+        'covered', (tester) async {
+      when(
+        () => goalTasks.setGoals(
+          taskId: any(named: 'taskId'),
+          currentIds: any(named: 'currentIds'),
+          goalIds: any(named: 'goalIds'),
+        ),
+      ).thenAnswer((_) async => false);
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => SheetPages.show<void>(
+                context: context,
+                builder: (pageContext, _) => TextButton(
+                  onPressed: () => editGoalsOfTask(
+                    context: pageContext,
+                    repository: goalTasks,
+                    taskId: 'task-1',
+                    currentIds: {'goal-run'},
+                    title: 'Goals this task is for',
+                    saveFailedMessage: 'Could not update the goals.',
+                  ),
+                  child: const Text('goals'),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          overrides: overrides(),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('goals'));
+      await tester.pumpAndSettle();
+      await apply(tester);
+
+      expect(find.text('Could not update the goals.'), findsWidgets);
+      expect(find.text('goals'), findsOneWidget);
     });
 
     testWidgets('writes nothing when the sheet is dismissed', (tester) async {

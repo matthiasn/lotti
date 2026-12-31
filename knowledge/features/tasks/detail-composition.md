@@ -11,7 +11,7 @@ sources:
   - id: header
     resource: ../../../lib/features/tasks/ui/header
     title: Desktop task header, metadata section, fly-out and details column
-    last_modified: 2026-10-05
+    last_modified: 2026-12-31
   - id: project-creation
     resource: ../../../lib/features/agents/service/project_creation.dart
     title: createProjectWithAgent — the project and its agent, shared by the form and the picker
@@ -204,7 +204,8 @@ points of the page. The header now contributes vertical padding only.
 `TaskDetailsPage` composes `TaskSliverAppBar` and `TaskForm`. Lifetime AI
 cost, energy and CO₂e for tasks with recorded AI calls surface as the
 **AI spend** row in the metadata fly-out (hidden entirely for tasks
-without recorded calls). An `EditorWidget` appears **only** for legacy tasks
+without recorded calls). Tapping the row in the fly-out closes the sheet and opens the
+agent internals in its place. An `EditorWidget` appears **only** for legacy tasks
 that already have non-empty entry text.
 
 # The header
@@ -459,8 +460,11 @@ the task (ADR 0194), behind the same kind of seam
 filled by
 [`task_goal_wiring.dart`](../../../lib/beamer/task_goal_wiring.dart)): the row
 names the goals the task serves and opens the goal picker, and the task's
-*Linked from* list leaves goals out. Each editable row opens its existing modal picker through the shared
-`TaskMetaPickers` (also used by the crumb), and the section watches the task
+*Linked from* list leaves goals out. Each editable row opens its picker through the shared
+`TaskMetaPickers` (also used by the crumb). In the fly-out the picker slides in as the
+sheet's next page, and creating a category or label from it is one page further;
+nothing opens on top. From the crumb and the column, where there is no sheet yet, the
+same picker opens a sheet of its own. The section watches the task
 so a persisted edit updates the open host immediately. The Estimate row keeps
 the `{tracked} of {estimate}` read (`1h 30m of 2h`, never a clock-like
 `01:30 / 02:00`) plus the small progress bar, escalating to error ink when
@@ -542,7 +546,7 @@ between them:
 
 | Host | Density | When |
 | --- | --- | --- |
-| `TaskMetaFlyout` (`ModalUtils.showSinglePageModal`) | `wide` — label column (`step12` = 96) beside a value column | Everywhere the column does not fit: phone, narrow pane, list pane visible |
+| `TaskMetaFlyout` (`SheetPages.show`) | `wide` — label column (`step12` = 96) beside a value column | Everywhere the column does not fit: phone, narrow pane, list pane visible |
 | `TaskMetaColumn` | `narrow` — label stacked above its value | Focused task, pane ≥ `kTaskMetaColumnMinHostWidth` |
 
 The narrow density stacks rather than narrowing the label column: at
@@ -555,7 +559,7 @@ in the section that plays a *celebration* — `TaskStatusSummaryTag` wraps the
 header's status read-out in `CompletionCelebration`, so moving a task to Done
 blooms a glow and throws a spark burst on the pill directly behind the panel.
 `TaskMetaSection.onStatusPicked` is how the host gets out of its way:
-`TaskMetaFlyout` passes its own `Navigator.pop`, the persistent column passes
+`TaskMetaFlyout` closes its sheet, the persistent column passes
 nothing. `TaskMetaPickers.showStatusPicker` fires it the instant the picker
 returns a status and **before** `updateTaskStatus`, so the panel's exit runs
 during the write rather than over the burst it triggers. No other row reports

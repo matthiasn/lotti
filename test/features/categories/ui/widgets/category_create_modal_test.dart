@@ -31,6 +31,7 @@ void main() {
 
   Widget createTestWidget({
     required void Function(CategoryDefinition) onCategoryCreated,
+    VoidCallback? onCancel,
     String initialName = 'Test Category',
     String? initialColor,
     CategoryIcon? initialIcon,
@@ -43,6 +44,7 @@ void main() {
       child: WidgetTestBench(
         child: CategoryCreateModal(
           onCategoryCreated: onCategoryCreated,
+          onCancel: onCancel ?? () {},
           initialName: initialName,
           initialColor: initialColor,
           initialIcon: initialIcon,
@@ -182,10 +184,12 @@ void main() {
     ).called(1);
   });
 
-  testWidgets('closes modal when tapping cancel', (tester) async {
+  testWidgets('cancel closes the form without creating', (tester) async {
+    var cancelled = 0;
     await tester.pumpWidget(
       createTestWidget(
         onCategoryCreated: (_) {},
+        onCancel: () => cancelled++,
       ),
     );
 
@@ -193,6 +197,7 @@ void main() {
     final cancelButton = find.text('Cancel');
     await tester.tap(cancelButton);
     await tester.pumpAndSettle();
+    expect(cancelled, 1);
 
     // Verify repository was not called
     verifyNever(

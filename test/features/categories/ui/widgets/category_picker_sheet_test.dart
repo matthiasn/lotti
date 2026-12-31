@@ -78,9 +78,10 @@ void main() {
                 captured = await Navigator.of(context)
                     .push<CategorySingleResult>(
                       MaterialPageRoute(
-                        builder: (_) => Material(
+                        builder: (routeContext) => Material(
                           child: CategoryPickerSheet(
                             mode: CategoryPickerMode.single,
+                            onPicked: Navigator.of(routeContext).pop,
                             options: options ?? testCategories,
                             currentCategoryId: currentCategoryId,
                           ),
@@ -239,6 +240,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
             ),
           ),
@@ -273,6 +275,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
               currentCategoryId: 'cat2',
             ),
@@ -316,6 +319,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
               currentCategoryId: 'cat2',
             ),
@@ -350,6 +354,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
               currentCategoryId: 'cat-inactive',
             ),
@@ -376,6 +381,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
             ),
           ),
@@ -404,6 +410,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
             ),
           ),
@@ -446,6 +453,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
             ),
           ),
@@ -514,11 +522,12 @@ void main() {
     testWidgets('shows an empty-state message when nothing matches and create '
         'is disabled', (tester) async {
       await tester.pumpWidget(
-        const WidgetTestBench(
+        WidgetTestBench(
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
-              options: [],
+              onPicked: (_) {},
+              options: const [],
               allowCreate: false,
             ),
           ),
@@ -537,6 +546,7 @@ void main() {
           child: Material(
             child: CategoryPickerSheet(
               mode: CategoryPickerMode.single,
+              onPicked: (_) {},
               options: testCategories,
             ),
           ),

@@ -9,6 +9,7 @@ import 'package:lotti/features/design_system/components/selection/design_system_
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Whether the picker assigns a single entity or edits a set of entities.
@@ -387,12 +388,13 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
     // which, depending on completion order, may then be linked twice or not
     // at all. One in-flight create per sheet.
     if (_creating) return;
+    // A create form opened as the sheet's next page unmounts this picker until
+    // it slides back; what was created there still counts.
+    final opensPage = SheetPages.opensPage(context);
     setState(() => _creating = true);
     try {
       final newId = await widget.createFromQuery!(_query.trim());
-      if (!mounted || newId == null) {
-        return;
-      }
+      if (newId == null || !(mounted || opensPage)) return;
       await _onCreated(newId);
     } finally {
       if (mounted) setState(() => _creating = false);
@@ -403,6 +405,7 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
     if (_multi) {
       final notifier = widget.stagedNotifier!;
       notifier.value = {...notifier.value, newId};
+      if (!mounted) return;
       // Clear the search so the stale create row for the same query cannot
       // reappear (and re-create a duplicate); the new id is already staged.
       // Clearing the controller does not notify `onChanged`, so the settled

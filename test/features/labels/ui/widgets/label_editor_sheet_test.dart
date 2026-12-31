@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/features/labels/state/label_editor_controller.dart';
 import 'package:lotti/features/labels/ui/widgets/label_editor_sheet.dart';
@@ -94,14 +93,23 @@ void main() {
     LabelDefinition? label,
     String? initialName,
     void Function(LabelDefinition label)? onSaved,
+    VoidCallback? onCancel,
     bool recordController = false,
   }) async {
+    final args = LabelEditorArgs(label: label, initialName: initialName);
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
-        LabelEditorSheet(
-          label: label,
-          initialName: initialName,
-          onSaved: onSaved,
+        SingleChildScrollView(
+          child: Column(
+            children: [
+              LabelEditorSheet(args: args),
+              LabelEditorActionBar(
+                args: args,
+                onSaved: onSaved ?? (_) {},
+                onCancel: onCancel ?? () {},
+              ),
+            ],
+          ),
         ),
         overrides: withServiceOverrides(
           overrides(recordController: recordController),
@@ -111,30 +119,18 @@ void main() {
     await tester.pump();
   }
 
-  group('title and primary button labels', () {
-    testWidgets('shows create title and Create button when label is null', (
-      tester,
-    ) async {
+  group('primary button label', () {
+    testWidgets('is Create for a new label', (tester) async {
       await pumpSheet(tester);
 
-      expect(find.text('Create label'), findsOneWidget);
-      expect(find.text('Edit label'), findsNothing);
-      // line 326: createButton label on the FilledButton.
       expect(find.text('Create'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.add), findsWidgets);
+      expect(find.text('Save'), findsNothing);
     });
 
-    testWidgets('shows edit title and Save button when editing a label', (
-      tester,
-    ) async {
-      // line 101 (edit title) + line 327 (saveButton label).
+    testWidgets('is Save when editing, with the name seeded', (tester) async {
       await pumpSheet(tester, label: _label(name: 'Urgent'));
 
-      expect(find.text('Edit label'), findsOneWidget);
-      expect(find.text('Create label'), findsNothing);
       expect(find.text('Save'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.edit), findsOneWidget);
-      // Name field is seeded from the label.
       expect(find.widgetWithText(TextField, 'Urgent'), findsOneWidget);
     });
   });
@@ -226,42 +222,22 @@ void main() {
   });
 
   group('cancel button', () {
-    testWidgets('pops the sheet without saving (line 300)', (tester) async {
+    testWidgets('closes the form without saving', (tester) async {
       LabelDefinition? saved;
-      // Push the sheet as a route so Navigator.pop has something to remove.
-      await tester.pumpWidget(
-        makeTestableWidget(
-          Builder(
-            builder: (context) => Center(
-              child: ElevatedButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(
-                      body: LabelEditorSheet(
-                        onSaved: (l) => saved = l,
-                      ),
-                    ),
-                  ),
-                ),
-                child: const Text('open'),
-              ),
-            ),
-          ),
-          overrides: withServiceOverrides(overrides()),
-        ),
+      var cancelled = 0;
+      await pumpSheet(
+        tester,
+        onSaved: (l) => saved = l,
+        onCancel: () => cancelled++,
       );
-
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-      expect(find.byType(LabelEditorSheet), findsOneWidget);
 
       final cancelButton = find.widgetWithText(DesignSystemButton, 'Cancel');
       await tester.ensureVisible(cancelButton);
       await tester.pump();
       await tester.tap(cancelButton);
-      await tester.pumpAndSettle();
+      await tester.pump();
 
-      expect(find.byType(LabelEditorSheet), findsNothing);
+      expect(cancelled, 1);
       expect(saved, isNull);
       verifyNever(() => repository.getAllLabels());
     });
@@ -291,7 +267,6 @@ void main() {
         await tester.enterText(find.byType(TextField).first, 'Focus');
         await tester.pump();
 
-        // 'Create label' is the title; the FilledButton label is just 'Create'.
         final createButton = find.widgetWithText(DesignSystemButton, 'Create');
         await tester.ensureVisible(createButton);
         await tester.pump();
