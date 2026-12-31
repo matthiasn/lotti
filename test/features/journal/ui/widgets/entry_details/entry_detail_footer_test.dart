@@ -366,7 +366,10 @@ void main() {
         );
         expect(find.byIcon(LottiIcons.location), findsOneWidget);
         expect(
-          findMaterialTooltip('City names: GeoNames, CC BY 4.0'),
+          findMaterialTooltip(
+            'Place names: GeoNames, CC BY 4.0\n'
+            'Borders: Overture Maps, OpenStreetMap, ODbL',
+          ),
           findsOneWidget,
         );
       });

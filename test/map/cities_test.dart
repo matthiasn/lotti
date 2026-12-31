@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
 
 void main() {
@@ -24,7 +25,7 @@ void main() {
     expect(regionAt(48.137, 11.575), 'Bavaria');
     expect(regionAt(55.953, -3.188), 'Scotland');
     expect(regionAt(30.267, -97.743), 'Texas');
-    expect(regionAt(1.29, 103.85), isEmpty, reason: 'Singapore has none');
+    expect(regionAt(12.52, -70.03), isEmpty, reason: 'Aruba has none');
     final next = Cities.parse(
       '=Fiji\n+Western\nNadi\t-17.80\t177.41\t42\n'
       '=Tonga\nPangai\t-19.80\t-174.35\t16\n',
@@ -52,6 +53,47 @@ void main() {
 
   test('the open sea is near no town', () {
     expect(at(0, -30), isNull);
+  });
+
+  group('placeAt', () {
+    final borders = Borders.decode(
+      File('assets/map/borders.bin.gz').readAsBytesSync(),
+    );
+    String? placeAt(double latitude, double longitude) {
+      final place = cities.placeAt(latitude, longitude, borders);
+      return place == null
+          ? null
+          : '${place.town?.name}, ${place.region}, ${place.country}';
+    }
+
+    test('a spot next to a border is on its own side of it', () {
+      // San Ysidro, north of the fence, and Tijuana, south of it.
+      expect(
+        placeAt(32.5440, -117.0300),
+        endsWith('California, United States'),
+      );
+      expect(placeAt(32.5380, -117.0300), 'Tijuana, Baja California, Mexico');
+      // Two towns that have grown together.
+      expect(
+        placeAt(47.6600, 9.1750),
+        'Konstanz, Baden-Württemberg, Germany',
+      );
+      expect(placeAt(47.6500, 9.1750), 'Kreuzlingen, Thurgau, Switzerland');
+      // The part of Italy that Switzerland is all around.
+      expect(placeAt(45.9720, 8.9700), endsWith('Lombardy, Italy'));
+      expect(placeAt(41.9022, 12.4533), endsWith('Vatican City'));
+    });
+
+    test('a spot far from any town still has its country and region', () {
+      expect(placeAt(26, 3), 'null, In Salah, Algeria');
+      expect(placeAt(72, -40), endsWith('Greenland'));
+      expect(placeAt(-80, 20), 'null, , Antarctica');
+    });
+
+    test('the open sea is in no country', () {
+      expect(placeAt(0, -30), isNull);
+      expect(placeAt(-30, -30), isNull);
+    });
   });
 
   test('a town across the date line is as near as any other', () {

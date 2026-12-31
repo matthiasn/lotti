@@ -3,7 +3,8 @@ part of 'database.dart';
 /// The coordinates of a journal entry.
 typedef EntrySpot = ({String id, double latitude, double longitude});
 
-/// What is at `spot`. The names are empty near no town.
+/// What is at `spot`. The city is empty near no town, and all of the names far
+/// from any land.
 typedef EntryPlace = ({
   EntrySpot spot,
   String country,

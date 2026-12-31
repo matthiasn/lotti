@@ -7875,6 +7875,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get entryLabelsNoLabels => 'Inga etiketter tilldelade';
 
   @override
+  String get entryPlaceCredit =>
+      'Ortnamn: GeoNames, CC BY 4.0\nGränser: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'AI-respons';
 
   @override

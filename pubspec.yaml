@@ -286,8 +286,9 @@ flutter:
     - assets/images/tutorial/
     # Natural Earth, public domain; see tool/world_outline/.
     - assets/map/world_outline.lines
-    # GeoNames, CC BY 4.0; see tool/cities/.
+    # GeoNames, CC BY 4.0, and Overture Maps, ODbL; see tool/cities/.
     - assets/map/cities.tsv
+    - assets/map/borders.bin.gz
     - flutter_scene_generated/
     - path: flutter_scene_generated/metal_ios/
       platforms:

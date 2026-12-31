@@ -87,7 +87,8 @@ final StreamProviderFamily<List<String>, String> _placeProvider = StreamProvider
       name: 'entryPlaceProvider',
     );
 
-/// "Ushuaia, Tierra del Fuego, Argentina", or nothing where no town is near.
+/// "Ushuaia, Tierra del Fuego, Argentina", without the town where none
+/// is near, and nothing far out at sea.
 class _PlaceLine extends ConsumerWidget {
   const new(this.entryId);
 
@@ -101,9 +102,9 @@ class _PlaceLine extends ConsumerWidget {
     final color = tokens.colors.text.mediumEmphasis;
     return Padding(
       padding: EdgeInsets.only(bottom: tokens.spacing.step3),
-      // The names are GeoNames' and under a licence that asks for the credit.
+      // The licences of the names and the borders ask for the credit.
       child: Tooltip(
-        message: context.messages.socialImportCityCredit,
+        message: context.messages.entryPlaceCredit,
         child: Row(
           spacing: tokens.spacing.step2,
           children: [

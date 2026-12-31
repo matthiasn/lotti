@@ -3295,6 +3295,7 @@
   "entryLabelsEditTooltip": "Redigera etiketter",
   "entryLabelsHeaderTitle": "Etiketter",
   "entryLabelsNoLabels": "Inga etiketter tilldelade",
+  "entryPlaceCredit": "Ortnamn: GeoNames, CC BY 4.0\nGränser: Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "AI-respons",
   "entryTypeLabelCheckIn": "Avstämning",
   "entryTypeLabelChecklist": "Checklista",

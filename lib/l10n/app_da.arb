@@ -3295,6 +3295,7 @@
   "entryLabelsEditTooltip": "Rediger etiketter",
   "entryLabelsHeaderTitle": "Etiketter",
   "entryLabelsNoLabels": "Ingen etiketter tildelt",
+  "entryPlaceCredit": "Stednavne: GeoNames, CC BY 4.0\nGrænser: Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "AI-respons",
   "entryTypeLabelCheckIn": "Check-in",
   "entryTypeLabelChecklist": "Tjekliste",

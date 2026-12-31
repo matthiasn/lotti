@@ -216,16 +216,20 @@ void main() {
       );
     }
 
-    testWidgets('shows map toggle item for entry with geolocation', (
-      tester,
-    ) async {
-      final entry = entryWithGeolocation();
+    testWidgets(
+      'offers to hide or remove the location of an entry with geolocation',
+      (
+        tester,
+      ) async {
+        final entry = entryWithGeolocation();
 
-      await tester.pumpWidget(buildGeoWrapper(entry));
-      await tester.pump();
+        await tester.pumpWidget(buildGeoWrapper(entry));
+        await tester.pump();
 
-      expect(find.byIcon(LottiIcons.map), findsOneWidget);
-    });
+        expect(find.byIcon(LottiIcons.map), findsOneWidget);
+        expect(find.text('Remove location'), findsOneWidget);
+      },
+    );
   });
 
   group('InitialModalPageContent with linked context', () {

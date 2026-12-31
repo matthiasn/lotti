@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
-import 'package:lotti/map/world_outline.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/geohash.dart';
 
 /// Gives journal entries with coordinates the town, region and country they
-/// were recorded in, from the bundled town list and without a network.
+/// were recorded in, from the bundled towns and borders and without a network.
 ///
 /// The names are columns of the journal row, not part of the entry: every
 /// device derives the same ones, so nothing is synced and no entry counts as
@@ -22,6 +22,7 @@ class PlaceNameService {
   new({
     required this._journalDb,
     required this._citiesSource,
+    required this._bordersSource,
     required this._updateNotifications,
     required this._domainLogger,
   });
@@ -31,6 +32,7 @@ class PlaceNameService {
 
   final JournalDb _journalDb;
   final Future<String> Function() _citiesSource;
+  final Future<Uint8List> Function() _bordersSource;
   final UpdateNotifications _updateNotifications;
   final DomainLogger _domainLogger;
 
@@ -54,7 +56,11 @@ class PlaceNameService {
     try {
       final spots = await _journalDb.entriesWithoutPlace();
       if (spots.isEmpty) return;
-      final places = await compute(_placesOf, (await _citiesSource(), spots));
+      final places = await compute(_placesOf, (
+        await _citiesSource(),
+        await _bordersSource(),
+        spots,
+      ));
       for (final some in places.slices(_rowsAtOnce)) {
         if (_disposed) return;
         await _journalDb.storePlaces(some);
@@ -81,26 +87,27 @@ class PlaceNameService {
   }
 }
 
-List<EntryPlace> _placesOf((String, List<EntrySpot>) it) {
-  final (source, spots) = it;
+List<EntryPlace> _placesOf((String, Uint8List, List<EntrySpot>) it) {
+  final (source, bordersSource, spots) = it;
   final cities = Cities.parse(source);
-  final towns = <(int, int), City?>{};
-  // Asked for the middle of the cell, so that its entries get the same town on
-  // every device, whichever is named first.
-  City? townAt((int, int) cell) => towns.putIfAbsent(
-    cell,
-    () => cities.near(cell.$1 / 1000, cell.$2 / 1000),
-  );
+  final borders = Borders.decode(bordersSource);
+  final places = <(double, double), CityPlace?>{};
   return [
     for (final spot in spots)
-      _placeOf(spot, townAt(mapCell(spot.latitude, spot.longitude))),
+      _placeOf(
+        spot,
+        places.putIfAbsent(
+          (spot.latitude, spot.longitude),
+          () => cities.placeAt(spot.latitude, spot.longitude, borders),
+        ),
+      ),
   ];
 }
 
-EntryPlace _placeOf(EntrySpot spot, City? town) => (
+EntryPlace _placeOf(EntrySpot spot, CityPlace? place) => (
   spot: spot,
-  country: town?.country ?? '',
-  region: town?.region ?? '',
-  city: town?.name ?? '',
+  country: place?.country ?? '',
+  region: place?.region ?? '',
+  city: place?.town?.name ?? '',
   geohash: getGeoHash(latitude: spot.latitude, longitude: spot.longitude),
 );

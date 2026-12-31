@@ -17,7 +17,7 @@ be scoped to a widget tree.
   [knowledge/architecture/logging-and-diagnostics.md](../../knowledge/architecture/logging-and-diagnostics.md)
 - **Device location**: platform routing, the native sources on each platform,
   permission, the IP fallback, and the town, region and country of each entry
-  from the bundled list —
+  from the bundled towns and borders —
   [knowledge/architecture/device-location.md](../../knowledge/architecture/device-location.md)
 - **Change notification** and the three update streams —
   [knowledge/architecture/persistence.md](../../knowledge/architecture/persistence.md)

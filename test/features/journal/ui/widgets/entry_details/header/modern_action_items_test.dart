@@ -34,6 +34,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -1027,6 +1028,48 @@ void main() {
       await tester.pump();
 
       expect(tracker.toggleMapVisibleCalls, contains('geo-entry-1'));
+    });
+  });
+
+  group('ModernRemoveLocationItem', () {
+    late MockJournalRepository repository;
+
+    Future<void> openQuestion(WidgetTester tester) async {
+      await tester.pumpWidget(
+        _buildWithRoute(
+          overrides: [journalRepositoryProvider.overrideWithValue(repository)],
+          child: const ModernRemoveLocationItem(entryId: 'geo-entry-1'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DsActionRow));
+      await tester.pumpAndSettle();
+      expect(find.text('Remove this location?'), findsOneWidget);
+    }
+
+    setUp(() {
+      repository = MockJournalRepository();
+      when(
+        () => repository.removeGeolocation(any()),
+      ).thenAnswer((_) async => true);
+    });
+
+    testWidgets('takes the location off and closes the menu', (tester) async {
+      await openQuestion(tester);
+      await tester.tap(find.text('Remove location').last);
+      await tester.pumpAndSettle();
+
+      verify(() => repository.removeGeolocation('geo-entry-1')).called(1);
+      expect(find.byType(DsActionRow), findsNothing);
+      expect(find.byType(DesignSystemToast), findsNothing);
+    });
+
+    testWidgets('leaves it when that is cancelled', (tester) async {
+      await openQuestion(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => repository.removeGeolocation(any()));
     });
   });
 

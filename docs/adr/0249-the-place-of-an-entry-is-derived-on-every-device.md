@@ -12,28 +12,39 @@ recorded over the past years too.
 
 ## Decision
 
-1. **The names come from the bundled GeoNames list** (`assets/map/cities.tsv`, towns with
-   15,000 people or more), which already named imported posts. It now holds each town's
-   first-level region as well: a state, a province, whatever the country has.
-2. **The names are columns of the journal row, not fields of the entry.** Every device
+1. **The country and the region come from real borders, not from the closest town.**
+   `assets/map/borders.bin.gz` holds the land borders of all countries, exact to 20 m, and
+   of their first-level regions (a state, a province, whatever the country has), to 200 m,
+   from Overture Maps. The way from the closest town to the entry is followed: the last
+   border on it says where the entry is. So coastlines are not needed.
+2. **The town comes from the bundled GeoNames list** (`assets/map/cities.tsv`), which
+   already named imported posts and now goes down to 1,000 people. Only a town of the
+   entry's own region counts, so the three names always fit together.
+3. **The names are columns of the journal row, not fields of the entry.** Every device
    derives the same ones from the same coordinates. As fields, naming the old entries
    would write each of them with a new vector clock on every device, and those writes
    would be concurrent: a conflict for every entry with a location.
-3. **One pass names new and old entries alike.** `PlaceNameService` asks for rows with
+4. **One pass names new and old entries alike.** `PlaceNameService` asks for rows with
    coordinates and no country at start and after every journal write. There is no button
    and no migration that waits for it.
-4. **An entry near no town** (none within 50 km) keeps its coordinates and geohash and
-   gets empty names, so it is not looked up again.
-5. **The geohash stays at twelve characters,** as it has been. A prefix is the same
+5. **Every entry on land has a country**, and a region where the country has them: the list
+   holds nameless spots where no town is near. Only the town can be missing then. More
+   than 50 km out at sea all names are empty, and the entry is not looked up again.
+6. **The geohash stays at twelve characters,** as it has been. A prefix is the same
    place more coarsely, so nothing is gained by storing less.
 
 ## Consequences
 
-- The town is the nearest one of weight, not the one whose bounds hold the spot, since
-  the list has no bounds. Tried on the places GeoNames knows and the list leaves out,
-  country and region are right for 99.8 % and 97 % of the parts of towns, and for 98 %
-  and 89 % of the villages of 500 to 1,000 people; about 9 % of those villages are near
-  no town. The errors are close to borders.
-- The list of towns with 1,000 people or more would bring the villages to 99 % and 93 %
-  for 1.3 MB more. Changing it needs a schema step that sets `country` to NULL.
-- The names are the English or local ones of GeoNames, whatever the app's language.
+- Checked against the borders in full detail: the country was right for all of 19,938
+  places people live in and all of 17,243 random spots on land. It was right for 99 % of
+  the spots 100 m from a border and 89 % of those 10 m from one, which is closer than a
+  phone knows its place.
+- Going by the closest town was tried first. Within 10 km of a border it named the wrong
+  country for one place in four.
+- **Whose a disputed area is, is Overture's answer**: Crimea is in Ukraine, and Kosovo, the
+  West Bank and the Golan have names of their own.
+- The app grows by about 5.5 MB. The borders are under the ODbL, the towns under CC BY 4.0;
+  the credit is on the line that shows the names.
+- Changing the data needs a schema step that sets `country` to NULL.
+- The names are English where the sources have it and local otherwise, whatever the
+  app's language.

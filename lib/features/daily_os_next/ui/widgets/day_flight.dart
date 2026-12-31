@@ -17,18 +17,15 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
-import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
-import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/ui/widgets/entry_details/remove_location.dart';
 import 'package:lotti/features/journal/ui/widgets/journal_image_resolver.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/widgets/media/thumb_hash_backed_image.dart';
 import 'package:lotti/widgets/misc/map_gestures.dart';
-import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Goes through the [entries] of a day in the order they happened: one at a time, or
@@ -813,31 +810,22 @@ class DayLogPlaceMenu extends StatelessWidget {
 Future<void> removeDayLogPlace(BuildContext context, DayLogEntry entry) async {
   final messages = context.messages;
   final container = ProviderScope.containerOf(context, listen: false);
-  final repository = container.read(journalRepositoryProvider);
   // Their dot stays where it is. Also of a place that is off the map.
   final saved = DayLogEntry(entry.entity);
   final others =
       (container.read(dayLogProvider(entry.at.dayAtMidnight)).value ?? const [])
           .where((it) => it.id != entry.id && isSameDayMapPlace(it, saved))
           .length;
-  final isSure = await showConfirmationModal(
-    context: context,
-    title: messages.dailyOsNextMapRemovePlaceTitle,
+  await confirmRemoveLocation(
+    context,
+    entry.id,
     message:
         '${formatClock(context, entry.at)} · ${dayLogGist(context, entry)}\n\n'
         '${[
           messages.dailyOsNextMapRemovePlaceMessage,
           if (others > 0) messages.dailyOsNextMapRemovePlaceOthers(others),
         ].join(' ')}',
-    confirmLabel: messages.dailyOsNextMapRemovePlace,
   );
-  if (!isSure || await repository.removeGeolocation(entry.id)) return;
-  if (context.mounted) {
-    context.showToast(
-      tone: DesignSystemToastTone.error,
-      title: messages.dailyOsNextMapRemovePlaceFailed,
-    );
-  }
 }
 
 /// A photo of the day in a [frame] that gives it its size. Nothing where there is none,

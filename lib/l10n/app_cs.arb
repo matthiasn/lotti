@@ -3030,6 +3030,7 @@
   "entryLabelsEditTooltip": "Upravit štítky",
   "entryLabelsHeaderTitle": "Štítky",
   "entryLabelsNoLabels": "Žádné přiřazené štítky",
+  "entryPlaceCredit": "Názvy míst: GeoNames, CC BY 4.0\nHranice: Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "Odpověď AI",
   "entryTypeLabelCheckIn": "Kontakt",
   "entryTypeLabelChecklist": "Kontrolní seznam",

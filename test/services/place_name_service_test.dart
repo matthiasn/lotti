@@ -55,6 +55,8 @@ void main() {
     service = PlaceNameService(
       journalDb: db,
       citiesSource: () => citiesSource(),
+      bordersSource: () async =>
+          File('assets/map/borders.bin.gz').readAsBytesSync(),
       updateNotifications: notifications,
       domainLogger: logger,
     );
@@ -111,11 +113,17 @@ void main() {
         'Munich, Bavaria, Germany',
         'Edinburgh, Scotland, United Kingdom',
         'Austin, Texas, United States',
-        'Kyoto, Kyoto, Japan',
+        'Kyoto, Kyoto Prefecture, Japan',
       ],
     );
     expect((await stored('munich')).last, startsWith('u281z'));
     expect(await db.entriesWithoutPlace(), isEmpty);
+  });
+
+  test('a name that town, region and country share is shown once', () async {
+    await save(_entry('monaco', _at(43.7347, 7.4206)));
+    await service.start();
+    expect(await db.watchPlace('monaco').first, ['Monaco']);
   });
 
   test('a new entry is named once its coordinates are in', () async {
@@ -132,7 +140,17 @@ void main() {
     expect(await named, ['Munich', 'Bavaria', 'Germany']);
   });
 
-  test('a place near no town keeps its geohash and is not asked for again, one '
+  test(
+    'an entry far from every town still gets its country and region',
+    () async {
+      await save(_entry('sahara', _at(26, 3)));
+      await service.start();
+      expect((await stored('sahara')).take(3), ['', 'In Salah', 'Algeria']);
+      expect(await db.watchPlace('sahara').first, ['In Salah', 'Algeria']);
+    },
+  );
+
+  test('a place far from any land keeps its geohash and is not asked for again, one '
       'without a fix is left alone', () async {
     await save(_entry('ocean', _at(-30, -30)));
     await save(_entry('noFix', _at(0, 0)));
@@ -154,19 +172,25 @@ void main() {
     );
   });
 
-  test('two entries some metres apart get the same place, whichever comes '
-      'first', () async {
-    // The 50 km around Ushuaia end between them.
-    await save(_entry('outside', _at(-54.360314748201446, -68.32)));
-    await service.start();
-    await save(_entry('inside', _at(-54.360404676258995, -68.32)));
-    await service.start();
+  test(
+    'two entries on either side of a border get their own country',
+    () async {
+      await save(_entry('konstanz', _at(47.6600, 9.1750)));
+      await save(_entry('kreuzlingen', _at(47.6500, 9.1750)));
+      await service.start();
 
-    expect(
-      (await stored('inside')).take(3),
-      (await stored('outside')).take(3),
-    );
-  });
+      expect((await stored('konstanz')).take(3), [
+        'Konstanz',
+        'Baden-Württemberg',
+        'Germany',
+      ]);
+      expect((await stored('kreuzlingen')).take(3), [
+        'Kreuzlingen',
+        'Thurgau',
+        'Switzerland',
+      ]);
+    },
+  );
 
   test('a failure is logged, and the next change names what is left', () async {
     await save(_entry('munich', _at(48.1374, 11.5755)));

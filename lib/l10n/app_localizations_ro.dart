@@ -8001,6 +8001,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get entryLabelsNoLabels => 'Nicio etichetă atribuită';
 
   @override
+  String get entryPlaceCredit =>
+      'Numele locurilor: GeoNames, CC BY 4.0\nGranițe: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'Răspuns AI';
 
   @override

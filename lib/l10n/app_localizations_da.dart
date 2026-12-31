@@ -7858,6 +7858,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get entryLabelsNoLabels => 'Ingen etiketter tildelt';
 
   @override
+  String get entryPlaceCredit =>
+      'Stednavne: GeoNames, CC BY 4.0\nGrænser: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'AI-respons';
 
   @override

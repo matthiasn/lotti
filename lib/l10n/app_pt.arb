@@ -3294,6 +3294,7 @@
   "entryLabelsEditTooltip": "Editar rótulos",
   "entryLabelsHeaderTitle": "Etiquetas",
   "entryLabelsNoLabels": "Nenhum rótulo atribuído",
+  "entryPlaceCredit": "Nomes dos lugares: GeoNames, CC BY 4.0\nFronteiras: Overture Maps, OpenStreetMap, ODbL",
   "entryTypeLabelAiResponse": "Resposta de IA",
   "entryTypeLabelCheckIn": "Contato",
   "entryTypeLabelChecklist": "Lista de verificação",

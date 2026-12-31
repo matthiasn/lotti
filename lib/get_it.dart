@@ -118,6 +118,7 @@ import 'package:lotti/logic/repositories/saved_task_filters_repository.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/logic/sleep_asleep_backfill_service.dart';
+import 'package:lotti/map/borders.dart';
 import 'package:lotti/map/cities.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -219,6 +220,7 @@ Future<void> registerSingletons({
     PlaceNameService(
       journalDb: getIt<JournalDb>(),
       citiesSource: loadCitiesSource,
+      bordersSource: loadBordersSource,
       updateNotifications: getIt<UpdateNotifications>(),
       domainLogger: domainLogger,
     ),

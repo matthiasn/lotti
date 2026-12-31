@@ -7973,6 +7973,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get entryLabelsNoLabels => 'Žádné přiřazené štítky';
 
   @override
+  String get entryPlaceCredit =>
+      'Názvy míst: GeoNames, CC BY 4.0\nHranice: Overture Maps, OpenStreetMap, ODbL';
+
+  @override
   String get entryTypeLabelAiResponse => 'Odpověď AI';
 
   @override

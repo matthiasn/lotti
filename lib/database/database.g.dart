@@ -747,7 +747,7 @@ class JournalDbEntity extends DataClass implements Insertable<JournalDbEntity> {
 
   /// Where latitude and longitude are, by the bundled town list: not in
   /// `serialized` and not synced, every device names them itself. A NULL
-  /// country is not named yet, an empty one is near no town.
+  /// country is not named yet, an empty one is far from any land.
   final String? country;
   final String? region;
   final String? city;
