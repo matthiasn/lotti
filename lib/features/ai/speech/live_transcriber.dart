@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/speech/speech_model_repository.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_follower.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
 
@@ -26,7 +27,7 @@ typedef LiveTranscriberLookup = Future<LiveTranscriber?> Function(
 final Provider<Future<bool> Function()> canTranscribeLiveProvider =
     Provider<Future<bool> Function()>((ref) {
       final models = ref.watch(tinyAsrModelRepositoryProvider);
-      return () => models.isAvailable(const TinyAsrModel().id);
+      return models.anyAvailable;
     });
 
 final Provider<LiveTranscriberLookup> liveTranscriberProvider =
@@ -45,6 +46,7 @@ final Provider<LiveTranscriberLookup> liveTranscriberProvider =
         }) => runTinyAsrLive(
           TinyAsrLiveRequest(
             modelDirectory: directory,
+            model: models.model(modelId),
             sampleRate: sampleRate,
             channels: channels,
           ),

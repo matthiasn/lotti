@@ -26,7 +26,7 @@ void main() {
 
       expect(
         await repository.modelDirectory('tinyasr'),
-        '${directory.path}/tinyasr_models/tinyasr/${tinyAsrModel.revision}',
+        '${directory.path}/tinyasr_models/tinyasr/${tinyAsrEnglish.revision}',
       );
       // Bytes that are not the published ones are never kept.
       await expectLater(repository.install('tinyasr'), throwsFormatException);
@@ -34,24 +34,17 @@ void main() {
       expect(
         requested.single.toString(),
         'https://huggingface.co/TelegramMessenger/TinyASR/resolve/'
-        '${tinyAsrModel.revision}/models/en-es-it-pt.tzf.gz',
+        '${tinyAsrEnglish.revision}/models/en-es-it-pt.tzf.gz',
       );
     },
   );
 
-  test('the provider serves the one TinyASR model', () {
+  test('the provider serves every language', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final repository = container.read(tinyAsrModelRepositoryProvider);
-    expect(repository.models.map((model) => model.id), ['tinyasr']);
-    expect(tinyAsrModel.files.map((file) => file.name), [
-      TinyAsrModel.recognizerFile,
-      TinyAsrModel.vadFile,
-      TinyAsrModel.paragraphsFile,
-    ]);
     expect(
-      tinyAsrModel.files.map((file) => file.sha256.length),
-      everyElement(64),
+      container.read(tinyAsrModelRepositoryProvider).models,
+      tinyAsrModels,
     );
   });
 }

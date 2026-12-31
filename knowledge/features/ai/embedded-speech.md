@@ -5,7 +5,7 @@ description: Device-local sherpa-onnx and TinyASR model installation, background
 resource: ../../../lib/features/ai/speech
 tags: [ai, speech, asr, sherpa, tinyasr, onnx, offline]
 status: stable
-generated: { by: claude-code/opus-5.6, at: 2026-12-30T19:21:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T09:28:00Z }
 stale_after: 2027-03-30
 sources:
   - id: models
@@ -52,6 +52,14 @@ sources:
     resource: ../../../lib/features/ai/speech/tiny_asr_model.dart
     title: Pinned TinyASR model files
     last_modified: 2026-12-30
+  - id: tinyasr-languages
+    resource: ../../../lib/features/ai/speech/tiny_asr_languages_part.dart
+    title: TinyASR languages and the pack each comes from
+    last_modified: 2026-12-31
+  - id: tinyasr-pauses
+    resource: ../../../lib/features/ai/speech/tiny_asr_pauses.dart
+    title: Shorter pauses for packs that hear no sentence end
+    last_modified: 2026-12-31
   - id: tinyasr-worker
     resource: ../../../lib/features/ai/speech/tiny_asr_worker.dart
     title: TinyASR recognition of a recording
@@ -77,8 +85,8 @@ Two provider types run speech recognition inside the app
 
 | | sherpa-onnx (`sherpa`) | TinyASR (`tinyAsr`) |
 |---|---|---|
-| Models | 22 multilingual exports to choose from | One, `tinyasr`: 35 MB in three files |
-| Language | Detected by the model | English only, whatever is spoken |
+| Models | 22 multilingual exports to choose from | One per language, 78 in all: 33 to 43 MB in three files |
+| Language | Detected by the model | The model's own, whatever is spoken |
 | Recording | Whole waveform in memory, windows of at most 28 s | Read from disk 10 s at a time |
 | Paragraphs | None | Set by the engine |
 | Native code | Prebuilt packages | Rust, compiled by a build hook |
@@ -272,8 +280,9 @@ fallback and capture discovery. Explicit profile targets remain explicit: a
 missing local model fails instead of sending the recording elsewhere.
 
 TinyASR is the last resort of that discovery: any other audio model goes first,
-since it would write down speech in another language as English words. Chosen in
-a profile, it is used like any other model.
+since it would write down speech in another language as words of its own. Among
+several TinyASR languages the one its seeded profile names is taken. Chosen in a
+profile, it is used like any other model.
 
 Both engines count as local for profile locality and remain available on mobile.
 The sync-node probe advertises `NodeCapability.sherpa` and
@@ -284,11 +293,11 @@ every model in an incoming profile has been downloaded on that node.
 # TinyASR
 
 [TinyASR](https://github.com/dkaraush/tinyasr) is Telegram's recognizer, vendored
-in `third_party/tinyasr`. Its provider page shows one download,
-`TinyAsrModelSection`, built on the same `SpeechModelDownloadTile` as sherpa's
-catalog rows. The download holds three gzipped files: the recognizer, a voice
-activity detector, and a model that places paragraph breaks. They stay
-compressed on disk and are unpacked in memory for each recording.
+in `third_party/tinyasr`. Its provider page, `TinyAsrModelSection`, lists one
+download per language in the same `SpeechModelDownloadTile` as sherpa's catalog
+rows, with the device's language first. A download holds three gzipped files: the
+recognizer, a voice activity detector, and a model that places paragraph breaks.
+They stay compressed on disk and are unpacked in memory for each recording.
 
 [Onboarding](../onboarding.md) offers it too, with the download in the place of
 a key. Saving the provider seeds a TinyASR profile that transcribes
@@ -296,9 +305,49 @@ automatically and does
 [nothing else](profile-resolution.md#speech-only-profiles). Both downloads share
 `speech_model_setup.dart` for the model row and for telling paired devices.
 
-Upstream has no English-only recognizer; the file used covers English, Spanish,
-Italian and Portuguese. The engine takes one language per recognition and never
-guesses it, and `TinyAsrModel.language` fixes it to English.
+## Languages
+
+The engine takes one language per recognition and never guesses it, so **each
+language is a model of its own** and a profile picks the language by picking the
+model. `tinyAsrModels` lists them: `tag` is the BCP 47 tag names are shown for,
+`code` the engine's own spelling, which has to match the file exactly
+(`ku-Sorani`, `no-Bokmål`, `sr_latn`). English keeps the id `tinyasr` it had when
+it was the only one; the others are `tinyasr-<tag>`.
+
+Upstream ships packs of up to seven languages. Each model keeps its own copy of
+the files, so removing one never breaks another, but `PinnedModelFiles` copies a
+file that another model already has instead of downloading it again. Spanish
+after English costs disk space and no download.
+
+The seeded profile names English. `useTinyAsrLanguage` points it at the first
+language downloaded, as long as the one it names was never downloaded anywhere.
+Onboarding, where the user says what they speak, replaces the language outright.
+Slots that name another provider's model are never touched.
+
+Removing a language keeps its synced model row, so the profile would go on
+naming it. `leaveRemovedTinyAsrLanguage` moves the profile to a language this
+device has and has a model row for. It writes the removal to `SettingsDb` first and forgets it once
+the profile is settled, so a removal that left no language, or could not move
+the profile, is made good by the next download. A language that is only missing here stays, because another device
+may be using it.
+
+Two things differ between packs:
+
+- **Sentence ends.** Only the English and Russian packs can hear whether a pause
+  ends a sentence (`TinyAsrPack.hearsSentenceEnds`). The others read on through
+  it, and after a pause of one to three seconds they can leave out whole
+  sentences with no sign of it. `TinyAsrPauses` therefore shortens pauses to
+  320 ms for them before the engine hears them. After about half a minute of
+  background noise it forgets how loud the speech was and lets the noise
+  through 10 seconds at a time, as it does before the first word; the engine
+  ends the sentence at a pause that long by itself. It cuts only the middle of a stretch far
+  below the speech around it. Lengthening the pauses would also keep every
+  sentence, but puts a full stop at each hesitation.
+- **Spaces.** Chinese characters and Korean and Khmer syllables come as words
+  marked `join`, which are written without a space. `speechTextGap` leaves out
+  the space between Chinese or Japanese sentences.
+
+## Reading a recording
 
 The worker reads the WAV with `WavReader`, 10 seconds at a time, resamples it to
 16 kHz with `AudioResampler`, and pushes it to the engine's file mode, which
@@ -321,8 +370,9 @@ explicitly, which the hook does.
 The engine can also follow speech while it is being spoken. That is a second
 way in, for the [chat recorder](../agents/chat-input-and-reasoning.md#live-words)
 only; recordings are read as above. `liveTranscriberProvider` answers whether a
-provider's model can do it: TinyASR with its model on this device, and nothing
-else.
+provider's model can do it: a TinyASR language that is on this device, and
+nothing else. Live words keep the pauses as they are; the finished recording is
+read again and replaces them.
 
 `runTinyAsrLive` runs a worker isolate of its own for the length of a take. It
 takes raw 16-bit PCM and answers each piece with the whole text so far: settled

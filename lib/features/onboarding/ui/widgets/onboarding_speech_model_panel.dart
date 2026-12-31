@@ -7,8 +7,10 @@ import 'package:lotti/features/ai/model_files/pinned_model_files.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/speech/speech_model_setup.dart';
 import 'package:lotti/features/ai/speech/tiny_asr_model_repository.dart';
+import 'package:lotti/features/ai/ui/speech_language_name.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
+import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/features/design_system/components/progress_bars/design_system_progress_bar.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_connect_panel.dart';
@@ -54,7 +56,10 @@ class OnboardingSpeechModelPanel extends ConsumerStatefulWidget {
 
 class _OnboardingSpeechModelPanelState
     extends ConsumerState<OnboardingSpeechModelPanel> {
-  final KnownModel _model = tinyAsrSpeechModels.single;
+  /// The language to download: the device's own until another is picked.
+  late TinyAsrModel _language = tinyAsrModelFor(
+    WidgetsBinding.instance.platformDispatcher.locale,
+  );
   OnboardingSpeechModelStatus _status = OnboardingSpeechModelStatus.waiting;
   double _downloaded = 0;
 
@@ -63,6 +68,7 @@ class _OnboardingSpeechModelPanelState
 
   Future<void> _downloadAndConnect() async {
     final container = ProviderScope.containerOf(context, listen: false);
+    final language = _language;
     final models = ref.read(tinyAsrModelRepositoryProvider);
     final configs = ref.read(aiConfigRepositoryProvider);
     final logger = ref.read(domainLoggerProvider);
@@ -72,7 +78,7 @@ class _OnboardingSpeechModelPanelState
     });
     try {
       await models.install(
-        _model.providerModelId,
+        language.id,
         onProgress: (progress) {
           if (mounted) setState(() => _downloaded = progress);
         },
@@ -98,7 +104,7 @@ class _OnboardingSpeechModelPanelState
             id: providerId,
             baseUrl: '',
             apiKey: '',
-            name: _model.name,
+            name: TinyAsrModel.provider,
             createdAt: DateTime.now(),
             inferenceProviderType: InferenceProviderType.tinyAsr,
           ),
@@ -107,7 +113,9 @@ class _OnboardingSpeechModelPanelState
       await ensureSpeechModelConfiguration(
         configs: configs,
         providerId: providerId,
-        model: _model,
+        model: tinyAsrSpeechModels.firstWhere(
+          (model) => model.providerModelId == language.id,
+        ),
       );
       // Bring back a profile the user once deleted: the areas made next are
       // bound to it, and seeding leaves a deleted one alone.
@@ -118,6 +126,12 @@ class _OnboardingSpeechModelPanelState
       );
       await profiles.seedDefaults();
       await profiles.upgradeExisting();
+      await useTinyAsrLanguage(
+        configs: configs,
+        providerId: providerId,
+        modelId: language.id,
+        replacing: {for (final model in tinyAsrModels) model.id},
+      );
       if (mounted) widget.onConnected();
     } catch (error, stackTrace) {
       logger.error(
@@ -141,9 +155,10 @@ class _OnboardingSpeechModelPanelState
     final tokens = context.designTokens;
     final messages = context.messages;
     final working = _status == OnboardingSpeechModelStatus.working;
+    final languageName = speechLanguageName(context, _language.tag);
     final megabytes = NumberFormat.decimalPattern(
       messages.localeName,
-    ).format((pinnedModelBytes(tinyAsrModel) / 1000000).ceil());
+    ).format((pinnedModelBytes(_language) / 1000000).ceil());
     return OnboardingStage(
       companion: widget.companion?.call(_status),
       title: messages.onboardingSpeechModelTitle,
@@ -159,7 +174,7 @@ class _OnboardingSpeechModelPanelState
             ? messages.onboardingApiKeyConnecting
             : working
             ? messages.sherpaInstallingModel
-            : messages.sherpaDownloadModel(_model.name),
+            : messages.sherpaDownloadModel(TinyAsrModel.provider),
         onPressed: working ? null : _downloadAndConnect,
         icon: LottiIcons.forward,
       ),
@@ -181,7 +196,9 @@ class _OnboardingSpeechModelPanelState
                   OnboardingSpeechModelStatus.working =>
                     DesignSystemProgressBar(
                       value: _downloaded,
-                      semanticsLabel: messages.sherpaDownloadModel(_model.name),
+                      semanticsLabel: messages.sherpaDownloadModel(
+                        TinyAsrModel.provider,
+                      ),
                     ),
                   OnboardingSpeechModelStatus.waiting => Text(
                     messages.tinyAsrModelSize(megabytes),
@@ -199,6 +216,29 @@ class _OnboardingSpeechModelPanelState
               ),
             ),
           ),
+          SizedBox(height: tokens.spacing.step5),
+          DesignSystemDropdown(
+            label: messages.onboardingSpeechModelLanguage,
+            inputLabel: languageName,
+            semanticsLabel:
+                '${messages.onboardingSpeechModelLanguage}, $languageName',
+            enabled: !working,
+            items: [
+              for (final (:model, :name) in tinyAsrLanguagesByName(context))
+                DesignSystemDropdownItem(
+                  id: model.id,
+                  label: name,
+                  selected: model == _language,
+                ),
+            ],
+            onItemPressed: (item) => setState(() {
+              _language = tinyAsrModels.firstWhere(
+                (model) => model.id == item.id,
+              );
+              _status = OnboardingSpeechModelStatus.waiting;
+            }),
+          ),
+          SizedBox(height: tokens.spacing.step5),
         ],
       ),
     );

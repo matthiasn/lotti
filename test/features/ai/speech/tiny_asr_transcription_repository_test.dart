@@ -20,6 +20,7 @@ void main() {
     directory = await Directory.systemTemp.createTemp('tinyasr-transcribe-');
     models = MockTinyAsrModelRepository();
     when(() => models.isInstalled('tinyasr')).thenAnswer((_) async => true);
+    when(() => models.model('tinyasr')).thenReturn(tinyAsrEnglish);
     when(
       () => models.modelDirectory('tinyasr'),
     ).thenAnswer((_) async => '/models');
@@ -33,6 +34,7 @@ void main() {
       decode: (request) async* {
         expect(File(request.wavPath).readAsBytesSync(), wav);
         expect(request.modelDirectory, '/models');
+        expect(request.model, tinyAsrEnglish);
         yield '\n\nFirst.';
         yield 'Second.';
         yield '\n\nThird.';
@@ -46,6 +48,21 @@ void main() {
       'First. Second.\n\nThird.',
     );
     expect(directory.listSync(), isEmpty);
+  });
+
+  test('puts no space between Chinese sentences', () async {
+    final repository = TinyAsrTranscriptionRepository(
+      models: models,
+      temporaryDirectory: directory,
+      decode: (request) => Stream.fromIterable(['你好。', '今天很好。']),
+    );
+    final events = await repository
+        .transcribeAudio(model: 'tinyasr', audioBase64: base64Encode(wav))
+        .toList();
+    expect(
+      events.map((event) => event.choices!.single.delta.content).join(),
+      '你好。今天很好。',
+    );
   });
 
   test('the provider refuses a model that is not on this device', () async {

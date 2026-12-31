@@ -9,7 +9,7 @@ class TinyAsrModelRepository extends SpeechModelRepository<TinyAsrModel> {
   new({
     super.client,
     super.supportDirectory,
-    super.models = const [tinyAsrModel],
+    super.models = tinyAsrModels,
   }) : super(folder: 'tinyasr_models');
 }
 

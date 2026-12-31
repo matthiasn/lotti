@@ -108,7 +108,7 @@ void main() {
   testWidgets('downloads only when asked, shows how far it is, then creates '
       'the provider, its model and its profile', (tester) async {
     await pump(tester);
-    expect(find.text('35 MB · English'), findsOne);
+    expect(find.text('35 MB'), findsOne);
     expect(find.text('she: waiting'), findsOne);
     verifyNever(
       () => models.install(any(), onProgress: any(named: 'onProgress')),
@@ -137,6 +137,63 @@ void main() {
     final profile = saved[profileTinyAsrId]! as AiConfigInferenceProfile;
     expect(profile.transcriptionModelId, model.id);
     verify(() => configs.restoreConfig(profileTinyAsrId)).called(1);
+  });
+
+  testWidgets('downloads the picked language and points the profile at it', (
+    tester,
+  ) async {
+    when(
+      () => models.install('tinyasr-ar', onProgress: any(named: 'onProgress')),
+    ).thenAnswer((_) async => '/models');
+    saved['en'] = AiConfigModel(
+      id: 'en',
+      name: 'TinyASR',
+      providerModelId: 'tinyasr',
+      inferenceProviderId: 'mine',
+      createdAt: DateTime(2024, 3, 15),
+      inputModalities: const [Modality.audio],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    );
+    saved[profileTinyAsrId] = AiConfigInferenceProfile(
+      id: profileTinyAsrId,
+      name: 'TinyASR',
+      thinkingModelId: 'en',
+      transcriptionModelId: 'en',
+      createdAt: DateTime(2024, 3, 15),
+    );
+    await pump(tester);
+    await tester.ensureVisible(find.text('English'));
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Arabic'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Arabic'));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsNothing);
+    expect(find.text('34 MB'), findsOne);
+
+    await tapDownload(tester);
+    await tester.pumpAndSettle();
+
+    expect(connected, 1);
+    final model = saved.values.whereType<AiConfigModel>().singleWhere(
+      (model) => model.providerModelId == 'tinyasr-ar',
+    );
+    final profile = saved[profileTinyAsrId]! as AiConfigInferenceProfile;
+    expect(profile.transcriptionModelId, model.id);
+    expect(profile.thinkingModelId, model.id);
+  });
+
+  testWidgets('starts with the language of the device', (tester) async {
+    tester.platformDispatcher.localeTestValue = const Locale('pl', 'PL');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    await pump(tester);
+    expect(find.text('Polish'), findsOne);
+    expect(
+      find.bySemanticsLabel('Language you speak, Polish'),
+      findsOne,
+    );
   });
 
   testWidgets('a failed download says so and can be tried again', (
@@ -205,6 +262,7 @@ void main() {
   testWidgets('leaving during the download sets nothing up', (tester) async {
     await pump(tester);
     await tapDownload(tester);
+    await tester.ensureVisible(find.byIcon(LottiIcons.back));
     await tester.tap(find.byIcon(LottiIcons.back));
     expect(back, 1);
     await tester.pumpWidget(const SizedBox.shrink());

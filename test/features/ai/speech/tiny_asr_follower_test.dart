@@ -11,9 +11,11 @@ import 'package:tinyasr/tinyasr.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import 'tiny_asr_test_utils.dart';
 
-const _request = TinyAsrLiveRequest(
+final _request = TinyAsrLiveRequest(
   modelDirectory: 'models',
+  model: tinyAsrEnglish,
   sampleRate: 16000,
   channels: 1,
 );
@@ -141,8 +143,8 @@ void main() {
     /// Runs the worker's flow in this isolate over [pieces] of sound.
     Future<List<Object?>> follow(
       List<Uint8List> pieces, {
-      TinyAsrLiveRequest request = _request,
-      TinyAsrListener Function(String)? open,
+      TinyAsrLiveRequest? request,
+      TinyAsrListener Function(String, TinyAsrModel)? open,
     }) async {
       final messages = ReceivePort();
       final received = <Object?>[];
@@ -154,8 +156,8 @@ void main() {
       });
       await followTinyAsrSpeech((
         messages.sendPort,
-        request,
-      ), open: open ?? (_) => listener);
+        request ?? _request,
+      ), open: open ?? (_, _) => listener);
       await pumpEventQueue();
       messages.close();
       return received;
@@ -165,12 +167,16 @@ void main() {
         'answers with the whole text', () async {
       answers([
         (settled: [], open: null),
-        (settled: [], open: ['Move', 'the']),
-        (settled: ['Move', 'the', 'fish.'], open: ['Then']),
+        (settled: [], open: tinyAsrWords(['Move', 'the'])),
+        (
+          settled: tinyAsrWords(['Move', 'the', 'fish.']),
+          open: tinyAsrWords(['Then']),
+        ),
       ]);
       final received = await follow(
         [Uint8List(4 * 4800), Uint8List(4 * 4800)],
-        request: const TinyAsrLiveRequest(
+        request: TinyAsrLiveRequest(
+          model: tinyAsrEnglish,
           modelDirectory: 'models',
           sampleRate: 48000,
           channels: 2,
@@ -193,7 +199,7 @@ void main() {
 
     test('a model that does not open is reported', () async {
       expect(
-        await follow([], open: (_) => throw StateError('no model')),
+        await follow([], open: (_, _) => throw StateError('no model')),
         [
           [contains('no model')],
         ],
@@ -209,7 +215,7 @@ void main() {
       directory = Directory.systemTemp.createTempSync('tinyasr-live-test-');
       addTearDown(() => directory.deleteSync(recursive: true));
       for (final name in [
-        TinyAsrModel.recognizerFile,
+        tinyAsrEnglish.recognizerFile,
         TinyAsrModel.vadFile,
         TinyAsrModel.paragraphsFile,
       ]) {
@@ -220,6 +226,7 @@ void main() {
 
     NativeTinyAsrListener open() => NativeTinyAsrListener(
       directory.path,
+      tinyAsrEnglish,
       load: ({
         required recognizer,
         required vad,
@@ -230,7 +237,7 @@ void main() {
 
     test('listens for English and frees the session before its models', () {
       final session = MockTinyAsrSession();
-      const heard = (settled: ['Hi'], open: null);
+      final heard = (settled: tinyAsrWords(['Hi']), open: null);
       when(() => models.listen(language: 'en')).thenReturn(session);
       when(() => session.push(any())).thenReturn(heard);
       final listener = open();
@@ -252,29 +259,60 @@ void main() {
     test('open words replace the last open ones; settled ones stay', () {
       final text = TinyAsrLiveText();
       expect(
-        text.add((settled: [], open: ['Move', 'the', 'dish'])),
+        text.add((settled: [], open: tinyAsrWords(['Move', 'the', 'dish']))),
         'Move the dish',
       );
       expect(text.add((settled: [], open: null)), 'Move the dish');
       expect(
-        text.add((settled: [], open: ['Move', 'the', 'fish'])),
+        text.add((settled: [], open: tinyAsrWords(['Move', 'the', 'fish']))),
         'Move the fish',
       );
       expect(
-        text.add((settled: ['Move', 'the', 'fish.'], open: [])),
+        text.add((settled: tinyAsrWords(['Move', 'the', 'fish.']), open: [])),
         'Move the fish.',
       );
       expect(
-        text.add((settled: ['Now.'], open: ['And'])),
+        text.add((
+          settled: tinyAsrWords(['Now.']),
+          open: tinyAsrWords(['And']),
+        )),
         'Move the fish. Now. And',
       );
     });
 
     test('a paragraph break takes the place of the space', () {
       final text = TinyAsrLiveText()
-        ..add((settled: ['One.', '\n\n'], open: []));
-      expect(text.add((settled: ['Two.'], open: null)), 'One.\n\nTwo.');
+        ..add((settled: tinyAsrWords(['One.', '\n\n']), open: []));
+      expect(
+        text.add((settled: tinyAsrWords(['Two.']), open: null)),
+        'One.\n\nTwo.',
+      );
     });
+  });
+
+  test(
+    'live words are written without the spaces the language has none of',
+    () {
+      final text = TinyAsrLiveText();
+      expect(
+        text.add((settled: [], open: tinyAsrWords(['你', '+好', '+。']))),
+        '你好。',
+      );
+      expect(
+        text.add((
+          settled: tinyAsrWords(['你', '+好', '+。']),
+          open: tinyAsrWords(['今', '+天']),
+        )),
+        '你好。今天',
+      );
+    },
+  );
+
+  test('parseTinyAsrEvents reads which words are written together', () {
+    final heard = parseTinyAsrEvents(
+      '[{"type":"commit","words":[{"text":"오"},{"text":"늘","join":true}]}]',
+    );
+    expect(heard.settled, tinyAsrWords(['오', '+늘']));
   });
 
   test('parseTinyAsrEvents keeps the last open words and every settled '
@@ -289,8 +327,8 @@ void main() {
       '{"type":"commit","words":[{"text":"Two."}]},'
       '{"type":"partial","open":[{"text":"and"}],"tail":[{"text":"three"}]}]',
     );
-    expect(heard.settled, ['One.', 'Two.']);
-    expect(heard.open, ['and', 'three']);
+    expect(heard.settled, tinyAsrWords(['One.', 'Two.']));
+    expect(heard.open, tinyAsrWords(['and', 'three']));
     final closed = parseTinyAsrEvents(
       '[{"type":"partial","open":[{"text":"One"}],"tail":[]},'
       '{"type":"commit","words":[{"text":"One."}]}]',

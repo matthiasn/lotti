@@ -856,15 +856,16 @@ final List<KnownModel> sherpaSpeechModels = [
     ),
 ];
 
-/// The recognizer of the embedded TinyASR engine.
+/// The embedded TinyASR engine, one model per language.
 final List<KnownModel> tinyAsrSpeechModels = [
-  KnownModel(
-    providerModelId: tinyAsrModel.id,
-    name: tinyAsrModel.name,
-    inputModalities: const [Modality.audio],
-    outputModalities: const [Modality.text],
-    isReasoningModel: false,
-    publisher: tinyAsrModel.publisher,
-    description: '${tinyAsrModel.publisher} ${tinyAsrModel.name} · INT4',
-  ),
+  for (final model in tinyAsrModels)
+    KnownModel(
+      providerModelId: model.id,
+      name: model.name,
+      inputModalities: const [Modality.audio],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      publisher: model.publisher,
+      description: '${model.publisher} ${model.name} · INT4',
+    ),
 ];

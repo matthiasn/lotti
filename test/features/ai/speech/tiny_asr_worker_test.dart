@@ -11,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:tinyasr/tinyasr.dart';
 
 import '../../../mocks/mocks.dart';
+import 'tiny_asr_test_utils.dart';
 import 'wav_test_utils.dart';
 
 Future<void> _fakeWorker((SendPort, TinyAsrWorkerRequest) input) async {
@@ -35,8 +36,8 @@ void main() {
   late List<Object> calls;
 
   /// The pieces each call makes ready.
-  late List<List<List<String>>> ready;
-  late List<List<String>> pending;
+  late List<List<List<TinyAsrWord>>> ready;
+  late List<List<TinyAsrWord>> pending;
 
   setUpAll(() => registerFallbackValue(Float32List(0)));
   setUp(() async {
@@ -70,7 +71,9 @@ void main() {
   Future<List<Object?>> decode({
     required String path,
     int? take,
-    TinyAsrRecognition Function(String)? open,
+    String modelDirectory = 'models',
+    TinyAsrModel? model,
+    TinyAsrRecognition Function(String, TinyAsrModel)? open,
   }) async {
     final messages = ReceivePort();
     final received = <Object?>[];
@@ -90,8 +93,12 @@ void main() {
     });
     await decodeTinyAsrPieces((
       messages.sendPort,
-      TinyAsrWorkerRequest(wavPath: path, modelDirectory: 'models'),
-    ), open: open ?? (_) => recognition);
+      TinyAsrWorkerRequest(
+        wavPath: path,
+        modelDirectory: modelDirectory,
+        model: model ?? tinyAsrEnglish,
+      ),
+    ), open: open ?? (_, _) => recognition);
     await done.future;
     messages.close();
     return received;
@@ -99,7 +106,11 @@ void main() {
 
   test('the request reaches the isolate and its texts come back', () async {
     final texts = await runTinyAsrWorker(
-      const TinyAsrWorkerRequest(wavPath: '', modelDirectory: 'from-isolate'),
+      TinyAsrWorkerRequest(
+        wavPath: '',
+        modelDirectory: 'from-isolate',
+        model: tinyAsrEnglish,
+      ),
       entry: _fakeWorker,
     ).toList();
     expect(texts, ['from-isolate']);
@@ -109,13 +120,13 @@ void main() {
     ready = [
       [],
       [
-        ['Hello', 'there.'],
-        ['How'],
+        tinyAsrWords(['Hello', 'there.']),
+        tinyAsrWords(['How']),
       ],
       [],
       [],
       [
-        ['are', 'you?'],
+        tinyAsrWords(['are', 'you?']),
       ],
     ];
     expect(await decode(path: wav(25)), [
@@ -134,11 +145,31 @@ void main() {
     verify(recognition.close).called(1);
   });
 
+  test('a pack that hears no sentence end gets its pauses shortened', () async {
+    final path = '${directory.path}/paused.wav';
+    final speech = List.filled(16000, 1000);
+    File(path).writeAsBytesSync(
+      wavBytes([...speech, ...List.filled(32000, 0), ...speech]),
+    );
+    int heard() => calls.whereType<int>().fold(0, (sum, n) => sum + n) - 8000;
+
+    await decode(path: path);
+    expect(heard(), 64000);
+    calls.clear();
+    await decode(
+      path: path,
+      model: tinyAsrModels.firstWhere((model) => model.tag == 'ro'),
+    );
+    // 320 ms of the two silent seconds are left.
+    expect(heard(), 32000 + 5120);
+    expect(calls.last, 'finish');
+  });
+
   test('cancelling stops reading and frees the engine', () async {
     ready = [
       [],
       [
-        ['first'],
+        tinyAsrWords(['first']),
       ],
     ];
     expect(await decode(path: wav(60), take: 1), ['first', null]);
@@ -160,7 +191,7 @@ void main() {
     File(path).writeAsStringSync('not audio');
     final received = await decode(
       path: path,
-      open: (_) => throw StateError('loaded'),
+      open: (_, _) => throw StateError('loaded'),
     );
     expect(received.first, [contains('Not a WAV file')]);
   });
@@ -168,7 +199,8 @@ void main() {
   test('missing model files fail as an error', () async {
     final received = await decode(
       path: wav(1),
-      open: (_) => NativeTinyAsrRecognition(directory.path),
+      modelDirectory: directory.path,
+      open: NativeTinyAsrRecognition.new,
     );
     expect(received.first, [contains('en-es-it-pt.tzf.gz')]);
     expect(received.last, isNull);
@@ -176,7 +208,7 @@ void main() {
 
   test('model files the engine cannot read fail as an error', () async {
     for (final name in [
-      TinyAsrModel.recognizerFile,
+      tinyAsrEnglish.recognizerFile,
       TinyAsrModel.vadFile,
       TinyAsrModel.paragraphsFile,
     ]) {
@@ -185,7 +217,11 @@ void main() {
     // Through the worker's own isolate and the compiled engine.
     await expectLater(
       runTinyAsrWorker(
-        TinyAsrWorkerRequest(wavPath: wav(1), modelDirectory: directory.path),
+        TinyAsrWorkerRequest(
+          wavPath: wav(1),
+          modelDirectory: directory.path,
+          model: tinyAsrEnglish,
+        ),
       ).toList(),
       throwsStateError,
     );
@@ -199,7 +235,7 @@ void main() {
       models = MockTinyAsrModels();
       loaded = {};
       for (final (index, name) in [
-        TinyAsrModel.recognizerFile,
+        tinyAsrEnglish.recognizerFile,
         TinyAsrModel.vadFile,
         TinyAsrModel.paragraphsFile,
       ].indexed) {
@@ -209,6 +245,7 @@ void main() {
 
     NativeTinyAsrRecognition open() => NativeTinyAsrRecognition(
       directory.path,
+      tinyAsrEnglish,
       load:
           ({
             required recognizer,
@@ -231,13 +268,13 @@ void main() {
       when(
         () => models.transcribe(language: 'en'),
       ).thenReturn(transcription);
-      when(transcription.next).thenReturn(['Hello']);
+      when(transcription.next).thenReturn(tinyAsrWords(['Hello']));
       final samples = Float32List(3);
 
       final native = open()
         ..push(samples)
         ..finish();
-      expect(native.next(), ['Hello']);
+      expect(native.next(), tinyAsrWords(['Hello']));
       native.close();
 
       expect(loaded, {
@@ -276,17 +313,39 @@ void main() {
   group('TinyAsrTextJoiner', () {
     test('a paragraph break replaces the space between words', () {
       expect(
-        TinyAsrTextJoiner().add(['One.', '\n\n', 'Two', 'three.']),
+        TinyAsrTextJoiner().add(
+          tinyAsrWords(['One.', '\n\n', 'Two', 'three.']),
+        ),
         'One.\n\nTwo three.',
       );
     });
 
     test('a break at the end of a text opens the next', () {
       final joiner = TinyAsrTextJoiner();
-      expect(joiner.add(['One.', '\n\n']), 'One.');
+      expect(joiner.add(tinyAsrWords(['One.', '\n\n'])), 'One.');
       expect(joiner.add([]), '');
-      expect(joiner.add(['Two.']), '\n\nTwo.');
-      expect(joiner.add(['Three.']), 'Three.');
+      expect(joiner.add(tinyAsrWords(['Two.'])), '\n\nTwo.');
+      expect(joiner.add(tinyAsrWords(['Three.'])), 'Three.');
+    });
+
+    test('joins what the engine splits inside a word', () {
+      expect(
+        TinyAsrTextJoiner().add(tinyAsrWords(['오', '+늘', '날', '+씨.'])),
+        '오늘 날씨.',
+      );
+      expect(
+        TinyAsrTextJoiner().add(
+          tinyAsrWords(['用', 'iPhone', '拍', '+照。', '今', '+天']),
+        ),
+        '用 iPhone 拍照。今天',
+      );
+    });
+
+    test('drops the dot the engine puts after a full stop', () {
+      expect(
+        TinyAsrTextJoiner().add(tinyAsrWords(['そうです。.', '行く！.', 'No.'])),
+        'そうです。行く！ No.',
+      );
     });
   });
 }
