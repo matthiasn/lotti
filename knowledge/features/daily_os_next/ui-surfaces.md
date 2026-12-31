@@ -838,7 +838,7 @@ keyed by item id, with the done ones folded into its last row.
   page. A habit completion invalidates the progress views, which do not watch
   it themselves. Today the section waits until it was first read who needs the
   user, so no row shows and then moves; where the goals cannot be read, *Go through
-  today* is still there; afterwards its rows and an opened fold
+  goals* is still there; afterwards its rows and an opened fold
   stay while a goal is read again.
 - **How far a goal is, where one number says it.** Today `dayGoalProgress`
   gives a goal with a single part its count and target: a habit's count over
