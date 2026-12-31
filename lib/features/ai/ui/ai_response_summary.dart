@@ -40,9 +40,8 @@ const _fadeOutPreviewMaxHeight = 200.0;
 ///   generated prompt in a task recording, even for short responses.
 /// - [collapsible]: binary show-full-or-collapsed. Long content (by
 ///   [_collapseCharThreshold] / [_collapseNewlineThreshold]) starts fully
-///   collapsed — no body at all, just the "Show more" toggle and the
-///   attribution caption identifying the analysis. Short content renders fully
-///   with no toggle.
+///   collapsed — no body at all, just the job row and the "Show more" toggle.
+///   Short content renders fully with no toggle.
 /// - [fadeOut]: legacy always-faded preview without a toggle, used where the
 ///   response renders as its own journal entry detail. The entry card frames
 ///   it there, so it renders unframed — AI text colors, no nested card.
@@ -236,7 +235,7 @@ class _AiResponseSummaryState extends State<AiResponseSummary> {
     // Collapsed rendering depends on whether the response published tiers.
     // A summary collapses to its TLDR — the tier written for exactly this
     // slot. Everything else collapses to no body at all, leaving just the
-    // toggle and the attribution caption that identifies the analysis.
+    // job row and the toggle.
     final isCollapsed = _canCollapse && _collapsed;
     final tldr = _tldr;
     final Widget? body;

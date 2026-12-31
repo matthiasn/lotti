@@ -274,7 +274,8 @@ Runtime details that matter:
   reads in the agent's violet behind its sparkle; the transcript's opening
   line, which is what the user said, stays in neutral ink.
 - **A collapsed photo is its thumbnail and one line.** Which model described it,
-  and what that used and cost, is on the opened card only.
+  and what that used and cost, is on the opened card only. The same goes for a
+  collapsed response card under an entry: *Show more* brings the caption.
 - In a task, opening the recording reveals the player and six lines of
   transcript. `FoldedWords` measures at the available reading width and text
   scale. Short transcripts keep the editor directly. Longer ones offer
