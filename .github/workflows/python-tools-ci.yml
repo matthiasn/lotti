@@ -144,7 +144,7 @@ jobs:
           python -m unittest tool.small_model.language_test tool.small_model.situations_test
           tool.small_model.notes_test tool.small_model.check_test tool.small_model.score_test
           tool.small_model.ask_test tool.small_model.generate_test tool.small_model.costs_test
-          tool.small_model.mac_test
+          tool.small_model.mac_test tool.small_model.blind_test
 
   pr-screenshot-publisher:
     name: PR Screenshot Publisher (test)
