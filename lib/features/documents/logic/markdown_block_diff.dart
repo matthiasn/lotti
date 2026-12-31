@@ -112,6 +112,24 @@ final _heading = RegExp(r'^ {0,3}#{1,6}(\s|$)');
 final _listItem = RegExp(r'^ {0,3}([-*+]|\d{1,9}[.)])(\s|$)');
 final _indented = RegExp(r'^( {2,}|\t)');
 
+/// Which of [lines] are fenced code, its fences included. A fence is closed by
+/// one of its own kind, at least as long and with nothing after it.
+List<bool> linesInCode(List<String> lines) {
+  String? open;
+  return [
+    for (final line in lines)
+      switch (_fence.firstMatch(line)?.group(1)) {
+        final fence? when open == null => (open = fence).isNotEmpty,
+        final fence?
+            when fence[0] == open![0] &&
+                fence.length >= open.length &&
+                line.trim() == fence =>
+          (open = null) == null,
+        _ => open != null,
+      },
+  ];
+}
+
 /// Splits [markdown] into the blocks a review compares: headings, paragraphs,
 /// whole lists and fenced code, split on blank lines.
 ///

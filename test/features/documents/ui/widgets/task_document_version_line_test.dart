@@ -53,7 +53,7 @@ void main() {
     (
       'the agent',
       taskDocumentVersionEntry(author: TaskDocumentAuthor.agent),
-      'Written by the agent · 2 h ago',
+      'Written by a model that was not recorded · 2 h ago',
     ),
   ]) {
     testWidgets('says $name wrote it, and how long ago, without repeating '
@@ -75,7 +75,7 @@ void main() {
         taskDocumentModelProvider((
           versionId: version.id,
           modelId: 'glm-5',
-        )).overrideWith((ref) async => 'GLM 5'),
+        )).overrideWith((ref) async => (name: 'GLM 5', runsOnThisDevice: null)),
       ],
     );
     // The name is looked up after the first frame.

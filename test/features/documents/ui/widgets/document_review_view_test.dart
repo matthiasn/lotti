@@ -226,7 +226,10 @@ void main() {
     await pump(tester);
 
     expect(versionLine(tester).$1, 'v2');
-    expect(versionLine(tester).$2, startsWith('Written by the agent · '));
+    expect(
+      versionLine(tester).$2,
+      startsWith('Written by a model that was not recorded · '),
+    );
     expect(find.text('Feeds later, reports to the council.'), findsOneWidget);
     // What changed, as the page's notice says it: a sentence.
     expect(

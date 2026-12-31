@@ -26,6 +26,7 @@ import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/agent_runtime_registry.dart';
 import 'package:lotti/features/agents/state/pull_request_link_source_provider.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
+import 'package:lotti/features/agents/ui/query/document_chat_slots.dart';
 import 'package:lotti/features/agents/workflow/prompt_log_wrap.dart';
 import 'package:lotti/features/ai/on_device_embedding/on_device_embedding_repository.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
@@ -52,6 +53,7 @@ import 'package:lotti/features/dashboards/state/dashboard_habit_chart_slot.dart'
 import 'package:lotti/features/demo/media/demo_media_catalog.dart';
 import 'package:lotti/features/demo/media/demo_media_startup.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/task_document_chat_slots.dart';
 import 'package:lotti/features/front_agent/state/front_agent_providers.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
@@ -565,6 +567,12 @@ List<Override> appFeatureWiringOverrides() => [
   taskDocumentGeneratorProvider.overrideWith(
     (ref) => ref.watch(taskDocumentsEnabledProvider)
         ? ref.watch(taskDocumentSkillGeneratorProvider)
+        : null,
+  ),
+  // What a task's chat shows of the documents it writes.
+  documentChatSlotsProvider.overrideWith(
+    (ref) => ref.watch(taskDocumentsEnabledProvider)
+        ? const TaskDocumentChatSlots()
         : null,
   ),
   // An active lockdown scopes every category list; categories ranks below

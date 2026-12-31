@@ -16,6 +16,7 @@ import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
 import 'package:lotti/features/agents/ui/localized_change_summary.dart';
+import 'package:lotti/features/agents/ui/query/document_chat_slots.dart';
 import 'package:lotti/features/agents/workflow/proposed_document_handler.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -47,6 +48,7 @@ class QueryActionReview extends ConsumerStatefulWidget {
     this.access,
     this.canApply = true,
     this.applying = false,
+    this.isLatest = false,
     super.key,
   });
 
@@ -60,14 +62,19 @@ class QueryActionReview extends ConsumerStatefulWidget {
   /// The chat is still writing this answer's document versions.
   final bool applying;
 
+  /// Whether this is the last thing the chat said.
+  final bool isLatest;
+
   /// What heads an answer holding [actions] in the chat, in place of the
-  /// model's own text: "Proposed changes" — or "Documents" when every one
-  /// is a document version, which is written, not proposed (ADR 0167).
+  /// model's own text: "Proposed changes" — or nothing when every one is a
+  /// document, whose row says itself what was done.
   static String heading(AppLocalizations messages, List<ChangeItem> actions) =>
       actions.every(
-        (item) => item.toolName == TaskAgentToolNames.writeDocumentVersion,
+        (item) =>
+            item.toolName == TaskAgentToolNames.writeDocumentVersion ||
+            item.toolName == TaskAgentToolNames.proposeDocument,
       )
-      ? messages.taskDocumentsTitle
+      ? ''
       : messages.queryActionsReview;
 
   @override
@@ -155,8 +162,7 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
             }
             try {
               if (interrupted) {
-                // Claimed already: this finishes the write itself, as the
-                // New document sheet does.
+                // Claimed already: this finishes the write itself.
                 return await applyProposedDocument(
                   source: ref.read(taskDocumentSourceProvider),
                   generator: ref.read(taskDocumentGeneratorProvider),
@@ -196,7 +202,8 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
           }
         });
 
-    return DocumentProposalCard.decidedBy(
+    final tokens = context.designTokens;
+    final card = DocumentProposalCard.decidedBy(
       key: ValueKey('chat-proposal-${widget.answer.questionId}-$index'),
       item: item,
       taskId: taskId,
@@ -224,7 +231,35 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
         });
       },
     );
+    return Container(
+      padding: EdgeInsets.all(tokens.spacing.step4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(tokens.radii.m),
+        border: Border.all(color: tokens.colors.decorative.level01),
+      ),
+      child: card,
+    );
   }
+
+  /// The document that [item] wrote or changed, for the documents feature to
+  /// show; null while it has not, or when it was dismissed.
+  Widget? _written(ChangeItem item, int index) =>
+      (item.toolName == TaskAgentToolNames.writeDocumentVersion ||
+              item.toolName == TaskAgentToolNames.proposeDocument) &&
+          item.status == ChangeItemStatus.confirmed &&
+          _recovery(item, index) != ProposedDocumentRecovery.dismissed
+      ? ref
+            .watch(documentChatSlotsProvider)
+            ?.written(
+              taskId: widget.chatKey.scope.id,
+              item: item,
+              effectKey: item.effectKeyIn(
+                QueryChatStore.actionSetId(widget.answer.questionId),
+                index,
+              ),
+              isLatest: widget.isLatest,
+            )
+      : null;
 
   /// What the claimed proposed document at [index] still needs here.
   ProposedDocumentRecovery _recovery(ChangeItem item, int index) =>
@@ -427,7 +462,12 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
         );
     final busy = _busy || widget.applying || _proposing.isNotEmpty;
     return Padding(
-      padding: EdgeInsets.only(top: tokens.spacing.step3),
+      padding: EdgeInsets.only(
+        // Unheaded, it starts the bubble itself.
+        top: QueryActionReview.heading(messages, items).isEmpty
+            ? 0
+            : tokens.spacing.step3,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -448,6 +488,11 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
                       item.status == ChangeItemStatus.confirmed &&
                       !_proposing.contains(index),
                 ),
+              )
+            else if (_written(item, index) case final written?)
+              Padding(
+                padding: EdgeInsets.only(top: tokens.spacing.step3),
+                child: written,
               )
             else
               Padding(

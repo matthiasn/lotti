@@ -1,19 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/agents/query/query_chat_projection.dart';
+import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/ai/ui/widgets/model_choice.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
 import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/logic/document_lines.dart';
 import 'package:lotti/features/documents/state/document_review_providers.dart';
 import 'package:lotti/features/documents/state/document_trail.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/task_document_restore.dart';
-import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
+import 'package:lotti/features/documents/ui/widgets/document_lines_view.dart';
+import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/markdown/markdown_title.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:lotti/widgets/modal/sticky_action_bar_clearance.dart';
@@ -27,14 +32,16 @@ abstract final class TaskDocumentHistoryKeys {
   static const current = Key('task-document-version-current');
   static const closed = Key('task-document-version-closed');
   static const back = Key('task-document-history-back');
+  static const author = Key('task-document-version-author');
   static Key agentMark(String versionId) =>
       Key('task-document-version-agent-$versionId');
 }
 
 /// Opens the history of the document [key] names: every version, newest
-/// first, the current one marked — or, with [versionId], that version. Opening one shows its text in the same
-/// sheet, with what can be done with it — Restore, Review changes — pinned
-/// in the sheet's action bar, in reach however long the version runs.
+/// first, the current one marked — or, with [versionId], that version. Opening
+/// one shows its text in the same sheet, with what can be done with it — going
+/// back to it, comparing it — pinned in the sheet's action bar, in reach
+/// however long the version runs.
 Future<void> showTaskDocumentHistory(
   BuildContext context,
   TaskDocumentKey key, {
@@ -48,6 +55,8 @@ Future<void> showTaskDocumentHistory(
   return ModalUtils.showSinglePageModal<void>(
     context: context,
     title: context.messages.taskDocumentsHistory,
+    // The rows bring their own inset.
+    padding: ModalUtils.defaultPadding(context).copyWith(left: 0, right: 0),
     // Back to the list, in the sheet's own bar opposite its close — there
     // only while a version is open.
     leadingNavBarWidget: ValueListenableBuilder<String?>(
@@ -74,16 +83,15 @@ Future<void> showTaskDocumentHistory(
 }
 
 /// The versions of a document, and — once one is opened — that version's
-/// text, both in the one History sheet: opening a row replaces the list
-/// with the version under the line that names it
-/// ([TaskDocumentVersionLine]), on one edge with its text, so nothing is
-/// stacked over the sheet. The way back to the list is in the sheet's own
-/// bar, and the system's back takes it too.
+/// text, both in the one sheet: opening a row replaces the list with the
+/// version, what it changed marked in its text ([DocumentLinesView]), so
+/// nothing is stacked over the sheet. The way back to the list is in the
+/// sheet's own bar, and the system's back takes it too.
 ///
-/// The list is the document's audit trail, newest first: each version's number
-/// with what it changed ([documentTrailLabel]), who wrote it and exactly when,
-/// the agent's under its spark. The one the document shows is marked as
-/// current, and each one a report was closed with as closed.
+/// The list is the document's audit trail, newest first: what each version
+/// changed ([documentTrailLabel]), which model or that the user wrote it,
+/// exactly when, and what was asked for in the chat. The one the document shows
+/// is marked as current, and each one a report was closed with as closed.
 /// It follows the document, so a restore — or a version that
 /// lands by sync — joins it at the top without a reload, and a version that
 /// goes away while open gives its place back to the list.
@@ -193,19 +201,92 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) open.value = null;
             },
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // The version's name and its text on one edge.
-                TaskDocumentVersionLine(version: shown, exactTime: true),
-                SizedBox(height: tokens.spacing.step4),
-                AgentMarkdownView(
-                  withoutRepeatedTitle(
-                    shown.data.markdown,
-                    document?.data.title,
+            child: Padding(
+              // On the edge the list's rows keep; the lines add their own.
+              padding: EdgeInsets.symmetric(
+                horizontal:
+                    DesignSystemListItem.contentInset(
+                      tokens,
+                      DesignSystemListItemSize.small,
+                    ) -
+                    tokens.spacing.step3,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // What it did, who and when, and its text with that marked —
+                  // on the edge the lines' own words stand on.
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.spacing.step3,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          spacing: tokens.spacing.step3,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                documentTrailLabel(
+                                  context.messages,
+                                  trail!.firstWhere(
+                                    (step) => step.version.id == shown.id,
+                                  ),
+                                ),
+                                style: tokens
+                                    .typography
+                                    .styles
+                                    .subtitle
+                                    .subtitle2
+                                    .copyWith(
+                                      color: tokens.colors.text.highEmphasis,
+                                    ),
+                              ),
+                            ),
+                            if (shown.id == currentId)
+                              _mark(
+                                TaskDocumentHistoryKeys.current,
+                                context.messages.taskDocumentsCurrent,
+                              ),
+                          ],
+                        ),
+                        SizedBox(height: tokens.spacing.step1),
+                        Text(
+                          taskDocumentAuthorAndTime(
+                            context,
+                            shown,
+                            model: watchTaskDocumentModel(ref, shown)?.name,
+                          ),
+                          key: TaskDocumentHistoryKeys.author,
+                          style: tokens.typography.styles.others.caption
+                              .copyWith(
+                                color: tokens.colors.text.mediumEmphasis,
+                              ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  SizedBox(height: tokens.spacing.step4),
+                  DocumentLinesView(
+                    lines: documentLines(
+                      withoutRepeatedTitle(
+                        shown.data.markdown,
+                        document?.data.title,
+                      ),
+                      base: switch (versions
+                          .where((it) => it.id == shown.data.baseVersionId)
+                          .firstOrNull) {
+                        final base? => withoutRepeatedTitle(
+                          base.data.markdown,
+                          document?.data.title,
+                        ),
+                        null => null,
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         }
@@ -221,6 +302,45 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
     );
   }
 
+  /// What the user said in the chat that [version] answers, in one line; null
+  /// for one that no chat wrote, or whose chat is not to be shown.
+  String? _askedFor(TaskDocumentVersionEntry version) {
+    final questionId = _chatQuestion
+        .firstMatch(version.data.changeEffectKey ?? '')
+        ?.group(1);
+    if (questionId == null) return null;
+    final scope = QueryScope(
+      kind: QueryScopeKind.task,
+      id: widget.documentKey.taskId,
+    );
+    final agentId = ref.watch(queryChatTargetProvider(scope)).value?.agent?.id;
+    if (agentId == null) return null;
+    final data = ref
+        .watch(queryChatDataProvider((agentId: agentId, scope: scope)))
+        .value;
+    for (final chat in data?.projection.chats ?? const <QueryChatHistory>[]) {
+      if (!data!.access.allowsChat(chat)) continue;
+      for (final event in chat.questions) {
+        if (event.id == questionId) {
+          return (event.data as QueryChatQuestion).text
+              .replaceFirst(_quotedLine, '')
+              .replaceAll(RegExp(r'\s+'), ' ')
+              .trim();
+        }
+      }
+    }
+    return null;
+  }
+
+  /// The version on show, and the confirmed ones, are marked, not just named.
+  Widget _mark(Key key, String label) => DsPill(
+    key: key,
+    variant: DsPillVariant.outline,
+    shape: DsPillShape.tag,
+    color: context.designTokens.colors.text.mediumEmphasis,
+    label: label,
+  );
+
   Widget _row(
     BuildContext context,
     DocumentTrailStep step, {
@@ -230,19 +350,12 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
     final messages = context.messages;
     final tokens = context.designTokens;
     final version = step.version;
-    // The version on show, and the confirmed ones, are marked, not just named.
-    Widget mark(Key key, String label) => DsPill(
-      key: key,
-      variant: DsPillVariant.outline,
-      shape: DsPillShape.tag,
-      color: tokens.colors.text.mediumEmphasis,
-      label: label,
-    );
+    final model = watchTaskDocumentModel(ref, version);
     final marks = [
       if (closedIds.contains(version.id))
-        mark(TaskDocumentHistoryKeys.closed, messages.documentHistoryClosed),
+        _mark(TaskDocumentHistoryKeys.closed, messages.documentHistoryClosed),
       if (version.id == currentId)
-        mark(TaskDocumentHistoryKeys.current, messages.taskDocumentsCurrent),
+        _mark(TaskDocumentHistoryKeys.current, messages.taskDocumentsCurrent),
     ];
     return DesignSystemListItem(
       key: TaskDocumentHistoryKeys.row(version.id),
@@ -252,31 +365,37 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
           ? () => widget.open.value = version.id
           : null,
       borderRadius: BorderRadius.circular(tokens.radii.m),
-      // The agent's versions under its spark; the user's keep the same
-      // column, so every title starts on one edge.
+      // A model's versions by where it ran, its spark where that is not known;
+      // the user's keep the same column, so every title starts on one edge.
       leading: SizedBox(
         width: IconSizes.s,
         child: version.data.author == TaskDocumentAuthor.agent
             ? Icon(
-                LottiIcons.aiSpark,
+                switch (model?.runsOnThisDevice) {
+                  final here? => modelPlaceIcon(runsOnThisDevice: here),
+                  null => LottiIcons.aiSpark,
+                },
                 key: TaskDocumentHistoryKeys.agentMark(version.id),
                 size: IconSizes.s,
                 color: tokens.colors.aiCard.accent,
               )
             : null,
       ),
-      // What happened leads; who did it, and when, is the line under it.
-      title:
-          '${messages.taskDocumentsVersion(version.data.number)} · '
-          '${documentTrailLabel(messages, step)}',
+      // What happened leads; who did it, when, and what they were asked is
+      // under it.
+      title: documentTrailLabel(messages, step),
       titleMaxLines: 3,
-      subtitle: taskDocumentAuthorAndTime(
-        context,
-        version,
-        model: watchTaskDocumentModel(ref, version),
-      ),
+      subtitle: [
+        taskDocumentAuthorAndTime(
+          context,
+          version,
+          model: model?.name,
+        ),
+        if (_askedFor(version) case final asked?)
+          messages.documentVersionYouAsked(asked),
+      ].join(' · '),
       subtitleEmphasis: tokens.colors.text.mediumEmphasis,
-      subtitleMaxLines: 2,
+      subtitleMaxLines: 3,
       size: DesignSystemListItemSize.small,
       trailing: marks.isEmpty
           ? null
@@ -298,6 +417,12 @@ class _TaskDocumentHistoryState extends ConsumerState<TaskDocumentHistory> {
   }
 }
 
+/// The question in the task's chat whose answer wrote a version.
+final _chatQuestion = RegExp('^query-chat:(.+):actions:');
+
+/// The line a request pointed at, which the page puts before the request.
+final _quotedLine = RegExp(r'^“[^”]*”\s*\n');
+
 /// Whether opening [version] offers anything: a version to restore, or one
 /// written over another to compare. Only a first version that is still the
 /// current one has neither.
@@ -305,11 +430,11 @@ bool _opens(TaskDocumentVersionEntry version, String? currentId) =>
     version.id != currentId || version.data.baseVersionId != null;
 
 /// What can be done with the version open in History, pinned in the sheet's
-/// action bar: for an older one "Restore v1" — the bar's filled button —
-/// which writes its text as the next version over the one the document
-/// shows
+/// action bar: for an older one "Go back to this version" — its filled button —
+/// which writes its text as the next version over the one the document shows
 /// ([restoreTaskDocumentVersion]); and for a version written over another
-/// "Review changes", which lays the two side by side on the document page
+/// "Show side by side", on a window with the room, which lays the two side by
+/// side on the document page
 /// ([documentReviewOpenProvider]). Both close the sheet, onto the page.
 ///
 /// Nothing while the list is on show, or for a first version that is also
@@ -374,7 +499,12 @@ class TaskDocumentVersionActions extends ConsumerWidget {
           Navigator.of(context).pop();
         }
 
-        final reviewButton = version.data.baseVersionId == null
+        // Its text has the changes marked: beside the one before it is another
+        // view of them only where the two have the room.
+        final reviewButton =
+            version.data.baseVersionId == null ||
+                MediaQuery.sizeOf(context).width <
+                    documentReviewMinPaneWidth(tokens)
             ? null
             : DesignSystemButton(
                 key: TaskDocumentHistoryKeys.review,
@@ -388,8 +518,7 @@ class TaskDocumentVersionActions extends ConsumerWidget {
             ? null
             : DesignSystemButton(
                 key: TaskDocumentHistoryKeys.restore,
-                // The review's own name for it: one act, one label.
-                label: messages.documentReviewUndo(version.data.number),
+                label: messages.documentVersionGoBack,
                 leadingIcon: LottiIcons.undo,
                 size: DesignSystemButtonSize.medium,
                 onPressed: restore,

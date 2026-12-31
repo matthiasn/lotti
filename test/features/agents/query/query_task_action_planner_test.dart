@@ -1102,18 +1102,23 @@ void main() {
   group('asking first', () {
     /// Plans with [notes], the model answering with [reply]; what it was
     /// sent comes with the plan.
-    Future<({QueryTaskPlan plan, Map<String, dynamic> input})> ask(
+    Future<({QueryTaskPlan plan, Map<String, dynamic> input, String system})>
+    ask(
       Map<String, Object?> reply, {
       List<Map<String, Object?>> notes = const [],
       Map<String, TaskDocumentText>? documents = const {},
       bool replying = false,
       int maxInputBytes = 64000,
+      bool startsDocument = false,
+      String? documentId,
     }) async {
       Map<String, dynamic>? sent;
+      String? instructions;
       final plan =
           await QueryTaskActionPlanner(
             inference: QueryTextInference(
-              generate: (_, prompt) {
+              generate: (system, prompt) {
+                instructions ??= system;
                 sent ??= jsonDecode(prompt) as Map<String, dynamic>;
                 return Stream.value(jsonEncode(reply));
               },
@@ -1130,9 +1135,11 @@ void main() {
             conversation: [],
             cancellation: QueryCancellation(),
             replying: replying,
+            startsDocument: startsDocument,
+            documentId: documentId,
             maxInputBytes: maxInputBytes,
           );
-      return (plan: plan, input: sent!);
+      return (plan: plan, input: sent!, system: instructions!);
     }
 
     Map<String, Object?> question(Object? clarification) => {
@@ -1140,6 +1147,61 @@ void main() {
       'actions': <Object?>[],
       'clarification': clarification,
     };
+
+    group('in a chat about a document', () {
+      final documents = {
+        for (final (id, length) in [('list', 40000), ('letter', 40000)])
+          id: TaskDocumentText(
+            summary: TaskDocumentSummary(id: id, title: id),
+            markdown: id[0] * length,
+          ),
+      };
+
+      test('it is named and read first, and only a message about something '
+          'else leaves it', () async {
+        final asked = await ask(
+          {'subjectChanged': true, 'answer': '', 'actions': <Object?>[]},
+          documents: documents,
+          documentId: 'letter',
+        );
+        expect(asked.input['aboutDocumentId'], 'letter');
+        final listed = (asked.input['documents'] as List)
+            .cast<Map<String, dynamic>>();
+        expect(listed.map((it) => it['id']), ['letter', 'list']);
+        // There is room for the text of one.
+        expect(listed.first, contains('text'));
+        expect(listed.last, isNot(contains('text')));
+        expect(asked.system, contains('aboutDocumentId is the document'));
+        expect(asked.plan.subjectChanged, isTrue);
+      });
+
+      test('one deleted since is not what it is about any more', () async {
+        final asked = await ask(
+          question(null),
+          documents: documents,
+          documentId: 'gone',
+        );
+        expect(asked.input, isNot(contains('aboutDocumentId')));
+        expect(asked.system, isNot(contains('aboutDocumentId is the')));
+        expect(asked.system, isNot(contains('"subjectChanged":true')));
+      });
+
+      test(
+        'one opened for a new document says so until there is one',
+        () async {
+          const opened = 'opened to have a new document written';
+          final first = await ask(question(null), startsDocument: true);
+          expect(first.system, contains(opened));
+          final later = await ask(
+            question(null),
+            startsDocument: true,
+            documents: documents,
+            documentId: 'letter',
+          );
+          expect(later.system, isNot(contains(opened)));
+        },
+      );
+    });
 
     test('a question comes with its replies, tidied, and none when fewer '
         'than two are left', () async {

@@ -58,6 +58,18 @@ void main() {
       );
     });
 
+    test(
+      'code ends at a fence of its own kind, as long, and nothing after',
+      () {
+        final lines = '````\n```\n~~~~\n````x\n````\ntext\n~~~\n~~~'.split(
+          '\n',
+        );
+        expect(linesInCode(lines), [
+          for (final line in lines) line != 'text',
+        ]);
+      },
+    );
+
     test('normalises CRLF and CR line endings', () {
       expect(splitMarkdownBlocks('One\r\nline\r\n\r\nTwo\rthree'), [
         'One\nline',

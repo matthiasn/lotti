@@ -24,7 +24,7 @@
     {"id": "me", "say": "Oh! That's me in there. Nice cardigan.", "layout": "corner", "scene": "walk", "mood": "delighted", "ui": "pro_manual_clip-stage_dark.png", "focus": [0.18, 0.13, 0.64, 0.5], "voice": "user", "frames": "stage_speaking"},
     {"id": "message", "say": "Then one more little message:", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.535, 0.932, 0.125, 0.062], "voice": "user"},
     {"id": "handoff", "say": "write me a prompt for a coding agent.", "layout": "corner", "scene": "walk", "voice": "agent", "ui": "task_document_proposal_mobile_dark.png", "focus": [0.08, 0.076, 0.84, 0.1]},
-    {"id": "generate", "say": "It picks the skill and the model. I tap Generate.", "layout": "corner", "scene": "walk", "voice": "agent", "ui": "task_document_proposal_mobile_dark.png", "focus": [0.113, 0.193, 0.774, 0.18]},
+    {"id": "generate", "say": "It picks the skill and the model. I tap Write it.", "layout": "corner", "scene": "walk", "voice": "agent", "ui": "task_document_proposal_mobile_dark.png", "focus": [0.113, 0.193, 0.774, 0.18]},
     {"id": "written", "say": "And there's the prompt, on my task.", "layout": "corner", "scene": "walk", "voice": "agent", "ui": "task_document_written_mobile_dark.png", "focus": [0.041, 0.513, 0.918, 0.175]},
     {"id": "cutaway", "say": "Copy. Paste. And on to the ducks.", "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth", "headline": "Any coding agent."},
     {"id": "payoff", "say": "By the time the kettle's on, the work is waiting.", "layout": "corner", "scene": "home", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.041, 0.106, 0.918, 0.543], "voice": "agent"},

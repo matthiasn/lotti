@@ -124,8 +124,8 @@ What a story adds to the task's captures:
 - **A project.** A story that words `No project` puts the task in a project of
   that name, so the breadcrumb reads `Lotti / Documents`.
 - **A coding prompt, asked for out loud.** The agent's proposal of the
-  document on its card, with the writing skill and the model to confirm and
-  Generate (`task_document_proposal_mobile_dark.png`), and the written prompt
+  document on its card, with who writes it and how, and *Write it*
+  (`task_document_proposal_mobile_dark.png`), and the written prompt
   among the task's documents (`task_document_written_mobile_dark.png`). The
   story words `Coding prompt: Habitat roll-call export`, its request and its
   one-liner. Coding prompts are documents now; the entry AI menu no longer

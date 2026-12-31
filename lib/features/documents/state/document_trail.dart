@@ -64,6 +64,29 @@ DocumentTrailStep _step(
   );
 }
 
+/// The versions the text of version [currentId] came from, oldest first: each
+/// over the one before it. Going back to an earlier version leaves out what
+/// was undone by it, and is itself nobody's text. Pure.
+List<TaskDocumentVersionEntry> documentLineage(
+  List<TaskDocumentVersionEntry> versions,
+  String? currentId,
+) {
+  final byId = {for (final version in versions) version.id: version};
+  final lineage = <TaskDocumentVersionEntry>[];
+  final seen = <String>{};
+  var version = byId[currentId];
+  while (version != null && seen.add(version.id)) {
+    final restored = version.data.restoredFromVersionId;
+    if (restored != null && byId.containsKey(restored)) {
+      version = byId[restored];
+      continue;
+    }
+    lineage.add(version);
+    version = byId[version.data.baseVersionId];
+  }
+  return lineage.reversed.toList();
+}
+
 /// The history of a document, newest first, worked out once for the versions
 /// it has.
 final FutureProviderFamily<List<DocumentTrailStep>, TaskDocumentKey>

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lotti/classes/spoken_take.dart';
 import 'package:lotti/classes/transcript_correction.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
@@ -191,6 +193,9 @@ class StartableTranscriptController extends TranscriptEmittingController {
   ChatCorrectionProposer? lastCorrectionProposer;
   ChatDictionaryCategoryResolver? lastDictionaryCategoryResolver;
 
+  /// Where set, a take takes until then to start, and does not begin.
+  Completer<void>? startGate;
+
   @override
   Future<void> start({
     ChatTranscriptionTargetResolver? resolveTranscriptionTarget,
@@ -202,6 +207,7 @@ class StartableTranscriptController extends TranscriptEmittingController {
     lastTranscriptionTargetResolver = resolveTranscriptionTarget;
     lastCorrectionProposer = proposeCorrections;
     lastDictionaryCategoryResolver = resolveDictionaryCategory;
+    if (startGate case final gate?) return gate.future;
     emitRecording();
   }
 

@@ -64,6 +64,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
       summary: summary == null || summary.isEmpty ? null : summary,
       oneLiner: generatedDocumentOneLiner(response),
       sources: generated.sources,
+      modelId: target.modelId,
     );
   }
 

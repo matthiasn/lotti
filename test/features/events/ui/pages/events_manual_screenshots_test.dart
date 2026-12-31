@@ -1345,6 +1345,10 @@ void main() {
             closed: name == 'closed',
             changed: name == 'changed' || name == 'history',
           );
+          if (name == 'history') {
+            await tester.tap(find.byKey(TaskDocumentPageKeys.menu));
+            await settleFrames(tester, 12);
+          }
           if (open != null) {
             await tester.tap(open);
             await settleFrames(tester, 12);

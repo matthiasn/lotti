@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/documents/logic/document_lines.dart';
 import 'package:lotti/features/documents/logic/markdown_block_diff.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -70,8 +71,10 @@ documentReviewSnapshotProvider = FutureProvider.autoDispose
       final baseId = version.data.baseVersionId;
       final base = baseId == null ? null : await repository.version(baseId);
       final pairs = alignMarkdownBlocks(
-        splitMarkdownBlocks(base?.data.markdown ?? ''),
-        splitMarkdownBlocks(version.data.markdown),
+        splitMarkdownBlocks(
+          withoutOpenQuestionMarks(base?.data.markdown ?? ''),
+        ),
+        splitMarkdownBlocks(withoutOpenQuestionMarks(version.data.markdown)),
       );
       return DocumentReviewSnapshot(
         version: version,

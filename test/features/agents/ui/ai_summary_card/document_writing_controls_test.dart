@@ -21,7 +21,7 @@ void main() {
     skill: null,
     model: model,
     provider: provider,
-    defaultModelName: null,
+    defaultModelId: null,
     defaultThinkingMode: defaultThinkingMode,
   );
 

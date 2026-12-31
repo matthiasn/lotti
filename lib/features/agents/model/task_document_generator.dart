@@ -45,6 +45,7 @@ final class TaskDocumentGenerated extends TaskDocumentGeneration {
     this.summary,
     this.oneLiner,
     this.sources = const [],
+    this.modelId,
   });
 
   /// The finished text, without the summary.
@@ -65,6 +66,9 @@ final class TaskDocumentGenerated extends TaskDocumentGeneration {
 
   /// The names of the sources the call read besides the task.
   final List<String> sources;
+
+  /// The provider's id of the model that wrote it, for the version to name.
+  final String? modelId;
 }
 
 /// Nothing was written, for [reason] — a choice the user must make again,

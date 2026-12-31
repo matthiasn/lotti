@@ -1529,9 +1529,9 @@ mixin _$TaskDocumentVersionData {
 /// names: linked tasks, category knowledge, pull requests). Set only on
 /// the version a skill wrote; an unknown name is one a newer client
 /// stored.
- List<String>? get sources;/// The model that wrote the text, by its provider's id for it. Set only on
-/// a version the agent wrote while it ran or answered; one with a writing
-/// call of its own has that call's usage record, which names the model.
+ List<String>? get sources;/// The model that wrote the text, by its provider's id for it. Null on a
+/// version the user wrote, and on one a writing call wrote before the
+/// version kept its model: that call's usage record names it.
 @JsonKey(includeIfNull: false) String? get modelId;/// The document's title from this version on, on one that changed it.
 @JsonKey(includeIfNull: false) String? get title;/// An event's report: the sentences the agent wrote that are still in the text,
 /// with what each rests on. Everything else is the user's own.
@@ -1809,9 +1809,9 @@ class _TaskDocumentVersionData implements TaskDocumentVersionData {
   return EqualUnmodifiableListView(value);
 }
 
-/// The model that wrote the text, by its provider's id for it. Set only on
-/// a version the agent wrote while it ran or answered; one with a writing
-/// call of its own has that call's usage record, which names the model.
+/// The model that wrote the text, by its provider's id for it. Null on a
+/// version the user wrote, and on one a writing call wrote before the
+/// version kept its model: that call's usage record names it.
 @override@JsonKey(includeIfNull: false) final  String? modelId;
 /// The document's title from this version on, on one that changed it.
 @override@JsonKey(includeIfNull: false) final  String? title;

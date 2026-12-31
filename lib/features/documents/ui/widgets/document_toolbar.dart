@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
+import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
+import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
@@ -119,13 +121,9 @@ class DocumentToolbar extends StatelessWidget {
   }
 }
 
-/// What can be done with the document, the rare and final one first and
-/// the common one last: Delete (neutral; its confirmation carries the
-/// warning), Copy and History, all three one quiet kind, then Edit — the
-/// bar's one accent at every width, ending on the measure's trailing edge
-/// and as far from Delete as the bar allows. On a [compact] bar the three
-/// drop their labels to icons, Delete set a little apart, so the bar stays
-/// one row beside the back arrow.
+/// What can be done with the document: talk about it, edit it — the bar's one
+/// button — and, in the menu, the rest, with Delete last and apart. Where the
+/// bar is wide, copying has an icon of its own.
 class DocumentActions extends StatelessWidget {
   const new({
     required this.compact,
@@ -133,17 +131,29 @@ class DocumentActions extends StatelessWidget {
     required this.onCopy,
     required this.onHistory,
     required this.onDelete,
-    this.isEditPrimary = true,
+    this.onCopyText,
+    this.onChat,
+    this.onReadAloud,
+    this.isEditPrimary = false,
     super.key,
   });
 
   /// The bar is narrower than [kPageHeaderFoldWidth] at the text size in
   /// use.
   final bool compact;
-  final VoidCallback onEdit;
+
+  /// Null hides Edit, while a line is picked and has its own.
+  final VoidCallback? onEdit;
 
   /// Null until there is text to copy.
   final VoidCallback? onCopy;
+  final VoidCallback? onCopyText;
+
+  /// Opens the chat about the document; null where there is none.
+  final VoidCallback? onChat;
+
+  /// Null where nothing can read it.
+  final VoidCallback? onReadAloud;
 
   /// Null until there is a version to look back on.
   final VoidCallback? onHistory;
@@ -159,59 +169,73 @@ class DocumentActions extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (compact) ...[
+        if (onChat != null)
           DesignSystemIconAction(
-            key: TaskDocumentPageKeys.delete,
-            icon: LottiIcons.delete,
-            tooltip: messages.deleteButton,
-            onPressed: onDelete,
+            key: TaskDocumentPageKeys.chat,
+            icon: LottiIcons.chat,
+            tooltip: messages.documentChatOpen,
+            onPressed: onChat,
           ),
-          // Apart from the two it could be mistaken for.
-          SizedBox(width: tokens.spacing.step4),
+        if (!compact)
           DesignSystemIconAction(
             key: TaskDocumentPageKeys.copy,
             icon: LottiIcons.copy,
             tooltip: messages.taskDocumentsCopy,
             onPressed: onCopy,
           ),
-          DesignSystemIconAction(
-            key: TaskDocumentPageKeys.history,
-            icon: LottiIcons.restore,
-            tooltip: messages.taskDocumentsHistory,
-            onPressed: onHistory,
-          ),
-        ] else ...[
+        if (onEdit != null) ...[
+          SizedBox(width: tokens.spacing.step2),
           DesignSystemButton(
-            key: TaskDocumentPageKeys.delete,
-            label: messages.deleteButton,
-            leadingIcon: LottiIcons.delete,
-            variant: DesignSystemButtonVariant.quiet,
-            onPressed: onDelete,
-          ),
-          DesignSystemButton(
-            key: TaskDocumentPageKeys.copy,
-            label: messages.taskDocumentsCopyAction,
-            leadingIcon: LottiIcons.copy,
-            variant: DesignSystemButtonVariant.quiet,
-            onPressed: onCopy,
-          ),
-          DesignSystemButton(
-            key: TaskDocumentPageKeys.history,
-            label: messages.taskDocumentsHistory,
-            leadingIcon: LottiIcons.restore,
-            variant: DesignSystemButtonVariant.quiet,
-            onPressed: onHistory,
+            key: TaskDocumentPageKeys.edit,
+            label: messages.taskDocumentsEditAction,
+            leadingIcon: LottiIcons.edit,
+            variant: isEditPrimary
+                ? DesignSystemButtonVariant.primary
+                : DesignSystemButtonVariant.secondary,
+            onPressed: onEdit,
           ),
         ],
-        SizedBox(width: tokens.spacing.step3),
-        DesignSystemButton(
-          key: TaskDocumentPageKeys.edit,
-          label: messages.taskDocumentsEditAction,
-          leadingIcon: LottiIcons.edit,
-          variant: isEditPrimary
-              ? DesignSystemButtonVariant.primary
-              : DesignSystemButtonVariant.secondary,
-          onPressed: onEdit,
+        DesignSystemContextMenuButton(
+          key: TaskDocumentPageKeys.menu,
+          tooltip: messages.taskDocumentsMore,
+          items: [
+            if (onCopyText != null)
+              DesignSystemContextMenuItem(
+                key: TaskDocumentPageKeys.copyText,
+                icon: LottiIcons.copy,
+                label: messages.taskDocumentsCopyText,
+                onTap: onCopyText,
+              ),
+            if (onCopy != null)
+              DesignSystemContextMenuItem(
+                key: TaskDocumentPageKeys.copyMarkdown,
+                icon: LottiIcons.copy,
+                label: messages.taskDocumentsCopy,
+                onTap: onCopy,
+              ),
+            if (onHistory != null)
+              DesignSystemContextMenuItem(
+                key: TaskDocumentPageKeys.history,
+                icon: LottiIcons.restore,
+                label: messages.taskDocumentsHistory,
+                onTap: onHistory,
+              ),
+            if (onReadAloud != null)
+              DesignSystemContextMenuItem(
+                key: TaskDocumentPageKeys.readAloud,
+                icon: LottiIcons.volume,
+                label: messages.inferenceProfileReadAloud,
+                onTap: onReadAloud,
+              ),
+            DesignSystemContextMenuItem(
+              key: TaskDocumentPageKeys.delete,
+              icon: LottiIcons.delete,
+              label: messages.deleteButton,
+              isDestructive: true,
+              startsGroup: true,
+              onTap: onDelete,
+            ),
+          ],
         ),
       ],
     );

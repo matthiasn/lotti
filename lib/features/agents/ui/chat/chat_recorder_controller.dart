@@ -901,6 +901,10 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
     // Keep amplitude history so UI shows a bit of trailing bars until next start
   }
 
+  /// Set while a take is for a field that takes its result itself, so that a chat
+  /// opened meanwhile leaves it alone.
+  bool isForField = false;
+
   /// Clears a consumed [ChatRecorderState.transcript] / [ChatRecorderState.error]
   /// while keeping the current status and amplitude history. Called by
   /// `InputArea` after it has read a finished transcript so the same value is

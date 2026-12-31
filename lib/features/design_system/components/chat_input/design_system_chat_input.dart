@@ -91,6 +91,7 @@ class DesignSystemChatInput extends StatefulWidget {
     this.helperText,
     this.leading,
     this.showKeyboardHint,
+    this.showsSend = true,
     this.busyText,
     this.errorText,
     this.onRetry,
@@ -145,6 +146,10 @@ class DesignSystemChatInput extends StatefulWidget {
   /// Whether to add how Enter and Shift+Enter work; by default only on a
   /// desktop platform, where there is a keyboard to press them on.
   final bool? showKeyboardHint;
+
+  /// Whether Send joins the mic once there are words; off in a form that has
+  /// its own button to go on with.
+  final bool showsSend;
 
   /// What the conversation is doing while nothing can be sent.
   final String? busyText;
@@ -346,7 +351,7 @@ class _DesignSystemChatInputState extends State<DesignSystemChatInput> {
                               if (_keyboardHint) messages.chatInputKeyboardHint,
                             ].join(' · '),
                       transcribing: transcribing,
-                      hasWords: _hasWords,
+                      hasWords: _hasWords && widget.showsSend,
                       onCancel: widget.onCancelRecording,
                       onRecord: _canRecord ? widget.onStartRecording : null,
                       onSend: _canSend ? _send : null,

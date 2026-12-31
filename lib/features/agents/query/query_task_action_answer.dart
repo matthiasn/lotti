@@ -69,12 +69,15 @@ class QueryTaskActionAnswerBuilder {
 
   /// Whether the last message of [history] is a request by where it stands,
   /// with nothing to find out first: it answers the agent's question, or it
-  /// opens a chat about a document already proposed.
+  /// opens a chat about a document already proposed, or it is said in a chat
+  /// about a document, where saying something is asking for a change.
   static bool continuesRequest(
     QueryChatHistory chat,
     List<AgentQueryChatEventEntity> history,
   ) =>
       _openQuestion(history) != null ||
+      chat.documentId != null ||
+      chat.createdDocumentIds.isNotEmpty ||
       (chat.discusses != null &&
           !history.any((event) => event.data is QueryChatAnswer));
 
@@ -127,7 +130,11 @@ class QueryTaskActionAnswerBuilder {
       question: (question.data as QueryChatQuestion).text,
       conversation: queryConversation(_turns(history)),
       replying: _openQuestion(history) != null,
-      discussed: proposed ? null : chat.discusses,
+      discussed: proposed || chat.startsDocument ? null : chat.discusses,
+      startsDocument: !proposed && chat.startsDocument,
+      documentId: chat.aboutDocumentId(
+        context.documents?.keys ?? const <String>[],
+      ),
       saidHere: {for (final event in chat.events) event.id},
       cancellation: cancellation,
     );

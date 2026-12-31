@@ -84,7 +84,7 @@ class SummaryReadAloudButton extends StatelessWidget {
     return TtsSourcePlayButton(
       sourceId: sourceId,
       playLabel: playLabel,
-      onPlay: (controller) => _speak(
+      onPlay: (controller) => speakMarkdown(
         context,
         controller,
         sourceId: sourceId,
@@ -96,7 +96,7 @@ class SummaryReadAloudButton extends StatelessWidget {
 }
 
 /// Speaks Markdown [text] for [sourceId], as the read-along shows it.
-void _speak(
+void speakMarkdown(
   BuildContext context,
   TtsPlaybackController controller, {
   required String sourceId,
@@ -150,7 +150,7 @@ class SummaryReadAloudTransport extends StatelessWidget {
       layout: layout,
       showsSpeed: showsSpeed,
       estimate: estimatedSpeechLength(ReadAlongPassage.fromMarkdown(text).text),
-      onPlay: (controller) => _speak(
+      onPlay: (controller) => speakMarkdown(
         context,
         controller,
         sourceId: sourceId,

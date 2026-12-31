@@ -107,6 +107,27 @@ class UnifiedSuggestionList {
   final List<PendingSuggestion> open;
   final List<LedgerEntry> activity;
 
+  /// The documents proposed for the task, which its Documents section offers.
+  List<PendingSuggestion> get documents => [
+    for (final suggestion in open)
+      if (suggestion.item.toolName == TaskAgentToolNames.proposeDocument)
+        suggestion,
+  ];
+
+  /// Everything but [documents], for the agent's card.
+  UnifiedSuggestionList withoutDocuments() => documents.isEmpty
+      ? this
+      : UnifiedSuggestionList(
+          open: [
+            for (final suggestion in open)
+              if (suggestion.item.toolName !=
+                  TaskAgentToolNames.proposeDocument)
+                suggestion,
+          ],
+          activity: activity,
+          agentName: agentName,
+        );
+
   /// The task agent's display name. Surfaced in the activity strip so
   /// the retracted-verdict tooltip can name the agent that withdrew a
   /// proposal instead of a generic "by agent". `null` when no agent is

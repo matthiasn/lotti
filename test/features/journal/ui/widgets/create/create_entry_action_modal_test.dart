@@ -162,6 +162,21 @@ void main() {
       }
     });
 
+    testWidgets('what a row leaves to do is done on the page under the sheet', (
+      tester,
+    ) async {
+      await pumpAndOpenModal(tester);
+      final row = tester.element(find.byType(DsActionRow).first);
+      late BuildContext given;
+      Navigator.of(row).pop<CreateEntryFollowUp>((host) async => given = host);
+      await tester.pumpAndSettle();
+      expect(given.mounted, isTrue);
+      expect(
+        ModalRoute.of(given),
+        ModalRoute.of(tester.element(find.text('Open Modal'))),
+      );
+    });
+
     testWidgets('a moment can be picked where the device suggests some, and '
         'nothing is linked', (tester) async {
       final pick = find.text('Pick a moment');

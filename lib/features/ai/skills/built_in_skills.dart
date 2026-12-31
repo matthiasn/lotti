@@ -292,7 +292,7 @@ Write a spec: what to build or change, why, and how to tell it is done. A person
 - Out of scope holds only what the task or the request rules out.
 - Name the technologies, files, platforms and limits the notes name, exactly as they appear. Leave how to implement it open unless the notes settle it.
 - Done when lists checks of those requirements someone can run or see.
-- Decide nothing the task and the request leave open. Put it under Open questions, one question per bullet, with the options where the notes name some.
+- Decide nothing the task and the request leave open. Put it under Open questions, one question per line, with the options where the notes name some.
 - Keep the length to the size of the work: a small change needs a few lines.
 - Write in the same language as the task's languageCode (default English).''',
       userInstructions:

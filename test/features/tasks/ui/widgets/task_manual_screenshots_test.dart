@@ -836,6 +836,7 @@ void main() {
             pageController: pageController,
             journalRepository: journalRepository,
             suggestions: [_clipDocumentProposal()],
+            documents: true,
             extraOverrides: _clipDocumentWritingOverrides(
               world.orbitalHabitatTask.meta.id,
             ),
@@ -846,7 +847,7 @@ void main() {
           final messages = AppLocalizations.of(
             tester.element(find.byType(TaskDetailsPage)),
           )!;
-          final generate = find.text(messages.documentProposalGenerate);
+          final generate = find.text(messages.documentProposalWrite);
           await tester.scrollUntilVisible(
             generate,
             240,
@@ -866,7 +867,7 @@ void main() {
           expect(find.text(_clipPromptTitle), findsOneWidget);
           // The writing skill the agent chose, by the name its field shows.
           expect(
-            find.text(messages.documentSkillDefaultCodingName),
+            find.textContaining(messages.documentSkillDefaultCodingName),
             findsOneWidget,
           );
           expect(find.textContaining(_clipPromptModel.name), findsOneWidget);
@@ -913,13 +914,6 @@ void main() {
             find.descendant(
               of: section,
               matching: find.text(_clipPromptOneLiner),
-            ),
-            findsOneWidget,
-          );
-          expect(
-            find.descendant(
-              of: section,
-              matching: find.byIcon(LottiIcons.aiSpark),
             ),
             findsOneWidget,
           );
@@ -1759,6 +1753,10 @@ List<Override> _clipWrittenPromptOverrides(String taskId) {
       taskId: taskId,
       documentId: document.id,
     )).overrideWith((ref) async => written),
+    taskDocumentVersionsProvider((
+      taskId: taskId,
+      documentId: document.id,
+    )).overrideWith((ref) async => [written]),
   ];
 }
 
@@ -1775,6 +1773,7 @@ TaskDocumentVersionEntry _clipPromptVersion() {
     data: version.data.copyWith(
       skillId: skillPromptGenId,
       oneLiner: _clipPromptOneLiner,
+      modelId: _clipPromptModel.id,
     ),
   );
 }
