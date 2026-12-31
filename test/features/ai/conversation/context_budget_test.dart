@@ -114,4 +114,18 @@ void main() {
       expect(messages, hasLength(3));
     },
   );
+
+  test("the account's AI has Mistral's windows, wherever its service is", () {
+    final account = mistral.copyWith(
+      baseUrl: 'https://account.example.com/api/v1/ai',
+      inferenceProviderType: InferenceProviderType.lotti,
+    );
+    expect(
+      ContextBudget.resolve(
+        provider: account,
+        model: 'mistral-large-4-0',
+      )!.window,
+      1048576,
+    );
+  });
 }

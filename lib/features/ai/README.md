@@ -16,6 +16,9 @@ one.
   ready-made setup, so nobody has to assemble one model slot at a time.
   ElevenLabs connects the same way but only speaks: its voices fill a profile's
   *Read aloud* slot.
+- **Works without a key where a Lotti account includes AI.** Signing in adds it
+  beside the user's own providers; see the
+  [account feature](../account/README.md).
 - **Tells you when a provider lists a new model.** A switch on the provider's
   page, off by default and shared with your other devices, has Lotti look at
   that provider's model list after start and every few hours. A model that

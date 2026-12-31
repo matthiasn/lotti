@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:lotti/features/profiles/model/profile.dart';
 import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:lotti/features/profiles/state/profile_providers.dart';
@@ -223,6 +224,22 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     final off = await _buildTree(tester, overrides: _flags());
     expect(_ids(off), isNot(contains('year-in-space')));
+  });
+
+  testWidgets('the account has a row in a build that names its service', (
+    tester,
+  ) async {
+    final tree = await _buildTree(
+      tester,
+      overrides: [
+        ..._flags(),
+        accountBaseUrlProvider.overrideWithValue(
+          Uri.parse('https://api.example.com/'),
+        ),
+      ],
+    );
+    expect(tree.first.id, 'account');
+    expect(tree.first.title, 'Account');
   });
 
   testWidgets('whats-new is absent when its flag is off', (tester) async {

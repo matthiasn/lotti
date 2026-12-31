@@ -16,6 +16,7 @@ List<SettingsNode> _tree({
   bool enableCompanion = false,
   bool enableYearInSpace = false,
   bool enableHealthImport = false,
+  bool enableAccount = false,
   bool syncFeatureAvailable = true,
 }) => buildSettingsTree(
   labels: _labels,
@@ -27,6 +28,7 @@ List<SettingsNode> _tree({
   enableCompanion: enableCompanion,
   enableYearInSpace: enableYearInSpace,
   enableHealthImport: enableHealthImport,
+  enableAccount: enableAccount,
   syncFeatureAvailable: syncFeatureAvailable,
 );
 
@@ -356,6 +358,22 @@ void main() {
         _ids(_tree(enableMatrix: false)),
         isNot(contains('sync-unavailable')),
       );
+    });
+  });
+
+  group('buildSettingsTree — enableAccount', () {
+    test('omits the account page when off (default)', () {
+      expect(_ids(_tree()), isNot(contains('account')));
+    });
+
+    test('puts it right over the way back to the welcome when on', () {
+      final tree = _tree(enableAccount: true);
+      final ids = tree.map((n) => n.id).toList();
+      expect(ids.indexOf('account'), ids.indexOf('onboarding') - 1);
+      final account = _find(tree, 'account')!;
+      expect(account.title, 'title:account');
+      expect(account.hasChildren, isFalse);
+      expect(account.action, isNull);
     });
   });
 

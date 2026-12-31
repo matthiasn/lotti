@@ -212,6 +212,36 @@ void main() {
       expect(find.byIcon(LottiIcons.forward), findsOneWidget);
     });
 
+    testWidgets('two links stand over each other, the second one nearest the '
+        'main button', (tester) async {
+      final calls = <String>[];
+      OnboardingStageAction action(String label) => OnboardingStageAction(
+        label: label,
+        onPressed: () => calls.add(label),
+      );
+      await pumpStage(
+        tester,
+        OnboardingStage(
+          title: 'Headline',
+          tertiary: action('First'),
+          secondary: action('Second'),
+          primary: action('Go'),
+          child: const Text('Content'),
+        ),
+      );
+
+      final first = tester.getRect(find.text('First'));
+      final second = tester.getRect(find.text('Second'));
+      expect(first.bottom, lessThanOrEqualTo(second.top));
+      expect(
+        second.bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('Go')).top),
+      );
+      await tester.tap(find.text('First'));
+      await tester.tap(find.text('Second'));
+      expect(calls, ['First', 'Second']);
+    });
+
     testWidgets('a main button without an action is disabled, and a busy '
         'one says so', (tester) async {
       await pumpStage(

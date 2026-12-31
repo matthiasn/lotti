@@ -49,7 +49,10 @@ extension _AiSettingsTabBuilders on _AiSettingsPageState {
                 .length ??
             0,
         onTap: () => _handleConfigTap(provider),
-        menuActions: _buildCardMenu(provider),
+        menuActions:
+            provider.inferenceProviderType == InferenceProviderType.lotti
+            ? const []
+            : _buildCardMenu(provider),
         onFix: status == AiProviderCardStatus.invalidKey
             ? () => _handleFixProvider(provider)
             : null,

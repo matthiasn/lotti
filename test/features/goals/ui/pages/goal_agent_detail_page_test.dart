@@ -37,6 +37,7 @@ import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
     show WakeRunCompletion;
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/ai_consumption/ui/widgets/consumption_summary_pill.dart';
 import 'package:lotti/features/categories/ui/widgets/category_crumb.dart';
@@ -95,6 +96,7 @@ import 'package:lotti/features/nudges/ui/nudge_banner_exposure_tracker.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:lotti/logic/repositories/entry_category_move.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -739,6 +741,32 @@ void main() {
       expect(find.textContaining('Last update failed'), findsOneWidget);
       expect(find.textContaining('Insufficient balance'), findsOneWidget);
       expect(find.textContaining('Bad state'), findsNothing);
+    });
+
+    testWidgets("the account's used-up month reaches the read card in the "
+        "user's words", (tester) async {
+      await pump(
+        tester,
+        outcome: WakeRunCompletion(
+          runKey: 'run-fail',
+          agentId: 'goal-1',
+          status: WakeRunStatus.failed,
+          triggerTokens: const {goalReportRefreshTriggerToken},
+          finishedAt: DateTime(2026, 8, 16, 19, 14),
+          error: WakeFailedException(
+            kind: 'goal',
+            reason: 'Goal Phase B workflow failed (Exception)',
+            cause: Exception('HTTP 402, ${LottiAiRefusal.limitReached.tag}'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining(AppLocalizationsEn().lottiAiLimitReached),
+        findsOneWidget,
+      );
+      expect(find.textContaining('HTTP 402'), findsNothing);
     });
 
     // Regression: a real failed wake reaches the card as a type-only

@@ -1,4 +1,5 @@
 import 'package:lotti/features/ai/model/inference_error.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal_message.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -80,7 +81,7 @@ class _AiErrorDisplayState extends State<AiErrorDisplay> {
                 const SizedBox(height: AppTheme.errorModalSpacingSmall),
                 // Error message - selectable for copying
                 SelectableText(
-                  widget.error.message,
+                  _refusal ?? widget.error.message,
                   style: context.textTheme.bodyMedium?.copyWith(
                     color: context.colorScheme.onSurface.withValues(alpha: 0.8),
                     height: 1.5,
@@ -180,8 +181,16 @@ class _AiErrorDisplayState extends State<AiErrorDisplay> {
     }
   }
 
+  /// What the account's AI turned down, in the user's words.
+  String? get _refusal => lottiAiRefusalMessage(
+    context.messages,
+    widget.error.originalError ?? widget.error,
+  );
+
   List<String> _getSuggestions() {
     final error = widget.error;
+    // Said in full above.
+    if (_refusal != null) return const [];
     switch (error.type) {
       case InferenceErrorType.networkConnection:
         return [

@@ -25,6 +25,7 @@ import 'package:lotti/features/agents/workflow/linked_task_directory.dart';
 import 'package:lotti/features/agents/workflow/task_agent_evidence_synthesis.dart';
 import 'package:lotti/features/agents/workflow/task_agent_report_policy.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
+import 'package:lotti/features/agents/workflow/task_words.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
 import 'package:lotti/logic/repositories/task_progress_repository.dart';
 import 'package:lotti/services/time_service.dart';
@@ -72,6 +73,7 @@ class TaskAgentContextBuilder {
     required this.aiInputRepository,
     required this.journalDb,
     required this.logError,
+    this.readAppLocale = platformLocale,
   });
 
   final AgentRepository agentRepository;
@@ -79,6 +81,9 @@ class TaskAgentContextBuilder {
   final AiInputRepository aiInputRepository;
   final JournalDb journalDb;
   final LogErrorCallback logError;
+
+  /// The language the app is shown in.
+  final AppLocaleReader readAppLocale;
 
   Future<List<AttentionRequestEntity>> attentionClaimsForTask(
     String taskId,
@@ -778,6 +783,17 @@ class TaskAgentContextBuilder {
     }
 
     buffer.write(labelAndCorrectionContext);
+
+    // Unknown entries say nothing about what the user said, so no claim then.
+    if (resolvedTask case final task?
+        when task.data.languageCode == null && linkedEntries != null) {
+      buffer.write(
+        TaskWords(
+          task: task,
+          linkedEntries: linkedEntries,
+        ).languageSection(appLocale: await readAppLocale()),
+      );
+    }
 
     final activeTimerSection = await _buildActiveTimerSection(
       timeService,

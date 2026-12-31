@@ -5,7 +5,7 @@ description: One flag-gated tree says what settings exist; one route registry sa
 resource: ../../lib/features/settings
 tags: [settings, navigation, tree, routing, forms]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-21T19:35:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-29T12:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: settings
@@ -211,6 +211,7 @@ A node id must stay one tree segment per level for the same reason:
 flowchart LR
   Landing["/settings (tree root)"] --> WhatsNew["What's New — action, if enableWhatsNew"]
   Landing --> YearInSpace["Year in space — action, if enableYearInSpace"]
+  Landing --> Account["Account — builds with an account service"]
   Landing --> Onboarding["Onboarding"]
   Landing --> Demo["Demo world"]
   Landing --> Sections["Sections — the app-section toggles"]

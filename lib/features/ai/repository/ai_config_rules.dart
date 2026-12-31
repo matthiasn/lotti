@@ -17,7 +17,11 @@ AiConfigType aiConfigTypeOf(AiConfig config) => config.map(
 /// A version that changes the provider's endpoint or kind arrives without
 /// this device's key, so a peer cannot redirect a stored key to a host of
 /// its choosing; the user enters the key again for the new endpoint.
-AiConfig withKeptApiKey(AiConfig incoming, AiConfig? existing) {
+///
+/// The account's AI goes by what this device holds alone: its credential is
+/// the sign-in here, so one that arrives is never taken.
+AiConfig withKeptApiKey(AiConfig received, AiConfig? existing) {
+  final incoming = withoutDeviceCredential(received);
   if (incoming is AiConfigInferenceProvider &&
       incoming.deletedAt == null &&
       incoming.apiKey.isEmpty &&
@@ -30,6 +34,15 @@ AiConfig withKeptApiKey(AiConfig incoming, AiConfig? existing) {
   }
   return incoming;
 }
+
+/// [config] as it may leave the device. The account's AI runs on this device's
+/// sign-in, which each device has for itself, so its credential is taken off;
+/// everything else travels as it is.
+AiConfig withoutDeviceCredential(AiConfig config) =>
+    config is AiConfigInferenceProvider &&
+        config.inferenceProviderType == InferenceProviderType.lotti
+    ? config.copyWith(apiKey: '')
+    : config;
 
 /// Whether two base URLs name the same endpoint, ignoring surrounding space,
 /// trailing slashes and the case of the scheme and host.

@@ -20,6 +20,16 @@ enum OnboardingCompanionBeat {
   /// The welcome: she waves.
   welcome(surface: 'welcome', cue: GestureName.wave),
 
+  /// The account step, while the user types an address or a code: she waits.
+  account(surface: _account),
+
+  /// The code is being checked, and what the account brings: she thinks until
+  /// both are known.
+  accountChecking(surface: _account, holding: GestureName.think),
+
+  /// The user is signed in: she gives it a thumbs up.
+  accountReady(surface: _account, cue: GestureName.thumbs),
+
   /// The one-key step: she presents the recommended provider.
   recommend(surface: 'connect', cue: GestureName.presentRight),
 
@@ -57,6 +67,7 @@ enum OnboardingCompanionBeat {
     this.holding,
   });
 
+  static const _account = 'account';
   static const _firstTask = 'first-task';
   static const _key = 'key';
 

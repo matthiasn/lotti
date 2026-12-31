@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/repository/mistral_error_body.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 
 void main() {
   // Mistral's answer to `reasoning_effort: none` for Large 4.
@@ -44,6 +45,13 @@ void main() {
           }),
         ),
         isNull,
+      );
+    });
+
+    test("names the account service's refusal", () {
+      expect(
+        mistralErrorFields(jsonEncode({'error': 'ai_limit_reached'})),
+        LottiAiRefusal.limitReached.tag,
       );
     });
 

@@ -30,6 +30,7 @@ import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_cards.dart'
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_header_bar.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_tab_bar.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/document_skill_card.dart';
+import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -316,6 +317,58 @@ void main() {
       await settleTimers(tester);
     },
   );
+
+  group("the account's AI", () {
+    Future<void> pumpAccount(WidgetTester tester, {required String token}) =>
+        pumpWith(
+          tester: tester,
+          providers: [
+            buildProvider(
+              id: lottiAiProviderId,
+              type: InferenceProviderType.lotti,
+              apiKey: token,
+              baseUrl: 'https://account.example.com/api/v1/ai',
+            ),
+            buildProvider(id: 'own', type: InferenceProviderType.mistral),
+          ],
+          models: [],
+          profiles: [],
+          initialTab: AiSettingsTab.providers,
+        );
+
+    Finder accountCard() => find.byWidgetPredicate(
+      (widget) =>
+          widget is AiProviderCard &&
+          widget.provider.inferenceProviderType == InferenceProviderType.lotti,
+    );
+
+    testWidgets('opens the account it comes from, with nothing to edit or '
+        'delete', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final beamed = <String>[];
+      beamToNamedOverride = beamed.add;
+      addTearDown(() => beamToNamedOverride = null);
+      await pumpAccount(tester, token: 'token-1');
+
+      expect(tester.widget<AiProviderCard>(accountCard()).menuActions, isEmpty);
+      await tester.tap(accountCard());
+      await tester.pump();
+      expect(beamed, ['/settings/account']);
+      await settleTimers(tester);
+    });
+
+    testWidgets("is not among the user's providers while signed out", (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpAccount(tester, token: '');
+      expect(accountCard(), findsNothing);
+      expect(find.byType(AiProviderCard), findsOneWidget);
+      await settleTimers(tester);
+    });
+  });
 
   testWidgets(
     'Providers tab tells each card how many new models its provider has — '

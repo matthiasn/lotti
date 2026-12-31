@@ -38,6 +38,7 @@ what it does for a user; these describe how it runs.
 
 # Replication and delivery
 
+* [Account](account.md) - the optional Lotti account: an email address and a one-time code, a sign-in kept in the keystore, shown only by builds that name its service.
 * [Sync](sync/) - single-user multi-device replication over end-to-end encrypted Matrix.
 * [Notifications](notifications.md) - durable alerts that converge across devices.
 * [Provenance](provenance.md) - the cryptographic core of record provenance: canonical JSON, domain-separated hashing, commitments, Ed25519 and the signed envelope.

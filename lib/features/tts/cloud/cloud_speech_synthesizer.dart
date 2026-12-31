@@ -148,14 +148,16 @@ class CloudSpeechSynthesizer {
 final cloudTtsClientsProvider =
     Provider<Map<InferenceProviderType, CloudTtsClient>>((ref) {
       final logger = ref.watch(domainLoggerProvider);
+      final voxtral = VoxtralTtsService(domainLogger: logger);
       final clients = <InferenceProviderType, CloudTtsClient>{
-        InferenceProviderType.mistral: VoxtralTtsService(domainLogger: logger),
+        InferenceProviderType.lotti: voxtral,
+        InferenceProviderType.mistral: voxtral,
         InferenceProviderType.elevenLabs: ElevenLabsTtsService(
           domainLogger: logger,
         ),
       };
       ref.onDispose(() {
-        for (final client in clients.values) {
+        for (final client in clients.values.toSet()) {
           client.close();
         }
       });

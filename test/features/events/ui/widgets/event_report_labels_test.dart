@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/events/service/event_report_writer.dart';
 import 'package:lotti/features/events/ui/widgets/event_report_labels.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
@@ -27,6 +28,16 @@ void main() {
     expect(
       label(EventReportWriteProblem.failed),
       messages.eventReportFailed,
+    );
+  });
+
+  test("the account's refusal is said in the user's words", () {
+    expect(
+      label(
+        EventReportWriteProblem.failed,
+        'HTTP 402, ${LottiAiRefusal.limitReached.tag}',
+      ),
+      messages.lottiAiLimitReached,
     );
   });
 }

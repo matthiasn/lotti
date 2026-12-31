@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/tts/cloud/cloud_tts_exception.dart';
 import 'package:lotti/services/domain_logging.dart';
 
@@ -264,7 +265,8 @@ class CloudTtsHttp {
     } on FormatException {
       return null;
     }
-    final text = _errorText(decoded)?.trim();
+    final text = (LottiAiRefusal.fromBody(body)?.tag ?? _errorText(decoded))
+        ?.trim();
     if (text == null || text.isEmpty) return null;
     return text.length <= _maxApiErrorLength
         ? text

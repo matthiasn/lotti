@@ -147,6 +147,14 @@ void main() {
       OnboardingCompanionBeat.recommend.sourceId,
       'onboarding-companion-connect',
     );
+    expect(
+      OnboardingCompanionBeat.account.sourceId,
+      'onboarding-companion-account',
+    );
+    expect(
+      OnboardingCompanionBeat.accountReady.sourceId,
+      OnboardingCompanionBeat.account.sourceId,
+    );
     final firstTask = {
       for (final phase in OnboardingTaskGuidePhase.values)
         OnboardingCompanionBeat.of(phase).sourceId,

@@ -206,90 +206,106 @@ void main() {
   });
 
   group('generateWithAudio routing', () {
-    test("hands on when Mistral's transcription says each part was spoken, "
-        'and takes a transcript without it', () async {
-      Future<(String?, List<AudioTimedSegment>?)> transcribe(
-        Map<String, Object?> answer,
-      ) async {
-        when(() => httpClient.send(any())).thenAnswer(
-          (_) async => http.StreamedResponse(
-            Stream.value(utf8.encode(jsonEncode(answer))),
-            200,
-          ),
-        );
-        List<AudioTimedSegment>? heard;
-        final events = await generateMore
-            .generateWithAudio(
-              prompt,
-              model: 'voxtral-mini-transcribe-2602',
-              audioBase64: base64Encode([1, 2, 3]),
-              baseUrl: baseUrl,
-              apiKey: 'key',
-              provider: providerOfType(InferenceProviderType.mistral),
-              onSegments: (segments) => heard = segments,
-            )
-            .toList();
-        return (events.single.textDelta, heard);
-      }
+    for (final type in [
+      InferenceProviderType.mistral,
+      InferenceProviderType.lotti,
+    ]) {
+      test(
+        "${type.name}: hands on when Mistral's transcription says each part was spoken, "
+        'and takes a transcript without it',
+        () async {
+          Future<(String?, List<AudioTimedSegment>?)> transcribe(
+            Map<String, Object?> answer,
+          ) async {
+            when(() => httpClient.send(any())).thenAnswer(
+              (_) async => http.StreamedResponse(
+                Stream.value(utf8.encode(jsonEncode(answer))),
+                200,
+              ),
+            );
+            List<AudioTimedSegment>? heard;
+            final events = await generateMore
+                .generateWithAudio(
+                  prompt,
+                  model: 'voxtral-mini-transcribe-2602',
+                  audioBase64: base64Encode([1, 2, 3]),
+                  baseUrl: baseUrl,
+                  apiKey: 'key',
+                  provider: providerOfType(type),
+                  onSegments: (segments) => heard = segments,
+                )
+                .toList();
+            return (events.single.textDelta, heard);
+          }
 
-      final (words, heard) = await transcribe({
-        'text': 'It snowed.',
-        'segments': [
-          {'text': 'It snowed.', 'start': 0, 'end': 1.5},
-        ],
-      });
-      expect(words, 'It snowed.');
-      expect(heard, const [
-        AudioTimedSegment(
-          text: 'It snowed.',
-          startMilliseconds: 0,
-          endMilliseconds: 1500,
-        ),
-      ]);
-      expect(await transcribe({'text': 'It snowed.'}), ('It snowed.', null));
-    });
+          final (words, heard) = await transcribe({
+            'text': 'It snowed.',
+            'segments': [
+              {'text': 'It snowed.', 'start': 0, 'end': 1.5},
+            ],
+          });
+          expect(words, 'It snowed.');
+          expect(heard, const [
+            AudioTimedSegment(
+              text: 'It snowed.',
+              startMilliseconds: 0,
+              endMilliseconds: 1500,
+            ),
+          ]);
+          expect(await transcribe({'text': 'It snowed.'}), (
+            'It snowed.',
+            null,
+          ));
+        },
+      );
+    }
 
-    test(
-      'routes Mistral instruction-following Voxtral through MP3 chat audio',
-      () async {
-        final mistralRepository = _FakeMistralInferenceRepository();
-        addTearDown(mistralRepository.close);
-        final mistralGenerateMore = createGenerateMore(
-          mistralRepository: mistralRepository,
-        );
-        final mistralProvider = providerOfType(
-          InferenceProviderType.mistral,
-        );
+    for (final type in [
+      InferenceProviderType.mistral,
+      InferenceProviderType.lotti,
+    ]) {
+      test(
+        '${type.name}: routes Mistral instruction-following Voxtral through MP3 chat audio',
+        () async {
+          final mistralRepository = _FakeMistralInferenceRepository();
+          addTearDown(mistralRepository.close);
+          final mistralGenerateMore = createGenerateMore(
+            mistralRepository: mistralRepository,
+          );
+          final mistralProvider = providerOfType(
+            type,
+          );
 
-        final chunks = await mistralGenerateMore
-            .generateWithAudio(
-              prompt,
-              model: 'voxtral-small-latest',
-              audioBase64: 'mistral-audio',
-              baseUrl: mistralProvider.baseUrl,
-              apiKey: mistralProvider.apiKey,
-              provider: mistralProvider,
-              maxCompletionTokens: 768,
-              speechDictionaryTerms: const ['Lotti', 'Voxtral'],
-            )
-            .toList();
+          final chunks = await mistralGenerateMore
+              .generateWithAudio(
+                prompt,
+                model: 'voxtral-small-latest',
+                audioBase64: 'mistral-audio',
+                baseUrl: mistralProvider.baseUrl,
+                apiKey: mistralProvider.apiKey,
+                provider: mistralProvider,
+                maxCompletionTokens: 768,
+                speechDictionaryTerms: const ['Lotti', 'Voxtral'],
+              )
+              .toList();
 
-        expect(chunks.single.id, 'mistral-voxtral-chat');
-        expect(
-          chunks.single.choices?.single.delta.content,
-          'mistral voxtral chat text',
-        );
-        final request = mistralRepository.chatAudioCalls.single;
-        expect(request.model, 'voxtral-small-latest');
-        expect(request.audioBase64, 'mistral-audio');
-        expect(request.baseUrl, baseUrl);
-        expect(request.apiKey, 'key');
-        expect(request.maxCompletionTokens, 768);
-        expect(request.prompt, contains('SPEECH DICTIONARY'));
-        expect(request.prompt, contains('"Lotti"'));
-        expect(request.prompt, contains('"Voxtral"'));
-      },
-    );
+          expect(chunks.single.id, 'mistral-voxtral-chat');
+          expect(
+            chunks.single.choices?.single.delta.content,
+            'mistral voxtral chat text',
+          );
+          final request = mistralRepository.chatAudioCalls.single;
+          expect(request.model, 'voxtral-small-latest');
+          expect(request.audioBase64, 'mistral-audio');
+          expect(request.baseUrl, baseUrl);
+          expect(request.apiKey, 'key');
+          expect(request.maxCompletionTokens, 768);
+          expect(request.prompt, contains('SPEECH DICTIONARY'));
+          expect(request.prompt, contains('"Lotti"'));
+          expect(request.prompt, contains('"Voxtral"'));
+        },
+      );
+    }
 
     test(
       'requests usage for OpenAI chat audio at the actual request URL',
@@ -728,46 +744,54 @@ void main() {
   });
 
   group('generateWithMessages routing', () {
-    test('routes reasoning effort, thinking mode and the prompt cache key '
-        'to the Mistral repository', () async {
-      final fakeMistralRepository = _FakeMistralInferenceRepository();
-      addTearDown(fakeMistralRepository.close);
-      final mistralGenerateMore = createGenerateMore(
-        mistralRepository: fakeMistralRepository,
-      );
-      final mistralProvider = providerOfType(InferenceProviderType.mistral);
-      const messages = [
-        UserMessage(content: UserTextContent('hello')),
-      ];
+    for (final type in [
+      InferenceProviderType.mistral,
+      InferenceProviderType.lotti,
+    ]) {
+      test(
+        '${type.name}: routes reasoning effort, thinking mode and the prompt cache key '
+        'to the Mistral repository',
+        () async {
+          final fakeMistralRepository = _FakeMistralInferenceRepository();
+          addTearDown(fakeMistralRepository.close);
+          final mistralGenerateMore = createGenerateMore(
+            mistralRepository: fakeMistralRepository,
+          );
+          final mistralProvider = providerOfType(type);
+          const messages = [
+            UserMessage(content: UserTextContent('hello')),
+          ];
 
-      final chunks = await mistralGenerateMore
-          .generateWithMessages(
-            messages: messages,
-            model: 'mistral-small-latest',
-            temperature: 0.2,
-            provider: mistralProvider,
-            reasoningEffort: ReasoningEffort.high,
-            geminiThinkingMode: GeminiThinkingMode.medium,
-            promptCacheKey: 'agent-1',
-          )
-          .toList();
+          final chunks = await mistralGenerateMore
+              .generateWithMessages(
+                messages: messages,
+                model: 'mistral-small-latest',
+                temperature: 0.2,
+                provider: mistralProvider,
+                reasoningEffort: ReasoningEffort.high,
+                geminiThinkingMode: GeminiThinkingMode.medium,
+                promptCacheKey: 'agent-1',
+              )
+              .toList();
 
-      expect(chunks.single.id, 'mistral-messages');
-      expect(fakeMistralRepository.messageCalls, hasLength(1));
-      expect(fakeMistralRepository.messageCalls.single.messages, messages);
-      expect(
-        fakeMistralRepository.messageCalls.single.reasoningEffort,
-        ReasoningEffort.high,
+          expect(chunks.single.id, 'mistral-messages');
+          expect(fakeMistralRepository.messageCalls, hasLength(1));
+          expect(fakeMistralRepository.messageCalls.single.messages, messages);
+          expect(
+            fakeMistralRepository.messageCalls.single.reasoningEffort,
+            ReasoningEffort.high,
+          );
+          expect(
+            fakeMistralRepository.messageCalls.single.thinkingMode,
+            GeminiThinkingMode.medium,
+          );
+          expect(
+            fakeMistralRepository.messageCalls.single.promptCacheKey,
+            'agent-1',
+          );
+        },
       );
-      expect(
-        fakeMistralRepository.messageCalls.single.thinkingMode,
-        GeminiThinkingMode.medium,
-      );
-      expect(
-        fakeMistralRepository.messageCalls.single.promptCacheKey,
-        'agent-1',
-      );
-    });
+    }
 
     test('routes Melious provider to the Melious repository', () async {
       final meliousRepository = _FakeMeliousInferenceRepository();

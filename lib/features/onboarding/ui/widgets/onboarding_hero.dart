@@ -272,18 +272,30 @@ class _HeroArtworkFrame extends StatelessWidget {
   }
 }
 
-/// What the companion says on the welcome: her greeting, then the one key
-/// she needs — the words of her speech bubble.
-String onboardingCompanionWelcomeLine(AppLocalizations messages) =>
+/// What the companion says on the welcome: her greeting, then what she needs
+/// to start — the words of her speech bubble.
+String onboardingCompanionWelcomeLine(
+  AppLocalizations messages, {
+  bool offersAccount = false,
+}) =>
     '${messages.onboardingCompanionGreeting} '
-    '${messages.onboardingCompanionOneKey}';
+    '${_companionPromise(messages, offersAccount: offersAccount)}';
+
+String _companionPromise(
+  AppLocalizations messages, {
+  required bool offersAccount,
+}) => offersAccount
+    ? messages.onboardingCompanionEmailOrKey
+    : messages.onboardingCompanionOneKey;
 
 /// The welcome.
 ///
 /// With a [companion] it is the first step on the shared [OnboardingStage]:
 /// she greets in her bubble, the tray lists the three things onboarding asks
 /// for, and the main button starts on the first — the key. The demo is the
-/// link above it and the close button in the bar the way out.
+/// link above it and the close button in the bar the way out. Where an
+/// account is on offer ([onEmail]) the main button is that, and the key a
+/// second link.
 ///
 /// Without one — the animation gallery — it is a theme-aware rounded panel
 /// with the animated [heroStyle] hero filling the upper region and the
@@ -294,6 +306,7 @@ class OnboardingHeroPanel extends StatelessWidget {
     required this.onConnect,
     required this.onSkip,
     this.onExploreDemo,
+    this.onEmail,
     this.heroStyle = OnboardingHeroStyle.constellation,
     this.heroHeight = 276,
     this.companion,
@@ -317,6 +330,11 @@ class OnboardingHeroPanel extends StatelessWidget {
   /// as the primary action, so the panel is never without one.
   final VoidCallback? onExploreDemo;
 
+  /// Starts signing in with an email address. Null where no account is on
+  /// offer; the key then leads. Only the welcome
+  /// with the [companion] offers it.
+  final VoidCallback? onEmail;
+
   final double heroHeight;
 
   @override
@@ -330,31 +348,46 @@ class OnboardingHeroPanel extends StatelessWidget {
     final messages = context.messages;
 
     if (companion case final companion?) {
+      final demo = onExploreDemo == null
+          ? null
+          : OnboardingStageAction(
+              label: messages.demoOnboardingExplore,
+              onPressed: onExploreDemo,
+            );
       return OnboardingStage(
         companion: companion,
         title: messages.onboardingCompanionGreeting,
-        text: messages.onboardingCompanionOneKey,
+        text: _companionPromise(messages, offersAccount: onEmail != null),
         // No progress yet: nothing is started, and the tray lists the three
         // things themselves. The way out is the same close button as on
         // every step, leaving the sample data the one worded alternative.
         onClose: onSkip,
         caption: messages.onboardingWelcomeStepsCaption,
         helper: Text(messages.onboardingWelcomeSettingsNote),
-        secondary: onExploreDemo == null
-            ? null
+        tertiary: onEmail == null ? null : demo,
+        secondary: onEmail == null
+            ? demo
             : OnboardingStageAction(
-                label: messages.demoOnboardingExplore,
-                onPressed: onExploreDemo,
+                label: messages.onboardingWelcomeUseKeyButton,
+                onPressed: onConnect,
               ),
-        primary: OnboardingStageAction(
-          label: messages.onboardingWelcomeOneKeyButton,
-          onPressed: onConnect,
-          icon: LottiIcons.forward,
-        ),
+        primary: onEmail == null
+            ? OnboardingStageAction(
+                label: messages.onboardingWelcomeOneKeyButton,
+                onPressed: onConnect,
+                icon: LottiIcons.forward,
+              )
+            : OnboardingStageAction(
+                label: messages.onboardingWelcomeEmailButton,
+                onPressed: onEmail,
+                icon: LottiIcons.mail,
+              ),
         child: _WelcomeSteps(
           steps: [
             (
-              messages.onboardingWelcomeStepKey,
+              onEmail == null
+                  ? messages.onboardingWelcomeStepKey
+                  : messages.onboardingWelcomeStepAccount,
               messages.onboardingWelcomeStepKeyDetail,
             ),
             (

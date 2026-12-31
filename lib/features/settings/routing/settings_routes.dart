@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:lotti/features/account/ui/account_settings_page.dart';
 import 'package:lotti/features/agents/ui/agent_detail_page.dart';
 import 'package:lotti/features/agents/ui/agent_settings_page.dart';
 import 'package:lotti/features/agents/ui/agent_soul_detail_page.dart';
@@ -102,6 +103,12 @@ final SettingsRouteTable settingsRoutes = SettingsRouteTable(
   // behind it; bookmarks of it land on Maintenance.
   aliases: const {'/settings/maintenance': '/settings/advanced/maintenance'},
   routes: {
+    'account': SettingsRoute(
+      url: '/settings/account',
+      page: (_, _) => const AccountSettingsPage(),
+      panel: (_, _) => const AccountSettingsBody(),
+      scrollable: true,
+    ),
     'onboarding': SettingsRoute(
       url: '/settings/onboarding',
       page: (_, _) => const OnboardingSettingsPage(),

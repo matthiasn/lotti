@@ -31,6 +31,7 @@ import 'package:lotti/features/agents/workflow/task_document_context.dart';
 import 'package:lotti/features/agents/workflow/task_observation_contract.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
 import 'package:lotti/features/agents/workflow/task_pull_request_candidates.dart';
+import 'package:lotti/features/agents/workflow/task_words.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
@@ -43,6 +44,7 @@ export 'package:lotti/features/agents/model/observation_record.dart'
 
 part 'task_agent_change_handlers.dart';
 part 'task_agent_document_handlers.dart';
+part 'task_agent_language_check.dart';
 part 'task_agent_tool_handlers.dart';
 
 /// Callback that resolves a journal entity's category ID from its entity ID.
@@ -101,6 +103,7 @@ class TaskAgentStrategy extends ConversationStrategy {
     this.changeSetBuilder,
     this.retractionService,
     this.resolveTaskMetadata,
+    this.resolveTaskWords,
     this.relatedTasks,
     this.memoryRecall,
     this.resolveEditableTimeEntryIds,
@@ -185,6 +188,11 @@ class TaskAgentStrategy extends ConversationStrategy {
   /// the value it already has), and to record the value a field proposal
   /// was made against (`ChangeItem.base`).
   final ResolveTaskMetadata? resolveTaskMetadata;
+
+  /// Optional resolver for what the user said and wrote for this task. When
+  /// provided, a first `set_task_language` that contradicts it is sent back
+  /// once, with the text written along with it ([TaskWords.objectionTo]).
+  final Future<TaskWords> Function()? resolveTaskWords;
 
   /// What `find_related_tasks`, `get_task_tldr` and `get_task_report` read,
   /// for this wake: the linked tasks the wake shows, and the search where it
@@ -275,6 +283,9 @@ class TaskAgentStrategy extends ConversationStrategy {
   String? _unmetRequestReason;
   final _successfulMutations = <TaskAgentMutationRecord>[];
   TaskMetadataSnapshot? _cachedTaskMetadata;
+
+  /// The languages sent back for contradicting the user's words.
+  final _questionedLanguages = <String>{};
   bool _taskMetadataResolved = false;
 
   /// Tracks deferred tool names that have already been successfully queued
@@ -364,6 +375,8 @@ class TaskAgentStrategy extends ConversationStrategy {
     // screen — confirmable — for the rest of the wake.
     final stagedBeforeTurn = changeSetBuilder?.proposedFingerprints ?? const {};
 
+    final languageObjection = await _objectionToTurn(toolCalls);
+
     for (final call in toolCalls) {
       final rawToolName = call.function.name;
 
@@ -426,6 +439,17 @@ class TaskAgentStrategy extends ConversationStrategy {
         'Processing tool call: $toolName ($argsBytes bytes)',
         subDomain: 'TaskAgentStrategy',
       );
+
+      final sentBack = languageObjection?.answerTo(toolName, args);
+      if (sentBack != null) {
+        await _recordActionMessage(toolName: toolName, args: args);
+        manager.addToolResponse(toolCallId: call.id, response: sentBack);
+        await _recordToolResultMessage(
+          toolName: toolName,
+          errorMessage: sentBack,
+        );
+        continue;
+      }
 
       // Handle update_report and record_observations locally — they don't
       // modify journal entities so they don't need category enforcement,

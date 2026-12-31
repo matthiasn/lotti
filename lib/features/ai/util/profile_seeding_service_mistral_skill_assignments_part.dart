@@ -5,6 +5,7 @@ const profileGeminiFlashId = 'profile-gemini-flash-001';
 const profileGeminiProId = 'profile-gemini-pro-001';
 const profileOpenAiId = 'profile-openai-001';
 const profileMistralEuId = 'profile-mistral-eu-001';
+const profileLottiId = 'profile-lotti-account-001';
 const profileMeliousId = 'profile-melious-001';
 const profileMeliousFlashId = 'profile-melious-flash-001';
 const profileAlibabaId = 'profile-alibaba-001';
@@ -49,7 +50,7 @@ const _defaultSkillAssignments = [
   SkillAssignment(skillId: skillAudioSummaryId, automate: true),
 ];
 
-/// Skill assignments for Mistral (EU) — uses the basic transcription skill
+/// Skill assignments for Mistral (EU) and Lotti AI — uses the basic transcription skill
 /// which has `contextPolicy: dictionaryOnly`, suitable for Voxtral's
 /// more limited context window.
 const _mistralSkillAssignments = [

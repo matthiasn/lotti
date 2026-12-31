@@ -348,6 +348,19 @@
       "status": "planned"
     },
     {
+      "id": "settings-account",
+      "title": "Lotti account",
+      "kind": "settings-page",
+      "source": "lib/features/settings/domain/settings_tree_data.dart",
+      "sourcePattern": "'account'",
+      "locator": "/settings/account",
+      "routes": [
+        "/settings/account"
+      ],
+      "page": "reference/settings",
+      "status": "planned"
+    },
+    {
       "id": "settings-onboarding",
       "title": "Onboarding settings",
       "kind": "settings-page",

@@ -10,6 +10,7 @@ import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
 import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/transcript_correction.dart';
+import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/gemini_thinking_config.dart';
@@ -173,6 +174,12 @@ class AudioTranscriptionService {
               .where((p) => p.id == m.inferenceProviderId)
               .firstOrNull;
           if (candidate == null) return true; // keep orphans, fail later
+          // The account's AI stays listed while signed out, so its models
+          // come and go with the sign-in rather than with their rows.
+          if (candidate.inferenceProviderType == InferenceProviderType.lotti &&
+              !candidate.isUsable) {
+            return false;
+          }
           return !(candidate.inferenceProviderType ==
                   InferenceProviderType.mistral &&
               isRealtimeOnlyTranscriptionModel(m.providerModelId));
@@ -478,18 +485,44 @@ List<ToolCall> _toolCallsOf(
 }
 
 AiConfigModel _selectBatchAudioModel(
-  List<AiConfigModel> audioModels,
+  List<AiConfigModel> candidates,
   Iterable<AiConfigInferenceProvider> providers, {
   required String? tinyAsrChoice,
 }) {
   final providersById = {
     for (final provider in providers) provider.id: provider,
   };
+  // What the user set up themself goes first: signing in to an account must not
+  // move their recordings to another service. One without its key, as after
+  // syncing to a new device, can't take them, so the account's AI does.
+  final working = candidates
+      .where(
+        (model) => providersById[model.inferenceProviderId]?.isUsable ?? false,
+      )
+      .toList();
+  final own = working
+      .where(
+        (model) =>
+            providersById[model.inferenceProviderId]?.inferenceProviderType !=
+            InferenceProviderType.lotti,
+      )
+      .toList();
+  final audioModels = own.isNotEmpty
+      ? own
+      : working.isNotEmpty
+      ? working
+      : candidates;
 
   bool hasProviderType(AiConfigModel model, InferenceProviderType type) {
     return providersById[model.inferenceProviderId]?.inferenceProviderType ==
         type;
   }
+
+  bool speaksMistral(AiConfigModel model) =>
+      providersById[model.inferenceProviderId]
+          ?.inferenceProviderType
+          .speaksMistral ??
+      false;
 
   final embedded =
       audioModels
@@ -518,7 +551,7 @@ AiConfigModel _selectBatchAudioModel(
 
   final mistralChatAudio = multilingual.firstWhereOrNull(
     (model) =>
-        hasProviderType(model, InferenceProviderType.mistral) &&
+        speaksMistral(model) &&
         MistralInferenceRepository.isMistralChatAudioModel(
           model.providerModelId,
         ),
@@ -529,7 +562,7 @@ AiConfigModel _selectBatchAudioModel(
 
   final mistralTranscription = multilingual.firstWhereOrNull(
     (model) =>
-        hasProviderType(model, InferenceProviderType.mistral) &&
+        speaksMistral(model) &&
         MistralTranscriptionRepository.isMistralTranscriptionModel(
           model.providerModelId,
         ),
@@ -539,7 +572,7 @@ AiConfigModel _selectBatchAudioModel(
   }
 
   final mistralBatch = multilingual.firstWhereOrNull(
-    (model) => hasProviderType(model, InferenceProviderType.mistral),
+    speaksMistral,
   );
   if (mistralBatch != null) {
     return mistralBatch;

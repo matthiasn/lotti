@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -661,6 +662,7 @@ void main() {
       List<ReportFactDrift> reportFactDrifts = const [],
       List<TaskProjectOption> projectCandidates = const [],
       AgentStateEntity? agentState,
+      List<JournalEntity>? linkedEntries,
     }) {
       return withClock(Clock.fixed(clockNow), () {
         when(() => timeService.getCurrent()).thenReturn(null);
@@ -676,6 +678,7 @@ void main() {
           linkedTasksJson: linkedTasksJson,
           triggerTokens: triggerTokens,
           taskId: 'task-001',
+          linkedEntries: linkedEntries,
           ledger: ledger,
           attentionClaims: attentionClaims,
           task: task ?? taskEntity(),
@@ -764,6 +767,56 @@ void main() {
       // The assigned label left the list: the rewrite the move contains.
       expect(before.text, contains('Fish'));
       expect(after.text, isNot(contains('"Fish"')));
+    });
+
+    test('names the language of a task without one, after the log', () async {
+      const log = 'event A';
+      final task = taskEntity(
+        title: 'Plan the launch and then write to the team about it',
+      );
+      final result = await build(
+        compactedTaskLog: log,
+        task: task,
+        linkedEntries: const [],
+      );
+      expect(
+        result.text.indexOf("The user's own words are in English (`en`)"),
+        greaterThan(result.logEnd!),
+      );
+
+      final chosen = await build(
+        task: task.copyWith(data: task.data.copyWith(languageCode: 'de')),
+        linkedEntries: const [],
+      );
+      expect(chosen.text, isNot(contains('## Task Language')));
+      // The entries could not be read: that doesn't mean nothing was said.
+      final unread = await build(task: task);
+      expect(unread.text, isNot(contains('## Task Language')));
+    });
+
+    test('writes in the language the app is shown in until the user has said '
+        'something', () async {
+      final german = TaskAgentContextBuilder(
+        agentRepository: agentRepository,
+        syncService: syncService,
+        aiInputRepository: aiInputRepository,
+        journalDb: journalDb,
+        logError: (_, {error, stackTrace}) {},
+        readAppLocale: () async => const Locale('de'),
+      );
+      final result = await german.buildUserMessage(
+        agentId: 'agent-1',
+        hasReport: false,
+        journalObservations: const [],
+        taskDetails: '{}',
+        projectContextJson: '{}',
+        linkedTasksJson: '{}',
+        triggerTokens: const {},
+        taskId: 'task-001',
+        task: taskEntity(title: ''),
+        linkedEntries: const [],
+      );
+      expect(result.text, contains('Write in German (`de`)'));
     });
 
     test(

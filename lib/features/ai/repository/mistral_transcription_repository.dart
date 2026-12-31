@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/features/ai/repository/transcription_repository.dart';
 import 'package:lotti/features/ai/state/consts.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/ai/util/speech_synthesis_model_id.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -404,7 +405,10 @@ class MistralTranscriptionRepository extends TranscriptionRepository {
 
   /// Attempts to extract a structured error message from an HTTP response.
   static String _parseErrorMessage(http.Response response) {
-    final fallback = 'Failed to transcribe audio (HTTP ${response.statusCode})';
+    final refusal = LottiAiRefusal.fromBody(response.body);
+    final fallback =
+        'Failed to transcribe audio (HTTP ${response.statusCode}'
+        '${refusal == null ? '' : ', ${refusal.tag}'})';
     try {
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       if (json['error'] != null) {

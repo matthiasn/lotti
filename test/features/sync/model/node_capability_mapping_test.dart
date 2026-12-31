@@ -49,6 +49,7 @@ void main() {
         InferenceProviderType.elevenLabs,
         InferenceProviderType.gemini,
         InferenceProviderType.genericOpenAi,
+        InferenceProviderType.lotti,
         InferenceProviderType.melious,
         InferenceProviderType.mistral,
         InferenceProviderType.nebiusAiStudio,

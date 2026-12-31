@@ -911,6 +911,69 @@ void main() {
     expect(find.text(messages.onboardingWelcomeOneKeyButton), findsOneWidget);
   });
 
+  testWidgets('with an account on offer the main button is the email, and '
+      'the key and the demo are the links above it', (tester) async {
+    final calls = <String>[];
+    await tester.pumpWidget(
+      makeTestableWidget(
+        boundedPanel(
+          OnboardingHeroPanel(
+            onConnect: () => calls.add('key'),
+            onSkip: () => calls.add('skip'),
+            onExploreDemo: () => calls.add('demo'),
+            onEmail: () => calls.add('email'),
+            companion: const ColoredBox(
+              key: ValueKey('her'),
+              color: Colors.red,
+            ),
+          ),
+        ),
+        mediaQueryData: const MediaQueryData(
+          size: Size(480, 1600),
+          disableAnimations: true,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(messages.onboardingWelcomeOneKeyButton), findsNothing);
+    expect(find.text(messages.onboardingCompanionEmailOrKey), findsOneWidget);
+    expect(find.text(messages.onboardingCompanionOneKey), findsNothing);
+    // The first of the three things doesn't ask for a key they may not need.
+    expect(find.text(messages.onboardingWelcomeStepAccount), findsOneWidget);
+    expect(find.text(messages.onboardingWelcomeStepKey), findsNothing);
+    expect(
+      buttonWithLabel(tester, messages.onboardingWelcomeEmailButton).variant,
+      DesignSystemButtonVariant.primary,
+    );
+    for (final link in [
+      messages.onboardingWelcomeUseKeyButton,
+      messages.demoOnboardingExplore,
+    ]) {
+      expect(
+        buttonWithLabel(tester, link).variant,
+        DesignSystemButtonVariant.tertiary,
+      );
+    }
+    for (final label in [
+      messages.onboardingWelcomeEmailButton,
+      messages.onboardingWelcomeUseKeyButton,
+      messages.demoOnboardingExplore,
+    ]) {
+      await tester.tap(find.text(label), warnIfMissed: false);
+    }
+    await tester.tap(find.byIcon(LottiIcons.close));
+    expect(calls, ['email', 'key', 'demo', 'skip']);
+  });
+
+  test('her welcome line names the email where an account is on offer', () {
+    expect(
+      onboardingCompanionWelcomeLine(messages, offersAccount: true),
+      '${messages.onboardingCompanionGreeting} '
+      '${messages.onboardingCompanionEmailOrKey}',
+    );
+  });
+
   test('her welcome line is the words of her bubble', () async {
     final m = await AppLocalizations.delegate.load(const Locale('en'));
     expect(

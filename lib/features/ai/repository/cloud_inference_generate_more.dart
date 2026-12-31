@@ -154,7 +154,7 @@ class CloudInferenceGenerateMore {
     // Instruction-following Mistral Voxtral models use contextual chat audio.
     // The repository converts the archived M4A to a temporary MP3 and applies
     // Mistral's provider-specific input_audio JSON shape.
-    if (provider.inferenceProviderType == InferenceProviderType.mistral &&
+    if (provider.inferenceProviderType.speaksMistral &&
         MistralInferenceRepository.isMistralChatAudioModel(model)) {
       _domainLogger.log(
         LogDomain.ai,
@@ -176,7 +176,7 @@ class CloudInferenceGenerateMore {
 
     // Transcription-only Mistral Voxtral models keep their dedicated endpoint,
     // which provides diarization, timestamps, and context_bias.
-    if (provider.inferenceProviderType == InferenceProviderType.mistral &&
+    if (provider.inferenceProviderType.speaksMistral &&
         MistralTranscriptionRepository.isMistralTranscriptionModel(model)) {
       _domainLogger.log(
         LogDomain.ai,
@@ -492,7 +492,7 @@ class CloudInferenceGenerateMore {
     }
 
     // For Mistral, use the dedicated repository to handle streaming format differences
-    if (provider.inferenceProviderType == InferenceProviderType.mistral) {
+    if (provider.inferenceProviderType.speaksMistral) {
       return _mistralRepository.generateTextWithMessages(
         messages: messages,
         model: model,
@@ -631,6 +631,7 @@ class CloudInferenceGenerateMore {
       case InferenceProviderType.anthropic:
       case InferenceProviderType.elevenLabs:
       case InferenceProviderType.genericOpenAi:
+      case InferenceProviderType.lotti:
       case InferenceProviderType.mistral:
       case InferenceProviderType.nebiusAiStudio:
       case InferenceProviderType.omlx:

@@ -53,6 +53,22 @@ void main() {
   SyncMessage edit(String id) => SyncMessage.aiConfigDelete(id: id);
 
   group('AiConfigResend', () {
+    test("the account's AI is sent again without its credential", () {
+      final account = (prompt as AiConfigInferenceProvider).copyWith(
+        inferenceProviderType: InferenceProviderType.lotti,
+      );
+      final message = AiConfigResend(
+        id: account.id,
+        config: account,
+        stamp: 7,
+      ).toSyncMessage();
+
+      expect(
+        (message as SyncAiConfig).aiConfig,
+        account.copyWith(apiKey: ''),
+      );
+    });
+
     test('a stored row travels as an update with its stamp', () {
       final message = AiConfigResend(
         id: prompt.id,

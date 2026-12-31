@@ -24,14 +24,14 @@ List<GeminiThinkingMode> thinkingLevelsFor(
   InferenceProviderType? providerType,
   String providerModelId,
 ) => switch (providerType) {
-  InferenceProviderType.mistral
+  InferenceProviderType.mistral || InferenceProviderType.lotti
       when isMistralGradedReasoningModelId(providerModelId) =>
     const [
       GeminiThinkingMode.low,
       GeminiThinkingMode.medium,
       GeminiThinkingMode.high,
     ],
-  InferenceProviderType.mistral
+  InferenceProviderType.mistral || InferenceProviderType.lotti
       when isMistralAdjustableReasoningModelId(providerModelId) =>
     const [GeminiThinkingMode.low, GeminiThinkingMode.high],
   InferenceProviderType.melious

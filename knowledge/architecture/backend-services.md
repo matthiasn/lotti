@@ -5,7 +5,7 @@ description: What lives under services/ and tools/ for running beside the app, w
 resource: ../../services
 tags: [services, backend, matrix-provisioning, whisper, voxtral, ci]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-18T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-29T12:00:00Z }
 stale_after: 2027-01-18
 sources:
   - id: provider-config
@@ -42,6 +42,7 @@ features rather than part of what people install.
 |-------|-------|-------------------|-----------------------|
 | **Local inference servers** the user installs beside the app | `services/whisper_server`, `services/voxtral-local` | Yes, as optional providers at a default `localhost` URL | Released as binaries by `python-services-release.yml` on a version tag |
 | **Self-hosting provisioning** for someone running their own homeserver | `tools/matrix_provisioner`, `services/shared/matrix` | Indirectly: the app redeems the bundles it prints | Tested by `python-tools-ci.yml` |
+| **Account service** for the optional Lotti account | `account-service/` in `matthiasn/lotti-marketing` | Only over HTTP, in builds that set `LOTTI_ACCOUNT_API_URL` | In that repository |
 | **Hosted services** of the paid offering | Private repository | Paid Lotti Sync only, over HTTP, in builds that set `LOTTI_SYNC_API_URL`; the AI proxy only if a user points a generic provider at it | In that repository |
 
 `services/qwen/` is not a service: it is a README recipe for running a Qwen
@@ -117,6 +118,11 @@ calls (entitlement, checkout session, session status, claim, rotation
 confirmation, portal link), and the bundle wire format — v2 unsigned, v3 with
 an Ed25519 attestation the app verifies against `kLottiSyncBundleTrust`. Both
 are described in the [sync overview](../features/sync/overview.md#paid-sync-web-checkout-and-signed-bundles).
+
+The account service is a separate contract with a base URL of its own: five
+routes under `/api/v1/account` that `lib/features/account/` calls, and, where it
+offers AI, Mistral's API under `/api/v1/ai`, described in
+[Account](../features/account.md). It knows nothing of sync or payment.
 
 The AI proxy is not a dependency at all: the generic OpenAI-compatible
 provider offers a default base URL of `http://localhost:8002/v1`, named

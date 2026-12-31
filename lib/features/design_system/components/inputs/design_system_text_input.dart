@@ -38,13 +38,14 @@ enum DesignSystemTextInputShape { rounded, pill }
 /// Sized by [DesignSystemTextInputSize] (small/medium). Drives an external
 /// [controller] or owns an internal one, reports edits via [onChanged]/
 /// [onSubmitted], and tracks focus/hover styling. Supports [obscureText],
-/// [autofocus], [keyboardType], [textCapitalization], a tappable
+/// [autofocus], [keyboardType], [autofillHints], [textCapitalization], a tappable
 /// [trailingIcon] via [onTrailingIconTap] (which requires
 /// [trailingIconTooltip]), and an [errorText] that switches the field to its
 /// error state. [enabled] toggles interactivity.
 class DesignSystemTextInput extends StatefulWidget {
   const new({
     this.controller,
+    this.focusNode,
     this.size = DesignSystemTextInputSize.medium,
     this.shape = DesignSystemTextInputShape.rounded,
     this.label,
@@ -65,6 +66,7 @@ class DesignSystemTextInput extends StatefulWidget {
     this.obscureText = false,
     this.autofocus = false,
     this.keyboardType,
+    this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.onChanged,
     this.onSubmitted,
@@ -81,6 +83,10 @@ class DesignSystemTextInput extends StatefulWidget {
        );
 
   final TextEditingController? controller;
+
+  /// Lets the owner move the focus here; without one the field has its own.
+  /// Fixed for the field's life.
+  final FocusNode? focusNode;
   final DesignSystemTextInputSize size;
   final DesignSystemTextInputShape shape;
   final String? label;
@@ -126,6 +132,10 @@ class DesignSystemTextInput extends StatefulWidget {
   final bool obscureText;
   final bool autofocus;
   final TextInputType? keyboardType;
+
+  /// What the field asks for, so the system can offer to fill it in — an
+  /// email address, a one-time code ([AutofillHints]).
+  final Iterable<String>? autofillHints;
   final TextCapitalization textCapitalization;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -159,7 +169,7 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
   @override
   void initState() {
     super.initState();
-    _focusNode = FocusNode();
+    _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusChanged);
     _bindController();
   }
@@ -193,9 +203,8 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
     if (_ownsController) {
       _controller.dispose();
     }
-    _focusNode
-      ..removeListener(_onFocusChanged)
-      ..dispose();
+    _focusNode.removeListener(_onFocusChanged);
+    if (widget.focusNode == null) _focusNode.dispose();
     super.dispose();
   }
 
@@ -282,6 +291,7 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
                     obscureText: widget.obscureText,
                     autofocus: widget.autofocus,
                     keyboardType: widget.keyboardType,
+                    autofillHints: widget.autofillHints,
                     textCapitalization: widget.textCapitalization,
                     onChanged: widget.onChanged,
                     onSubmitted: widget.onSubmitted,

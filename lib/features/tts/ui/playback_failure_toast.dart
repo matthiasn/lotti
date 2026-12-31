@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal_message.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/tts/model/tts_playback_state.dart';
@@ -24,6 +25,7 @@ void listenForPlaybackFailure(
       context.showToast(
         tone: DesignSystemToastTone.error,
         title: context.messages.commonError,
+        description: lottiAiRefusalMessage(context.messages, next.errorMessage),
         clearQueue: true,
       );
     }

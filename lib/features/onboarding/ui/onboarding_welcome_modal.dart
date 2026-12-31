@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/onboarding_event.dart';
+import 'package:lotti/features/account/state/account_controller.dart';
+import 'package:lotti/features/account/state/account_providers.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
@@ -16,6 +18,7 @@ import 'package:lotti/features/design_system/components/toasts/design_system_toa
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/onboarding/services/onboarding_first_task_service.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_account_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_api_key_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_category_view.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
@@ -24,6 +27,7 @@ import 'package:lotti/features/onboarding/ui/widgets/onboarding_first_words.dart
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_hero.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_speech_model_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_stage.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_step_fade.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_task_guide.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/get_it.dart';
@@ -41,6 +45,7 @@ import 'package:material_ui/material_ui.dart';
 String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
   InferenceProviderType.melious => profileMeliousId,
   InferenceProviderType.gemini => profileGeminiFlashId,
+  InferenceProviderType.lotti => profileLottiId,
   InferenceProviderType.mistral => profileMistralEuId,
   InferenceProviderType.alibaba => profileAlibabaId,
   InferenceProviderType.openAi => profileOpenAiId,
@@ -53,7 +58,9 @@ String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
 /// four steps, each asking for one thing — the welcome, the one key to start
 /// with (the recommended provider, the others behind a disclosure), the key
 /// itself (which creates the provider and runs the existing per-provider FTUE
-/// setup natively) and the areas it should work in.
+/// setup natively) and the areas it should work in. In a build with accounts
+/// the welcome also leads to signing in with an email address. With an account
+/// that has AI, that goes straight on to the areas; otherwise to the key.
 ///
 /// The first task is not a step of this route. The areas step makes a blank
 /// task in the first area chosen, the route closes, and the real task page
@@ -67,6 +74,27 @@ class OnboardingWelcomeModal {
   // Uninstantiable namespace — only the static [show] is ever used.
   new _(); // coverage:ignore-line
 
+  /// Waits until the keystore has said who is signed in, so someone who is
+  /// does not see the offer to sign in turn into another under their finger.
+  /// A keystore that fails or takes too long must not hold up the welcome.
+  static Future<void> _accountKnown(BuildContext context) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    if (!container.read(accountAvailableProvider)) return;
+    try {
+      await container
+          .read(accountControllerProvider.future)
+          .timeout(const Duration(seconds: 2));
+    } on Object {
+      // The welcome then offers to sign in.
+    }
+  }
+
+  /// The welcome on screen, or the last one that was.
+  static Route<void>? _route;
+
+  /// Opens the welcome, unless one is open already: the launch opens it by
+  /// itself, possibly just after the user did from Settings, and a second one
+  /// would wait under the first and greet them again once they are done.
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onDismiss,
@@ -75,6 +103,8 @@ class OnboardingWelcomeModal {
     OnboardingHeroStyle heroStyle = OnboardingHeroStyle.constellation,
     DemoModeGateway? demoGateway,
   }) async {
+    await _accountKnown(context);
+    if (!context.mounted || (_route?.isActive ?? false)) return;
     final repo =
         metrics ??
         (getIt.isRegistered<OnboardingMetricsRepository>()
@@ -99,7 +129,7 @@ class OnboardingWelcomeModal {
     final rootNavigator = Navigator.of(context, rootNavigator: true);
 
     await rootNavigator.push(
-      PageRouteBuilder<void>(
+      _route = PageRouteBuilder<void>(
         // Transparent route + dim barrier: the app stays visible (dimmed)
         // behind the floating panel rather than being replaced by a solid
         // takeover. Tapping the dim barrier closes it, matching the app's
@@ -340,6 +370,7 @@ class _OnboardingScaffold extends StatelessWidget {
 
 enum _FlowStep {
   welcome,
+  account,
   connect,
   apiKey,
   category,
@@ -347,7 +378,7 @@ enum _FlowStep {
 
 /// Internal step flow swapped with a crossfade + height animation. Owning
 /// the step locally keeps the in-panel back buttons hittable.
-class _OnboardingFlow extends StatefulWidget {
+class _OnboardingFlow extends ConsumerStatefulWidget {
   const new({
     required this.heroStyle,
     required this.outsideCloses,
@@ -375,10 +406,10 @@ class _OnboardingFlow extends StatefulWidget {
   final VoidCallback onExploreDemo;
 
   @override
-  State<_OnboardingFlow> createState() => _OnboardingFlowState();
+  ConsumerState<_OnboardingFlow> createState() => _OnboardingFlowState();
 }
 
-class _OnboardingFlowState extends State<_OnboardingFlow> {
+class _OnboardingFlowState extends ConsumerState<_OnboardingFlow> {
   _FlowStep _step = _FlowStep.welcome;
   late InferenceProviderType _type;
 
@@ -396,41 +427,7 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
       duration: MotionDurations.medium4,
       curve: MotionCurves.emphasizedDecelerate,
       alignment: Alignment.topCenter,
-      child: AnimatedSwitcher(
-        duration: MotionDurations.medium4,
-        switchInCurve: MotionCurves.emphasizedDecelerate,
-        switchOutCurve: MotionCurves.emphasizedDecelerate,
-        // Outgoing steps are pinned top at their own (loose) height — NOT
-        // Positioned.fill, which would stretch a taller outgoing step into a
-        // shorter incoming box and overflow it while the height eases.
-        layoutBuilder: (currentChild, previousChildren) => Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            for (final child in previousChildren)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                // Several steps (e.g. the welcome hero and the connect
-                // page) run their own continuous particle-animation
-                // backdrop. Left running, an outgoing step's backdrop
-                // paints every frame right alongside the incoming step's —
-                // twice the continuous custom-painting cost for the
-                // duration of the crossfade, which is enough to visibly
-                // stutter on slower renderers (the iOS Simulator's Metal
-                // translation in particular). `TickerMode(enabled: false)`
-                // freezes every ticker in the subtree (all
-                // `AnimationController`s) the instant a step becomes
-                // "previous" -- it still fades out via the outer
-                // `AnimatedSwitcher`'s opacity animation, just on its last
-                // painted frame instead of a live one.
-                child: TickerMode(enabled: false, child: child),
-              ),
-            ?currentChild,
-          ],
-        ),
-        child: _buildStep(),
-      ),
+      child: OnboardingStepFade(child: _buildStep()),
     );
   }
 
@@ -440,6 +437,27 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
     widget.outsideCloses.value = step == _FlowStep.welcome;
     _step = step;
   }
+
+  /// To the one key: straight from the welcome, or once signed in.
+  void _toConnect() {
+    setState(() {
+      _greeted = true;
+      _go(_FlowStep.connect);
+    });
+    widget.recordEvent(OnboardingEventName.providerModalShown);
+  }
+
+  /// Signing in, or what comes after it for someone signed in.
+  Widget _accountPanel() => OnboardingAccountPanel(
+    key: const ValueKey('onboarding-account'),
+    onBack: () => setState(() => _go(_FlowStep.welcome)),
+    onClose: widget.onSkip,
+    onUseKey: _toConnect,
+    onUseAccount: () {
+      _type = InferenceProviderType.lotti;
+      _connected();
+    },
+  );
 
   /// Provider + models are created — record the win and move on to the areas,
   /// where she says so: no screen stands between the key and the next thing
@@ -452,6 +470,12 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
   Widget _buildStep() {
     switch (_step) {
       case _FlowStep.welcome:
+        final offersAccount = ref.watch(accountAvailableProvider);
+        // Asking for a key could be asking for what the account already has.
+        if (offersAccount &&
+            ref.watch(accountControllerProvider).value != null) {
+          return _accountPanel();
+        }
         return OnboardingHeroPanel(
           key: const ValueKey('onboarding-welcome'),
           heroStyle: widget.heroStyle,
@@ -461,20 +485,25 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
             beat: OnboardingCompanionBeat.welcome,
             line: _greeted
                 ? null
-                : onboardingCompanionWelcomeLine(context.messages),
+                : onboardingCompanionWelcomeLine(
+                    context.messages,
+                    offersAccount: offersAccount,
+                  ),
           ),
           // Straight to the one key: nothing optional stands between the
           // welcome and the step the first task depends on.
-          onConnect: () {
-            setState(() {
-              _greeted = true;
-              _go(_FlowStep.connect);
-            });
-            widget.recordEvent(OnboardingEventName.providerModalShown);
-          },
+          onConnect: _toConnect,
+          onEmail: offersAccount
+              ? () => setState(() {
+                  _greeted = true;
+                  _go(_FlowStep.account);
+                })
+              : null,
           onSkip: widget.onSkip,
           onExploreDemo: widget.onExploreDemo,
         );
+      case _FlowStep.account:
+        return _accountPanel();
       case _FlowStep.connect:
         return OnboardingConnectPanel(
           key: const ValueKey('onboarding-connect'),

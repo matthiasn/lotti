@@ -14,7 +14,7 @@ Future<String?> agentPromptCacheKey({
   required String? profileId,
   required String agentId,
 }) async {
-  if (provider.inferenceProviderType != InferenceProviderType.mistral) {
+  if (!provider.inferenceProviderType.speaksMistral) {
     return null;
   }
 

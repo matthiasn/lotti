@@ -24,7 +24,7 @@ bool routesToSpeechToText(AiConfigInferenceProvider provider, String model) =>
       InferenceProviderType.openAi =>
         OpenAiTranscriptionRepository.isOpenAiTranscriptionModel(model),
       // A chat-audio Voxtral is routed to chat first, as the router does.
-      InferenceProviderType.mistral =>
+      InferenceProviderType.mistral || InferenceProviderType.lotti =>
         !MistralInferenceRepository.isMistralChatAudioModel(model) &&
             MistralTranscriptionRepository.isMistralTranscriptionModel(model),
       InferenceProviderType.melious =>

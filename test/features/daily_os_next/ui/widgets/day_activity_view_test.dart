@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
@@ -448,6 +449,48 @@ void main() {
     }
     await tester.tap(find.text(messages.dailyOsNextActivityOpenSetup));
     expect(routes, ['/settings/ai']);
+  });
+
+  testWidgets("a month's AI used up is said, and leads to the account", (
+    tester,
+  ) async {
+    final routes = <String>[];
+    nav_service.beamToNamedOverride = routes.add;
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        DayActivityView(
+          date: date,
+          hasPlan: false,
+          actualBlocks: const [],
+          onUseEntry: (_) {},
+        ),
+        overrides: [
+          dayActivityProvider.overrideWith(
+            (ref, date) async => [
+              DayActivityEntry(
+                id: 'used-up',
+                kind: DayActivityEntryKind.recording,
+                createdAt: capturedAt,
+                processingJob: job(
+                  id: 'job-used-up',
+                  activityId: 'used-up',
+                  status: DayProcessingJobStatus.waitingForUser,
+                  failureClass: DayProcessingFailureClass.setupRequired,
+                  lastError: 'HTTP 402, ${LottiAiRefusal.limitReached.tag}',
+                ),
+              ),
+            ],
+          ),
+        ],
+        mediaQueryData: const MediaQueryData(size: Size(1000, 2000)),
+      ),
+    );
+    await tester.pump();
+    final messages = tester.element(find.byType(DayActivityView)).messages;
+    expect(find.text(messages.lottiAiLimitReached), findsOneWidget);
+    expect(find.text(messages.dailyOsNextActivitySetupRequired), findsNothing);
+    await tester.tap(find.text(messages.dailyOsNextActivityOpenSetup));
+    expect(routes, ['/settings/account']);
   });
 
   testWidgets('retries a failed local projection and shows an empty day', (

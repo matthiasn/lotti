@@ -48,7 +48,7 @@ void main() {
   test('other routes skip even the host lookup', () async {
     var lookups = 0;
     for (final type in InferenceProviderType.values) {
-      if (type == InferenceProviderType.mistral) continue;
+      if (type.speaksMistral) continue;
       expect(
         await agentPromptCacheKey(
           localHost: () async {
@@ -76,5 +76,17 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test("the account's AI shares prompts as Mistral does", () async {
+    expect(
+      await key(
+        provider: mistral.copyWith(
+          inferenceProviderType: InferenceProviderType.lotti,
+        ),
+      ),
+      await key(),
+    );
+    expect(await key(), isNotNull);
   });
 }

@@ -507,7 +507,11 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
                   ),
                   Expanded(
                     child: Text(
-                      switch (_failureReason(updateFailure)) {
+                      switch (lottiAiRefusalMessage(
+                            messages,
+                            wakeFailureCause(updateFailure.error),
+                          ) ??
+                          _failureReason(updateFailure)) {
                         '' => messages.goalDetailUpdateFailed,
                         final reason =>
                           messages.goalDetailUpdateFailedWithReason(

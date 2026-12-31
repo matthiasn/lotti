@@ -5,13 +5,13 @@ description: The first-run path to the "speak a thought, watch it become a task"
 resource: ../../lib/features/onboarding
 tags: [onboarding, ftue, metrics, activation]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-31T09:28:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-31T11:00:00Z }
 stale_after: 2027-03-04
 sources:
   - id: src
     resource: ../../lib/features/onboarding
     title: Onboarding feature source
-    last_modified: 2026-12-07
+    last_modified: 2026-12-29
   - id: metrics-db
     resource: ../../lib/database/onboarding_metrics_db.dart
     title: OnboardingMetricsDb
@@ -45,7 +45,11 @@ flowchart TD
   %% draw: {"focal":["KEY"]}
     L[First launch · no provider configured] -->|eligible| W[OnboardingWelcomeModal]
     L -->|budget spent / already completed| NONE[no auto-show · replay via Settings › Onboarding]
-    W --> WL[welcome · the companion + her one-key promise + CTA]
+    W --> WL[welcome · the companion + her promise + CTA]
+    WL -->|Continue with email · account on offer| AC[account · address, then code]
+    AC -->|signed in · Use my own key| CN
+    AC -->|signed in · the account has AI| AR
+    AC -->|close| SK
     WL -->|Get started with one key| CN[connect · the recommended card, chosen]
     CN -->|Other providers| CNO[the remaining provider cards]
     CN -->|Continue with the chosen provider| KEY[the key · verified live]
@@ -70,6 +74,9 @@ the welcome and the key, and no panel exists only to be tapped away: a
 connected key opens the areas directly, and that step's bubble is where the
 connection is confirmed. Her look and her voices are settings (Settings ›
 Companion, Settings › Speech), not steps of the first run.
+
+**A build with an account service has one more panel, and it is optional**: see
+[Signing in, where an account is on offer](#signing-in-where-an-account-is-on-offer).
 
 **The first task is not a panel.** Onboarding has no surface of its own for
 it: the areas step makes a real, blank task and opens its page — see
@@ -126,8 +133,9 @@ what the step is about. From the top:
   a second line on every step and phase.
 - **A tray** holding the step's own content under an optional caption
   (`OnboardingTrayCaption`, a size below the labels it names) with a helper
-  line under it, then the foot: one link a size below the main button, when
-  the step has one, and the main button. The button is pinned at the tray's
+  line under it, then the foot: a link a size below the main button, when
+  the step has one (the welcome has two where an account is on offer), and
+  the main button. The button is pinned at the tray's
   foot, so it is at one height either way, and a step without a link gives
   that room to its content.
 
@@ -172,6 +180,48 @@ goes back twice.
 
 **The keyboard does not resize the route.** The room it takes is added below
 the panel instead, so the key field can be scrolled clear of it.
+
+# Signing in, where an account is on offer
+
+`accountAvailableProvider` ([account](account.md)) decides. Then the welcome's main button is *Continue with
+email*, *Use my own key* and the demo are the two links above it, and both her
+promise (`onboardingCompanionWelcomeLine`, `offersAccount`) and the first of the
+three things name both ways in. Everywhere else the welcome is as it always was, the key
+leading. **Someone signed in already gets the last face of the step below in
+place of the welcome**, since asking them for a key could be asking for what the
+account already has.
+
+`OnboardingAccountPanel` is one step of the flow with three faces on the same
+stage: the address, the code, and that it worked. It shows no progress, since
+it is none of the three things. Back from the code is the address; back from
+the address is the welcome; once signed in there is no way back, the code
+being spent.
+
+**A right code leads on in one move.** While it is checked the code stays up and
+she thinks. `AccountSignInController` takes at least 0.6 seconds, so the keyboard
+is down before anything changes, and waits up to two for the account's AI. Then
+one fade (`OnboardingStepFade`, the one between all steps) brings the last face
+with all it has to say. Only a slower answer still shows "one moment" there.
+
+`show` first waits for the keystore to say who is signed in, two seconds at the
+most, so the offer never changes while someone is about to tap it. Only one
+welcome is ever open: the launch may ask for it just after the user opened it
+from Settings, and a second one would greet them again once they are done.
+
+**The last face goes by the account's AI** (`accountAiControllerProvider`,
+[account](account.md#the-ai-it-brings)):
+
+| The service | What it says | Main button | Link |
+|---|---|---|---|
+| is being asked | one moment | busy | none |
+| has AI | she can think, listen and read aloud; where requests go | on to the areas | the own key |
+| has none | one key is still needed | the own key | look around |
+| did not answer | why | try again | the own key |
+
+Going on with the AI counts as connecting a provider, of the type `lotti`.
+Leaving instead keeps the account but counts as closing the welcome: it is
+recorded as `welcomeSkipped` and the welcome may show again, now starting on this
+face. She says nothing aloud on this step.
 
 # The one key
 
@@ -261,6 +311,7 @@ Each moment is an `OnboardingCompanionBeat`:
 |---|---|---|
 | `welcome` | the welcome panel | waves once |
 | `key` · `keyChecking` · `keyVerified` · `keyRejected` | the key step, by its check (`ofSpeechModel` maps TinyASR's download onto the same beats) | waits · holds `think` · thumbs up · shrugs |
+| `account` · `accountChecking` · `accountReady` | the account step: something to enter, the code being checked, signed in | waits · holds `think` · thumbs up |
 | `areas` | the area step, reached as the key works | celebrates once, saying her first words |
 | `recommend` | the connect step | presents the recommended card once |
 | `prompt` | the guide on an empty first task | waves once |

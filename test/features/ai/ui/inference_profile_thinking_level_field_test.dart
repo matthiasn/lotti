@@ -19,6 +19,7 @@ void main() {
       (InferenceProviderType.melious, 'deepseek-v4.1-flash-1214', onOff),
       (InferenceProviderType.melious, 'deepseek-v4.1-flash', onOff),
       (InferenceProviderType.mistral, 'deepseek-v4-1-flash-1017', onOff),
+      (InferenceProviderType.lotti, 'deepseek-v4-1-flash-1017', onOff),
       (InferenceProviderType.mistral, 'mistral-medium-3-5', onOff),
       (InferenceProviderType.mistral, 'mistral-5-0-nano', onOff),
       (InferenceProviderType.mistral, 'mistral-5-flash', onOff),

@@ -36,6 +36,7 @@ void main() {
             InferenceProviderType.alibaba,
             InferenceProviderType.gemini,
             InferenceProviderType.genericOpenAi,
+            InferenceProviderType.lotti,
             InferenceProviderType.melious,
             InferenceProviderType.mistral,
 
@@ -55,7 +56,10 @@ void main() {
 
       test('should have valid URLs', () {
         for (final entry in ProviderConfig.defaultBaseUrls.entries) {
-          if (entry.key.isEmbedded) {
+          // An embedded engine has no server, and the account's is known at
+          // sign-in.
+          if (entry.key.isEmbedded ||
+              entry.key == InferenceProviderType.lotti) {
             expect(entry.value, isEmpty);
             continue;
           }

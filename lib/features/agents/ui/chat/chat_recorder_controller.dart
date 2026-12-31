@@ -18,6 +18,7 @@ import 'package:lotti/features/ai/services/audio_transcription_service.dart';
 import 'package:lotti/features/ai/speech/live_transcriber.dart';
 import 'package:lotti/features/ai/util/audio_converter_channel.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/logic/audio_import.dart';
 import 'package:lotti/logic/media/open_video.dart';
@@ -611,9 +612,14 @@ class ChatRecorderController extends Notifier<ChatRecorderState> {
           TranscriptionException(:final message) => message,
           _ => e.toString(),
         },
-        errorKind: e.toString().contains('No audio-capable models')
-            ? ChatRecorderErrorKind.noAudioModel
-            : ChatRecorderErrorKind.transcriptionFailed,
+        errorKind: switch (LottiAiRefusal.of(e)) {
+          LottiAiRefusal.limitReached =>
+            ChatRecorderErrorKind.accountLimitReached,
+          LottiAiRefusal.signedOut => ChatRecorderErrorKind.accountSignedOut,
+          null when e.toString().contains('No audio-capable models') =>
+            ChatRecorderErrorKind.noAudioModel,
+          null => ChatRecorderErrorKind.transcriptionFailed,
+        },
         keptInJournal: kept,
       );
     } finally {

@@ -10,6 +10,124 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'När du använder Lotti AI går det som behövs, till exempel text, foton och inspelningar, via Lottis server till Mistral. Lottis server sparar det inte.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Börjar om den $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent % av månadens AI använd';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'Månadens AI är slut. Den börjar om den $date. Tills dess kan du använda din egen nyckel.';
+  }
+
+  @override
+  String get accountChangeEmailButton => 'Byt e-postadress';
+
+  @override
+  String get accountCodeLabel => 'Åttasiffrig kod';
+
+  @override
+  String get accountCodeNote =>
+      'Har inget kommit? Titta i skräpposten. Än så länge krävs en inbjudan för att skaffa konto, så bara inbjudna adresser får en kod.';
+
+  @override
+  String get accountCodeResent =>
+      'Om den här adressen kan få en kod är en ny på väg. Bara den senaste fungerar.';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Ange koden som skickades till $email. Den gäller i 10 minuter.';
+  }
+
+  @override
+  String get accountCodeTitle => 'Kolla din e-post';
+
+  @override
+  String get accountDeleteQuestion => 'Vill du radera ditt konto?';
+
+  @override
+  String get accountDeleteSubtitle => 'Tar bort ditt konto för gott';
+
+  @override
+  String get accountDeleteTitle => 'Radera konto';
+
+  @override
+  String get accountDeleteWarning =>
+      'Det här raderar ditt Lotti-konto och loggar ut dig på alla dina enheter. Det du har skrivit finns kvar på dina enheter. Hur mycket AI du har använt den här månaden sparas tills månaden är slut. Det går inte att ångra.';
+
+  @override
+  String get accountEmailLabel => 'E-postadress';
+
+  @override
+  String get accountEmailText =>
+      'Du får en åttasiffrig kod via e-post. Du behöver inget lösenord.';
+
+  @override
+  String get accountEmailTitle => 'Vad har du för e-postadress?';
+
+  @override
+  String get accountErrorInvalidCode =>
+      'Koden fungerade inte. Kontrollera den eller skicka en ny.';
+
+  @override
+  String get accountErrorInvalidEmail =>
+      'Det ser inte ut som en e-postadress. Kontrollera den och försök igen.';
+
+  @override
+  String get accountErrorNotStored =>
+      'Din enhet kunde inte spara inloggningen. Skicka en ny kod för att försöka igen.';
+
+  @override
+  String get accountErrorOffline =>
+      'Det går inte att nå Lottis server. Kontrollera din anslutning och försök igen.';
+
+  @override
+  String get accountErrorRateLimited =>
+      'För många försök. Vänta en stund och försök sedan igen.';
+
+  @override
+  String get accountErrorService =>
+      'Något gick fel hos oss. Försök igen om några minuter.';
+
+  @override
+  String get accountErrorSignedOut =>
+      'Du är utloggad. Ditt konto kan redan vara raderat.';
+
+  @override
+  String get accountPrivacyNote =>
+      'Ditt konto innehåller bara din e-postadress och hur mycket AI du har använt den här månaden. Det du skriver i Lotti ingår inte.';
+
+  @override
+  String get accountResendButton => 'Skicka en ny kod';
+
+  @override
+  String get accountSendCodeButton => 'Skicka kod';
+
+  @override
+  String get accountSignInButton => 'Logga in';
+
+  @override
+  String get accountSignOutSubtitle =>
+      'Det som finns på den här enheten stannar här';
+
+  @override
+  String get accountSignOutTitle => 'Logga ut';
+
+  @override
+  String get accountSubtitle => 'Logga in, logga ut eller radera ditt konto';
+
+  @override
+  String get accountTitle => 'Konto';
+
+  @override
   String get activeLabel => 'Aktiv';
 
   @override
@@ -2563,6 +2681,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'OpenAI-kompatibel';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2598,6 +2719,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · Ljudtranskription';
+
+  @override
+  String get aiProviderTaglineLotti => 'Ingår i ditt Lotti-konto';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -13500,6 +13624,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Vad är nytt';
 
   @override
+  String get lottiAiLimitReached =>
+      'Månadens AI från ditt Lotti-konto är slut. Under Inställningar → Konto ser du när den börjar om. Tills dess kan du använda din egen nyckel.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Du är utloggad från ditt Lotti-konto. Logga in igen under Inställningar → Konto.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Kontrollera databasens integritet';
 
   @override
@@ -14390,6 +14522,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get nudgeBannerSnoozeTitle => 'Snooza banderollen';
 
   @override
+  String get onboardingAccountAiChecking =>
+      'Ett ögonblick, jag kontrollerar din AI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Nu kan jag tänka, lyssna och läsa högt. Du behöver ingen nyckel.';
+
+  @override
+  String get onboardingAccountReadyDetail =>
+      'Ditt konto innehåller ingen AI än. Tills dess ansluter du en nyckel från en AI-tjänst. Det kan du också göra senare i Inställningar.';
+
+  @override
+  String get onboardingAccountReadyText =>
+      'Nu behöver jag en nyckel, så att jag kan tänka, lyssna och läsa högt.';
+
+  @override
+  String get onboardingAccountReadyTitle => 'Du är inloggad';
+
+  @override
   String get onboardingApiKeyConnecting => 'Kopplar...';
 
   @override
@@ -14491,6 +14642,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingCategoryWork => 'Verk';
+
+  @override
+  String get onboardingCompanionEmailOrKey =>
+      'Berätta vad du har i tankarna så gör jag en plan av det. Börja med din e-post eller använd din egen nyckel.';
 
   @override
   String get onboardingCompanionGreeting => 'Hej, jag är Lotti.';
@@ -14642,6 +14797,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get onboardingWelcomeConnectButton => 'Välj din AI-hjärna';
 
   @override
+  String get onboardingWelcomeEmailButton => 'Fortsätt med e-post';
+
+  @override
   String get onboardingWelcomeMessage =>
       'Koppla in din AI-hjärna, säg sedan en tanke och se hur den blir en strukturerad uppgift.';
 
@@ -14654,6 +14812,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingWelcomeSkipButton => 'Titta runt först';
+
+  @override
+  String get onboardingWelcomeStepAccount =>
+      'Använd din e-post eller din egen nyckel';
 
   @override
   String get onboardingWelcomeStepAreas => 'Välj dina områden';
@@ -14678,6 +14840,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingWelcomeTitle => 'Prata. Lotti gör det till en plan.';
+
+  @override
+  String get onboardingWelcomeUseKeyButton => 'Använd min egen nyckel';
 
   @override
   String get optionalCategoryLabel => 'Kategori (valfritt)';

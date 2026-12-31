@@ -93,6 +93,11 @@ void main() {
         resolve('year-in-space').desc,
         'Fly through your last year in 3D',
       );
+      expect(resolve('account').title, 'Account');
+      expect(
+        resolve('account').desc,
+        'Sign in, sign out or delete your account',
+      );
       expect(resolve('onboarding').title, 'Onboarding');
       expect(resolve('demo').title, 'Demo world');
       expect(resolve('demo').desc, contains('your journal stays untouched'));

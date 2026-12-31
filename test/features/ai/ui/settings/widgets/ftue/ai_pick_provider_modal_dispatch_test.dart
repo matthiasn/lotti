@@ -32,9 +32,16 @@ void main() {
           InferenceProviderType.whisper,
         ]);
         // Every enum value is present exactly once — guard against
-        // future enum additions silently dropping out of the picker.
-        expect(types.toSet(), InferenceProviderType.values.toSet());
-        expect(types.length, InferenceProviderType.values.length);
+        // future enum additions silently dropping out of the picker. Only the
+        // account's AI is left out: signing in is what adds it.
+        expect(
+          types,
+          unorderedEquals(
+            InferenceProviderType.values.where(
+              (type) => type != InferenceProviderType.lotti,
+            ),
+          ),
+        );
       },
     );
 

@@ -12,5 +12,4 @@ double samplingTemperature({
   required InferenceProviderType? providerType,
   required bool reasoning,
   required double fallback,
-}) =>
-    reasoning && providerType != InferenceProviderType.mistral ? 1.0 : fallback;
+}) => reasoning && !(providerType?.speaksMistral ?? false) ? 1.0 : fallback;

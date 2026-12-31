@@ -279,10 +279,11 @@ selection; model names break ties. Uninstalled models are excluded from direct
 fallback and capture discovery. Explicit profile targets remain explicit: a
 missing local model fails instead of sending the recording elsewhere.
 
-TinyASR is the last resort of that discovery: any other audio model goes first,
+TinyASR is the last resort among the user's own models: any other goes first,
 since it would write down speech in another language as words of its own. Among
-several TinyASR languages the one its seeded profile names is taken. Chosen in a
-profile, it is used like any other model.
+several TinyASR languages the one its seeded profile names is taken. Only the
+Lotti account's model comes after it, so signing in does not start sending
+recordings off the device. Chosen in a profile, it is used like any other model.
 
 Both engines count as local for profile locality and remain available on mobile.
 The sync-node probe advertises `NodeCapability.sherpa` and

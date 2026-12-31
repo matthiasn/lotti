@@ -3,11 +3,12 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/tts/cloud/cloud_voice_catalog.dart';
 
-/// The provider types with a speech client here: Mistral (Voxtral TTS) and
-/// ElevenLabs. Another provider joins by adding its type here and its
+/// The provider types with a speech client here: Mistral (Voxtral TTS), the
+/// Lotti account's AI, which speaks through it, and ElevenLabs. Another provider joins by adding its type here and its
 /// client to `cloudTtsClientsProvider`.
 const Set<InferenceProviderType> cloudSpeechProviderTypes = {
   InferenceProviderType.elevenLabs,
+  InferenceProviderType.lotti,
   InferenceProviderType.mistral,
 };
 

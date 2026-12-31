@@ -17,16 +17,17 @@ void main() {
     }
   });
 
-  test('a Mistral reasoning request keeps the fallback', () {
-    expect(
-      samplingTemperature(
-        providerType: InferenceProviderType.mistral,
-        reasoning: true,
-        fallback: 0.6,
-      ),
-      0.6,
-    );
-  });
+  for (final type in [
+    InferenceProviderType.mistral,
+    InferenceProviderType.lotti,
+  ]) {
+    test('a ${type.name} reasoning request keeps the fallback', () {
+      expect(
+        samplingTemperature(providerType: type, reasoning: true, fallback: 0.6),
+        0.6,
+      );
+    });
+  }
 
   test('a request without reasoning keeps the fallback', () {
     expect(

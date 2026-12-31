@@ -10,6 +10,7 @@ import 'package:lotti/classes/audio_transcript_timing.dart';
 import 'package:lotti/features/ai/repository/mistral_transcription_repository.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/state/consts.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -426,6 +427,35 @@ void main() {
 
         expect(stub.contextBias(), isEmpty);
       });
+
+      test(
+        'a used-up month of the account is told apart in the message',
+        () async {
+          final repo = MistralTranscriptionRepository(
+            domainLogger: MockDomainLogger(),
+            httpClient: MockClient(
+              (_) async => http.Response('{"error":"ai_limit_reached"}', 402),
+            ),
+          );
+          await expectLater(
+            repo
+                .transcribeAudio(
+                  model: testModel,
+                  audioBase64: testAudioBase64,
+                  baseUrl: testBaseUrl,
+                  apiKey: testApiKey,
+                )
+                .toList(),
+            throwsA(
+              isA<TranscriptionException>().having(
+                LottiAiRefusal.of,
+                'refusal',
+                LottiAiRefusal.limitReached,
+              ),
+            ),
+          );
+        },
+      );
 
       test('throws TranscriptionException on HTTP error', () async {
         final mockClient = MockClient((request) async {

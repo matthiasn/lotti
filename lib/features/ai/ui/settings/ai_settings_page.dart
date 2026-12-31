@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/model_watch/model_watch_providers.dart';
 import 'package:lotti/features/ai/speech/installed_speech_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
@@ -32,6 +33,7 @@ import 'package:lotti/features/design_system/components/toasts/toast_messenger.d
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/widgets/app_bar/settings_page_header.dart';
 import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
@@ -224,6 +226,12 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
     // Provider rows route through the new detail page (PR-4);
     // model + profile rows still open their edit form directly.
     if (config is AiConfigInferenceProvider) {
+      // Nothing to set up or remove there: it comes and goes with the
+      // sign-in.
+      if (config.inferenceProviderType == InferenceProviderType.lotti) {
+        beamToNamed('/settings/account');
+        return;
+      }
       await _navigationService.navigateToProviderDetail(
         context,
         providerId: config.id,
@@ -451,8 +459,15 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
       aiConfigByTypeControllerProvider(AiConfigType.inferenceProvider),
     );
 
+    // Signed out, the account's AI is not one of the user's providers: its
+    // rows wait for the next sign-in, which Settings → Account offers.
     final providers = providersAsync.value
         ?.whereType<AiConfigInferenceProvider>()
+        .where(
+          (provider) =>
+              provider.inferenceProviderType != InferenceProviderType.lotti ||
+              provider.isUsable,
+        )
         .toList();
 
     if (providersAsync.isLoading && providers == null) {

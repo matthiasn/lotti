@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/tts/cloud/cloud_tts_exception.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../mocks/mocks.dart';
@@ -22,12 +24,17 @@ class _Host extends ConsumerWidget {
 }
 
 void main() {
-  Future<TtsPlaybackController> pump(WidgetTester tester) async {
+  Future<TtsPlaybackController> pump(
+    WidgetTester tester, {
+    Exception? failure,
+  }) async {
     await tester.pumpWidget(
       RiverpodWidgetTestBench(
         overrides: [
           ttsEngineProvider.overrideWithValue(
-            FakeTtsEngine(throwOnSynthesize: true),
+            failure == null
+                ? FakeTtsEngine(throwOnSynthesize: true)
+                : FakeTtsEngine(onSynthesize: () => throw failure),
           ),
           ttsPlaybackControllerProvider.overrideWith(
             () => TtsPlaybackController(logger: MockDomainLogger()),
@@ -63,5 +70,25 @@ void main() {
     await tester.pump();
 
     expect(find.text('Error'), findsNothing);
+  });
+
+  testWidgets("a month's AI that is used up says so", (tester) async {
+    final voice = await pump(
+      tester,
+      failure: const CloudTtsException(
+        CloudTtsFailure.rejected,
+        'Request rejected by the Mistral API',
+        statusCode: 402,
+        apiError: 'lotti-ai: ai_limit_reached',
+      ),
+    );
+
+    await voice.speak(sourceId: 'mine', text: 'Hello');
+    await tester.pump();
+
+    expect(
+      find.text(AppLocalizationsEn().lottiAiLimitReached),
+      findsOneWidget,
+    );
   });
 }

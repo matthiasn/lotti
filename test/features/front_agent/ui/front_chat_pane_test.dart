@@ -17,6 +17,7 @@ import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
 import 'package:lotti/features/ai_consumption/model/consumption_aggregation_models.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/companion/state/companion_card_controller.dart';
@@ -74,6 +75,7 @@ import 'package:lotti/features/projects/ui/widgets/project_create_modal.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations_en.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
@@ -1204,6 +1206,33 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('a turn refused because the account is signed out points to the '
+      'account, not to a key', (tester) async {
+    when(
+      () => chatService.sendMessage(
+        text: 'Hello',
+        conversationId: 'c-1',
+        replaces: any(named: 'replaces'),
+        onAppended: any(named: 'onAppended'),
+      ),
+    ).thenThrow(
+      FrontChatTurnException(
+        'boom',
+        messageId: 'm-1',
+        failure: FrontTurnFailure.authentication,
+        cause: Exception('HTTP 401, ${LottiAiRefusal.signedOut.tag}'),
+      ),
+    );
+    await pumpPane(tester);
+
+    await tester.enterText(find.byType(TextField), 'Hello');
+    await tester.pump();
+    await tester.tap(find.byIcon(LottiIcons.arrowUp));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppLocalizationsEn().lottiAiSignedOut), findsOneWidget);
   });
 
   group('the drawer', () {

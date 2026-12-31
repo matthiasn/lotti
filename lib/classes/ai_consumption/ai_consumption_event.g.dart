@@ -127,6 +127,7 @@ const _$InferenceProviderTypeEnumMap = {
   InferenceProviderType.elevenLabs: 'elevenLabs',
   InferenceProviderType.gemini: 'gemini',
   InferenceProviderType.genericOpenAi: 'genericOpenAi',
+  InferenceProviderType.lotti: 'lotti',
   InferenceProviderType.melious: 'melious',
   InferenceProviderType.mistral: 'mistral',
   InferenceProviderType.nebiusAiStudio: 'nebiusAiStudio',

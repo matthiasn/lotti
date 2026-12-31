@@ -54,6 +54,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../features/account/test_utils.dart';
 import '../helpers/fallbacks.dart';
 import '../helpers/service_overrides.dart';
 import '../helpers/stub_audio_recorder_controller.dart';
@@ -606,6 +607,34 @@ void main() {
         await tester.pumpAndSettle();
       },
     );
+
+    testWidgets("sets up a signed-in account's AI from the start", (
+      tester,
+    ) async {
+      final service = FakeAccountService()..offerAi();
+      final ai = FakeLottiAiConnection();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: withServiceOverrides(
+            shellOverrides(
+              extra: accountOverrides(
+                service: service,
+                keystore: FakeAccountKeystore.signedIn(),
+                ai: ai,
+              ),
+            ),
+          ),
+          child: MyBeamerApp(navService: mockNavService),
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+      expect(ai.token, testSession.token);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    });
 
     testWidgets("every route and sheet reads the host's date formats", (
       tester,

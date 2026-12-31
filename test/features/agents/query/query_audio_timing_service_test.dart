@@ -230,6 +230,7 @@ void main() {
       );
       for (final type in [
         InferenceProviderType.mistral,
+        InferenceProviderType.lotti,
         InferenceProviderType.melious,
       ]) {
         for (final url in [

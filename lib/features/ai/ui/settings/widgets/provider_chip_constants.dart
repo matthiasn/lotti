@@ -73,6 +73,7 @@ class ProviderChipConstants {
       light: Color(0xFF0284C7), // Sky blue
     ),
     InferenceProviderType.elevenLabs: _neutralColors,
+    InferenceProviderType.lotti: _neutralColors,
     InferenceProviderType.whisper: _whisperColors,
     InferenceProviderType.sherpa: _whisperColors,
     InferenceProviderType.tinyAsr: _whisperColors,

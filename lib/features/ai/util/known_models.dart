@@ -96,12 +96,33 @@ String? publisherForCuratedModel(String providerModelId) {
   return null;
 }
 
+/// The one provider row a Lotti account's AI has, the same on every device,
+/// so a synced profile finds it wherever the user is signed in.
+const String lottiAiProviderId = 'lotti-account-ai';
+
+/// What a Lotti account may use: Mistral's models, short of the ones the
+/// service refuses (see `allowedModels` in its `airequest.go`).
+final List<KnownModel> lottiAiModels = [
+  for (final model in mistralModels)
+    if (_lottiAiModelIds.contains(model.providerModelId)) model,
+];
+
+const Set<String> _lottiAiModelIds = {
+  mistralDeepseekV41Flash1017ModelId,
+  mistralLarge4ModelId,
+  mistral5FlashModelId,
+  mistral5NanoModelId,
+  mistralVoxtralMiniTranscribe3ModelId,
+  mistralVoxtralTtsModelId,
+};
+
 /// Known models for each inference provider type
 final Map<InferenceProviderType, List<KnownModel>> knownModelsByProvider = {
   InferenceProviderType.sherpa: sherpaSpeechModels,
   InferenceProviderType.tinyAsr: tinyAsrSpeechModels,
   InferenceProviderType.alibaba: alibabaModels,
   InferenceProviderType.gemini: geminiModels,
+  InferenceProviderType.lotti: lottiAiModels,
   InferenceProviderType.melious: meliousModels,
   InferenceProviderType.mistral: mistralModels,
   InferenceProviderType.nebiusAiStudio: nebiusModels,

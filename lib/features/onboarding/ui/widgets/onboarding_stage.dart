@@ -86,8 +86,8 @@ class OnboardingStageHeight extends InheritedWidget {
 /// things and the close button; the [companion] standing at one size; her
 /// speech bubble, one fixed height, with the step's [title] and [text]; and a
 /// tray holding the step's own [child] under a [caption], with a [helper]
-/// line under it, then a foot: the [secondary] link, when there is one, and
-/// the [primary] button.
+/// line under it, then a foot: the [tertiary] and [secondary] links, when
+/// there are any, and the [primary] button.
 ///
 /// The stage keeps the frame, not the steps: the bar's two buttons, the
 /// bubble's height and the main button's place are the same on every step,
@@ -115,6 +115,7 @@ class OnboardingStage extends StatelessWidget {
     this.showClose,
     this.caption,
     this.helper,
+    this.tertiary,
     this.secondary,
     this.primary,
     this.primaryLoading = false,
@@ -158,6 +159,9 @@ class OnboardingStage extends StatelessWidget {
 
   /// A line under [child], saying something about it.
   final Widget? helper;
+
+  /// A second quiet action, above [secondary].
+  final OnboardingStageAction? tertiary;
 
   /// A quieter action above the main button.
   final OnboardingStageAction? secondary;
@@ -228,31 +232,31 @@ class OnboardingStage extends StatelessWidget {
       ),
     );
 
-    // The foot: the link, when the step has one, a size below the main
-    // button so it never rivals it, then the main button — pinned at the
+    // The foot: the links, when the step has any, a size below the main
+    // button so they never rival it, then the main button — pinned at the
     // tray's foot, so it is at one height whether there is a link or not,
     // and a step without one gives the row's room to its content.
-    final link = secondary;
-    final linkRow = link == null
-        ? null
-        : Padding(
-            padding: EdgeInsets.only(bottom: spacing.step2),
-            child: Center(
-              child: DesignSystemButton(
-                label: link.label,
-                onPressed: link.onPressed,
-                variant: DesignSystemButtonVariant.tertiary,
-                size: DesignSystemButtonSize.medium,
-              ),
+    final linkRows = [
+      for (final link in [tertiary, secondary].nonNulls)
+        Padding(
+          padding: EdgeInsets.only(bottom: spacing.step2),
+          child: Center(
+            child: DesignSystemButton(
+              label: link.label,
+              onPressed: link.onPressed,
+              variant: DesignSystemButtonVariant.tertiary,
+              size: DesignSystemButtonSize.medium,
             ),
-          );
+          ),
+        ),
+    ];
     final foot = Padding(
       padding: EdgeInsets.only(top: spacing.step4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ?linkRow,
+          ...linkRows,
           if (primary case final primary?)
             DesignSystemButton(
               label: primary.label,

@@ -1,4 +1,64 @@
 {
+  "accountAiNote": "When you use Lotti AI, what it needs, such as text, photos and recordings, goes through Lotti's server to Mistral. Lotti's server doesn't keep it.",
+  "accountAiResets": "Starts again on {date}",
+  "@accountAiResets": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountAiUsed": "{percent}% of this month's AI used",
+  "@accountAiUsed": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "accountAiUsedUp": "This month's AI is used up. It starts again on {date}. Until then, you can use your own key.",
+  "@accountAiUsedUp": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChangeEmailButton": "Change email address",
+  "accountCodeLabel": "Eight-digit code",
+  "accountCodeNote": "Nothing there? Look in your spam folder. Sign-up is by invitation for now, so only invited addresses get a code.",
+  "accountCodeResent": "If this address can get a code, a new one is on its way. Only the newest code works.",
+  "accountCodeSent": "Enter the code sent to {email}. It works for 10 minutes.",
+  "@accountCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountCodeTitle": "Check your email",
+  "accountDeleteQuestion": "Delete your account?",
+  "accountDeleteSubtitle": "Removes your account for good",
+  "accountDeleteTitle": "Delete account",
+  "accountDeleteWarning": "This deletes your Lotti account and signs you out on all your devices. What you wrote stays on your devices. How much AI you used this month is kept until the month ends. You can't undo this.",
+  "accountEmailLabel": "Email address",
+  "accountEmailText": "You'll get an eight-digit code by email. No password needed.",
+  "accountEmailTitle": "What's your email?",
+  "accountErrorInvalidCode": "That code didn't work. Check it, or send a new one.",
+  "accountErrorInvalidEmail": "That doesn't look like an email address. Check it and try again.",
+  "accountErrorNotStored": "Your device couldn't save the sign-in. Send a new code to try again.",
+  "accountErrorOffline": "Lotti's server can't be reached. Check your connection and try again.",
+  "accountErrorRateLimited": "Too many tries. Wait a while, then try again.",
+  "accountErrorService": "That didn't work on our side. Try again in a few minutes.",
+  "accountErrorSignedOut": "You're signed out. Your account may already be deleted.",
+  "accountPrivacyNote": "Your account holds only your email address and how much AI you used this month. What you write in Lotti isn't part of it.",
+  "accountResendButton": "Send a new code",
+  "accountSendCodeButton": "Send code",
+  "accountSignInButton": "Sign in",
+  "accountSignOutSubtitle": "What's on this device stays here",
+  "accountSignOutTitle": "Sign out",
+  "accountSubtitle": "Sign in, sign out or delete your account",
+  "accountTitle": "Account",
   "activeLabel": "Active",
   "addActionAddEvent": "Add an event",
   "addActionAddEventHint": "Creates an event and opens it.",
@@ -1929,6 +1989,7 @@
   "aiProviderElevenLabsName": "ElevenLabs",
   "aiProviderGeminiName": "Google Gemini",
   "aiProviderGenericOpenAiName": "OpenAI Compatible",
+  "aiProviderLottiName": "Lotti AI",
   "aiProviderMeliousName": "Melious.ai",
   "aiProviderMistralName": "Mistral",
   "aiProviderNebiusAiStudioName": "Nebius AI Studio",
@@ -1941,6 +2002,7 @@
   "aiProviderTaglineAnthropic": "Claude family · long context",
   "aiProviderTaglineElevenLabs": "Natural voices for reading aloud",
   "aiProviderTaglineGemini": "Multimodal · audio transcription",
+  "aiProviderTaglineLotti": "Included with your Lotti account",
   "aiProviderTaglineMelious": "EU-hosted · dynamic catalog · eco routing",
   "aiProviderTaglineOllama": "Runs locally · no cloud calls",
   "aiProviderTaglineOmlx": "Local MLX inference · OpenAI-compatible",
@@ -10467,6 +10529,8 @@
   "loggingDomainTasks": "Tasks & checklists",
   "loggingDomainTheming": "Theming",
   "loggingDomainWhatsNew": "What's new",
+  "lottiAiLimitReached": "This month's AI from your Lotti account is used up. Settings → Account shows when it starts again. Until then, you can use your own key.",
+  "lottiAiSignedOut": "You're signed out of your Lotti account. Sign in again in Settings → Account.",
   "maintenanceCheckIntegrity": "Check database integrity",
   "maintenanceCheckIntegrityDescription": "Verify that the database files are sound",
   "maintenanceCheckIntegrityFailed": "Problems found in: {databases}.",
@@ -11032,6 +11096,11 @@
   "nudgeBannerSnoozeSixHours": "6 hours",
   "nudgeBannerSnoozeThreeHours": "3 hours",
   "nudgeBannerSnoozeTitle": "Snooze banner",
+  "onboardingAccountAiChecking": "One moment, I'm checking your AI.",
+  "onboardingAccountAiText": "Now I can think, listen and read aloud. You don't need a key.",
+  "onboardingAccountReadyDetail": "Your account doesn't include AI yet. Until it does, you connect a key from an AI service. You can also do that later in Settings.",
+  "onboardingAccountReadyText": "Next I need one key, so I can think, listen and read aloud.",
+  "onboardingAccountReadyTitle": "You're signed in",
   "onboardingApiKeyConnecting": "Connecting…",
   "onboardingApiKeyEnterKeyHint": "Enter a valid key to continue.",
   "onboardingApiKeyError": "Couldn't connect. Check your key and try again.",
@@ -11079,6 +11148,7 @@
     }
   },
   "onboardingCategoryWork": "Work",
+  "onboardingCompanionEmailOrKey": "Tell me what's on your mind and I'll turn it into a plan. Start with your email, or use your own key.",
   "onboardingCompanionGreeting": "Hi, I'm Lotti.",
   "onboardingCompanionOneKey": "Tell me what's on your mind and I'll turn it into a plan. All I need is one key.",
   "onboardingConnectContinueWith": "Continue with {provider}",
@@ -11163,10 +11233,12 @@
   "onboardingTaskGuideListeningTitle": "I'm listening",
   "onboardingTaskGuideThinkingText": "The title and my suggestions appear here in a moment. You can also type a title yourself.",
   "onboardingWelcomeConnectButton": "Choose your AI brain",
+  "onboardingWelcomeEmailButton": "Continue with email",
   "onboardingWelcomeMessage": "Connect your AI brain, then speak a thought and watch it become a structured task.",
   "onboardingWelcomeOneKeyButton": "Get started with one key",
   "onboardingWelcomeSettingsNote": "You can change all of this later in Settings.",
   "onboardingWelcomeSkipButton": "Look around first",
+  "onboardingWelcomeStepAccount": "Use your email or your own key",
   "onboardingWelcomeStepAreas": "Pick your areas",
   "onboardingWelcomeStepAreasDetail": "Each part of your life gets its own space",
   "onboardingWelcomeStepKey": "Connect one key",
@@ -11174,6 +11246,7 @@
   "onboardingWelcomeStepsCaption": "Three things, then you're in",
   "onboardingWelcomeStepTaskDetail": "Say one thing and watch it become a task",
   "onboardingWelcomeTitle": "Talk. Lotti turns it into a plan.",
+  "onboardingWelcomeUseKeyButton": "Use my own key",
   "optionalCategoryLabel": "Category (optional)",
   "outboxActionRemove": "Remove",
   "outboxActionRetry": "Retry",

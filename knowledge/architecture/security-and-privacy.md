@@ -5,7 +5,7 @@ description: What is encrypted, what is not, where secrets live, and what leaves
 resource: ../..
 tags: [architecture, security, privacy, encryption, secure-storage]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-01T21:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-29T12:00:00Z }
 stale_after: 2027-01-11
 sources:
   - id: secure-storage
@@ -38,7 +38,10 @@ Amplitude. This is verifiable rather than asserted: the absence is in
 
 **No account is required.** The app is fully functional with no server. A
 Matrix account is needed only for multi-device sync, and Matrix is decentralized
-— self-hosted or any public homeserver, no vendor lock-in.
+— self-hosted or any public homeserver, no vendor lock-in. Builds that name an
+account service offer an optional [Lotti account](../features/account.md), which
+holds an email address, how much AI was used this month, and nothing the user
+writes.
 
 **Nothing leaves the device without a user action.** Journal content reaches a
 network only on two paths: end-to-end encrypted sync to the user's own devices,
@@ -62,7 +65,8 @@ document it as one.
 
 **Sync provisioning credentials** go to the OS keystore through
 `flutter_secure_storage`, wrapped by `SecureStorage`. That is the Matrix config
-JSON — homeserver, user, password.
+JSON — homeserver, user, password. The sign-in of the optional
+[Lotti account](../features/account.md) is there too, and stays on the device.
 
 **The Matrix session is not in the keystore.** `createMatrixClient()` hands the
 SDK a plain sqflite database at `<documents>/matrix/lotti_sync.db`, and
@@ -82,7 +86,8 @@ logged in*. An attacker with file access does not need the password.
 `ai_provider_api_key:<namespace>:<config id>`; reading a provider puts the key
 back. The key does travel in the `aiConfig` sync message, so it is protected in
 transit by the sync channel's end-to-end encryption, and an outbox row waiting
-to be sent holds it like any other payload.
+to be sent holds it like any other payload. The one exception is the AI of a
+Lotti account: its credential is this device's sign-in, and no message carries it.
 
 **The GitHub token works the same way.** `GitHubTokenStorage` keeps one record
 per profile in `SecureStorage` — the token, its login and the stamp of the
@@ -202,8 +207,11 @@ revisit before deciding that the event remains unresolved.
 AI is the one path where content deliberately leaves the device, and it is
 governed by explicit configuration rather than a default:
 
-- Providers and models are configured by the user; nothing is preconfigured
-  with a vendor key.
+- Providers and models are configured by the user, or come with an account they
+  sign in to; nothing is preconfigured with a vendor key.
+- A [Lotti account](../features/account.md#the-ai-it-brings) that includes AI
+  sets up one provider at sign-in. Its requests go through the account service
+  to Mistral, and the screens say so.
 - **Ollama and other local endpoints keep inference on-device entirely.**
 - Automatic inference — transcribing new audio, analysing new images,
   summarising pull requests without a user gesture — is gated behind a

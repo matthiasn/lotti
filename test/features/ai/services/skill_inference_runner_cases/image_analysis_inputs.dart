@@ -209,6 +209,13 @@ extension _ImageAnalysisInputCases on _SkillInferenceTestSetup {
               expected: GeminiThinkingMode.high,
             ),
             (
+              name: "the account's AI sends the model's level too",
+              type: InferenceProviderType.lotti,
+              modelId: 'mistral-large-4-0',
+              saved: GeminiThinkingMode.high,
+              expected: GeminiThinkingMode.high,
+            ),
+            (
               name:
                   'an untouched Mistral Large 4 row sends its off (low) state',
               type: InferenceProviderType.mistral,

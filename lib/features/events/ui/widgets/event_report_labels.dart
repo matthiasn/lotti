@@ -1,3 +1,4 @@
+import 'package:lotti/features/ai/util/lotti_ai_refusal_message.dart';
 import 'package:lotti/features/events/service/event_report_writer.dart';
 import 'package:lotti/features/events/state/event_report.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -13,5 +14,7 @@ String? eventReportProblemLabel(
   EventReportWriteProblem.nothingNew => messages.eventReportNothingNew,
   EventReportWriteProblem.changed => messages.eventReportChanged,
   EventReportWriteProblem.failed =>
-    writing.detail ?? messages.eventReportFailed,
+    lottiAiRefusalMessage(messages, writing.detail) ??
+        writing.detail ??
+        messages.eventReportFailed,
 };

@@ -30,6 +30,12 @@ enum ChatRecorderErrorKind {
 
   /// The transcription request itself failed or came back empty.
   transcriptionFailed,
+
+  /// The month's AI of the Lotti account is used up.
+  accountLimitReached,
+
+  /// The Lotti account is no longer signed in.
+  accountSignedOut,
 }
 
 /// Immutable snapshot of the shared voice recorder for the UI.

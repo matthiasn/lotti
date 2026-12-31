@@ -55,6 +55,7 @@ import 'package:lotti/features/agents/workflow/task_pull_request_candidates.dart
 import 'package:lotti/features/agents/workflow/task_source_renderer.dart';
 import 'package:lotti/features/agents/workflow/task_tool_dispatcher.dart';
 import 'package:lotti/features/agents/workflow/task_wake_input_fingerprint.dart';
+import 'package:lotti/features/agents/workflow/task_words.dart';
 import 'package:lotti/features/agents/workflow/wake_conversation_trace.dart';
 import 'package:lotti/features/agents/workflow/wake_output_writer.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
@@ -151,7 +152,11 @@ class TaskAgentWorkflow with AgentErrorLogging {
     this.compactionTailBudgetTokens = 50000,
     this.compactionTailRetainTokens = 20000,
     this.narrowToolSurface = false,
+    this.readAppLocale = platformLocale,
   });
+
+  /// The language the app is shown in, for a task without words of the user's.
+  final AppLocaleReader readAppLocale;
 
   /// Advertise only the tools a wake can use, and only when it can use them.
   ///
@@ -284,6 +289,7 @@ class TaskAgentWorkflow with AgentErrorLogging {
     aiInputRepository: aiInputRepository,
     journalDb: journalDb,
     logError: logError,
+    readAppLocale: readAppLocale,
   );
 
   /// Execute a full wake cycle for the given agent.

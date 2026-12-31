@@ -67,8 +67,11 @@ class QueryAudioTimingService {
         InferenceProviderType.melious) {
       return model != null && model.toLowerCase().contains('whisper');
     }
-    return profile?.transcriptionProvider?.inferenceProviderType ==
-            InferenceProviderType.mistral &&
+    return (profile
+                ?.transcriptionProvider
+                ?.inferenceProviderType
+                .speaksMistral ??
+            false) &&
         model != null &&
         (model == 'voxtral-mini-latest' ||
             model.startsWith('voxtral-mini-transcribe-')) &&

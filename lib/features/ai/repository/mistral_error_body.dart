@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:lotti/features/ai/util/lotti_ai_refusal.dart';
+
 /// The content-free fields of a Mistral error response [body], such as
 /// `type: invalid_request_invalid_args, code: 3051`, or null when it has none.
 ///
@@ -8,7 +10,11 @@ import 'dart:convert';
 /// are safe to log and to show; the message (and a validation error's
 /// `detail` list) can quote the request, so it is never read. A value that is
 /// not a short identifier is skipped rather than trusted.
+///
+/// The account service answers in its own words, which come back as the
+/// [LottiAiRefusal] they stand for.
 String? mistralErrorFields(String body) {
+  if (LottiAiRefusal.fromBody(body) case final refusal?) return refusal.tag;
   final Object? decoded;
   try {
     decoded = jsonDecode(body);

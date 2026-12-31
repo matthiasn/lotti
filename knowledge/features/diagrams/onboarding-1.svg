@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 1448" width="936" height="1448" role="img" aria-labelledby="onboarding-1-title onboarding-1-desc" data-source-hash="6da17886af423abc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1016 1660" width="1016" height="1660" role="img" aria-labelledby="onboarding-1-title onboarding-1-desc" data-source-hash="86ca2fa7791a9cbe">
 <title id="onboarding-1-title">The flow</title>
-<desc id="onboarding-1-desc">Flowchart covering First launch · no provider configured, OnboardingWelcomeModal, no auto-show · replay via Settings › Onboarding, welcome · the companion + her one-key promise + CTA, connect · the recommended card, chosen, the remaining provider cards and more.</desc>
+<desc id="onboarding-1-desc">Flowchart covering First launch · no provider configured, OnboardingWelcomeModal, no auto-show · replay via Settings › Onboarding, welcome · the companion + her promise + CTA, account · address, then code, connect · the recommended card, chosen and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,54 +83,63 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="936" height="1448" rx="10"/>
-<path class="edge" d="M368,84 L368,228" marker-end="url(#ah)"/>
-<path class="edge" d="M310,84 L310,96 Q310,104 302,104 L158,104 Q150,104 150,112 L150,208" marker-end="url(#ah)"/>
-<path class="edge" d="M368,268 L368,332" marker-end="url(#ah)"/>
-<path class="edge" d="M410,428 L410,440 Q410,448 418,448 L489,448 Q497,448 497,456 L497,520 Q497,528 505,528 L508,528 Q516,528 516,536 L516,562" marker-end="url(#ah)"/>
-<path class="edge" d="M560,562 L560,536 Q560,528 568,528 L614,528 Q622,528 622,520 L622,456 Q622,448 614,448 L599,448 Q591,448 591,440 L591,428" marker-end="url(#ah)"/>
-<path class="edge" d="M589,642 L589,766" marker-end="url(#ah)"/>
-<path class="edge" d="M637,428 L637,534 Q637,542 629,542 L612,542 Q604,542 604,550 L604,562" marker-end="url(#ah)"/>
-<path class="edge" d="M616,826 L616,962.8" marker-end="url(#ah)"/>
-<path class="edge" d="M663,1022.8 L663,1042 Q663,1050 671,1050 L764,1050 Q772,1050 772,1058 L772,1138" marker-end="url(#ah)"/>
-<path class="edge" d="M801,1218 L801,1230 Q801,1238 809,1238 L812,1238 Q820,1238 820,1246 L820,1342" marker-end="url(#ah)"/>
-<path class="edge" d="M743,1218 L743,1310 Q743,1318 735,1318 L671,1318 Q663,1318 663,1326 L663,1342" marker-end="url(#ah)"/>
-<path class="edge" d="M569,1022.8 L569,1042 Q569,1050 561,1050 L389,1050 Q381,1050 381,1058 L381,1310 Q381,1318 389,1318 L569,1318 Q577,1318 577,1326 L577,1342" marker-end="url(#ah)"/>
-<path class="edge" d="M600,1022.8 L600,1106 Q600,1114 592,1114 L490,1114 Q482,1114 482,1122 L482,1138" marker-end="url(#ah)"/>
-<path class="edge" d="M368,428 L368,562" marker-end="url(#ah)"/>
-<path class="edge" d="M326,428 L326,440 Q326,448 318,448 L261,448 Q253,448 253,456 L253,902 Q253,910 261,910 L377,910 Q385,910 385,918 L385,934" marker-end="url(#ah)"/>
-<path class="edge" d="M531,642 L531,654 Q531,662 523,662 L436,662 Q428,662 428,670 L428,934" marker-end="url(#ah)"/>
-<path class="edge" d="M562,826 L562,838 Q562,846 554,846 L543,846 Q535,846 535,854 L535,902 Q535,910 527,910 L479,910 Q471,910 471,918 L471,934" marker-end="url(#ah)"/>
-<path class="edge" d="M632,1022.8 L632,1312 Q632,1318 626,1318 L626,1318 Q620,1318 620,1324 L620,1342" marker-end="url(#ah)"/>
-<rect class="mask" x="375" y="136" width="56" height="20" rx="3"/><text class="label" x="403" y="149.2" text-anchor="middle">eligible</text>
-<rect class="mask" x="24" y="128" width="120" height="36" rx="3"/><text class="label" x="84" y="141.2" text-anchor="middle">budget spent /</text><text class="label" x="84" y="157.2" text-anchor="middle">already completed</text>
-<rect class="mask" x="383" y="472" width="108" height="36" rx="3"/><text class="label" x="437" y="485.2" text-anchor="middle">Get started with</text><text class="label" x="437" y="501.2" text-anchor="middle">one key</text>
-<rect class="mask" x="512" y="480" width="104" height="20" rx="3"/><text class="label" x="564" y="493.2" text-anchor="middle">Other providers</text>
-<rect class="mask" x="467" y="686" width="116" height="36" rx="3"/><text class="label" x="525" y="699.2" text-anchor="middle">Continue with the</text><text class="label" x="525" y="715.2" text-anchor="middle">chosen provider</text>
-<rect class="mask" x="644" y="480" width="92" height="20" rx="3"/><text class="label" x="690" y="493.2" text-anchor="middle">choose a card</text>
-<rect class="mask" x="550" y="870" width="60" height="20" rx="3"/><text class="label" x="580" y="883.2" text-anchor="middle">Connect</text>
-<rect class="mask" x="702" y="1074" width="64" height="20" rx="3"/><text class="label" x="734" y="1087.2" text-anchor="middle">Continue</text>
-<rect class="mask" x="758" y="1270" width="56" height="20" rx="3"/><text class="label" x="786" y="1283.2" text-anchor="middle">written</text>
-<rect class="mask" x="653" y="1262" width="84" height="36" rx="3"/><text class="label" x="695" y="1275.2" text-anchor="middle">could not be</text><text class="label" x="695" y="1291.2" text-anchor="middle">written</text>
-<rect class="mask" x="283" y="1160" width="92" height="36" rx="3"/><text class="label" x="329" y="1173.2" text-anchor="middle">Continue · no</text><text class="label" x="329" y="1189.2" text-anchor="middle">such area</text>
-<rect class="mask" x="478" y="1074" width="116" height="20" rx="3"/><text class="label" x="536" y="1087.2" text-anchor="middle">Make a resolution</text>
-<rect class="mask" x="274" y="472" width="88" height="36" rx="3"/><text class="label" x="318" y="485.2" text-anchor="middle">Explore with</text><text class="label" x="318" y="501.2" text-anchor="middle">sample data</text>
-<rect class="mask" x="203" y="694" width="44" height="20" rx="3"/><text class="label" x="225" y="707.2" text-anchor="middle">close</text>
-<rect class="mask" x="435" y="786" width="44" height="20" rx="3"/><text class="label" x="457" y="799.2" text-anchor="middle">close</text>
-<rect class="mask" x="485" y="870" width="44" height="20" rx="3"/><text class="label" x="507" y="883.2" text-anchor="middle">close</text>
-<rect class="mask" x="582" y="1168" width="44" height="20" rx="3"/><text class="label" x="604" y="1181.2" text-anchor="middle">close</text>
-<rect class="node" x="253" y="24" width="172" height="60" rx="6"/><text class="name" x="339" y="48.3" text-anchor="middle">First launch · no</text><text class="name" x="339" y="67.3" text-anchor="middle">provider configured</text>
-<rect class="node" x="258" y="228" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="368" y="251.8" text-anchor="middle">OnboardingWelcomeModal</text>
-<rect class="node" x="66" y="208" width="168" height="80" rx="6"/><text class="name" x="150" y="232.8" text-anchor="middle">no auto-show ·</text><text class="name" x="150" y="251.8" text-anchor="middle">replay via Settings</text><text class="name" x="150" y="270.8" text-anchor="middle">› Onboarding</text>
-<rect class="node" x="284" y="332" width="168" height="96" rx="6"/><text class="name" x="368" y="355.3" text-anchor="middle">welcome · the</text><text class="name" x="368" y="374.3" text-anchor="middle">companion + her</text><text class="name" x="368" y="393.3" text-anchor="middle">one-key promise +</text><text class="name" x="368" y="412.3" text-anchor="middle">CTA</text>
-<rect class="node" x="472" y="562" width="176" height="80" rx="6"/><text class="name" x="560" y="586.8" text-anchor="middle">connect · the</text><text class="name" x="560" y="605.8" text-anchor="middle">recommended card,</text><text class="name" x="560" y="624.8" text-anchor="middle">chosen</text>
-<rect class="node" x="546" y="368" width="136" height="60" rx="6"/><text class="name" x="614" y="392.3" text-anchor="middle">the remaining</text><text class="name" x="614" y="411.3" text-anchor="middle">provider cards</text>
-<rect class="node focal" x="509" y="766" width="160" height="60" rx="6"/><text class="name" x="589" y="790.3" text-anchor="middle">the key · verified</text><text class="name" x="589" y="809.3" text-anchor="middle">live</text>
-<rect class="node" x="538" y="962.8" width="156" height="60" rx="6"/><text class="name" x="616" y="987.1" text-anchor="middle">areas · she says</text><text class="name" x="616" y="1006.1" text-anchor="middle">the key worked</text>
-<rect class="node" x="686" y="1138" width="172" height="80" rx="6"/><text class="name" x="772" y="1162.8" text-anchor="middle">a blank task in the</text><text class="name" x="772" y="1181.8" text-anchor="middle">first chosen area it</text><text class="name" x="772" y="1200.8" text-anchor="middle">can be guided in</text>
-<rect class="node" x="730" y="1342" width="180" height="60" rx="6"/><text class="name" x="820" y="1366.3" text-anchor="middle">pop · the real task</text><text class="name" x="820" y="1385.3" text-anchor="middle">page, her guide on it</text>
-<rect class="node" x="534" y="1342" width="172" height="80" rx="6"/><text class="name" x="620" y="1366.8" text-anchor="middle">pop · the welcome</text><text class="name" x="620" y="1385.8" text-anchor="middle">is completed, the</text><text class="name" x="620" y="1404.8" text-anchor="middle">key is kept</text>
-<rect class="node" x="406" y="1138" width="152" height="60" rx="6"/><text class="name" x="482" y="1162.3" text-anchor="middle">pop · the guided</text><text class="name" x="482" y="1181.3" text-anchor="middle">goal setup</text>
-<rect class="node" x="288" y="562" width="160" height="60" rx="6"/><text class="name" x="368" y="586.3" text-anchor="middle">the demo world ·</text><text class="name" x="368" y="605.3" text-anchor="middle">nothing recorded</text>
-<rect class="node" x="342" y="934" width="172" height="96" rx="6"/><text class="name" x="428" y="957.3" text-anchor="middle">skip → onDismiss ·</text><text class="name" x="428" y="976.3" text-anchor="middle">no persistence,</text><text class="name" x="428" y="995.3" text-anchor="middle">grace period</text><text class="name" x="428" y="1014.3" text-anchor="middle">preserved</text>
+<rect class="bg" x="0" y="0" width="1016" height="1660" rx="10"/>
+<path class="edge" d="M598,84 L598,228" marker-end="url(#ah)"/>
+<path class="edge" d="M656,84 L656,176 Q656,184 664,184 L808,184 Q816,184 816,192 L816,208" marker-end="url(#ah)"/>
+<path class="edge" d="M598,268 L598,332" marker-end="url(#ah)"/>
+<path class="edge" d="M552,412 L552,424 Q552,432 544,432 L357,432 Q349,432 349,440 L349,562" marker-end="url(#ah)"/>
+<path class="edge" d="M392,622 L392,634 Q392,642 400,642 L544,642 Q552,642 552,650 L552,738 Q552,746 560,746 L579,746 Q587,746 587,754 L587,766" marker-end="url(#ah)"/>
+<path class="edge" d="M306,622 L306,1106 Q306,1114 314,1114 L333,1114 Q341,1114 341,1122 L341,1172" marker-end="url(#ah)"/>
+<path class="edge" d="M349,622 L349,648 Q349,656 357,656 L406,656 Q414,656 414,664 L414,1120 Q414,1128 422,1128 L592,1128 Q600,1128 600,1136 L600,1148" marker-end="url(#ah)"/>
+<path class="edge" d="M583,412 L583,427 Q583,432 578,432 L578,432 Q573,432 573,437 L573,724 Q573,732 581,732 L614,732 Q622,732 622,740 L622,766" marker-end="url(#ah)"/>
+<path class="edge" d="M658,766 L658,740 Q658,732 666,732 L696,732 Q704,732 704,724 L704,664 Q704,656 696,656 L651,656 Q643,656 643,648 L643,622" marker-end="url(#ah)"/>
+<path class="edge" d="M611,846 L611,938 Q611,946 603,946 L523,946 Q515,946 515,954 L515,970" marker-end="url(#ah)"/>
+<path class="edge" d="M689,622 L689,634 Q689,642 697,642 L711,642 Q719,642 719,650 L719,738 Q719,746 711,746 L701,746 Q693,746 693,754 L693,766" marker-end="url(#ah)"/>
+<path class="edge" d="M488,1030 L488,1042 Q488,1050 480,1050 L401,1050 Q393,1050 393,1058 L393,1172" marker-end="url(#ah)"/>
+<path class="edge" d="M320,1232 L320,1256 Q320,1264 312,1264 L151,1264 Q143,1264 143,1272 L143,1352" marker-end="url(#ah)"/>
+<path class="edge" d="M114,1432 L114,1556" marker-end="url(#ah)"/>
+<path class="edge" d="M172,1432 L172,1444 Q172,1452 180,1452 L289,1452 Q297,1452 297,1460 L297,1556" marker-end="url(#ah)"/>
+<path class="edge" d="M351,1232 L351,1526.5 Q351,1532 345.5,1532 L345.5,1532 Q340,1532 340,1537.5 L340,1556" marker-end="url(#ah)"/>
+<path class="edge" d="M414,1232 L414,1256 Q414,1264 422,1264 L526,1264 Q534,1264 534,1272 L534,1352" marker-end="url(#ah)"/>
+<path class="edge" d="M613,412 L613,438 Q613,446 621,446 L830,446 Q838,446 838,454 L838,562" marker-end="url(#ah)"/>
+<path class="edge" d="M644,412 L644,424 Q644,432 652,432 L930,432 Q938,432 938,440 L938,1106 Q938,1114 930,1114 L712,1114 Q704,1114 704,1122 L704,1148" marker-end="url(#ah)"/>
+<path class="edge" d="M669,846 L669,1148" marker-end="url(#ah)"/>
+<path class="edge" d="M542,1030 L542,1106 Q542,1114 550,1114 L627,1114 Q635,1114 635,1122 L635,1148" marker-end="url(#ah)"/>
+<path class="edge" d="M383,1232 L383,1556" marker-end="url(#ah)"/>
+<rect class="mask" x="536" y="136" width="56" height="20" rx="3"/><text class="label" x="564" y="149.2" text-anchor="middle">eligible</text>
+<rect class="mask" x="663" y="128" width="120" height="36" rx="3"/><text class="label" x="723" y="141.2" text-anchor="middle">budget spent /</text><text class="label" x="723" y="157.2" text-anchor="middle">already completed</text>
+<rect class="mask" x="239" y="466" width="104" height="52" rx="3"/><text class="label" x="291" y="479.2" text-anchor="middle">Continue with</text><text class="label" x="291" y="495.2" text-anchor="middle">email · account</text><text class="label" x="291" y="511.2" text-anchor="middle">on offer</text>
+<rect class="mask" x="446" y="676" width="100" height="36" rx="3"/><text class="label" x="496" y="689.2" text-anchor="middle">signed in · Use</text><text class="label" x="496" y="705.2" text-anchor="middle">my own key</text>
+<rect class="mask" x="196" y="890" width="104" height="36" rx="3"/><text class="label" x="248" y="903.2" text-anchor="middle">signed in · the</text><text class="label" x="248" y="919.2" text-anchor="middle">account has AI</text>
+<rect class="mask" x="364" y="898" width="44" height="20" rx="3"/><text class="label" x="386" y="911.2" text-anchor="middle">close</text>
+<rect class="mask" x="459" y="574" width="108" height="36" rx="3"/><text class="label" x="513" y="587.2" text-anchor="middle">Get started with</text><text class="label" x="513" y="603.2" text-anchor="middle">one key</text>
+<rect class="mask" x="594" y="684" width="104" height="20" rx="3"/><text class="label" x="646" y="697.2" text-anchor="middle">Other providers</text>
+<rect class="mask" x="489" y="890" width="116" height="36" rx="3"/><text class="label" x="547" y="903.2" text-anchor="middle">Continue with the</text><text class="label" x="547" y="919.2" text-anchor="middle">chosen provider</text>
+<rect class="mask" x="726" y="684" width="92" height="20" rx="3"/><text class="label" x="772" y="697.2" text-anchor="middle">choose a card</text>
+<rect class="mask" x="327" y="1074" width="60" height="20" rx="3"/><text class="label" x="357" y="1087.2" text-anchor="middle">Connect</text>
+<rect class="mask" x="73" y="1288" width="64" height="20" rx="3"/><text class="label" x="105" y="1301.2" text-anchor="middle">Continue</text>
+<rect class="mask" x="52" y="1484" width="56" height="20" rx="3"/><text class="label" x="80" y="1497.2" text-anchor="middle">written</text>
+<rect class="mask" x="207" y="1476" width="84" height="36" rx="3"/><text class="label" x="249" y="1489.2" text-anchor="middle">could not be</text><text class="label" x="249" y="1505.2" text-anchor="middle">written</text>
+<rect class="mask" x="253" y="1374" width="92" height="36" rx="3"/><text class="label" x="299" y="1387.2" text-anchor="middle">Continue · no</text><text class="label" x="299" y="1403.2" text-anchor="middle">such area</text>
+<rect class="mask" x="412" y="1288" width="116" height="20" rx="3"/><text class="label" x="470" y="1301.2" text-anchor="middle">Make a resolution</text>
+<rect class="mask" x="744" y="474" width="88" height="36" rx="3"/><text class="label" x="788" y="487.2" text-anchor="middle">Explore with</text><text class="label" x="788" y="503.2" text-anchor="middle">sample data</text>
+<rect class="mask" x="945" y="796" width="44" height="20" rx="3"/><text class="label" x="967" y="809.2" text-anchor="middle">close</text>
+<rect class="mask" x="619" y="990" width="44" height="20" rx="3"/><text class="label" x="641" y="1003.2" text-anchor="middle">close</text>
+<rect class="mask" x="492" y="1074" width="44" height="20" rx="3"/><text class="label" x="514" y="1087.2" text-anchor="middle">close</text>
+<rect class="mask" x="390" y="1382" width="44" height="20" rx="3"/><text class="label" x="412" y="1395.2" text-anchor="middle">close</text>
+<rect class="node" x="541" y="24" width="172" height="60" rx="6"/><text class="name" x="627" y="48.3" text-anchor="middle">First launch · no</text><text class="name" x="627" y="67.3" text-anchor="middle">provider configured</text>
+<rect class="node" x="488" y="228" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="598" y="251.8" text-anchor="middle">OnboardingWelcomeModal</text>
+<rect class="node" x="732" y="208" width="168" height="80" rx="6"/><text class="name" x="816" y="232.8" text-anchor="middle">no auto-show ·</text><text class="name" x="816" y="251.8" text-anchor="middle">replay via Settings</text><text class="name" x="816" y="270.8" text-anchor="middle">› Onboarding</text>
+<rect class="node" x="522" y="332" width="152" height="80" rx="6"/><text class="name" x="598" y="356.8" text-anchor="middle">welcome · the</text><text class="name" x="598" y="375.8" text-anchor="middle">companion + her</text><text class="name" x="598" y="394.8" text-anchor="middle">promise + CTA</text>
+<rect class="node" x="263" y="562" width="172" height="60" rx="6"/><text class="name" x="349" y="586.3" text-anchor="middle">account · address,</text><text class="name" x="349" y="605.3" text-anchor="middle">then code</text>
+<rect class="node" x="552" y="766" width="176" height="80" rx="6"/><text class="name" x="640" y="790.8" text-anchor="middle">connect · the</text><text class="name" x="640" y="809.8" text-anchor="middle">recommended card,</text><text class="name" x="640" y="828.8" text-anchor="middle">chosen</text>
+<rect class="node" x="289" y="1172" width="156" height="60" rx="6"/><text class="name" x="367" y="1196.3" text-anchor="middle">areas · she says</text><text class="name" x="367" y="1215.3" text-anchor="middle">the key worked</text>
+<rect class="node" x="566" y="1148" width="172" height="96" rx="6"/><text class="name" x="652" y="1171.3" text-anchor="middle">skip → onDismiss ·</text><text class="name" x="652" y="1190.3" text-anchor="middle">no persistence,</text><text class="name" x="652" y="1209.3" text-anchor="middle">grace period</text><text class="name" x="652" y="1228.3" text-anchor="middle">preserved</text>
+<rect class="node" x="598" y="562" width="136" height="60" rx="6"/><text class="name" x="666" y="586.3" text-anchor="middle">the remaining</text><text class="name" x="666" y="605.3" text-anchor="middle">provider cards</text>
+<rect class="node focal" x="435" y="970" width="160" height="60" rx="6"/><text class="name" x="515" y="994.3" text-anchor="middle">the key · verified</text><text class="name" x="515" y="1013.3" text-anchor="middle">live</text>
+<rect class="node" x="57" y="1352" width="172" height="80" rx="6"/><text class="name" x="143" y="1376.8" text-anchor="middle">a blank task in the</text><text class="name" x="143" y="1395.8" text-anchor="middle">first chosen area it</text><text class="name" x="143" y="1414.8" text-anchor="middle">can be guided in</text>
+<rect class="node" x="24" y="1556" width="180" height="60" rx="6"/><text class="name" x="114" y="1580.3" text-anchor="middle">pop · the real task</text><text class="name" x="114" y="1599.3" text-anchor="middle">page, her guide on it</text>
+<rect class="node" x="254" y="1556" width="172" height="80" rx="6"/><text class="name" x="340" y="1580.8" text-anchor="middle">pop · the welcome</text><text class="name" x="340" y="1599.8" text-anchor="middle">is completed, the</text><text class="name" x="340" y="1618.8" text-anchor="middle">key is kept</text>
+<rect class="node" x="458" y="1352" width="152" height="60" rx="6"/><text class="name" x="534" y="1376.3" text-anchor="middle">pop · the guided</text><text class="name" x="534" y="1395.3" text-anchor="middle">goal setup</text>
+<rect class="node" x="758" y="562" width="160" height="60" rx="6"/><text class="name" x="838" y="586.3" text-anchor="middle">the demo world ·</text><text class="name" x="838" y="605.3" text-anchor="middle">nothing recorded</text>
 </svg>

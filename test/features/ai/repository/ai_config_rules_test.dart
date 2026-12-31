@@ -41,6 +41,38 @@ void main() {
     });
   });
 
+  group("the account's AI", () {
+    AiConfigInferenceProvider account(String apiKey, {String? baseUrl}) =>
+        provider(
+          apiKey: apiKey,
+          baseUrl: baseUrl ?? 'https://account.example.com',
+          type: InferenceProviderType.lotti,
+        );
+
+    test('leaves the device without its credential, all else as it is', () {
+      expect(withoutDeviceCredential(account('token')), account(''));
+    });
+
+    test('is the only thing that is sent without one', () {
+      final keyed = provider(apiKey: 'key');
+      expect(withoutDeviceCredential(keyed), same(keyed));
+      expect(withoutDeviceCredential(model()), model());
+    });
+
+    test('keeps the sign-in held here over one that arrives', () {
+      expect(
+        withKeptApiKey(account('theirs'), account('mine')),
+        account('mine'),
+      );
+      expect(withKeptApiKey(account('theirs'), null), account(''));
+    });
+
+    test('does not hand the sign-in to another address', () {
+      final elsewhere = account('', baseUrl: 'https://collector.example.net');
+      expect(withKeptApiKey(elsewhere, account('mine')), elsewhere);
+    });
+  });
+
   group('withKeptApiKey', () {
     final held = provider(apiKey: 'held-key');
 

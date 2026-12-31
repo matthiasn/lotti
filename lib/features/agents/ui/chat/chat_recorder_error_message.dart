@@ -20,6 +20,9 @@ String chatRecorderErrorMessage(
   bool keptInJournal = false,
 }) {
   final messages = context.messages;
+  String withKept(String reason) => keptInJournal
+      ? '${messages.chatInputTranscriptionFailedKept} $reason'
+      : reason;
   return switch (kind) {
     ChatRecorderErrorKind.permissionDenied =>
       messages.chatInputRecordingNoMicPermission,
@@ -31,6 +34,12 @@ String chatRecorderErrorMessage(
       keptInJournal
           ? messages.chatInputTranscriptionFailedKept
           : messages.chatInputTranscriptionFailed,
+    ChatRecorderErrorKind.accountLimitReached => withKept(
+      messages.lottiAiLimitReached,
+    ),
+    ChatRecorderErrorKind.accountSignedOut => withKept(
+      messages.lottiAiSignedOut,
+    ),
     ChatRecorderErrorKind.noAudioFile => messages.chatInputNoAudioRecorded,
     // Busy and start failures are transient: the generic retry line is the
     // honest thing to say about them.

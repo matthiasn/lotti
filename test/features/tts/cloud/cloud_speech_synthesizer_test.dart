@@ -511,6 +511,11 @@ void main() {
       final clients = container.read(cloudTtsClientsProvider);
       expect(clients.keys.toSet(), cloudSpeechProviderTypes);
       expect(clients[InferenceProviderType.mistral], isA<VoxtralTtsService>());
+      // The account's AI speaks through Mistral, over the same connections.
+      expect(
+        clients[InferenceProviderType.lotti],
+        same(clients[InferenceProviderType.mistral]),
+      );
       expect(
         clients[InferenceProviderType.elevenLabs],
         isA<ElevenLabsTtsService>(),

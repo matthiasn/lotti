@@ -10,6 +10,123 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get accountAiNote =>
+      'Als je Lotti AI gebruikt, gaat wat nodig is, zoals tekst, foto\'s en opnamen, via de server van Lotti naar Mistral. De server van Lotti bewaart het niet.';
+
+  @override
+  String accountAiResets(String date) {
+    return 'Begint opnieuw op $date';
+  }
+
+  @override
+  String accountAiUsed(int percent) {
+    return '$percent% van de AI voor deze maand gebruikt';
+  }
+
+  @override
+  String accountAiUsedUp(String date) {
+    return 'De AI voor deze maand is op. Op $date begint die opnieuw. Tot die tijd kun je je eigen sleutel gebruiken.';
+  }
+
+  @override
+  String get accountChangeEmailButton => 'E-mailadres wijzigen';
+
+  @override
+  String get accountCodeLabel => 'Code van acht cijfers';
+
+  @override
+  String get accountCodeNote =>
+      'Niets te zien? Kijk in je spammap. Aanmelden kan voorlopig alleen op uitnodiging, dus alleen uitgenodigde adressen krijgen een code.';
+
+  @override
+  String get accountCodeResent =>
+      'Als dit adres een code kan krijgen, is er een nieuwe onderweg. Alleen de nieuwste werkt.';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Voer de code in die naar $email is gestuurd. Hij werkt 10 minuten.';
+  }
+
+  @override
+  String get accountCodeTitle => 'Kijk in je e-mail';
+
+  @override
+  String get accountDeleteQuestion => 'Je account verwijderen?';
+
+  @override
+  String get accountDeleteSubtitle => 'Verwijdert je account voorgoed';
+
+  @override
+  String get accountDeleteTitle => 'Account verwijderen';
+
+  @override
+  String get accountDeleteWarning =>
+      'Dit verwijdert je Lotti-account en logt je uit op al je apparaten. Wat je hebt geschreven, blijft op je apparaten staan. Hoeveel AI je deze maand hebt gebruikt, blijft bewaard tot het einde van de maand. Je kunt dit niet ongedaan maken.';
+
+  @override
+  String get accountEmailLabel => 'E-mailadres';
+
+  @override
+  String get accountEmailText =>
+      'Je krijgt een code van acht cijfers per e-mail. Je hebt geen wachtwoord nodig.';
+
+  @override
+  String get accountEmailTitle => 'Wat is je e-mailadres?';
+
+  @override
+  String get accountErrorInvalidCode =>
+      'Die code werkte niet. Controleer hem of vraag een nieuwe aan.';
+
+  @override
+  String get accountErrorInvalidEmail =>
+      'Dat lijkt geen e-mailadres. Controleer het en probeer het opnieuw.';
+
+  @override
+  String get accountErrorNotStored =>
+      'Je apparaat kon de aanmelding niet opslaan. Vraag een nieuwe code aan om het opnieuw te proberen.';
+
+  @override
+  String get accountErrorOffline =>
+      'De server van Lotti is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get accountErrorRateLimited =>
+      'Te veel pogingen. Wacht even en probeer het dan opnieuw.';
+
+  @override
+  String get accountErrorService =>
+      'Er ging iets mis aan onze kant. Probeer het over een paar minuten opnieuw.';
+
+  @override
+  String get accountErrorSignedOut =>
+      'Je bent uitgelogd. Je account is misschien al verwijderd.';
+
+  @override
+  String get accountPrivacyNote =>
+      'Je account bevat alleen je e-mailadres en hoeveel AI je deze maand hebt gebruikt. Wat je in Lotti schrijft, hoort er niet bij.';
+
+  @override
+  String get accountResendButton => 'Nieuwe code sturen';
+
+  @override
+  String get accountSendCodeButton => 'Code sturen';
+
+  @override
+  String get accountSignInButton => 'Inloggen';
+
+  @override
+  String get accountSignOutSubtitle => 'Wat op dit apparaat staat, blijft hier';
+
+  @override
+  String get accountSignOutTitle => 'Uitloggen';
+
+  @override
+  String get accountSubtitle => 'Log in, log uit of verwijder je account';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
   String get activeLabel => 'Actief';
 
   @override
@@ -2568,6 +2685,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aiProviderGenericOpenAiName => 'OpenAI Compatible';
 
   @override
+  String get aiProviderLottiName => 'Lotti AI';
+
+  @override
   String get aiProviderMeliousName => 'Melious.ai';
 
   @override
@@ -2604,6 +2724,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aiProviderTaglineGemini => 'Multimodal · audio transcriptie';
+
+  @override
+  String get aiProviderTaglineLotti => 'Inbegrepen bij je Lotti-account';
 
   @override
   String get aiProviderTaglineMelious =>
@@ -13493,6 +13616,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get loggingDomainWhatsNew => 'Wat is er nieuw?';
 
   @override
+  String get lottiAiLimitReached =>
+      'De AI van je Lotti-account is op voor deze maand. Bij Instellingen → Account zie je wanneer die opnieuw begint. Tot die tijd kun je je eigen sleutel gebruiken.';
+
+  @override
+  String get lottiAiSignedOut =>
+      'Je bent uitgelogd bij je Lotti-account. Log opnieuw in bij Instellingen → Account.';
+
+  @override
   String get maintenanceCheckIntegrity => 'Database-integriteit controleren';
 
   @override
@@ -14388,6 +14519,24 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nudgeBannerSnoozeTitle => 'Banner snoozen';
 
   @override
+  String get onboardingAccountAiChecking => 'Een moment, ik controleer je AI.';
+
+  @override
+  String get onboardingAccountAiText =>
+      'Nu kan ik denken, luisteren en voorlezen. Je hebt geen sleutel nodig.';
+
+  @override
+  String get onboardingAccountReadyDetail =>
+      'Je account bevat nog geen AI. Tot die tijd koppel je een sleutel van een AI-dienst. Dat kan ook later in Instellingen.';
+
+  @override
+  String get onboardingAccountReadyText =>
+      'Nu heb ik nog één sleutel nodig, zodat ik kan denken, luisteren en voorlezen.';
+
+  @override
+  String get onboardingAccountReadyTitle => 'Je bent ingelogd';
+
+  @override
   String get onboardingApiKeyConnecting => 'Verbinden...';
 
   @override
@@ -14489,6 +14638,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingCategoryWork => 'Werk';
+
+  @override
+  String get onboardingCompanionEmailOrKey =>
+      'Vertel me wat je bezighoudt en ik maak er een plan van. Begin met je e-mail of gebruik je eigen sleutel.';
 
   @override
   String get onboardingCompanionGreeting => 'Hoi, ik ben Lotti.';
@@ -14639,6 +14792,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onboardingWelcomeConnectButton => 'Kies je AI-brein';
 
   @override
+  String get onboardingWelcomeEmailButton => 'Doorgaan met e-mail';
+
+  @override
   String get onboardingWelcomeMessage =>
       'Sluit je AI-hersenen aan, spreek dan een gedachte en kijk hoe het een gestructureerde taak wordt.';
 
@@ -14651,6 +14807,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingWelcomeSkipButton => 'Eerst rondkijken';
+
+  @override
+  String get onboardingWelcomeStepAccount =>
+      'Gebruik je e-mail of je eigen sleutel';
 
   @override
   String get onboardingWelcomeStepAreas => 'Kies je gebieden';
@@ -14675,6 +14835,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingWelcomeTitle => 'Lotti maakt er een plan van.';
+
+  @override
+  String get onboardingWelcomeUseKeyButton => 'Mijn eigen sleutel gebruiken';
 
   @override
   String get optionalCategoryLabel => 'Categorie (facultatief)';

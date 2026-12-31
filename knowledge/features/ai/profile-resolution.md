@@ -497,8 +497,11 @@ prefers installed sherpa models, then Mistral contextual Voxtral and a Mistral b
 the seeded Melious Whisper Large v3 default, other Melious transcription models,
 and contextual Melious Voxtral. Gemini Flash follows, then the first remaining
 audio-capable model. An installed TinyASR model is used only when no other audio
-model exists, because it hears everything as one language. Realtime-only Mistral models are excluded because they
-require a WebSocket pipeline. Explicit profile targets bypass this discovery.
+model of the user's own exists, because it hears everything as one language. The
+Lotti account's model comes after all of these, TinyASR included: signing in must
+not start sending recordings to another service. Realtime-only Mistral models are
+excluded because they require a WebSocket pipeline. Explicit profile targets
+bypass this discovery.
 
 # Profile pinning
 

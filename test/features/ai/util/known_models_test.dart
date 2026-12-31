@@ -1669,4 +1669,22 @@ void main() {
       },
     );
   });
+
+  test("the account's models are the ones its service allows", () {
+    expect(
+      lottiAiModels.map((model) => model.providerModelId),
+      unorderedEquals([
+        'deepseek-v4-1-flash-1017',
+        'mistral-large-4-0',
+        'mistral-5-0-flash',
+        'mistral-5-0-nano',
+        'voxtral-mini-transcribe-3-0',
+        'voxtral-mini-tts-3-0',
+      ]),
+    );
+    expect(
+      knownModelsByProvider[InferenceProviderType.lotti],
+      same(lottiAiModels),
+    );
+  });
 }

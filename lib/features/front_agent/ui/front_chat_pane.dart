@@ -11,6 +11,7 @@ import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
+import 'package:lotti/features/ai/util/lotti_ai_refusal_message.dart';
 import 'package:lotti/features/companion/state/companion_card_controller.dart';
 import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
@@ -805,7 +806,8 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
           FrontTurnFailure.timeout => messages.frontChatFailedTimeout,
           FrontTurnFailure.network => messages.frontChatFailedNetwork,
           FrontTurnFailure.authentication =>
-            messages.frontChatFailedAuthentication,
+            lottiAiRefusalMessage(messages, composer.failureCause) ??
+                messages.frontChatFailedAuthentication,
           // The provider's own words say which account and what to do.
           FrontTurnFailure.outOfCredit || FrontTurnFailure.provider =>
             agentTurnFailureLabel(messages, composer.failureCause) ??
