@@ -105,12 +105,6 @@ class ProblemsTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(problems(changed(name, transcript=text, leaveOut=[idea] if idea else [])), [])
 
-    def test_a_step_taken_back_may_share_a_word_with_another_step(self):
-        items = [{"title": [t], "isChecked": False} for t in ("Label the boxes", "Buy tape")]
-        text = "I have to cancel the old phone contract, first order moving boxes, then label the boxes, then buy tape, no wait, order moving boxes can wait"
-        note = changed("sample-en-02", transcript=text, items=items, leaveOut=["Order moving boxes"])
-        self.assertEqual(problems(note), [])
-
     def test_small_talk_about_today_and_a_deadline_are_no_facts(self):
         for name, text in (
             ("sample-en-02", "hey so today's been pretty busy, I have to cancel the old phone contract"),

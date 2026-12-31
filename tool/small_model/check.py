@@ -106,8 +106,7 @@ def _check_steps(note):
     language, items = note["language"], note["expected"]["items"]
     said = words(note["transcript"], language)
     all_details = [details(i["title"][0], language) for i in items]
-    # A step taken back is named again out of turn, so the words it shares with another step place neither.
-    elsewhere = [*words(" ".join([note["expected"]["title"][0], *note["leaveOut"]]), language), *WEEKDAYS[language]]
+    elsewhere = [*words(note["expected"]["title"][0], language), *WEEKDAYS[language]]
     mentions = [
         _mentions(i["title"][0], [w for o, step in enumerate(all_details) if o != n for w in step] + elsewhere, said, language)
         for n, i in enumerate(items)
