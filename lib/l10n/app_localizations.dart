@@ -8580,23 +8580,11 @@ abstract class AppLocalizations {
   /// **'The briefing couldn\'t be written: {reason}'**
   String dailyOsBriefingFailed(String reason);
 
-  /// Heading in the day briefing over the goals worth thinking of at this hour.
-  ///
-  /// In en, this message translates to:
-  /// **'Goals for now'**
-  String get dailyOsBriefingGoalsNow;
-
   /// Day briefing card before any briefing was written: what the card does when asked.
   ///
   /// In en, this message translates to:
   /// **'Where the day stands and what remains, written when you ask.'**
   String get dailyOsBriefingIntro;
-
-  /// Under the goals of the day briefing: those it raises later in the day, by name, separated by commas.
-  ///
-  /// In en, this message translates to:
-  /// **'Later today: {goals}'**
-  String dailyOsBriefingLaterToday(String goals);
 
   /// Day briefing card when no model is set up for Daily OS to write with.
   ///
@@ -8609,12 +8597,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Briefing'**
   String get dailyOsBriefingOpen;
-
-  /// Button under a goal of the day briefing that opens the goal's page.
-  ///
-  /// In en, this message translates to:
-  /// **'Open goal'**
-  String get dailyOsBriefingOpenGoal;
 
   /// Above a day briefing written a while ago; {time} is a clock time, or a date and a time.
   ///

@@ -70,7 +70,7 @@ class DayRowScaffold extends StatelessWidget {
   /// time without AM and PM, for more of the words.
   final bool isNarrow;
 
-  /// A word under the time, in high-emphasis caption — "Now" on the row
+  /// A word under the time (stacked: after it), in caption — a teal "Now" on the row
   /// under way — level with [below]'s first line rather than above it.
   final String? timeOverline;
 
@@ -205,9 +205,12 @@ class DayRowScaffold extends StatelessWidget {
         textAlign: TextAlign.end,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        // Under way, in the teal of the edge that marks the same row.
         style: captionLabelStyle(
           tokens,
-          color: tokens.colors.text.highEmphasis,
+          color: active
+              ? tokens.colors.interactive.enabled
+              : tokens.colors.text.mediumEmphasis,
         ),
       ),
     };
@@ -336,12 +339,9 @@ class DayRowScaffold extends StatelessWidget {
         overline != null ||
         (trailing is DayRowTrailing && trailing.progress != null);
     final first = Row(
-      spacing: tokens.spacing.step3,
       children: [
-        SizedBox.square(
-          dimension: tokens.typography.size.caption,
-          child: Center(child: leading),
-        ),
+        leading,
+        SizedBox(width: tokens.spacing.step2),
         Expanded(
           child: heads
               ? Wrap(
@@ -358,7 +358,10 @@ class DayRowScaffold extends StatelessWidget {
                 )
               : child,
         ),
-        ?trailing,
+        if (trailing != null) ...[
+          SizedBox(width: tokens.spacing.step3),
+          trailing,
+        ],
       ],
     );
     return [first, if (heads) child, ?below];
@@ -367,9 +370,8 @@ class DayRowScaffold extends StatelessWidget {
 
 /// The end of a row's first line: its figure (a duration, in caption
 /// [dayFigures]), a [progress] bar under it or in its place, and the chevron
-/// slot every row keeps, filled when the row opens something. Every row on the page ends this way, so every figure —
-/// and every section header's summary, inset by [slotWidth] — ends on one
-/// right edge.
+/// slot every row keeps, filled when the row opens something. Every row on the
+/// page ends this way, so every figure ends on one right edge.
 class DayRowTrailing extends StatelessWidget {
   const new({
     this.figure,
@@ -399,15 +401,15 @@ class DayRowTrailing extends StatelessWidget {
         fontFeatures: dayFigures,
       );
 
-  /// The width the chevron slot and its gap take after a figure.
-  static double slotWidth(DsTokens tokens) =>
-      tokens.spacing.step2 + tokens.typography.size.subtitle2;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final figure = this.figure;
     final icon = this.icon;
+    // As large as the words it stands beside.
+    final chevron = MediaQuery.textScalerOf(
+      context,
+    ).scale(tokens.typography.size.subtitle2);
     final bar = switch (progress) {
       null => null,
       final value => SizedBox(
@@ -426,12 +428,12 @@ class DayRowTrailing extends StatelessWidget {
           ),
         SizedBox(width: tokens.spacing.step2),
         SizedBox(
-          width: tokens.typography.size.subtitle2,
+          width: chevron,
           child: icon == null
               ? null
               : Icon(
                   icon,
-                  size: tokens.typography.size.subtitle2,
+                  size: chevron,
                   color: tokens.colors.text.lowEmphasis,
                 ),
         ),
@@ -445,7 +447,7 @@ class DayRowTrailing extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(
             top: tokens.spacing.step2,
-            right: slotWidth(tokens),
+            right: tokens.spacing.step2 + chevron,
           ),
           child: bar,
         ),
@@ -469,7 +471,9 @@ class DayCategoryDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dot = SizedBox.square(
-      dimension: context.designTokens.spacing.step2,
+      dimension: MediaQuery.textScalerOf(
+        context,
+      ).scale(context.designTokens.spacing.step2),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: categoryColorFromHex(colorHex),

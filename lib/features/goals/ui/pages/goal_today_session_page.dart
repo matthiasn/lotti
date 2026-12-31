@@ -87,6 +87,7 @@ class GoalTodaySessionButton extends ConsumerWidget {
         key: const ValueKey('goal-today-session-open'),
         label: context.messages.goalTodaySessionOpen,
         variant: DesignSystemButtonVariant.secondary,
+        tapTargetSize: MaterialTapTargetSize.padded,
         onPressed: () => openGoalTodaySession(
           context,
           door: door,

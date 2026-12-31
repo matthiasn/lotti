@@ -25,7 +25,6 @@ void main() {
           tester,
           DayDoneFoldRow(
             count: 3,
-            time: '9:00',
             expanded: expanded,
             onToggle: () => toggles++,
           ),
@@ -33,7 +32,6 @@ void main() {
         final messages = tester.element(find.byType(DayDoneFoldRow)).messages;
 
         expect(find.text(messages.dailyOsNextAgendaDoneRun(3)), findsOneWidget);
-        expect(find.text('9:00'), findsOneWidget);
         expect(
           find.byIcon(
             expanded ? LottiIcons.chevronUp : LottiIcons.chevronDown,

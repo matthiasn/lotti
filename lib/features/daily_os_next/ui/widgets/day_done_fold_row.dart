@@ -14,7 +14,6 @@ class DayDoneFoldRow extends StatelessWidget {
     required this.count,
     required this.expanded,
     required this.onToggle,
-    this.time = '',
     super.key,
   });
 
@@ -25,10 +24,6 @@ class DayDoneFoldRow extends StatelessWidget {
   final bool expanded;
 
   final VoidCallback onToggle;
-
-  /// The row's time column: the first finished item's start on the plan,
-  /// empty where the items have no time.
-  final String time;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +42,7 @@ class DayDoneFoldRow extends StatelessWidget {
         child: InkWell(
           onTap: onToggle,
           child: DayRowScaffold(
-            time: time,
+            time: '',
             leading: Icon(
               LottiIcons.confirm,
               size: tokens.typography.size.caption,

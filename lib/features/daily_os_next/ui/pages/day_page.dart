@@ -405,14 +405,12 @@ class _DayPageState extends ConsumerState<DayPage> {
                       Padding(
                         padding: EdgeInsets.only(
                           left: tokens.spacing.step5,
-                          top: tokens.spacing.step4,
+                          // The briefing's button brings its own room.
+                          top: agenda ? 0 : tokens.spacing.step4,
                           right: tokens.spacing.step5,
                         ),
                         child: agenda
-                            ? DayAgendaSummary(
-                                draft: widget.draft,
-                                actualBlocks: actualBlocks ?? const [],
-                              )
+                            ? DayAgendaSummary(draft: widget.draft)
                             : DayBriefingStrip(
                                 draft: widget.draft,
                                 hasPlan: widget.hasPlan,
@@ -426,11 +424,11 @@ class _DayPageState extends ConsumerState<DayPage> {
                           onOpenSettings: () =>
                               nav_service.beamToNamed('/settings/daily-os'),
                         ),
-                      // Proposed learnings surface under the briefing;
-                      // nothing when there is nothing to confirm. Not over
-                      // a phone's timeline, which needs the room — they are
-                      // on the other tabs.
-                      if (!(compact && _view == PlanView.day))
+                      // Proposed learnings surface under the briefing
+                      // strip; nothing when there is nothing to confirm. Not
+                      // over a phone's timeline, which needs the room, and
+                      // at the end of the Agenda, which has its own.
+                      if (!agenda && !(compact && _view == PlanView.day))
                         // On the text edge the section headers and the rows'
                         // times share; its tap target's own height is the
                         // small step that ties it to the briefing.

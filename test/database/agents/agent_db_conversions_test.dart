@@ -823,7 +823,6 @@ void main() {
         data: const DayBriefingData(
           lead: 'The feeder comes first.',
           mayNamePrivate: false,
-          goalsFrom: {'goal-1': 1200},
         ),
         createdAt: createdAt,
         updatedAt: updatedAt,

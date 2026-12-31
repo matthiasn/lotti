@@ -5260,16 +5260,8 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dailyOsBriefingGoalsNow => 'Obiective pentru acum';
-
-  @override
   String get dailyOsBriefingIntro =>
       'Unde se află ziua și ce mai rămâne, scris când cereți.';
-
-  @override
-  String dailyOsBriefingLaterToday(String goals) {
-    return 'Mai târziu astăzi: $goals';
-  }
 
   @override
   String get dailyOsBriefingNoModel =>
@@ -5277,9 +5269,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsBriefingOpen => 'Briefing';
-
-  @override
-  String get dailyOsBriefingOpenGoal => 'Deschideți obiectivul';
 
   @override
   String dailyOsBriefingOutdated(String time) {

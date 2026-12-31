@@ -4,13 +4,16 @@ import 'package:intl/intl.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_agenda_filter_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goal_steps_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_goals.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/logic/goal_today_session.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_progress_card.dart';
+import 'package:lotti/features/goals/ui/pages/goal_today_session_page.dart';
 import 'package:lotti/features/goals/ui/unified/goal_home_words.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
@@ -21,7 +24,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// The active goals as they stand on [date], as one "Goals" group on the
 /// agenda: the open ones, then the achieved ones folded ([DayOpenDoneGroup]).
-/// Today the ones that still need the user lead ([watchDayBriefingGoals]).
+/// Today the ones that still need the user lead ([watchDayBriefingGoals]), and
+/// "Go through today" under them asks about each ([GoalTodaySessionButton]).
 ///
 /// Renders nothing while the goals first load and when there are none, and
 /// keeps the shown rows through a reload.
@@ -48,7 +52,7 @@ class DayGoalsSection extends ConsumerWidget {
       goal: goal,
       saysLeft: leftOnly,
     );
-    return DayOpenDoneGroup(
+    final group = DayOpenDoneGroup(
       key: const ValueKey('daily_os_agenda_goals'),
       label: context.messages.navTabTitleGoals,
       leftOnly: leftOnly,
@@ -57,6 +61,21 @@ class DayGoalsSection extends ConsumerWidget {
         ...goals.open.whereNot(needed).map(row),
       ],
       done: goals.achieved.map(row).toList(),
+    );
+    if (briefed == null) return group;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        group,
+        Padding(
+          padding: EdgeInsets.only(top: context.designTokens.spacing.step2),
+          child: GoalTodaySessionButton(
+            door: GoalTodayDoor.day,
+            entries: briefed.entries,
+            dueTasks: dayOpenDueCountProvider(date),
+          ),
+        ),
+      ],
     );
   }
 }

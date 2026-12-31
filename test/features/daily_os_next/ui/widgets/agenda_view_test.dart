@@ -20,6 +20,7 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_missed_work_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_progress.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_summary.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
@@ -382,10 +383,7 @@ void main() {
         _wrap(
           AgendaView(
             draft: draft,
-            header: DayAgendaSummary(
-              draft: draft,
-              actualBlocks: const [],
-            ),
+            header: DayAgendaSummary(draft: draft),
           ),
           overrides: [
             dayAgendaLeftOnlyProvider.overrideWithBuild((_, _) => true),
@@ -394,7 +392,10 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Animate the penguins'), findsOneWidget);
-      expect(find.text('1 of 1 left'), findsNWidgets(2));
+      expect(
+        find.textContaining('1 of 1 left', findRichText: true),
+        findsOneWidget,
+      );
 
       stored = task(done: true);
       updates.add({'t1'});
@@ -667,8 +668,8 @@ void main() {
       final doneRun = find.byKey(const ValueKey('daily_os_agenda_done_run'));
 
       testWidgets(
-        'two or more finished items at the head of the day fold into one '
-        'row that unfolds them in place',
+        'two or more finished items fold into one row after what is open, '
+        'wherever they were in the day, and unfold under it',
         (tester) async {
           await tester.pumpWidget(
             _wrap(
@@ -677,8 +678,8 @@ void main() {
                   [block('b8', 8), block('b9', 9), block('b10', 10)],
                   [
                     done('first', ['b8']),
-                    done('second', ['b9']),
-                    item('open', ['b10']),
+                    item('open', ['b9']),
+                    done('last', ['b10']),
                   ],
                 ),
               ),
@@ -686,13 +687,12 @@ void main() {
           );
           final messages = tester.element(find.byType(AgendaView)).messages;
 
-          // Folded: the run is one row at the first item's time, and only
-          // the open item is listed.
+          // Folded: only the open item is listed, and first.
           expect(doneRun, findsOneWidget);
           expect(find.text(messages.dailyOsNextAgendaDoneRun(2)), findsOne);
           expect(
-            find.descendant(of: doneRun, matching: find.text('8:00 AM')),
-            findsOneWidget,
+            tester.getTopLeft(doneRun).dy,
+            greaterThan(tester.getTopLeft(find.byType(DayAgendaRow)).dy),
           );
           expect(rowsOf(tester).map((r) => r.$1), ['open']);
           // Its own chevron: the folded briefing at the foot has one too.
@@ -716,7 +716,7 @@ void main() {
           await tester.tap(doneRun);
           await tester.pump();
 
-          expect(rowsOf(tester).map((r) => r.$1), ['first', 'second', 'open']);
+          expect(rowsOf(tester).map((r) => r.$1), ['open', 'first', 'last']);
           // Its own chevron: the folded briefing at the foot has one too.
           expect(
             find.descendant(
@@ -759,23 +759,6 @@ void main() {
 
         expect(doneRun, findsNothing);
         expect(rowsOf(tester).map((r) => r.$1), ['first', 'open']);
-      });
-
-      testWidgets('a folded run with no blocks shows a dash for its time', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          _wrap(
-            AgendaView(
-              draft: plan(const [], [done('a', const []), done('b', const [])]),
-            ),
-          ),
-        );
-
-        expect(
-          find.descendant(of: doneRun, matching: find.text('—')),
-          findsOneWidget,
-        );
       });
 
       testWidgets('the header scrolls in above the rows', (tester) async {
@@ -1026,7 +1009,7 @@ void main() {
     });
 
     testWidgets(
-      'a day without a plan keeps the Plan header over its row and the '
+      'a day without a plan keeps the head of the lists over its row and the '
       "day's time per task under it, never the session list",
       (tester) async {
         final start = DateTime(2026, 5, 26, 9);
@@ -1053,14 +1036,13 @@ void main() {
         final messages = tester.element(find.byType(AgendaView)).messages;
         double top(Finder f) => tester.getTopLeft(f).dy;
 
-        final header = find.text(messages.dailyOsNextTimelinePlanned);
+        final head = find.byType(DayAgendaProgress);
         final row = find.text(messages.dailyOsNextAgendaNoPlanTitle);
         final tracked = find.byKey(const Key('daily_os_task_totals_card'));
-        expect(header, findsOneWidget);
         expect(tracked, findsOneWidget);
         // The session-by-session list is the Activity tab's.
         expect(find.byType(TimeSpentCard), findsNothing);
-        expect(top(header), lessThan(top(row)));
+        expect(top(head), lessThan(top(row)));
         expect(top(row), lessThan(top(tracked)));
         expect(find.text('Walk'), findsOneWidget);
       },
