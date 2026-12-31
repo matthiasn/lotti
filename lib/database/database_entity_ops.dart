@@ -1,5 +1,17 @@
 part of 'database.dart';
 
+/// The coordinates of a journal entry.
+typedef EntrySpot = ({String id, double latitude, double longitude});
+
+/// What is at `spot`. The names are empty near no town.
+typedef EntryPlace = ({
+  EntrySpot spot,
+  String country,
+  String region,
+  String city,
+  String geohash,
+});
+
 enum ConflictStatus {
   unresolved,
   resolved,
@@ -29,6 +41,13 @@ mixin _JournalDbEntityOps
 
   Future<int> upsertJournalDbEntity(JournalDbEntity entry) async {
     return transaction(() async {
+      // The place is that of the coordinates: with others it is named anew.
+      await customStatement(
+        'UPDATE journal SET country = NULL, region = NULL, city = NULL '
+        'WHERE id = ? AND country IS NOT NULL '
+        'AND (latitude IS NOT ? OR longitude IS NOT ?)',
+        [entry.id, entry.latitude, entry.longitude],
+      );
       await into(journal).insertOnConflictUpdate(entry);
       // project_id is not in the serialized payload. A link can be stored
       // before its entry — sync delivers them independently, and
@@ -45,6 +64,60 @@ mixin _JournalDbEntityOps
       return 1;
     });
   }
+
+  /// The entries whose coordinates have not been given a place name yet.
+  /// Latitude 0 is a source without a fix, as for the map.
+  Future<List<EntrySpot>> entriesWithoutPlace() async => [
+    for (final row in await customSelect(
+      'SELECT id, latitude, longitude FROM journal '
+      'WHERE latitude IS NOT NULL AND country IS NULL '
+      'AND latitude != 0 AND abs(latitude) <= 90 AND abs(longitude) <= 180',
+      readsFrom: {journal},
+    ).get())
+      (
+        id: row.read<String>('id'),
+        latitude: row.read<double>('latitude'),
+        longitude: row.read<double>('longitude'),
+      ),
+  ];
+
+  /// Gives entries the names of their places. One whose coordinates have
+  /// changed since they were read keeps none.
+  Future<void> storePlaces(Iterable<EntryPlace> places) => batch((batch) {
+    for (final (:spot, :country, :region, :city, :geohash) in places) {
+      batch.customStatement(
+        'UPDATE journal SET country = ?, region = ?, city = ?, '
+        "geohash_string = COALESCE(NULLIF(geohash_string, ''), ?) "
+        'WHERE id = ? AND latitude = ? AND longitude = ?',
+        [
+          country,
+          region,
+          city,
+          geohash,
+          spot.id,
+          spot.latitude,
+          spot.longitude,
+        ],
+        [TableUpdate.onTable(journal, kind: UpdateKind.update)],
+      );
+    }
+  });
+
+  /// Where the entry [id] was recorded, from the town to the country and each
+  /// name once; empty without a place or until it has been named.
+  Stream<List<String>> watchPlace(String id) =>
+      customSelect(
+        'SELECT city, region, country FROM journal WHERE id = ?',
+        variables: [Variable.withString(id)],
+        readsFrom: {journal},
+      ).watchSingleOrNull().map(
+        (row) => {
+          for (final column in ['city', 'region', 'country'])
+            if (row?.readNullable<String>(column) case final name?
+                when name.isNotEmpty)
+              name,
+        }.toList(),
+      );
 
   Future<int> addConflict(Conflict conflict) async {
     return into(conflicts).insertOnConflictUpdate(conflict);

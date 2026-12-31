@@ -178,7 +178,7 @@ class JournalDb extends _$JournalDb
 
   /// The schema this build writes. A restored backup may carry an
   /// older schema, which Drift migrates, but never a newer one.
-  static const int currentSchemaVersion = 54;
+  static const int currentSchemaVersion = 55;
 
   @override
   int get schemaVersion => currentSchemaVersion;

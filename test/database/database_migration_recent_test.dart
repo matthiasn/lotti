@@ -251,6 +251,43 @@ void main() {
       'idx_journal_recording_session',
     ]);
   });
+
+  test('v55 finds coordinates that were in the payload only, and leaves every '
+      'place to be named', () async {
+    final sqlite = sqlite3.open(path.join(testDirectory.path, 'v54.db'));
+    createJournalSchema(sqlite, 54);
+    const insert =
+        'INSERT INTO journal (id, created_at, updated_at, date_from, date_to, '
+        'type, serialized, latitude, longitude, geohash_string) '
+        'VALUES (?, 0, 0, 0, 0, ?, ?, ?, ?, ?)';
+    const payload =
+        '{"geolocation":{"latitude":48.1,"longitude":11.5,'
+        '"geohashString":"u281"}}';
+    sqlite
+      ..execute(insert, ['event', 'JournalEvent', payload, null, null, null])
+      ..execute(insert, ['text', 'JournalEntry', payload, 48.1, 11.5, 'u281'])
+      ..execute(insert, [
+        'nowhere',
+        'JournalEvent',
+        '{"geolocation":null}',
+        null,
+        null,
+        null,
+      ])
+      ..close();
+
+    final db = JournalDb(overriddenFilename: 'v54.db');
+    addTearDown(db.close);
+
+    expect(await db.entriesWithoutPlace(), [
+      (id: 'event', latitude: 48.1, longitude: 11.5),
+      (id: 'text', latitude: 48.1, longitude: 11.5),
+    ]);
+    final hash = await db
+        .customSelect("SELECT geohash_string FROM journal WHERE id = 'event'")
+        .getSingle();
+    expect(hash.read<String>('geohash_string'), 'u281');
+  });
 }
 
 String _serializedDayAudio({

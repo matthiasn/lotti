@@ -1,13 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/duration_widget.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/widgets/misc/map_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Footer below an entry's body: the timer/[DurationWidget] for text entries
-/// and — when the entry's map is toggled on — a map of its geolocation.
+/// and — when the entry's map is toggled on — a map of its geolocation with the
+/// names of the place under it.
 ///
 /// Saving is no longer here: the save action lives in the editor toolbar
 /// (always present while editing), so the footer carries only read-only chrome.
@@ -70,7 +74,51 @@ class EntryDetailFooter extends ConsumerWidget {
             ),
             child: MapWidget(locations: [?entry.geolocation]),
           ),
+        if (showMap && entry.geolocation != null) _PlaceLine(entryId),
       ],
+    );
+  }
+}
+
+final StreamProviderFamily<List<String>, String> _placeProvider = StreamProvider
+    .autoDispose
+    .family<List<String>, String>(
+      (ref, entryId) => ref.watch(journalDbProvider).watchPlace(entryId),
+      name: 'entryPlaceProvider',
+    );
+
+/// "Ushuaia, Tierra del Fuego, Argentina", or nothing where no town is near.
+class _PlaceLine extends ConsumerWidget {
+  const new(this.entryId);
+
+  final String entryId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = ref.watch(_placeProvider(entryId)).value ?? const [];
+    if (names.isEmpty) return const SizedBox.shrink();
+    final tokens = context.designTokens;
+    final color = tokens.colors.text.mediumEmphasis;
+    return Padding(
+      padding: EdgeInsets.only(bottom: tokens.spacing.step3),
+      // The names are GeoNames' and under a licence that asks for the credit.
+      child: Tooltip(
+        message: context.messages.socialImportCityCredit,
+        child: Row(
+          spacing: tokens.spacing.step2,
+          children: [
+            Icon(LottiIcons.location, size: tokens.spacing.step5, color: color),
+            Expanded(
+              child: Text(
+                names.join(', '),
+                style: tokens.typography.styles.body.bodySmall.copyWith(
+                  color: color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

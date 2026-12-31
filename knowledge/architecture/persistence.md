@@ -596,6 +596,10 @@ planner prefers the broad `idx_journal_browse` for both, so both reads pin
 their index with `INDEXED BY` and fall back to an unpinned query, logged, if
 SQLite rejects the pin.
 
+`idx_journal_place_unnamed` (v55) holds the rows whose coordinates still have
+no `country`; it is what [naming places](device-location.md#the-name-of-the-place)
+asks for after every write, and is empty most of the time.
+
 They also cost: every journal upsert rewrites the row, so each index is paid
 for on every write. v46 dropped nine that duplicated an index SQLite already
 had — the single-column DESC twins of the `date_from`/`date_to` indexes (an

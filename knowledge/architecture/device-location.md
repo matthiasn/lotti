@@ -1,7 +1,7 @@
 ---
 type: Architecture
 title: Device location
-description: How a new entry gets its geolocation — platform routing, the native sources on each platform without Google Play Services, permission, timeouts and the IP fallback.
+description: How a new entry gets its geolocation — platform routing, the native sources on each platform without Google Play Services, permission, timeouts and the IP fallback — and how its place is named without a network.
 resource: ../../lib/utils/location.dart
 tags: [location, geolocation, permissions, android, ios, macos, linux, fdroid, privacy]
 status: stable
@@ -28,6 +28,14 @@ sources:
     resource: ../../lib/services/ip_geolocation_service.dart
     title: IpGeolocationService
     last_modified: 2026-05-31
+  - id: place-names
+    resource: ../../lib/services/place_name_service.dart
+    title: PlaceNameService
+    last_modified: 2026-12-31
+  - id: cities
+    resource: ../../lib/map/cities.dart
+    title: Cities, the bundled town list
+    last_modified: 2026-12-31
 ---
 
 # What asks for a location, and when
@@ -195,3 +203,45 @@ result with a fixed ~50 km accuracy. **This sends the device's public IP
 address to a third party**, and it is what every platform falls back to
 whenever location recording is on and the native path yields nothing. The
 recording flag is the one switch that stops both.
+
+# The name of the place
+
+[`PlaceNameService`](../../lib/services/place_name_service.dart) gives every
+journal row with coordinates its `city`, `region` and `country`, from the
+GeoNames towns in `assets/map/cities.tsv` and **without a network**. The map of
+an open entry shows them in the line under it (`EntryDetailFooter`).
+
+![The name of the place](diagrams/device-location-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> Unnamed: row written with coordinates
+    Unnamed --> Named: a town within 50 km
+    Unnamed --> Nowhere: none, the names are empty
+    Named --> Unnamed: written with other coordinates
+    Nowhere --> Unnamed: written with other coordinates
+    Named --> [*]: geolocation removed
+    Nowhere --> [*]: geolocation removed
+```
+
+</details>
+
+- **The names are columns, not part of the entry**, so they are neither synced
+  nor in the JSON: each device derives them, and naming years of entries bumps
+  no vector clock
+  ([ADR 0249](../../docs/adr/0249-the-place-of-an-entry-is-derived-on-every-device.md)).
+- One pass serves new, imported, synced and old entries. It runs at start and
+  after every announcement on `UpdateNotifications.updateStream`, asks for rows
+  with a latitude and a NULL `country` (partial index
+  `idx_journal_place_unnamed`) and does nothing when there are none. The lookup
+  runs on another isolate, and the list is not kept in memory.
+- `upsertJournalDbEntity` clears the names when the coordinates change or go.
+- Latitude 0 is a source without a fix and is never named.
+- The pass also fills a missing geohash. `toDbEntity` computes one when the
+  entry's is empty; it has twelve characters everywhere.
+- **New town data does not reach entries that have names.** Rebuilding the list
+  with `tool/cities/build_cities.py` needs a schema step that sets `country` to
+  NULL.

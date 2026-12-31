@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef City = ({
   String name,
+  String region,
   String country,
   double latitude,
   double longitude,
@@ -22,19 +23,25 @@ extension CityReach on City {
       math.max(smallestTown, math.sqrt(thousands * 1e9 / (3000 * math.pi)));
 }
 
-/// The towns of the world with 15,000 people or more, to name a place without
-/// a network. From GeoNames, CC BY 4.0; built by `tool/cities/`.
+/// The towns of the world with 15,000 people or more, each with its country and
+/// the state, province or region it is in, to name a place without a network.
+/// From GeoNames, CC BY 4.0; built by `tool/cities/`.
 class Cities {
   factory parse(String source) {
     final cities = <City>[];
     var country = '';
+    var region = '';
     for (final line in source.split('\n')) {
       if (line.startsWith('=')) {
         country = line.substring(1);
+        region = '';
+      } else if (line.startsWith('+')) {
+        region = line.substring(1);
       } else if (line.isNotEmpty) {
         final [name, latitude, longitude, thousands] = line.split('\t');
         cities.add((
           name: name,
+          region: region,
           country: country,
           latitude: double.parse(latitude),
           longitude: double.parse(longitude),
@@ -76,8 +83,10 @@ class Cities {
 }
 
 /// The list as text, for whoever parses it on another isolate.
+Future<String> loadCitiesSource() =>
+    rootBundle.loadString('assets/map/cities.tsv', cache: false);
+
 final citiesSourceProvider = Provider<Future<String> Function()>(
-  (ref) =>
-      () => rootBundle.loadString('assets/map/cities.tsv', cache: false),
+  (ref) => loadCitiesSource,
   name: 'citiesSourceProvider',
 );

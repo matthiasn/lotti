@@ -523,6 +523,27 @@ void main() {
     expect(dbEntity.longitude, 14.1);
   });
 
+  test('toDbEntity extracts geolocation from the other kinds too, and '
+      'computes a geohash that is missing', () {
+    final dbEntity = toDbEntity(
+      JournalEntity.workout(
+        meta: _meta('workout-geo'),
+        data: WorkoutData(
+          id: 'run',
+          workoutType: 'running',
+          dateFrom: _baseTime,
+          dateTo: _baseTime,
+          energy: null,
+          distance: null,
+          source: null,
+        ),
+        geolocation: _geo(15).copyWith(geohashString: ''),
+      ),
+    );
+    expect((dbEntity.latitude, dbEntity.longitude), (15, 15.1));
+    expect(dbEntity.geohashString, 's6dtrdemrd8j');
+  });
+
   test('toDbEntity sets taskStatus correctly', () {
     final status = TaskStatus.inProgress(
       id: 'status',

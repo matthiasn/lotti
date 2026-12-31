@@ -21,6 +21,12 @@ CREATE TABLE journal (
   longitude REAL,
   geohash_string TEXT,
   geohash_int INTEGER,
+  -- Where latitude and longitude are, by the bundled town list: not in
+  -- `serialized` and not synced, every device names them itself. A NULL
+  -- country is not named yet, an empty one is near no town.
+  country TEXT,
+  region TEXT,
+  city TEXT,
   category TEXT NOT NULL DEFAULT '',
   project_id TEXT,
   -- Daily OS audio lookup keys denormalized from
@@ -113,6 +119,11 @@ WHERE type = 'Task'
 -- Every task with a due date, whatever its status: the Daily OS agenda reads
 -- one day's due tasks, done ones included (`getTasksDueOnAnyStatus`), which
 -- the open-only partial above cannot serve.
+-- What PlaceNameService still has to name.
+CREATE INDEX idx_journal_place_unnamed ON journal(id ASC)
+WHERE latitude IS NOT NULL
+  AND country IS NULL;
+
 CREATE INDEX idx_journal_tasks_due ON journal(due_at ASC)
 WHERE type = 'Task'
   AND task = 1

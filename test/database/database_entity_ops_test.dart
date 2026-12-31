@@ -1023,6 +1023,88 @@ void main() {
         expect(fromDbEntity(after).geolocation, isNull);
       });
 
+      group('the place of an entry', () {
+        const munich = (
+          country: 'Germany',
+          region: 'Bavaria',
+          city: 'Munich',
+          geohash: 'u281z7j7ppzs',
+        );
+        final id = testTextEntry.meta.id;
+
+        Future<void> storeMunich({double latitude = 52.51}) => db!.storePlaces([
+          (
+            spot: (id: id, latitude: latitude, longitude: 13.43),
+            country: munich.country,
+            region: munich.region,
+            city: munich.city,
+            geohash: munich.geohash,
+          ),
+        ]);
+
+        setUp(() => db!.upsertJournalDbEntity(toDbEntity(testTextEntry)));
+
+        test('stays through an edit', () async {
+          await storeMunich();
+          await db!.upsertJournalDbEntity(
+            toDbEntity(
+              testTextEntry.copyWith(
+                entryText: const EntryText(plainText: 'edited'),
+              ),
+            ),
+          );
+          expect(await db!.watchPlace(id).first, [
+            'Munich',
+            'Bavaria',
+            'Germany',
+          ]);
+        });
+
+        test('goes with its coordinates', () async {
+          await storeMunich();
+          await db!.upsertJournalDbEntity(
+            toDbEntity(testTextEntry.copyWith(geolocation: null)),
+          );
+          expect(await db!.watchPlace(id).first, isEmpty);
+          expect(await db!.entriesWithoutPlace(), isEmpty);
+        });
+
+        test('is asked for again at other coordinates', () async {
+          await storeMunich();
+          await db!.upsertJournalDbEntity(
+            toDbEntity(
+              testTextEntry.copyWith(
+                geolocation: testTextEntry.geolocation!.copyWith(latitude: 50),
+              ),
+            ),
+          );
+          expect(await db!.watchPlace(id).first, isEmpty);
+          expect(await db!.entriesWithoutPlace(), [
+            (id: id, latitude: 50.0, longitude: 13.43),
+          ]);
+        });
+
+        test('is not taken from coordinates it no longer has', () async {
+          await storeMunich(latitude: 48);
+          expect(await db!.watchPlace(id).first, isEmpty);
+        });
+
+        test('is found by its index', () async {
+          final plan = await db!
+              .customSelect(
+                'EXPLAIN QUERY PLAN SELECT id, latitude, longitude '
+                'FROM journal WHERE latitude IS NOT NULL AND country IS NULL '
+                'AND latitude != 0 AND abs(latitude) <= 90 '
+                'AND abs(longitude) <= 180',
+              )
+              .get();
+          expect(
+            plan.single.read<String>('detail'),
+            contains('idx_journal_place_unnamed'),
+          );
+        });
+      });
+
       test('updateJournalEntity stamps updated_at from clock.now()', () async {
         // Drift stores DateTime columns as whole seconds, so a fixed instant
         // with no sub-second part round-trips exactly.

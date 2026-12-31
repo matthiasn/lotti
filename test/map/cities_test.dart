@@ -17,6 +17,22 @@ void main() {
     expect(at(-22.949, -43.157), 'Rio de Janeiro, Brazil');
   });
 
+  test('a town is in its state, province or region', () {
+    String regionAt(double latitude, double longitude) =>
+        cities.near(latitude, longitude)!.region;
+
+    expect(regionAt(48.137, 11.575), 'Bavaria');
+    expect(regionAt(55.953, -3.188), 'Scotland');
+    expect(regionAt(30.267, -97.743), 'Texas');
+    expect(regionAt(1.29, 103.85), isEmpty, reason: 'Singapore has none');
+    final next = Cities.parse(
+      '=Fiji\n+Western\nNadi\t-17.80\t177.41\t42\n'
+      '=Tonga\nPangai\t-19.80\t-174.35\t16\n',
+    );
+    expect(next.near(-17.8, 177.41)!.region, 'Western');
+    expect(next.near(-19.8, -174.35)!.region, isEmpty);
+  });
+
   test('a large town wins over the small one beside it, within reason', () {
     // Blankenese and Altona are Hamburg, Potsdam is not Berlin.
     expect(at(53.557, 9.809), 'Hamburg, Germany');
