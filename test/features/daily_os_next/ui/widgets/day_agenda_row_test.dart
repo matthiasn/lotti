@@ -386,8 +386,9 @@ void main() {
         tester,
         _item(),
         start: _ten,
-        size: const Size(320, 640),
-        textScale: 3,
+        size: const Size(320, 2000),
+        // Wraps in the test font and in the app's narrower one.
+        textScale: 5,
       );
       final time = tester.renderObject<RenderParagraph>(
         find.descendant(
