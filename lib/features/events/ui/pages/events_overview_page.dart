@@ -13,12 +13,13 @@ import 'package:lotti/features/events/ui/widgets/events_filter_modal.dart';
 import 'package:lotti/features/events/ui/widgets/events_overview_view.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
-import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/color.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,7 +49,7 @@ MobileNavDockAction eventsTabDockAction(BuildContext context) =>
 /// the loaded events into localized cards and time sections, and renders them
 /// in [EventsOverviewView]. "Now" for the Upcoming/past split and the relative
 /// date labels comes from `clock.now()`, so a pinned clock pins the sections.
-/// The header's search field and filter funnel drive
+/// The header's search field and *Filters* pill drive
 /// the controller; scrolling near the bottom fetches the next page. The filter
 /// offers every active category (not just the loaded page), so it is stable
 /// and complete however far the user has scrolled.
@@ -77,6 +78,12 @@ class EventsOverviewPage extends ConsumerWidget {
     );
   }
 
+  /// `Tomorrow`, `In 2 days`: how soon it is, for what comes within a week.
+  String? _soonLabel(AppLocalizations messages, DateTime now, DateTime start) {
+    final days = now.calendarDaysUntil(start.toLocal());
+    return start.isAfter(now) && days < 7 ? messages.eventsInDays(days) : null;
+  }
+
   Widget _content(
     BuildContext context,
     WidgetRef ref,
@@ -95,11 +102,22 @@ class EventsOverviewPage extends ConsumerWidget {
           dateLabel: r.event.meta.dateFrom.isAfter(now)
               ? eventWhenLabel(
                   r.event.meta.dateFrom,
+                  now: now,
                   locale: locale,
-                  formatTime: (time) =>
-                      TimeOfDay.fromDateTime(time).format(context),
+                  // `12:00 PM` stays together where the line wraps.
+                  formatTime: (time) => TimeOfDay.fromDateTime(
+                    time,
+                  ).format(context).replaceAll(' ', '\u00A0'),
                 )
-              : eventDateLabel(r.event.meta.dateFrom, now, locale: locale),
+              // The section's heading names the year.
+              : eventDateLabel(
+                  r.event.meta.dateFrom,
+                  r.event.meta.dateFrom,
+                  locale: locale,
+                ),
+          soonLabel: r.event.data.status.tookPlace
+              ? _soonLabel(messages, now, r.event.meta.dateFrom)
+              : null,
           categoryColor: r.categoryColor,
           categoryName: r.categoryName,
           fallbackTitle: fallbackTitle,
@@ -116,8 +134,7 @@ class EventsOverviewPage extends ConsumerWidget {
 
     final categories = getIt<EntitiesCacheService>().sortedCategories;
     final filter = data.filter;
-    final neutral = context.designTokens.colors.text.mediumEmphasis;
-    final brightness = Theme.of(context).brightness;
+    final neutral = context.designTokens.colors.decorative.level03;
     void change(EventsFilter Function(EventsFilter) change) =>
         unawaited(controller.changeFilter(change));
     void removeStatus(String id) => change(
@@ -139,8 +156,7 @@ class EventsOverviewPage extends ConsumerWidget {
         if (filter.statusIds.contains(status.name))
           EventsActiveFilter(
             label: status.localizedLabel(context),
-            color: status.colorForBrightness(brightness),
-            icon: status.icon,
+            color: neutral,
             onRemove: () => removeStatus(status.name),
           ),
       if (filter.categoryIds.contains(''))
@@ -167,6 +183,7 @@ class EventsOverviewPage extends ConsumerWidget {
 
     return EventsOverviewView(
       sections: sections,
+      cancelled: data.cancelled,
       query: filter.query,
       activeFilters: activeFilters,
       onQueryChanged: (query) => unawaited(controller.setQuery(query)),
@@ -178,6 +195,9 @@ class EventsOverviewPage extends ConsumerWidget {
           onApplied: (applied) =>
               change((it) => applied.copyWith(query: it.query)),
         ),
+      ),
+      onShowCancelled: () => change(
+        (it) => it.copyWith(statusIds: {EventStatus.cancelled.name}),
       ),
       onClearFilters: () => unawaited(controller.clearFilters()),
       onOpenEvent: (event) => beamToNamed('/events/${event.id}'),

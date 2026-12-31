@@ -37,8 +37,8 @@ class ResolvedEvent {
   final Set<String> pendingCoverIds;
 }
 
-/// What narrows the Events overview. Every part narrows on its own, and
-/// together they all have to match.
+/// What the Events overview lists. Every part narrows on its own, and together
+/// they all have to match.
 @immutable
 class EventsFilter {
   const new({
@@ -60,19 +60,25 @@ class EventsFilter {
   /// Selected categories (empty = all; `''` = events without a category).
   final Set<String> categoryIds;
 
-  /// Selected statuses by name, and [toCompleteId]; empty = all.
+  /// Selected statuses by name, and [toCompleteId]; empty = all but cancelled.
   final Set<String> statusIds;
 
   /// Only events without a closed report, whatever their status. One that is
   /// still a draft, or was changed since it was closed, is not final.
   final bool withoutFinalReport;
 
-  bool matchesStatus(EventStatus status) =>
-      statusIds.isEmpty ||
-      statusIds.contains(status.name) ||
-      (statusIds.contains(toCompleteId) &&
-          status.tookPlace &&
-          status != EventStatus.completed);
+  /// Cancelled events are left out unless their status is picked, or a search
+  /// looks for them: one searched for by name must not seem to be gone.
+  bool matchesStatus(EventStatus status) {
+    if (statusIds.contains(status.name)) return true;
+    if (status == EventStatus.cancelled) {
+      return statusIds.isEmpty && query.trim().isNotEmpty;
+    }
+    return statusIds.isEmpty ||
+        (statusIds.contains(toCompleteId) &&
+            status.tookPlace &&
+            status != EventStatus.completed);
+  }
 
   EventsFilter copyWith({
     String? query,
@@ -103,9 +109,17 @@ class EventsFilter {
   );
 }
 
+/// One page of the overview, and what the filter keeps off it without having
+/// been asked to: how many events match in all but being cancelled. None once
+/// a status is picked, which answers for itself.
+typedef ResolvedEventsPage = ({
+  List<ResolvedEvent> events,
+  int cancelled,
+});
+
 /// How many events the overview loads per page — the initial load and each
 /// subsequent scroll fetch. Keeps the initial load light on accounts with
-/// hundreds of events instead of querying and resolving every cover up front.
+/// hundreds of events instead of resolving every cover up front.
 const eventsPageSize = 60;
 
 /// Loads one page of (non-deleted) events for the overview — newest first,
@@ -118,10 +132,11 @@ const eventsPageSize = 60;
 ///
 /// The rest of it is matched here over the whole category scope and paged
 /// afterwards: the full-text index does not carry event titles (see
-/// [eventMatchesQuery]), and no column holds an event's status or whether its
+/// [eventMatchesQuery]), and no column holds an event's status — which even the
+/// default list asks for, as it leaves cancelled events out — or whether its
 /// report is closed. Events are few enough that this stays cheap, and only the
 /// returned page resolves covers.
-Future<List<ResolvedEvent>> loadResolvedEventsPage({
+Future<ResolvedEventsPage> loadResolvedEventsPage({
   required int limit,
   required int offset,
   EventsFilter filter = const EventsFilter(),
@@ -130,10 +145,6 @@ Future<List<ResolvedEvent>> loadResolvedEventsPage({
   final cache = getIt<EntitiesCacheService>();
   final showPrivate = cache.showPrivateEntries;
   final categoryIds = filter.categoryIds;
-  final scanning =
-      filter.query.trim().isNotEmpty ||
-      filter.statusIds.isNotEmpty ||
-      filter.withoutFinalReport;
 
   final entities = await db.getJournalEntities(
     types: const ['JournalEvent'],
@@ -142,28 +153,32 @@ Future<List<ResolvedEvent>> loadResolvedEventsPage({
     privateStatuses: showPrivate ? const [true, false] : const [false],
     flaggedStatuses: const [1, 0],
     categoryIds: categoryIds.isEmpty ? null : categoryIds,
-    limit: scanning ? _scanScopeLimit : limit,
-    offset: scanning ? 0 : offset,
+    limit: _scanScopeLimit,
   );
-  var events = entities.whereType<JournalEvent>();
-  if (scanning) {
-    final withFinalReport = filter.withoutFinalReport
-        ? await db.getHolderIdsOfClosedDocuments()
-        : const <String>{};
-    events = events
-        .where(
-          (event) =>
-              eventMatchesQuery(event, filter.query) &&
-              filter.matchesStatus(event.data.status) &&
-              !withFinalReport.contains(event.meta.id),
-        )
-        .skip(offset)
-        .take(limit);
+  final withFinalReport = filter.withoutFinalReport
+      ? await db.getHolderIdsOfClosedDocuments()
+      : const <String>{};
+  final events = <JournalEvent>[];
+  var cancelled = 0;
+  for (final event in entities.whereType<JournalEvent>()) {
+    if (!eventMatchesQuery(event, filter.query) ||
+        withFinalReport.contains(event.meta.id)) {
+      continue;
+    }
+    if (filter.matchesStatus(event.data.status)) {
+      events.add(event);
+    } else if (filter.statusIds.isEmpty) {
+      cancelled++;
+    }
   }
-  return _resolveEventCovers(db, cache, events.toList());
+  final page = events.skip(offset).take(limit).toList();
+  return (
+    events: await _resolveEventCovers(db, cache, page),
+    cancelled: cancelled,
+  );
 }
 
-/// Upper bound on the events a filter scans. Far above any real archive of
+/// Upper bound on the events one load scans. Far above any real archive of
 /// meaningful moments; it exists so a pathological database cannot turn one
 /// keystroke into an unbounded read.
 const _scanScopeLimit = 10000;

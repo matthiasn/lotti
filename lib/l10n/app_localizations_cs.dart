@@ -8275,6 +8275,21 @@ class AppLocalizationsCs extends AppLocalizations {
   String get eventsEmptyTitle => 'Zatím žádné události';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zrušených',
+      few: '$count zrušené',
+      one: '1 zrušená',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Vše kromě zrušených';
+
+  @override
   String get eventsFilterToComplete => 'Ještě k dokončení';
 
   @override
@@ -8617,6 +8632,19 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String eventShareZoomInOn(String spot) {
     return 'Přiblížit: $spot';
+  }
+
+  @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Za $days dní',
+      few: 'Za $days dny',
+      one: 'Zítra',
+      zero: 'Dnes',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -8237,6 +8237,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventsEmptyTitle => 'Todavía no hay eventos';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cancelados',
+      one: '1 cancelado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Todos excepto los cancelados';
+
+  @override
   String get eventsFilterToComplete => 'Por completar';
 
   @override
@@ -8579,6 +8593,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String eventShareZoomInOn(String spot) {
     return 'Acercar: $spot';
+  }
+
+  @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'En $days días',
+      one: 'Mañana',
+      zero: 'Hoy',
+    );
+    return '$_temp0';
   }
 
   @override

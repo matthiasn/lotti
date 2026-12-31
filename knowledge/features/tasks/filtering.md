@@ -75,7 +75,7 @@ buckets; creation-date sort produces creation-day buckets.
 **Search keeps its row to itself.** Nothing sits in or beside a search field;
 the filter entry is a *Filters* control leading the chip lane, selected while
 any clause narrows the list. `TabSectionHeader` stacks the title row, the
-field and a *Filters* `DesignSystemChip` for Projects, Logbook and Events;
+field and a *Filters* pill (`TabFiltersPill`, shared with Tasks) for Projects, Logbook and Events;
 Tasks composes the same title row itself, because its search field floats at
 the foot of the pane (behind a glyph on a phone, always there on desktop), and its *Filters* entry shares a lane
 with the due views (below).

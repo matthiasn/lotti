@@ -6085,6 +6085,15 @@
   "@eventsAutomaticInferenceOff": {
     "description": "Warning on an event's AI card when its category's Automatic inference switch is off: its photos and voice memos are not processed on their own."
   },
+  "eventsCancelledCount": "{count, plural, other{{count} cancelled}}",
+  "@eventsCancelledCount": {
+    "description": "At the end of a section heading in the events list: how many cancelled events it leaves out. A tap lists them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "eventsChangeCover": "Change cover",
   "eventsDeleteEvent": "Delete event",
   "eventsEditTitleLabel": "Edit event title",
@@ -6095,12 +6104,16 @@
   "@eventsEmptyTitle": {
     "description": "The Events list before the first event exists."
   },
+  "eventsFilterAllExceptCancelled": "All except cancelled",
+  "@eventsFilterAllExceptCancelled": {
+    "description": "What the Status row of the events filter says while no status is picked: cancelled events are left out then."
+  },
   "eventsFilterToComplete": "Still to complete",
   "@eventsFilterToComplete": {
     "description": "A choice in the status filter of the events list, and its chip: every event that is not completed and was not cancelled, missed or postponed."
   },
   "eventsFilterTooltip": "Filter events",
-  "eventsFilterWithoutFinalReport": "No final report",
+  "eventsFilterWithoutFinalReport": "Without a final report",
   "@eventsFilterWithoutFinalReport": {
     "description": "A switch in the filter of the events list, and its chip: only events whose report was not confirmed as final."
   },
@@ -6467,6 +6480,15 @@
     "placeholders": {
       "spot": {
         "type": "String"
+      }
+    }
+  },
+  "eventsInDays": "{days, plural, =0{Today} =1{Tomorrow} other{In {days} days}}",
+  "@eventsInDays": {
+    "description": "How soon an event in the list is, by calendar days",
+    "placeholders": {
+      "days": {
+        "type": "int"
       }
     }
   },

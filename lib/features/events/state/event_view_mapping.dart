@@ -302,12 +302,14 @@ EventDetailData eventDetailDataFromEntities({
 
 /// When an event starts, in full: `Thu, 16 Jul 2026 · 6:30 PM`. For the
 /// event's own page and for the cards of events still to come, where the
-/// weekday and the hour are the question. With an [end] on a later day, its first
-/// and last day instead ([eventDaysLabel]).
+/// weekday and the hour are the question. With [now], the year goes unsaid when it
+/// is the current one. With an [end] on a later day, its first and last day
+/// instead ([eventDaysLabel]).
 String eventWhenLabel(
   DateTime start, {
   required String Function(DateTime time) formatTime,
   DateTime? end,
+  DateTime? now,
   String? locale,
 }) {
   // One local instant for both halves. `dateFrom` round-trips through
@@ -323,7 +325,8 @@ String eventWhenLabel(
   }
   // The clock half goes through [formatTime] so it follows the device's
   // 24-hour setting, which a single combined `HH:mm` pattern could never do.
-  return '${DateFormat('EEE, d MMM yyyy', locale).format(local)}'
+  final day = local.year == now?.year ? 'EEE, d MMM' : 'EEE, d MMM yyyy';
+  return '${DateFormat(day, locale).format(local)}'
       ' · ${formatTime(local)}';
 }
 
@@ -349,6 +352,7 @@ EventCardData eventCardDataFromEvent(
   required String fallbackTitle,
   String? categoryName,
   ImageProvider? coverImage,
+  String? soonLabel,
   int photoCount = 0,
   int taskCount = 0,
 }) {
@@ -358,6 +362,7 @@ EventCardData eventCardDataFromEvent(
     id: event.meta.id,
     title: title.isEmpty ? fallbackTitle : title,
     dateLabel: dateLabel,
+    soonLabel: soonLabel,
     sortDate: event.meta.dateFrom,
     status: event.data.status,
     stars: event.data.stars,
@@ -374,12 +379,12 @@ EventCardData eventCardDataFromEvent(
 }
 
 /// Pure logic that turns a flat list of resolved [EventCardData] into the
-/// overview's time-ordered sections: a featured **Upcoming** section (events
+/// overview's time-ordered sections: an **Upcoming** section (events
 /// still ahead of [now]) followed by past events grouped by calendar year,
 /// newest year first and newest event first within a year.
 ///
 /// Label text is injected so this stays locale-agnostic and trivially testable:
-/// [upcomingTitle] for the featured section and [yearTitle] for each year
+/// [upcomingTitle] for the first section and [yearTitle] for each year
 /// bucket (the provider can render the current year as "Earlier in {year}").
 ///
 /// An event counts as upcoming when its [EventCardData.sortDate] is after [now],
@@ -424,7 +429,11 @@ List<EventSection> groupEventsIntoSections(
   final sections = <EventSection>[];
   if (upcoming.isNotEmpty) {
     sections.add(
-      EventSection(title: upcomingTitle, featured: true, events: upcoming),
+      EventSection(
+        title: upcomingTitle,
+        upcoming: true,
+        events: upcoming,
+      ),
     );
   }
 
@@ -432,7 +441,12 @@ List<EventSection> groupEventsIntoSections(
   for (final year in years) {
     final events = byYear[year]!
       ..sort((a, b) => b.sortDate!.compareTo(a.sortDate!));
-    sections.add(EventSection(title: yearTitle(year), events: events));
+    sections.add(
+      EventSection(
+        title: yearTitle(year),
+        events: events,
+      ),
+    );
   }
 
   if (undated.isNotEmpty && undatedTitle != null) {

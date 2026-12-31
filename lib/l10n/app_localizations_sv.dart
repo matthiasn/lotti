@@ -8174,13 +8174,27 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsEmptyTitle => 'Inga evenemang än';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inställda',
+      one: '1 inställt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Alla utom inställda';
+
+  @override
   String get eventsFilterToComplete => 'Kvar att färdigställa';
 
   @override
   String get eventsFilterTooltip => 'Filtrera evenemang';
 
   @override
-  String get eventsFilterWithoutFinalReport => 'Ingen färdig rapport';
+  String get eventsFilterWithoutFinalReport => 'Utan färdig rapport';
 
   @override
   String eventsFromPostAdded(String title) {
@@ -8518,6 +8532,18 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Om $days dagar',
+      one: 'I morgon',
+      zero: 'I dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Tydligt';
 
   @override
@@ -8647,7 +8673,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get eventsSectionUpcoming => 'Kommande';
 
   @override
-  String get eventsStatusCancelled => 'Nedlagd';
+  String get eventsStatusCancelled => 'Inställt';
 
   @override
   String get eventsStatusCompleted => 'Färdigställd';

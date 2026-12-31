@@ -8309,6 +8309,22 @@ class AppLocalizationsRo extends AppLocalizations {
   String get eventsEmptyTitle => 'Încă niciun eveniment';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anulate',
+      few: '$count anulate',
+      one: '1 anulat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFilterAllExceptCancelled =>
+      'Toate, cu excepția celor anulate';
+
+  @override
   String get eventsFilterToComplete => 'Încă de finalizat';
 
   @override
@@ -8659,6 +8675,19 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String eventShareZoomInOn(String spot) {
     return 'Măriți: $spot';
+  }
+
+  @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Peste $days de zile',
+      few: 'Peste $days zile',
+      one: 'Mâine',
+      zero: 'Astăzi',
+    );
+    return '$_temp0';
   }
 
   @override

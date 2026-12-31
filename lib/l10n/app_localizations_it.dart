@@ -8244,6 +8244,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsEmptyTitle => 'Ancora nessun evento';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count annullati',
+      one: '1 annullato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Tutti tranne gli annullati';
+
+  @override
   String get eventsFilterToComplete => 'Ancora da completare';
 
   @override
@@ -8589,6 +8603,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Tra $days giorni',
+      one: 'Domani',
+      zero: 'Oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsIntensityClear => 'Chiaramente';
 
   @override
@@ -8717,7 +8743,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get eventsSectionUpcoming => 'Prossimo';
 
   @override
-  String get eventsStatusCancelled => 'Annullamento';
+  String get eventsStatusCancelled => 'Annullato';
 
   @override
   String get eventsStatusCompleted => 'Completo';

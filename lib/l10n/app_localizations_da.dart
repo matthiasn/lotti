@@ -8155,13 +8155,27 @@ class AppLocalizationsDa extends AppLocalizations {
   String get eventsEmptyTitle => 'Ingen begivenheder endnu';
 
   @override
+  String eventsCancelledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aflyste',
+      one: '1 aflyst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventsFilterAllExceptCancelled => 'Alle undtagen aflyste';
+
+  @override
   String get eventsFilterToComplete => 'Mangler at blive færdiggjort';
 
   @override
   String get eventsFilterTooltip => 'Filtrer begivenheder';
 
   @override
-  String get eventsFilterWithoutFinalReport => 'Ingen færdig rapport';
+  String get eventsFilterWithoutFinalReport => 'Uden færdig rapport';
 
   @override
   String eventsFromPostAdded(String title) {
@@ -8490,6 +8504,18 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String eventShareZoomInOn(String spot) {
     return 'Zoom ind: $spot';
+  }
+
+  @override
+  String eventsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Om $days dage',
+      one: 'I morgen',
+      zero: 'I dag',
+    );
+    return '$_temp0';
   }
 
   @override

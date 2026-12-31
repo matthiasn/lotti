@@ -1,4 +1,4 @@
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/chips/ds_pill.dart';
 import 'package:lotti/features/design_system/components/layout/detail_content_width.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_palette.dart';
 import 'package:lotti/features/design_system/components/search/design_system_search.dart';
@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// How far a tab header's trailing controls reach into the content gutter.
 ///
-/// The bell's 36 px box and the funnel's 40 px button centre their glyphs in
-/// the header's [TapTargets.minimum] slots, which leaves 12–15 px of blank
-/// target beside each glyph. Bleeding by that much puts the glyphs on the
-/// gutter the list cards end on instead of a gutter's width further in.
+/// The bell's 36 px box centres its glyph in the header's
+/// [TapTargets.minimum] slot, which leaves 12–15 px of blank target beside it.
+/// Bleeding by that much puts the glyph on the gutter the list cards end on
+/// instead of a gutter's width further in.
 double tabHeaderTrailingBleed(DsTokens tokens) => tokens.spacing.step4;
 
 /// The shared header action button used by tab headers (and their collapsed
@@ -64,17 +64,100 @@ class TabHeaderIconButton extends StatelessWidget {
   }
 }
 
-/// Compact header used by the Tasks, Projects, Logbook and Events tabs: a
+/// The *Filters* pill, for tests and for hosts that focus it.
+const Key tabSectionHeaderFiltersKey = ValueKey('tab-section-header-filters');
+
+/// The *Filters* entry every list tab leads its chip lane with, in one shape
+/// and size: Tasks draws it beside its due views, the other tabs through
+/// [TabSectionHeader]. Selected while any filter narrows the list.
+class TabFiltersPill extends StatelessWidget {
+  const new({
+    required this.active,
+    required this.semanticsLabel,
+    required this.onTap,
+    super.key,
+  });
+
+  final bool active;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return TabLanePill(
+      pillKey: tabSectionHeaderFiltersKey,
+      icon: LottiIcons.filter,
+      label: context.messages.designSystemTabHeaderFiltersLabel,
+      active: active,
+      semanticsLabel: semanticsLabel,
+      onTap: onTap,
+    );
+  }
+}
+
+/// One pill of a tab header's chip lane, growing with enlarged text.
+class TabLanePill extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+    this.active = false,
+    this.pillKey,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final String semanticsLabel;
+  final VoidCallback? onTap;
+  final bool active;
+  final Key? pillKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final textScaler = MediaQuery.textScalerOf(context);
+    return Semantics(
+      container: true,
+      button: true,
+      selected: active,
+      label: semanticsLabel,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: DsPill(
+          key: pillKey,
+          variant: DsPillVariant.filled,
+          selected: active,
+          // Grows the pill and its glyph with enlarged text, which would
+          // otherwise fill the shell from edge to edge.
+          leading: SizedBox(
+            height: textScaler.scale(DsPill.height - 2 * tokens.spacing.step1),
+            child: Icon(
+              icon,
+              // The due pills' glyph size, so the lane has one icon scale.
+              size: textScaler.scale(tokens.spacing.step4),
+              color: active
+                  ? tokens.colors.interactive.enabled
+                  : tokens.colors.text.mediumEmphasis,
+            ),
+          ),
+          label: label,
+          onTap: onTap,
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact header used by the Projects, Logbook and Events tabs: a
 /// title row (with optional leading and trailing controls), a full-width
-/// search row, and a *Filters* chip leading the chip lane beneath it.
+/// search row, and [TabFiltersPill] leading the chip lane beneath it.
 ///
 /// The two rows are wrapped in [DetailContentWidth] so they align
 /// with the list content below — any full-bleed element (divider, chip row,
 /// etc.) is expected to be rendered outside this widget so it can span the
 /// full pane width.
-/// The header's *Filters* chip, for tests and for hosts that focus it.
-const Key tabSectionHeaderFiltersKey = ValueKey('tab-section-header-filters');
-
 class TabSectionHeader extends StatelessWidget {
   const new({
     required this.title,
@@ -91,6 +174,7 @@ class TabSectionHeader extends StatelessWidget {
     this.titleSuffix,
     this.titleAction,
     this.searchFocusNode,
+    this.filterChips = const [],
     this.maxWidth = kDetailContentMaxWidth,
     super.key,
   });
@@ -127,6 +211,10 @@ class TabSectionHeader extends StatelessWidget {
   /// full feed. Accent is reserved for state, not decoration.
   final bool filtersActive;
 
+  /// Shares the lane with the *Filters* pill, wrapping when it has to: the
+  /// chips of what narrows the list.
+  final List<Widget> filterChips;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
@@ -144,9 +232,9 @@ class TabSectionHeader extends StatelessWidget {
         ),
         SizedBox(height: tokens.spacing.step5),
         // The search field keeps the row to itself: nothing in or beside
-        // it takes its width.
+        // it takes its width. It ends on the edge of the list below; only the
+        // title row's glyphs reach past it.
         DetailContentWidth(
-          endBleed: tabHeaderTrailingBleed(tokens),
           maxWidth: maxWidth,
           child: DesignSystemSearch(
             focusNode: searchFocusNode,
@@ -164,14 +252,18 @@ class TabSectionHeader extends StatelessWidget {
           maxWidth: maxWidth,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: DesignSystemChip(
-              key: tabSectionHeaderFiltersKey,
-              label: context.messages.designSystemTabHeaderFiltersLabel,
-              semanticsLabel: filterTooltip,
-              leadingIcon: LottiIcons.filter,
-              selected: filtersActive,
-              size: DesignSystemChipSize.compactPill,
-              onPressed: onFilterPressed,
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: tokens.spacing.step3,
+              runSpacing: tokens.spacing.step3,
+              children: [
+                TabFiltersPill(
+                  active: filtersActive,
+                  semanticsLabel: filterTooltip,
+                  onTap: onFilterPressed,
+                ),
+                ...filterChips,
+              ],
             ),
           ),
         ),
