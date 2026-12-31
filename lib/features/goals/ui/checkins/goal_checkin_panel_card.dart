@@ -88,6 +88,25 @@ class _GoalCheckInPanelCardState extends ConsumerState<GoalCheckInPanelCard>
   GoalCheckInPanelController get _panel =>
       ref.read(goalCheckInPanelControllerProvider(_agentId).notifier);
 
+  /// Kept for [dispose], where no provider can be read any more.
+  late final GoalCheckInPanelController _attached = _panel;
+
+  @override
+  void initState() {
+    super.initState();
+    _attached.attach();
+    // A take that already runs is this card's to see through, up to the
+    // review of what it became.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final take = ref.read(goalCheckInTakeProvider(_agentId));
+      if (take != null &&
+          !ref.read(goalCheckInPanelControllerProvider(_agentId)).recording) {
+        _panel.record(take.day);
+      }
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -109,6 +128,7 @@ class _GoalCheckInPanelCardState extends ConsumerState<GoalCheckInPanelCard>
   @override
   void dispose() {
     _confirmGuard?.cancel();
+    _attached.detach();
     super.dispose();
   }
 
@@ -315,6 +335,8 @@ class _GoalCheckInPanelCardState extends ConsumerState<GoalCheckInPanelCard>
             .where((it) => it.id == id && it.transcript != null);
         if (spoken?.isNotEmpty ?? false) setState(() => _noSummaryFor = id);
       });
+    // Kept while the card is there: it is attached to this one.
+    ref.watch(goalCheckInPanelControllerProvider(_agentId));
     final panel = ref.watch(goalCheckInPanelProvider(_agentId));
     if (panel == null) return const SizedBox.shrink();
     final take = ref.watch(goalCheckInTakeProvider(_agentId));

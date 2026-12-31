@@ -258,6 +258,16 @@ const linkedPhotoNotificationPrefix = 'LINKED_PHOTO::';
 String linkedPhotoNotification(String parentId) =>
     '$linkedPhotoNotificationPrefix$parentId';
 
+/// Prefix of a token saying a recording that waits to be confirmed was
+/// written. See [linkedUnconfirmedNotification].
+const linkedUnconfirmedNotificationPrefix = 'LINKED_UNCONFIRMED::';
+
+/// Says that what was written is a recording linked to [parentId] that does
+/// not count there until the user confirms it, as [linkedPhotoNotification]
+/// does for a photo.
+String linkedUnconfirmedNotification(String parentId) =>
+    '$linkedUnconfirmedNotificationPrefix$parentId';
+
 /// Prefix of a token saying only an agent's run announced the token it wraps.
 /// See [agentWriteNotification].
 const agentWriteNotificationPrefix = 'AGENT_WRITE::';

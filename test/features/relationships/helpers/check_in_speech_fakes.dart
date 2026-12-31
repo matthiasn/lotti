@@ -151,6 +151,10 @@ class FakeAudioRecorderController extends AudioRecorderController {
   final inlineHostVisibleLog = <bool>[];
   final categoryIds = <String?>[];
   int stopCalls = 0;
+
+  /// Holds a stopped take between its end and its entry, where the real
+  /// controller writes the entry.
+  Completer<void>? saveGate;
   int cancelCalls = 0;
   int pauseCalls = 0;
   int resumeCalls = 0;
@@ -206,6 +210,7 @@ class FakeAudioRecorderController extends AudioRecorderController {
         progress: Duration.zero,
         origin: null,
       );
+      await saveGate?.future;
       reportTakeEnded(stopResult);
       return stopResult;
     } finally {

@@ -93,6 +93,7 @@ void main() {
     AgentConfig config = const AgentConfig(),
     double textScale = 1,
     ValueNotifier<bool>? onScreen,
+    ValueNotifier<bool>? open,
   }) async {
     final shown = onScreen ?? ValueNotifier(true);
     await tester.pumpWidget(
@@ -101,7 +102,12 @@ void main() {
           valueListenable: shown,
           builder: (context, enabled, child) =>
               TickerMode(enabled: enabled, child: child!),
-          child: const GoalCheckInPanelCard(agentId: kJournalAgentId),
+          child: ValueListenableBuilder(
+            valueListenable: open ?? ValueNotifier(true),
+            builder: (context, open, _) => open
+                ? const GoalCheckInPanelCard(agentId: kJournalAgentId)
+                : const SizedBox.shrink(),
+          ),
         ),
         mediaQueryData: MediaQueryData(
           size: const Size(420, 1200),
@@ -655,6 +661,77 @@ void main() {
       await settle(tester);
       expect(recorder.inlineHostVisibleLog.last, isFalse);
       expect(recorder.stopCalls, 0);
+    });
+  });
+
+  group('a take that outlives the page', () {
+    /// Records for yesterday, then closes the page. With [rowKeeps] the goal's
+    /// row on the Goals list keeps the panel's state meanwhile.
+    Future<ValueNotifier<bool>> leaveRecording(
+      WidgetTester tester, {
+      required bool rowKeeps,
+    }) async {
+      final open = ValueNotifier(true);
+      addTearDown(open.dispose);
+      final container = await pump(tester, open: open);
+      if (rowKeeps) {
+        final row = container.listen(
+          goalCheckInPanelProvider(kJournalAgentId),
+          (_, _) {},
+        );
+        addTearDown(row.close);
+      }
+      await tap(tester, dayTile(15));
+      await tap(tester, key('goal-panel-record'));
+      open.value = false;
+      await settle(tester);
+      expect(recorder.recordCalls, hasLength(1));
+      return open;
+    }
+
+    testWidgets('and is stopped on the strip is reviewed on return; nothing '
+        'records untold', (tester) async {
+      await onSunday(() async {
+        final open = await leaveRecording(tester, rowKeeps: true);
+        store.put(taken('take', 15, words: 'The ridge.'));
+        await recorder.stop();
+        await settle(tester);
+
+        open.value = true;
+        await settle(tester);
+        expect(recorder.recordCalls, hasLength(1));
+        expect(key('goal-panel-recorder'), findsNothing);
+        expect(find.text('Confirm for yesterday'), findsOneWidget);
+      });
+    });
+
+    testWidgets('and is stopped after the return is the one reviewed, before '
+        'an older one', (tester) async {
+      await onSunday(() async {
+        final open = await leaveRecording(tester, rowKeeps: false);
+        store.put(
+          goalRecording(
+            'older',
+            DateTime(2026, 8, 15, 9),
+            unconfirmed: true,
+            words: 'Counted krill.',
+          ),
+        );
+        open.value = true;
+        await settle(tester);
+        expect(said(tester, 'goal-panel-take-day'), 'Recording for yesterday');
+
+        recorder
+          ..stopResult = 'take'
+          ..saveGate = Completer();
+        await tap(tester, key('stop_recording'));
+        store.put(taken('take', 15, words: 'The ridge.'));
+        recorder.saveGate!.complete();
+        await settle(tester);
+        expect(recorder.recordCalls, hasLength(1));
+        expect(find.textContaining('The ridge.'), findsOneWidget);
+        expect(find.textContaining('Counted krill.'), findsNothing);
+      });
     });
   });
 

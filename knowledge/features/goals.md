@@ -2199,8 +2199,9 @@ row like a check-in, and a day's photos stand on the timeline as one
   of date (`GoalCheckInNotifier`) nor, once synced, runs Phase A
   (`GoalSignalSyncDispatcher`). The local wake decides without a read, in the
   goal subscription's `predicate`: a photo's write also announces
-  `linkedPhotoNotification(goalId)`, and `goalRowWrittenByPhoto` looks for
-  that. Whatever stays unclear counts as news. An unrelated photo in the same
+  `linkedPhotoNotification(goalId)`, and `goalRowOnlyUncounted` looks for
+  that, and for `linkedUnconfirmedNotification(goalId)` of a recording that
+  waits to be confirmed. Whatever stays unclear counts as news. An unrelated photo in the same
   batch never hides a check-in.
 
 Key pieces:
@@ -2930,10 +2931,15 @@ stateDiagram-v2
   null for it, so the timeline, the criterion, compaction and the wake facts do
   not see it. `AutomaticPromptTrigger` transcribes it without waking the coach,
   and `GoalRepository.onlyUncounted` keeps its write from marking the
-  report stale.
+  report stale. Its writes announce `linkedUnconfirmedNotification`, so the
+  local goal subscription does not wake for them either.
+- **A take ends the request to record**, also with no card open
+  (`GoalCheckInPanelController`). A card that opens later never starts one by
+  itself, and one that opens on a running take sees it through to its review.
 - **Confirming** (`GoalCheckInConfirmationService`) clears the flag, marks the
   habit through `markDoneIfOpen` and requests a content wake. It reports whether
-  it marked the habit, and *Don't count* takes the habit back only then.
+  it marked the habit, and *Don't count* takes the habit back only then
+  and wakes the coach itself.
 - **Confirm waits a moment after Stop.** It appears where Stop was, so the
   second tap of a double tap must not confirm what nobody has looked at.
 - **Moving** a recording (`moveGoalCheckIn`) reaches the days the panel shows,

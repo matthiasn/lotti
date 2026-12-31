@@ -1752,10 +1752,10 @@ void main() {
       linkedPhotoNotification('goal-row'),
     };
 
-    expect(goalRowWrittenByPhoto(photo, 'goal-row'), isTrue);
+    expect(goalRowOnlyUncounted(photo, 'goal-row'), isTrue);
     // A link to the goal changed while an unrelated photo was written.
     expect(
-      goalRowWrittenByPhoto({
+      goalRowOnlyUncounted({
         'goal-row',
         'recording-1',
         linkNotification,
@@ -1765,7 +1765,7 @@ void main() {
       isFalse,
     );
     for (final checkIn in [audioNotification, textEntryNotification]) {
-      expect(goalRowWrittenByPhoto({...photo, checkIn}, 'goal-row'), isFalse);
+      expect(goalRowOnlyUncounted({...photo, checkIn}, 'goal-row'), isFalse);
     }
   });
 }

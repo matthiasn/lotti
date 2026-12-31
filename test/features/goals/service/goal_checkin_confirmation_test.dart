@@ -188,6 +188,14 @@ void main() {
       expect(isUnconfirmedCheckIn(store.recording('a')), isTrue);
       expect(GoalAudioCheckIn(store.recording('a')).day, yesterday);
       verifyCleared(DateTime.utc(2026, 8, 15));
+      // Its own write says it is no check-in, so the coach is told here.
+      verify(
+        () => orchestrator.requestContentWake(
+          agentId: kJournalAgentId,
+          reason: any(named: 'reason'),
+          triggerTokens: {'a'},
+        ),
+      ).called(1);
     });
 
     test('leaves a day that was done before it', () async {

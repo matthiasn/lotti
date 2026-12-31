@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -92,6 +94,14 @@ typedef GoalCheckInPanelChoice = ({
 
 /// Holds [GoalCheckInPanelChoice] for one goal's page.
 class GoalCheckInPanelController extends Notifier<GoalCheckInPanelChoice> {
+  new(this._agentId);
+
+  final String _agentId;
+
+  /// How many cards draw the panel. A card's recorder says how its take
+  /// ended; without a card nobody would.
+  var _cards = 0;
+
   static const GoalCheckInPanelChoice _none = (
     day: null,
     recording: false,
@@ -100,7 +110,31 @@ class GoalCheckInPanelController extends Notifier<GoalCheckInPanelChoice> {
   );
 
   @override
-  GoalCheckInPanelChoice build() => _none;
+  GoalCheckInPanelChoice build() {
+    ref.listen(goalCheckInTakeProvider(_agentId), (_, _) => _settle());
+    return _none;
+  }
+
+  /// A card draws the panel from now on, until [detach].
+  void attach() => _cards++;
+
+  void detach() {
+    _cards--;
+    // Not while the tree is taken down.
+    scheduleMicrotask(() {
+      if (ref.mounted) _settle();
+    });
+  }
+
+  /// Drops a request to record that no card and no take stands behind: the
+  /// next card to open would start another take for it, untold.
+  void _settle() {
+    if (_cards == 0 &&
+        state.recording &&
+        ref.read(goalCheckInTakeProvider(_agentId)) == null) {
+      ended();
+    }
+  }
 
   /// Shows [day], and of its recordings [recording] when that one was just
   /// moved there or stopped counting.
@@ -130,7 +164,7 @@ final NotifierProviderFamily<
 >
 goalCheckInPanelControllerProvider = NotifierProvider.autoDispose
     .family<GoalCheckInPanelController, GoalCheckInPanelChoice, String>(
-      (_) => GoalCheckInPanelController(),
+      GoalCheckInPanelController.new,
       name: 'goalCheckInPanelControllerProvider',
     );
 

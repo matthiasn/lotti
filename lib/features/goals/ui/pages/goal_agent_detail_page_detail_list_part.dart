@@ -145,7 +145,10 @@ extension _GoalDetailList on _GoalAgentDetailPageState {
       if (hasPanel)
         KeyedSubtree(
           key: _panelSectionKey,
-          child: GoalCheckInPanelCard(agentId: agentId),
+          child: GoalCheckInPanelCard(
+            key: ValueKey('goal-panel-of-$agentId'),
+            agentId: agentId,
+          ),
         )
       else if (isActive)
         GoalTodayCard(

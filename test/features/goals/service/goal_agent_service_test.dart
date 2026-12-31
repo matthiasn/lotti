@@ -973,6 +973,15 @@ void main() {
       expect(wakes(photo), isFalse);
       expect(wakes({...photo, audioNotification}), isTrue);
       expect(wakes({...photo, 'gym-habit'}), isTrue);
+
+      final waiting = {
+        'goal-row-of-$agentId',
+        'recording-1',
+        audioNotification,
+        linkedUnconfirmedNotification('goal-row-of-$agentId'),
+      };
+      expect(wakes(waiting), isFalse);
+      expect(wakes({...waiting, textEntryNotification}), isTrue);
       expect(wakes({'goal-row-of-$agentId', 'recording-1'}), isTrue);
     });
 

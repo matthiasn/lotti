@@ -437,11 +437,11 @@ class GoalAgentService {
           id: goalSignalSubscriptionId(agentId),
           agentId: agentId,
           matchEntityIds: immediateTokens,
-          // A photo linked to the goal writes its row, but it is no check-in:
-          // it wakes nothing by itself.
+          // A photo linked to the goal, or a recording not confirmed yet,
+          // writes its row, but it is no check-in: it wakes nothing by itself.
           predicate: (tokens) =>
               goalEntryId == null ||
-              !goalRowWrittenByPhoto(tokens, goalEntryId) ||
+              !goalRowOnlyUncounted(tokens, goalEntryId) ||
               immediateTokens.any(
                 (token) => token != goalEntryId && tokens.contains(token),
               ),

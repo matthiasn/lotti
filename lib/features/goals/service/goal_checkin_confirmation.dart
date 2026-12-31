@@ -67,8 +67,15 @@ class GoalCheckInConfirmationService {
       (stored) => stored.data.copyWith(unconfirmed: true),
       subDomain: 'undoGoalCheckIn',
     );
-    if (saved && marked) await _clear(agentId, journal, checkIn.day);
-    return saved;
+    if (!saved) return false;
+    if (marked) await _clear(agentId, journal, checkIn.day);
+    // A waiting recording is no news to the goal, but its minutes are gone.
+    _orchestrator.requestContentWake(
+      agentId: agentId,
+      reason: WakeReason.subscription.name,
+      triggerTokens: {checkIn.id},
+    );
+    return true;
   }
 
   /// Files [checkIn] under [day]. A confirmed one takes its count along: the

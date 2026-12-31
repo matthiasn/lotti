@@ -358,10 +358,10 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
           affectedIds = withContext.affectedIds;
 
           if (linkedId != null) {
-            affectedIds!.add(linkedId);
-            if (journalEntity is JournalImage) {
-              affectedIds!.add(linkedPhotoNotification(linkedId));
-            }
+            affectedIds!.addAll({
+              linkedId,
+              ?journalEntity.uncountedNotification(linkedId),
+            });
           }
 
           return saved;
@@ -392,9 +392,7 @@ class PersistenceEntries extends PersistenceCollaboratorBase {
           fromId: fromId,
           toId: journalEntity.meta.id,
           collapsed: linkCollapsed,
-          alsoNotify: {
-            if (journalEntity is JournalImage) linkedPhotoNotification(fromId),
-          },
+          alsoNotify: {?journalEntity.uncountedNotification(fromId)},
         );
       }
 

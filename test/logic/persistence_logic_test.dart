@@ -3239,7 +3239,8 @@ void main() {
     });
 
     test(
-      'a photo names the parent it was written to, a note does not',
+      'a photo or an unconfirmed recording names the parent it was written to '
+      'as one that does not count, other entries do not',
       () async {
         when(
           () => journalDb.parentLinkedEntityIds(any()),
@@ -3260,6 +3261,17 @@ void main() {
           containsAll(['goal-row', marker]),
         );
         expect(await written(buildEntry()), isNot(contains(marker)));
+
+        final waits = linkedUnconfirmedNotification('goal-row');
+        expect(
+          await written(
+            testAudioEntry.copyWith(
+              data: testAudioEntry.data.copyWith(unconfirmed: true),
+            ),
+          ),
+          contains(waits),
+        );
+        expect(await written(testAudioEntry), isNot(contains(waits)));
       },
     );
 
