@@ -157,7 +157,7 @@ void main() {
       expect(daySelectedWidth, agendaSelectedWidth);
     });
 
-    testWidgets('selected Agenda chip uses teal fg + bold weight', (
+    testWidgets('selected Agenda chip is dark and bold in light mode', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -171,7 +171,7 @@ void main() {
 
       final ctx = tester.element(find.byType(PlanViewToggle));
       final tokens = ctx.designTokens;
-      final teal = tokens.colors.interactive.enabled;
+      final ink = tokens.colors.text.highEmphasis;
       final agendaText = tester.widget<Text>(
         _visibleLabel(ctx.messages.dailyOsNextPlanViewAgenda),
       );
@@ -179,9 +179,9 @@ void main() {
         _visibleLabel(ctx.messages.dailyOsNextPlanViewDay),
       );
 
-      expect(agendaText.style?.color, teal);
+      expect(agendaText.style?.color, ink);
       expect(agendaText.style?.fontWeight, FontWeight.w600);
-      expect(dayText.style?.color, isNot(teal));
+      expect(dayText.style?.color, isNot(ink));
       expect(dayText.style?.fontWeight, FontWeight.w500);
     });
 
@@ -199,7 +199,7 @@ void main() {
 
       final ctx = tester.element(find.byType(PlanViewToggle));
       final tokens = ctx.designTokens;
-      final teal = tokens.colors.interactive.enabled;
+      final ink = tokens.colors.text.highEmphasis;
       final agendaText = tester.widget<Text>(
         _visibleLabel(ctx.messages.dailyOsNextPlanViewAgenda),
       );
@@ -207,9 +207,9 @@ void main() {
         _visibleLabel(ctx.messages.dailyOsNextPlanViewDay),
       );
 
-      expect(dayText.style?.color, teal);
+      expect(dayText.style?.color, ink);
       expect(dayText.style?.fontWeight, FontWeight.w600);
-      expect(agendaText.style?.color, isNot(teal));
+      expect(agendaText.style?.color, isNot(ink));
       expect(agendaText.style?.fontWeight, FontWeight.w500);
     });
 

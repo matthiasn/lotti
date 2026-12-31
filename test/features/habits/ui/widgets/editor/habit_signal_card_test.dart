@@ -354,8 +354,8 @@ void main() {
         .element(find.byType(HabitSignalCard))
         .designTokens
         .colors
-        .interactive
-        .enabled;
+        .text
+        .highEmphasis;
     expect(labelColor('Energy'), selected);
     expect(labelColor('Distance'), isNot(selected));
     expect(labelColor('Any workout'), isNot(selected));

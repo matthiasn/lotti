@@ -47,7 +47,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 - **Opens on how the day stands.** Over the Agenda's lists it says how much of
   the plan is done and the time spent so far. The switch beside it shows
   everything or only what is left, over the plan, events, due tasks and goals
-  alike. *Go through today* is under the goals while one still needs you today,
+  alike. *Go through goals* is under the goals while one still needs you today,
   until you have gone through it once; the Goals tab opens it again.
 - **Briefs the day when asked.** *Briefing* at the top of the Agenda unfolds
   two or three sentences on what the lists below cannot say

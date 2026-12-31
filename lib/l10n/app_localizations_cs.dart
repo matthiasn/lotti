@@ -11497,7 +11497,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalTodaySessionLater => 'Později dnes';
 
   @override
-  String get goalTodaySessionOpen => 'Projít dnešek';
+  String get goalTodaySessionOpen => 'Projít cíle';
 
   @override
   String get goalTodaySessionQuestion =>
@@ -19917,7 +19917,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get speechSettingsCoachSoundDescription =>
-      'V otázkách k novému cíli a v „Projít dnešek“ ti kouč každou otázku položí nahlas. Je to přepínač „Zvuk“ nahoře v sezení.';
+      'V otázkách k novému cíli a v „Projít cíle“ ti kouč každou otázku položí nahlas. Je to přepínač „Zvuk“ nahoře v sezení.';
 
   @override
   String get speechSettingsCoachSoundLabel => 'Sezení s koučem';

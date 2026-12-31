@@ -6,7 +6,7 @@ with the on-device voice, or with the cloud voice an inference profile names.
 By default nothing leaves the machine: the voice model runs locally. A text
 goes to a provider only when the profile behind the surface names a
 read-aloud model, and only when the user presses play. The coach's two
-sessions on Goals (the guided setup and *Go through today*) are the
+sessions on Goals (the guided setup and *Go through goals*) are the
 exception: she says each line by herself while the session's Sound switch
 is on, with that same voice. That switch is one setting
 (`coachSoundProvider`, `state/coach_sound_controller.dart`), also offered

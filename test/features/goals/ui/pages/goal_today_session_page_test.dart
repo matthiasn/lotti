@@ -1044,7 +1044,7 @@ void main() {
     testWidgets('opens the session over the page, and closing it comes '
         'back', (tester) async {
       await pumpButton(tester);
-      expect(find.text('Go through today'), findsOneWidget);
+      expect(find.text('Go through goals'), findsOneWidget);
 
       await tester.tap(open);
       await tester.pumpAndSettle();

@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// The utterance the coach speaks the session under.
 const goalTodaySessionSpeechSourceId = 'goal-today-session';
 
-/// Opens "Go through today" over the page it was asked from.
+/// Opens "Go through goals" over the page it was asked from.
 Future<void> openGoalTodaySession(
   BuildContext context, {
   required GoalTodayDoor door,
@@ -49,7 +49,7 @@ Future<void> openGoalTodaySession(
   ),
 );
 
-/// "Go through today", offered while a goal still needs the user today, on
+/// "Go through goals", offered while a goal still needs the user today, on
 /// the day page only until it was gone through ([goalTodaySessionOffered]);
 /// nothing otherwise. The same button on Goals and on the day page.
 class GoalTodaySessionButton extends ConsumerWidget {
@@ -109,7 +109,7 @@ String goalTodayAnswerLabel(
   GoalTodayAnswer.skipped => messages.goalTodaySessionAnswerSkipped,
 };
 
-/// "Go through today": the coach asks about each goal that needs the user
+/// "Go through goals": the coach asks about each goal that needs the user
 /// today, one at a time. *Mark done* records it as on the goal's row,
 /// *Later today* leaves it open, *Skip today* settles a habit's day without
 /// counting it. The last screen lists what was said, and its button is

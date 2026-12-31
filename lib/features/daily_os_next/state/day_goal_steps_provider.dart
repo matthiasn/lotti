@@ -8,7 +8,7 @@ import 'package:lotti/features/goals/state/goal_home_providers.dart';
 import 'package:lotti/features/habits/state/habits_controller.dart';
 
 /// The tasks that are the due next step of a goal that needs the user on
-/// `day`. "Go through today" offers each as that goal's step, so they are not
+/// `day`. "Go through goals" offers each as that goal's step, so they are not
 /// counted again among the due tasks it ends on.
 ///
 /// Empty for any day but today, and until the goals were read whole. The

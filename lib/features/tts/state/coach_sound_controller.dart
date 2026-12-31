@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/providers/service_providers.dart';
 
 /// Where the choice is remembered on this device; `false` when off. The key
-/// predates the Go through today session and is kept, so a stored choice
+/// predates the Go through goals session and is kept, so a stored choice
 /// stays.
 const coachSoundSettingsKey = 'goal_setup_sound';
 

@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// The active goals as they stand on [date], as one "Goals" group on the
 /// agenda: the open ones, then the achieved ones folded ([DayOpenDoneGroup]).
 /// Today the ones that still need the user lead ([watchDayBriefingGoals]), and
-/// "Go through today" under them asks about each ([GoalTodaySessionButton]).
+/// "Go through goals" under them asks about each ([GoalTodaySessionButton]).
 ///
 /// Renders nothing while the goals first load and when there are none, and
 /// keeps the shown rows through a reload.

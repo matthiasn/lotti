@@ -18247,10 +18247,10 @@ abstract class AppLocalizations {
   /// **'Later today'**
   String get goalTodaySessionLater;
 
-  /// Button on the Goals coach card and the day briefing that opens the short session going through today's goals.
+  /// Button on the Goals coach card and under the goals of the Day agenda that opens the short session going through today's goals.
   ///
   /// In en, this message translates to:
-  /// **'Go through today'**
+  /// **'Go through goals'**
   String get goalTodaySessionOpen;
 
   /// The coach's question after she named what a goal asks for today.
@@ -31485,7 +31485,7 @@ abstract class AppLocalizations {
   /// No description provided for @speechSettingsCoachSoundDescription.
   ///
   /// In en, this message translates to:
-  /// **'In the questions of a new goal and in Go through today, your coach asks each question aloud. This is the Sound switch at the top of a session.'**
+  /// **'In the questions of a new goal and in Go through goals, your coach asks each question aloud. This is the Sound switch at the top of a session.'**
   String get speechSettingsCoachSoundDescription;
 
   /// No description provided for @speechSettingsCoachSoundLabel.

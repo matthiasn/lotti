@@ -23,8 +23,9 @@ class DsSegment<T> {
 }
 
 /// Pill-shaped segmented control for switching between mutually exclusive
-/// views or modes. The selected segment carries a teal-tinted fill and a teal
-/// semibold label; the rest stay quiet medium-emphasis.
+/// views or modes. The selected segment carries a teal-tinted fill and a
+/// semibold label, teal in dark mode and dark in light mode; the rest stay
+/// quiet medium-emphasis.
 ///
 /// Each segment reserves its selected (bold) width via an invisible ghost, so
 /// toggling never changes the control's width — callers may measure it for
@@ -139,7 +140,10 @@ class _DsSegmentItem extends StatelessWidget {
     final teal = tokens.colors.interactive.enabled;
     final selectedInk = quiet ? tokens.colors.text.highEmphasis : teal;
     final selectedStyle = tokens.typography.styles.body.bodySmall.copyWith(
-      color: selectedInk,
+      // Teal on its own tint is too faint for small text in light mode.
+      color: Theme.of(context).brightness == Brightness.light
+          ? tokens.colors.text.highEmphasis
+          : selectedInk,
       fontWeight: FontWeight.w600,
     );
     final unselectedStyle = tokens.typography.styles.body.bodySmall.copyWith(

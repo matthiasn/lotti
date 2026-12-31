@@ -11371,7 +11371,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalTodaySessionLater => 'Senare idag';
 
   @override
-  String get goalTodaySessionOpen => 'Gå igenom idag';
+  String get goalTodaySessionOpen => 'Gå igenom mål';
 
   @override
   String get goalTodaySessionQuestion =>
@@ -19662,7 +19662,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get speechSettingsCoachSoundDescription =>
-      'I frågorna för ett nytt mål och i ”Gå igenom idag” ställer din coach varje fråga högt. Det är reglaget ”Ljud” högst upp i en session.';
+      'I frågorna för ett nytt mål och i ”Gå igenom mål” ställer din coach varje fråga högt. Det är reglaget ”Ljud” högst upp i en session.';
 
   @override
   String get speechSettingsCoachSoundLabel => 'Sessioner med din coach';

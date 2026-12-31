@@ -92,7 +92,7 @@ void main() {
     return (List<GoalHomeEntry> next) => shown.value = next;
   }
 
-  testWidgets('offers Go through today from Goals while a goal waits, and '
+  testWidgets('offers Go through goals from Goals while a goal waits, and '
       'no longer once it is marked done', (tester) async {
     final entries = [running()];
     final show = await pumpCard(tester, entries);
@@ -103,11 +103,11 @@ void main() {
     );
     expect(button.door, GoalTodayDoor.goals);
     expect(button.entries, entries);
-    expect(find.text('Go through today'), findsOneWidget);
+    expect(find.text('Go through goals'), findsOneWidget);
 
     show([running(done: true)]);
     await tester.pump();
-    expect(find.text('Go through today'), findsNothing);
+    expect(find.text('Go through goals'), findsNothing);
   });
 
   testWidgets('says how many goals wait today, and answers a row marked '

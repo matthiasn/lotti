@@ -11566,7 +11566,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalTodaySessionLater => 'Mai târziu azi';
 
   @override
-  String get goalTodaySessionOpen => 'Parcurgeți ziua de azi';
+  String get goalTodaySessionOpen => 'Parcurgeți obiectivele';
 
   @override
   String get goalTodaySessionQuestion =>
@@ -20027,7 +20027,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get speechSettingsCoachSoundDescription =>
-      'La întrebările pentru un obiectiv nou și în „Parcurgeți ziua de azi”, antrenorul pune fiecare întrebare cu voce tare. Este comutatorul „Sunet” din partea de sus a unei sesiuni.';
+      'La întrebările pentru un obiectiv nou și în „Parcurgeți obiectivele”, antrenorul pune fiecare întrebare cu voce tare. Este comutatorul „Sunet” din partea de sus a unei sesiuni.';
 
   @override
   String get speechSettingsCoachSoundLabel => 'Sesiuni cu antrenorul';

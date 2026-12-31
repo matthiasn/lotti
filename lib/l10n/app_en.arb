@@ -9228,9 +9228,9 @@
   "@goalTodaySessionLater": {
     "description": "Answer in the session going through today's goals: the user will do it later today."
   },
-  "goalTodaySessionOpen": "Go through today",
+  "goalTodaySessionOpen": "Go through goals",
   "@goalTodaySessionOpen": {
-    "description": "Button on the Goals coach card and the day briefing that opens the short session going through today's goals."
+    "description": "Button on the Goals coach card and under the goals of the Day agenda that opens the short session going through today's goals."
   },
   "goalTodaySessionQuestion": "Is it done, or will you do it later today?",
   "@goalTodaySessionQuestion": {
@@ -14359,7 +14359,7 @@
       }
     }
   },
-  "speechSettingsCoachSoundDescription": "In the questions of a new goal and in Go through today, your coach asks each question aloud. This is the Sound switch at the top of a session.",
+  "speechSettingsCoachSoundDescription": "In the questions of a new goal and in Go through goals, your coach asks each question aloud. This is the Sound switch at the top of a session.",
   "speechSettingsCoachSoundLabel": "Coach sessions",
   "speechSettingsCoachSoundTitle": "Ask session questions aloud",
   "speechSettingsModelDescription": "On-device speech model",
