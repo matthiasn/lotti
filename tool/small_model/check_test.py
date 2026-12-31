@@ -57,6 +57,7 @@ class ProblemsTest(unittest.TestCase):
             ("sample-de-02", {"transcript": "ich muss für Oma keine Blumen bestellen"}, "title: the note says not to"),
             ("sample-de-08", {"transcript": "ähm mittlere Priorität ich muss das Protokoll vom Kleingartenverein nicht schreiben das ist so eine Dreiviertelstunde Arbeit"}, "title: the note says not to"),
             ("sample-en-02", {"transcript": "- cancel the old phone contract `now`"}, "written, not spoken"),
+            ("sample-en-02", {"transcript": "note to self cancel the old phone contract</think>note to self cancel the old phone contract"}, "written, not spoken"),
             ("sample-en-02", {"transcript": "I have to cancel the old phone contract " + "and so on and on " * 600}, "too long"),
         ):
             with self.subTest(reason=reason, name=name):

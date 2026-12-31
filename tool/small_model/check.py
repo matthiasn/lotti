@@ -167,7 +167,7 @@ def problems(note):
         found.append("priority: not one of P0 to P3")
     if expected["minutes"] is not None and not 1 <= expected["minutes"] <= 1440:
         found.append("minutes: outside 1 to 1440")
-    if not text.strip() or re.search(r"[{}`*#]|\n\s*[-\d]|\d{4}-\d{2}-\d{2}|\bP[0-3]\b", text):
+    if not text.strip() or re.search(r"[{}<>`*#]|\n\s*[-\d]|\d{4}-\d{2}-\d{2}|\bP[0-3]\b", text):
         found.append("transcript: written, not spoken")
     if not looks_like(text, language):
         found.append("transcript: not in the expected language")

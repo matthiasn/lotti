@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from tool.small_model.language import (
     LANGUAGES,
     MONTHS,
+    date_forms,
     find_dates,
     find_minutes,
     find_priorities,
@@ -14,6 +15,7 @@ from tool.small_model.language import (
     same_word,
     supported,
     unexplained_actions,
+    resolve_date,
 )
 
 WEDNESDAY = date(2026, 3, 11)
@@ -59,6 +61,25 @@ class DatesTest(unittest.TestCase):
                 text = f"the {ordinal_words(day.day, 'en')} of {month}" if language == "en" else f"am {ordinal_words(day.day, 'de')} {month}"
                 with self.subTest(text=text):
                     self.assertEqual(find_dates(text, WEDNESDAY, language), ({day}, False))
+
+    def test_a_spoken_date_has_a_short_form_that_code_turns_into_the_day(self):
+        for language, text, form, expected in (
+            ("en", "by Sunday", "sunday", date(2026, 3, 15)), ("de", "bis Sonnabend", "saturday", date(2026, 3, 14)),
+            ("en", "in two weeks", "+2w", date(2026, 3, 25)), ("de", "in fünf Tagen", "+5d", date(2026, 3, 16)),
+            ("en", "tonight", "+0d", WEDNESDAY), ("de", "übermorgen", "+2d", date(2026, 3, 13)),
+            ("de", "bis zum siebenundzwanzigsten Oktober", "10-27", date(2026, 10, 27)), ("en", "March 3rd 2028", "2028-03-03", date(2028, 3, 3)),
+            ("en", "by the 5th", "05", date(2026, 4, 5)), ("de", "Ende des Monats", "month end", date(2026, 3, 31)),
+            ("en", "end of February", "02-28", date(2027, 2, 28)), ("de", "Jahresende", "12-31", date(2026, 12, 31)),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(date_forms(text, WEDNESDAY, language), ({form}, False))
+                self.assertEqual(resolve_date(form, WEDNESDAY), expected)
+
+    def test_a_form_that_names_no_day_is_not_resolved(self):
+        for form in ("", "02-31", "2026-02-29", "13-01", "in two weeks", "next friday", "+2", "+2m", "-1d", "+99999999w", "32", "00", 5, None, ["sunday"]):
+            with self.subTest(form=form):
+                self.assertIsNone(resolve_date(form, WEDNESDAY))
+        self.assertEqual(resolve_date(" Sunday ", WEDNESDAY), date(2026, 3, 15))
 
     def test_ambiguous_dates_are_not_guessed(self):
         for language, text in (
